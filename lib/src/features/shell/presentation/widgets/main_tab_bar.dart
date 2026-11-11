@@ -103,11 +103,17 @@ class _Tab extends StatelessWidget {
           children: [
             Icon(_icon, size: 24, color: color),
             const SizedBox(height: 3),
-            Text(
-              _label,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: AppText.badge.copyWith(fontSize: 11, color: color),
+            // Scaled down to its fifth of the bar rather than cut: five tabs
+            // share a phone's width, and the longest name read "Tourname…"
+            // on every page (EG-721). A name is only ever a little too long,
+            // so it only ever shrinks a little.
+            FittedBox(
+              fit: .scaleDown,
+              child: Text(
+                _label,
+                maxLines: 1,
+                style: AppText.badge.copyWith(fontSize: 11, color: color),
+              ),
             ),
           ],
         ),

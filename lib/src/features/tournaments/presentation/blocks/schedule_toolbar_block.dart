@@ -53,7 +53,16 @@ class ScheduleToolbarBlock extends ConsumerWidget {
       narrow: (_) => Column(
         crossAxisAlignment: .stretch,
         children: [
-          Row(children: [view, const Spacer(), ?layout]),
+          // A Wrap, not a Row: the two switches do not fit one line of a
+          // 390 px phone, and a row pushed "Timeline" off the right edge of
+          // the page (EG-721). Side by side where there is room, the second
+          // under the first where there is not.
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: .spaceBetween,
+            children: [view, ?layout],
+          ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: .spaceBetween,

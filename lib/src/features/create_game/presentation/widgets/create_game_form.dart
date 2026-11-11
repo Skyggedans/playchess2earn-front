@@ -212,7 +212,12 @@ class _Head extends StatelessWidget {
               // sized to its natural width and overflowed the card by 29px on
               // a 390px phone once the subtitle beside it had already given up
               // everything it had (EG-623).
+              //
+              // Three shares to the note's two: it is the title that says
+              // what the card is, and at an even split a phone read
+              // "Create a ga…" beside a note with room to spare (EG-721).
               Flexible(
+                flex: 3,
                 child: Text(
                   context.t.home.cg.title,
                   overflow: TextOverflow.ellipsis,
@@ -224,6 +229,7 @@ class _Head extends StatelessWidget {
               // (`design/home-form.jsx:83`): "tweak below" is an instruction,
               // and there is nothing below to tweak while it is folded away.
               Expanded(
+                flex: 2,
                 child: Text(
                   isExpanded
                       ? context.t.home.cg.allOptions
