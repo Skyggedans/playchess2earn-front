@@ -193,12 +193,6 @@ class SignUpPage extends HookConsumerWidget {
       context.go('/');
     }
 
-    void showStub() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(t.methods.notAvailable)));
-    }
-
     if (isSignUpComplete.value) {
       Future<void> resend() {
         return ref
@@ -260,7 +254,7 @@ class SignUpPage extends HookConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
               ),
               const SizedBox(height: 24),
-              SocialRow(onGoogle: signUpGoogle, onStub: showStub),
+              SocialRow(onGoogle: signUpGoogle),
               WalletButton(
                 label: t.signUp.walletLabel,
                 subtitle: hasWallet ? null : t.methods.walletNoProvider,

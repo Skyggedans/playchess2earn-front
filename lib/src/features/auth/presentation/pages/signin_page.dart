@@ -135,12 +135,6 @@ class SignInPage extends HookConsumerWidget {
       handleResult(result);
     }
 
-    void showStub() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(t.methods.notAvailable)));
-    }
-
     return AuthScaffold(
       child: ShakeableDialog(
         child: Form(
@@ -158,7 +152,7 @@ class SignInPage extends HookConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
               ),
               const SizedBox(height: 24),
-              SocialRow(onGoogle: signInGoogle, onStub: showStub),
+              SocialRow(onGoogle: signInGoogle),
               WalletButton(
                 label: t.signIn.walletLabel,
                 subtitle: hasWallet ? null : t.methods.walletNoProvider,

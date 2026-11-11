@@ -3,60 +3,23 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-/// The 2×2 grid of social sign-in buttons (mockup `SocialRow`). Google is wired
-/// to [onGoogle]; the rest are stubbed to [onStub] until they have a backend.
+/// The social sign-in buttons: the providers the server can sign a player in
+/// with, which is Google.
+///
+/// The mockup's row has Apple, X and Meta beside it. They were drawn and
+/// answered a press with "not available yet" — a dead end on the first page a
+/// newcomer sees. A provider gets its button when the back gets its flow.
 class SocialRow extends StatelessWidget {
-  const SocialRow({super.key, required this.onGoogle, required this.onStub});
+  const SocialRow({super.key, required this.onGoogle});
 
   final VoidCallback onGoogle;
-  final VoidCallback onStub;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.auth.methods;
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _SocialButton(
-                asset: 'assets/svg/google.svg',
-                label: t.google,
-                onPressed: onGoogle,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SocialButton(
-                asset: 'assets/svg/apple.svg',
-                label: t.apple,
-                onPressed: onStub,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: _SocialButton(
-                asset: 'assets/svg/x.svg',
-                label: t.x,
-                onPressed: onStub,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _SocialButton(
-                asset: 'assets/svg/meta.svg',
-                label: t.meta,
-                onPressed: onStub,
-              ),
-            ),
-          ],
-        ),
-      ],
+    return _SocialButton(
+      asset: 'assets/svg/google.svg',
+      label: context.t.auth.methods.google,
+      onPressed: onGoogle,
     );
   }
 }
