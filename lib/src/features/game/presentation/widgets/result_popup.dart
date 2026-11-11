@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart'
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_action_button.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/result_celebration.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/user/integration/pgn.dart';
 
@@ -153,6 +154,19 @@ class ResultPopup extends ConsumerWidget {
       _ => null,
     };
 
+    final glyph = Icon(
+      // A forfeit is not a flag somebody chose to raise — the mockup's bolt
+      // says "connection", which is what actually happened here, and a lapsed
+      // capture is the recording that went dark.
+      switch (outcome) {
+        .lost when isCaptureLost => Icons.videocam_off_outlined,
+        .lost when isLostConnection => Icons.bolt,
+        _ => outcome.icon,
+      },
+      size: 56,
+      color: outcome.color,
+    );
+
     // A page-level modal: blur + dim the whole page behind the card, which
     // scrolls/centres so it can't overflow on short viewports.
     return BackdropFilter(
@@ -169,130 +183,123 @@ class ResultPopup extends ConsumerWidget {
                   padding: const EdgeInsets.all(20),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 34,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Palette.navy2,
-                        border: Border.all(color: Palette.lineStrong),
-                        borderRadius: AppRadii.brXl,
-                      ),
-                      child: Column(
-                        mainAxisSize: .min,
-                        children: [
-                          Icon(
-                            // A forfeit is not a flag somebody chose to raise —
-                            // the mockup's bolt says "connection", which is what
-                            // actually happened here, and a lapsed capture is
-                            // the recording that went dark.
-                            switch (outcome) {
-                              .lost when isCaptureLost =>
-                                Icons.videocam_off_outlined,
-                              .lost when isLostConnection => Icons.bolt,
-                              _ => outcome.icon,
-                            },
-                            size: 56,
-                            color: outcome.color,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            headline,
-                            textAlign: .center,
-                            style: AppText.display.copyWith(fontSize: 38),
-                          ),
-                          const SizedBox(height: 2),
-                          GameEndingText(
-                            gameState: _gameState,
-                            style: AppText.caption,
-                          ),
-                          if (forfeitNote != null) ...[
-                            const SizedBox(height: 4),
+                    child: ResultEntrance(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 30,
+                          vertical: 34,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Palette.navy2,
+                          border: Border.all(color: Palette.lineStrong),
+                          borderRadius: AppRadii.brXl,
+                        ),
+                        child: Column(
+                          mainAxisSize: .min,
+                          children: [
+                            if (outcome == .won)
+                              WinBurst(color: outcome.color, child: glyph)
+                            else ...[
+                              glyph,
+                              const SizedBox(height: 8),
+                            ],
                             Text(
-                              forfeitNote,
+                              headline,
                               textAlign: .center,
-                              style: AppText.caption.copyWith(
-                                color: Palette.inkDim,
-                              ),
+                              style: AppText.display.copyWith(fontSize: 38),
                             ),
-                          ],
-                          _ResultFigure(
-                            gameState: _gameState,
-                            outcome: outcome,
-                          ),
-                          if (outcome == .aborted) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.result.noRatingChange,
-                              textAlign: .center,
-                              style: AppText.caption.copyWith(
-                                color: Palette.inkDim,
-                              ),
+                            const SizedBox(height: 2),
+                            GameEndingText(
+                              gameState: _gameState,
+                              style: AppText.caption,
                             ),
-                          ],
-                          if (!isSpectator &&
-                              outcome != .aborted &&
-                              ratingDelta != null &&
-                              ratingDelta != 0) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              ratingDelta > 0
-                                  ? '+$ratingDelta'
-                                  : '$ratingDelta',
-                              style: AppText.bodyStrong.copyWith(
-                                color: ratingDelta > 0
-                                    ? Palette.green
-                                    : Palette.red,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                          // An aborted game refunds both stakes, and that is
-                          // exactly what the breakdown says (no winner ⇒ the
-                          // refund row, no rake) — hiding it left the player
-                          // with no statement of where the money went.
-                          if (!isSpectator)
-                            PayoutBreakdown(gameState: _gameState),
-                          if (_gameState.rematchOffered) ...[
-                            const SizedBox(height: 14),
-                            Text(
-                              _meIsOfferer
-                                  ? l10n.rematchOfferSent
-                                  : l10n.rematchOffered,
-                              textAlign: .center,
-                              style: AppText.caption.copyWith(
-                                color: Palette.yellowSoft,
-                              ),
-                            ),
-                          ],
-                          _ResultActions(
-                            gameId: _gameId,
-                            gameState: _gameState,
-                            outcome: outcome,
-                            meIsOfferer: _meIsOfferer,
-                            onDismiss: _onDismiss,
-                          ),
-                          if (!isSpectator) _ShareLink(gameState: _gameState),
-                          // Only where it is the question a player actually has:
-                          // a forfeit is the one ending where the result may not
-                          // have been theirs to lose.
-                          if (isForfeit && outcome == .lost)
-                            TextButton(
-                              onPressed: () =>
-                                  DisputeDialog.show(context, _gameId),
-                              style: TextButton.styleFrom(
-                                foregroundColor: Palette.inkDim,
-                              ),
-                              child: Text(
-                                l10n.dispute.link,
+                            if (forfeitNote != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                forfeitNote,
                                 textAlign: .center,
-                                style: AppText.caption,
+                                style: AppText.caption.copyWith(
+                                  color: Palette.inkDim,
+                                ),
                               ),
+                            ],
+                            _ResultFigure(
+                              gameState: _gameState,
+                              outcome: outcome,
                             ),
-                        ],
+                            if (outcome == .aborted) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.result.noRatingChange,
+                                textAlign: .center,
+                                style: AppText.caption.copyWith(
+                                  color: Palette.inkDim,
+                                ),
+                              ),
+                            ],
+                            if (!isSpectator &&
+                                outcome != .aborted &&
+                                ratingDelta != null &&
+                                ratingDelta != 0) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                ratingDelta > 0
+                                    ? '+$ratingDelta'
+                                    : '$ratingDelta',
+                                style: AppText.bodyStrong.copyWith(
+                                  color: ratingDelta > 0
+                                      ? Palette.green
+                                      : Palette.red,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            // An aborted game refunds both stakes, and that is
+                            // exactly what the breakdown says (no winner ⇒ the
+                            // refund row, no rake) — hiding it left the player
+                            // with no statement of where the money went.
+                            if (!isSpectator)
+                              PayoutBreakdown(gameState: _gameState),
+                            if (_gameState.rematchOffered) ...[
+                              const SizedBox(height: 14),
+                              Text(
+                                _meIsOfferer
+                                    ? l10n.rematchOfferSent
+                                    : l10n.rematchOffered,
+                                textAlign: .center,
+                                style: AppText.caption.copyWith(
+                                  color: Palette.yellowSoft,
+                                ),
+                              ),
+                            ],
+                            _ResultActions(
+                              gameId: _gameId,
+                              gameState: _gameState,
+                              outcome: outcome,
+                              meIsOfferer: _meIsOfferer,
+                              onDismiss: _onDismiss,
+                            ),
+                            if (!isSpectator) _ShareLink(gameState: _gameState),
+                            // Only where it is the question a player actually has:
+                            // a forfeit is the one ending where the result may not
+                            // have been theirs to lose.
+                            if (isForfeit && outcome == .lost)
+                              TextButton(
+                                onPressed: () =>
+                                    DisputeDialog.show(context, _gameId),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Palette.inkDim,
+                                ),
+                                child: Text(
+                                  l10n.dispute.link,
+                                  textAlign: .center,
+                                  style: AppText.caption,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
