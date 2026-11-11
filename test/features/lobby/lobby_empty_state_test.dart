@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_empty_state.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -93,5 +94,44 @@ void main() {
     await tester.pump();
 
     expect(didClear, isTrue);
+  });
+
+  // EG-733: "No one is waiting" read as "nobody is here". People are — they
+  // just have not posted a game — and saying how many makes posting one worth
+  // the click.
+  group('the people online, under an empty lobby', () {
+    Future<void> pumpEmpty(WidgetTester tester, {int? online}) =>
+        tester.pumpWidget(
+          TranslationProvider(
+            child: MaterialApp(
+              theme: darkTheme,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              home: Scaffold(
+                body: LobbyEmptyState(onClearFilter: null, onlineCount: online),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('are counted when there is somebody besides the viewer', (
+      tester,
+    ) async {
+      await pumpEmpty(tester, online: 12);
+
+      expect(find.text('12 PLAYERS ONLINE RIGHT NOW'), findsOneWidget);
+    });
+
+    testWidgets('are not mentioned when the count is the viewer alone', (
+      tester,
+    ) async {
+      await pumpEmpty(tester, online: 1);
+
+      expect(find.textContaining('ONLINE'), findsNothing);
+
+      await pumpEmpty(tester);
+
+      expect(find.textContaining('ONLINE'), findsNothing);
+    });
   });
 }
