@@ -78,6 +78,30 @@ class SignUpPage extends HookConsumerWidget {
         return;
       }
 
+      // The account exists; now try the door. A server that asks for the
+      // e-mail link refuses with EMAIL_NOT_CONFIRMED, and the player is told to
+      // check their mail as before. One that does not (a stand under manual
+      // test, EG-726) lets them in, and typing the same two fields again on the
+      // sign-in page would be the only thing left between them and the lobby.
+      isBusy.value = true;
+
+      final entry = await ref
+          .read(authControllerProvider.notifier)
+          .signInWithPassword(
+            emailController.text.trim(),
+            passwordController.text.trim(),
+          );
+
+      if (!context.mounted) return;
+
+      isBusy.value = false;
+
+      if (!entry.hasError) {
+        context.go('/');
+
+        return;
+      }
+
       isSignUpComplete.value = true;
     }
 
