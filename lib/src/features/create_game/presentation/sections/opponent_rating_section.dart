@@ -48,6 +48,13 @@ class OpponentRatingSection extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 8),
+        // Said where the band is set, not only behind the info icon: the
+        // server stores the band and holds nobody to it yet (EG-723).
+        Text(
+          context.t.home.cg.opponentRatingNote,
+          style: AppText.captionFaint.copyWith(fontSize: 11.5, height: 1.45),
+        ),
       ],
     );
   }
