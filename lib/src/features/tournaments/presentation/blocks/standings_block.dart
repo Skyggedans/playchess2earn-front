@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -107,10 +108,7 @@ class StandingsBlock extends HookConsumerWidget {
           ),
           const SizedBox(height: 14),
           standings.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            ),
+            loading: () => const SkeletonRows(rowCount: 6, rowHeight: 48),
             error: (_, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 32),
               child: Center(

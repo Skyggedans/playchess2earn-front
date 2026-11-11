@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/domain/enums/players_density.dart';
@@ -268,16 +269,7 @@ class _Main extends ConsumerWidget {
         playersAsync.when(
           skipLoadingOnReload: true,
           data: (players) => _Board(players: players),
-          loading: () => const _Status(
-            child: SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                color: Palette.yellow,
-              ),
-            ),
-          ),
+          loading: () => const SkeletonRows(rowCount: 6, rowHeight: 72),
           error: (_, _) => _Status(
             child: PfError(
               context.t.players.board.loadError,

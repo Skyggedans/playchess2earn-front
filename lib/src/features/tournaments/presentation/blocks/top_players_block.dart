@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -59,10 +60,7 @@ class TopPlayersBlock extends HookConsumerWidget {
           ),
           const SizedBox(height: 14),
           if (leaders == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const SkeletonRows(rowCount: 4, rowHeight: 44)
           else if (leaders.isEmpty)
             EmptyState.line(
               t.empty,
