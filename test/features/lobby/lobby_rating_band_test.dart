@@ -112,7 +112,7 @@ void main() {
   });
 
   testWidgets(
-    'GR-PRES-19: a board outside the viewer\'s rating is shown closed to them, with the range it takes',
+    'GR-PRES-19: a board that does not take the rating of the viewer is shown closed to them, with the range it takes',
     (tester) async {
       await _pump(
         tester,
