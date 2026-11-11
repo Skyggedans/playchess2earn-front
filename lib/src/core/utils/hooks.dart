@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -57,10 +58,15 @@ void useInterval(VoidCallback callback, Duration delay) {
 /// `DateTime.now()` in a `build` freezes at whatever the last rebuild happened
 /// to be, so a "waiting 8m 43s" column only moves when something else moves it.
 /// Rebuilds every [interval] and returns the current instant.
+///
+/// Read from `package:clock`, not `DateTime.now()`: under `flutter test` that
+/// is the binding's own clock, which moves only when a test pumps time. A
+/// countdown test used to race the wall clock for half a second and lost on a
+/// slower CI machine (EG-729).
 DateTime useNow([Duration interval = const Duration(seconds: 1)]) {
-  final now = useState(DateTime.now());
+  final now = useState(clock.now());
 
-  useInterval(() => now.value = DateTime.now(), interval);
+  useInterval(() => now.value = clock.now(), interval);
 
   return now.value;
 }

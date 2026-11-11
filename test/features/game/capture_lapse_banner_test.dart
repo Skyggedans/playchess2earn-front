@@ -5,6 +5,7 @@
 @Tags(['game-rules'])
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,7 +84,7 @@ class _App {
 
 /// A deadline [seconds] from now — negative for one already passed.
 DateTime _in(double seconds) =>
-    DateTime.now().add(Duration(milliseconds: (seconds * 1000).round()));
+    clock.now().add(Duration(milliseconds: (seconds * 1000).round()));
 
 /// Both banners over [gameState] (a recorded game seen by white, unless it
 /// says otherwise) and [presence], as the info-bar section stacks them.
