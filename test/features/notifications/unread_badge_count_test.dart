@@ -173,13 +173,13 @@ void main() {
   // that had not written the read yet, and was never asked again.
   test('reading a notification takes it off the badge', () async {
     final container = _container(_ServerRepository(unread: 4), user: _viewer);
-    final list = await container.read(notificationsControllerProvider.future);
+    await container.read(notificationsControllerProvider.future);
 
     expect(await container.read(unreadNotificationsCountProvider.future), 4);
 
     await container
         .read(notificationsControllerProvider.notifier)
-        .markRead(list.first);
+        .markRead(container.read(notificationsControllerProvider).value!.first);
 
     expect(await container.read(unreadNotificationsCountProvider.future), 3);
   });

@@ -300,6 +300,17 @@ class NotificationsController extends _$NotificationsController {
       state = AsyncData(_mergeById(state.value ?? previous, previous));
 
       if (isFailureRethrown) rethrow;
+    } finally {
+      // The count is the server's, and it watches this list: the optimistic
+      // update above made it ask again before the server had written
+      // anything, so it got the old number and kept it — four tiles read, a
+      // bell still saying 4 (EG-736). Told to ask again now that the request
+      // has landed, or failed and been rolled back. Through a revision the
+      // count watches rather than by invalidating it: the count depends on
+      // this notifier, and Riverpod refuses the circle.
+      if (ref.mounted) {
+        ref.read(notificationsSettledRevisionProvider.notifier).bump();
+      }
     }
   }
 
@@ -529,9 +540,24 @@ class NotificationsController extends _$NotificationsController {
 ///
 /// Fails soft to the locally-visible count: a badge that is merely capped is
 /// better than a bell that claims zero because one request did not land.
+/// Counts the inbox actions that have finished on the server — a read, a
+/// "mark all read", a dismissal, an answer to an invite.
+///
+/// The unread count watches it, so that it is asked for again after a write
+/// has landed and not only when the list changed, which is before.
+@Riverpod(keepAlive: true)
+class NotificationsSettledRevision extends _$NotificationsSettledRevision {
+  @override
+  int build() => 0;
+
+  void bump() => state += 1;
+}
+
 @riverpod
 Future<int> unreadNotificationsCount(Ref ref) async {
   final notifications = ref.watch(notificationsControllerProvider);
+
+  ref.watch(notificationsSettledRevisionProvider);
 
   final loadedUnread = switch (notifications) {
     AsyncData(value: final notifications) =>
