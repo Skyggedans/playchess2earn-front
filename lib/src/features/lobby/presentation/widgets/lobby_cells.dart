@@ -197,35 +197,40 @@ class VideoCell extends StatelessWidget {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: Palette.redFill16,
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const SizedBox(
-            width: 7,
-            height: 7,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xFFFF5A3C),
-                shape: BoxShape.circle,
+    // The chip is the row's only word about recording, so it says what that
+    // means to whoever joins (EG-730).
+    return Tooltip(
+      message: context.t.lobby.board.recHint,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: Palette.redFill16,
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            const SizedBox(
+              width: 7,
+              height: 7,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color(0xFFFF5A3C),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            context.t.lobby.board.rec,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: Palette.redSoft,
+            const SizedBox(width: 5),
+            Text(
+              context.t.lobby.board.rec,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: Palette.redSoft,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

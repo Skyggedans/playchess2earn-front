@@ -22,6 +22,7 @@ import 'package:playchess2earn/src/features/lobby/application/providers.dart';
 import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.dart';
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/dialogs/lobby_filter_dialog.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/dialogs/recorded_join_dialog.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/boost_quote.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/models/lobby_row.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_flash.dart';
@@ -225,8 +226,19 @@ class LobbyBoard extends HookConsumerWidget {
       isJoining.value = true;
 
       try {
-        // Nothing is awaited before this: the screen is asked for first, in
-        // the click's user activation.
+        // A recorded game is explained before the browser asks for anything
+        // (EG-730). Not for a player who already holds a Full table: they are
+        // refused below without a prompt, and a sheet to agree to first would
+        // only delay the refusal.
+        if (row.rec && ref.read(captureGrantProvider) == null) {
+          final isAgreed = await showRecordedJoinDialog(context);
+
+          if (!isAgreed || !context.mounted) return;
+        }
+
+        // Nothing else is awaited before this: the screen is asked for in a
+        // click's user activation — the row's own for an Off game's accept,
+        // the sheet's confirming press for a recorded one.
         final seating = await ref
             .read(captureGrantProvider.notifier)
             .seat(

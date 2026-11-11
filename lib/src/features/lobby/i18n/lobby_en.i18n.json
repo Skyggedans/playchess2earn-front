@@ -18,6 +18,14 @@
     "unlimited": "Unlimited"
   },
   "title": "Lobby",
+  "recordedJoin": {
+    "title": "This game is recorded",
+    "body": "Its creator chose Full fair-play, so both players share their camera, microphone and screen for the whole game. Your browser asks for them next.",
+    "note": "Encrypted, kept 30 days, reviewed by a moderator only if reported.",
+    "ownSetting": "Fair-play in the form beside the lobby is for a game you create. It does not change this one.",
+    "confirm": "Join and share",
+    "cancel": "Not now"
+  },
   "board": {
     "loadError": "Couldn’t load the lobby.",
     "gamesWaiting(param=count)": {
@@ -42,6 +50,7 @@
     "clearFilter": "Clear filter",
     "showing": "Showing {from}–{to} of {total}",
     "rec": "Rec",
+    "recHint": "Recorded game: both players share their camera, microphone and screen.",
     "join": "Join",
     "online": "online",
     "offline": "offline",

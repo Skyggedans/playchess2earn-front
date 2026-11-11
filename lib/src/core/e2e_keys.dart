@@ -74,6 +74,17 @@ abstract final class E2eKeys {
   static ValueKey<String> lobbyJoin(String creatorNickname) =>
       ValueKey<String>('e2e-lobby-join:$creatorNickname');
 
+  /// Goes through with joining a recorded lobby game, in the sheet that says
+  /// what is recorded; the browser's prompts follow this press.
+  static const lobbyRecordedJoinConfirm = ValueKey<String>(
+    'e2e-lobby-recorded-join-confirm',
+  );
+
+  /// Declines that sheet: nothing is asked for and nobody is seated.
+  static const lobbyRecordedJoinCancel = ValueKey<String>(
+    'e2e-lobby-recorded-join-cancel',
+  );
+
   /// The game controls' resign flag.
   static const gameResign = ValueKey<String>('e2e-game-resign');
 
