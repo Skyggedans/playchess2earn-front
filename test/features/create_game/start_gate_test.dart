@@ -112,7 +112,7 @@ void main() {
     // is exactly what the copy promises.
     await _pump(tester, bet: 0, isOnBreather: true);
 
-    expect(_isLive(tester, 'Start the battle & win'), isTrue);
+    expect(_isLive(tester, 'Start a free game'), isTrue);
     expect(_isLive(tester, 'Find an opponent'), isTrue);
   });
 

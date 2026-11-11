@@ -144,6 +144,7 @@
     "needPrefix": "Need",
     "needSuffix": "more",
     "start": "Start the battle & win",
+    "startFree": "Start a free game",
     "creating": "Creating…",
     "created": "Game created — waiting for an opponent",
     "createdAt": "Game created — added to the lobby at #{pos}",

@@ -273,7 +273,9 @@ class StartGameSection extends HookConsumerWidget {
             child: Text(
               creating.value
                   ? context.t.home.cg.creating
-                  : context.t.home.cg.start,
+                  : amount > 0
+                  ? context.t.home.cg.start
+                  : context.t.home.cg.startFree,
             ),
           ),
           const SizedBox(height: 9),

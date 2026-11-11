@@ -71,7 +71,10 @@
   "rail": {
     "quickTitle": "Find an opponent now",
     "quickSub": "Skip the list — we'll match you with someone at your rating and stake in seconds.",
-    "quickOnline": "{count} players online right now",
+    "quickOnline(param=n)": {
+      "one": "{count} player online right now",
+      "other": "{count} players online right now"
+    },
     "quickCta": "Quick match",
     "earnersTitle": "Top earners",
     "earnersPeriod": "This week",

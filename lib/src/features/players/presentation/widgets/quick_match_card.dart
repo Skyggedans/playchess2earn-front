@@ -79,6 +79,7 @@ class QuickMatchCard extends ConsumerWidget {
               Flexible(
                 child: Text(
                   rail.quickOnline(
+                    n: online ?? 0,
                     count: NumberFormat.decimalPattern().format(online ?? 0),
                   ),
                   overflow: .ellipsis,
