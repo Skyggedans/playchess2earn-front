@@ -124,7 +124,7 @@
       z-index: 1;
     }
 
-    #pc2e-splash img {
+    #pc2e-splash svg {
       width: 72px;
       height: 72px;
       opacity: 0.9;
@@ -136,15 +136,16 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #pc2e-splash img { animation: none; }
+      #pc2e-splash svg { animation: none; }
     }
   </style>
 </head>
 <body>
-  <!-- The mark, until the app draws. Gone at the first frame; a boot that
+  <!-- The brand's pawn (assets/svg/P.svg in the theme's gold), drawn here so
+       there is nothing to fetch. The mark, until the app draws. Gone at the first frame; a boot that
        never gets there keeps it, over the same dark, rather than a blank. -->
   <div id="pc2e-splash" aria-hidden="true">
-    <img src="icons/Icon-192.png" alt="">
+    <svg viewBox="6 6 33 34" xmlns="http://www.w3.org/2000/svg"><path d="m22 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38-1.95 1.12-3.28 3.21-3.28 5.62 0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#E3B172" stroke="#E3B172" stroke-linecap="round" stroke-width="1.5"/></svg>
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
