@@ -24,6 +24,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/dialogs/dispute_dialog.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/result_celebration.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
@@ -746,5 +747,34 @@ void main() {
 
       expect(find.text(_game.dispute.link), findsNothing);
     });
+  });
+
+  // EG-733: a win and a loss wore the same still card. The win is marked, the
+  // loss is left quiet — nobody wants a show put on over a game they lost.
+  testWidgets('a win is celebrated on the card, once', (tester) async {
+    await _pump(tester, _finished(status: .finished, winner: .white));
+
+    expect(find.byType(WinBurst), findsOneWidget);
+    // `_pump` settled: the burst plays out and ends, it does not loop.
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('a loss, a draw and a watched game get no celebration', (
+    tester,
+  ) async {
+    await _pump(tester, _finished(status: .finished, winner: .black));
+
+    expect(find.byType(WinBurst), findsNothing);
+
+    await _pump(tester, _finished(status: .drawn));
+
+    expect(find.byType(WinBurst), findsNothing);
+
+    await _pump(
+      tester,
+      _finished(status: .finished, winner: .white, isSpectator: true),
+    );
+
+    expect(find.byType(WinBurst), findsNothing);
   });
 }
