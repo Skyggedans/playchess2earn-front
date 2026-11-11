@@ -68,6 +68,8 @@
   "detail": {
     "prizes": "Prizes",
     "formatAndEntry": "Format & entry",
+    "howItWorks": "Play as many games as you can in {duration}. A win is 2 points, a draw 1, and two wins in a row double what comes next.",
+    "beFirst": "Be the first to join",
     "players": "{taken} / {cap}",
     "ratingRange": "rating {min}–{max}",
     "ratingFrom": "rating {min}+",
