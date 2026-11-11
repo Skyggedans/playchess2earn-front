@@ -205,10 +205,13 @@ e2e-web:
   # the two cannot overlap on that machine.
   tags: [pc2e-host]
   # Setup (download, codegen) takes a few minutes, then each E2E file ~2-3
-  # min on its own stack, with a 20-minute ceiling of Patrol's per file.
-  # Raise the wall as files are added, so a hang is reported by Patrol and
-  # the evidence still gets collected.
-  timeout: 60m
+  # min on its own stack on the workstation and ~4 on the stand's runner
+  # (EG-729), with a 20-minute ceiling of Patrol's per file. Twenty-three
+  # files at four minutes do not fit an hour: the first run on the stand was
+  # a third of the way through at minute 45. Raise the wall as files are
+  # added, so a hang is reported by Patrol and the evidence still gets
+  # collected.
+  timeout: 150m
   resource_group: e2e-web
   interruptible: false
   rules:
