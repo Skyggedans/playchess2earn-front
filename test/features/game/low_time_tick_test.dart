@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
@@ -110,6 +109,24 @@ void main() {
         lowTimeSecondOf(_board(left: left, status: .timedOut), _at),
         isNull,
       );
+    });
+  });
+
+  group('the pulse of a clock in its last seconds', () {
+    test('beats once a second, and only inside the last ten', () {
+      expect(isLowTimeBeat(const Duration(milliseconds: 9800)), isFalse);
+      expect(isLowTimeBeat(const Duration(milliseconds: 9300)), isTrue);
+      expect(isLowTimeBeat(const Duration(milliseconds: 800)), isFalse);
+      expect(isLowTimeBeat(const Duration(milliseconds: 300)), isTrue);
+    });
+
+    test('a clock with time on it, or with none left, is steady', () {
+      expect(isLowTimeBeat(const Duration(milliseconds: 10300)), isFalse);
+      expect(
+        isLowTimeBeat(const Duration(minutes: 3, milliseconds: 300)),
+        isFalse,
+      );
+      expect(isLowTimeBeat(Duration.zero), isFalse);
     });
   });
 

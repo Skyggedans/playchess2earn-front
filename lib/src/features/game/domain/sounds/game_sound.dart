@@ -14,6 +14,9 @@ enum GameSound {
 
   /// The game is over.
   end,
+
+  /// One of the last seconds of the player's own clock.
+  tick,
 }
 
 /// Plays a board's sounds. An interface so the board can be tested without an

@@ -12,6 +12,7 @@ class AudioplayersGameSoundPlayer implements GameSoundPlayer {
     .capture => 'sounds/capture.wav',
     .check => 'sounds/check.wav',
     .end => 'sounds/end.wav',
+    .tick => 'sounds/tick.wav',
   };
 
   @override

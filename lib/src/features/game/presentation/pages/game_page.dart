@@ -90,6 +90,7 @@ class GamePage extends HookConsumerWidget {
 
     // A piece set down, a piece taken, a check, the end (EG-733).
     listenForGameSounds(ref, _gameId);
+    useLowTimeTick(ref, _gameId);
 
     final feed = ref.watch(gameStateFeedProvider(_gameId));
 

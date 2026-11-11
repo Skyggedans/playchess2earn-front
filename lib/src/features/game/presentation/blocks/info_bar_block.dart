@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/game_layout_controller.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/domain/clock/low_time.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/video_block.dart';
@@ -1192,6 +1193,9 @@ class _Clock extends HookWidget {
   /// null for the wide bar's plate.
   final SeatMetrics? _metrics;
 
+  /// How long a beat of the last seconds takes to dim or to come back.
+  static const _clockBeat = Duration(milliseconds: 220);
+
   static String _fmt(Duration d) {
     final h = d.inHours;
     final m = (d.inMinutes % 60).toString().padLeft(2, '0');
@@ -1245,6 +1249,13 @@ class _Clock extends HookWidget {
         limited &&
         remaining.value < const Duration(seconds: 60);
 
+    // The last ten seconds of whichever clock is running beat (EG-733). The
+    // plate keeps its size and colour; only the figures dim and come back, so
+    // nothing around it moves.
+    final timeOpacity = isRunning && limited && isLowTimeBeat(remaining.value)
+        ? 0.4
+        : 1.0;
+
     final timeText = switch (_phase) {
       .finished => won ? '1' : (drawn ? '½' : '0'),
       _ => limited ? _fmt(remaining.value) : '∞',
@@ -1270,15 +1281,19 @@ class _Clock extends HookWidget {
           ),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(
-          timeText,
-          style: AppText.bodyStrong.copyWith(
-            fontSize: metrics.clockFontSize,
-            fontWeight: FontWeight.w900,
-            height: 1,
-            letterSpacing: -0.4,
-            color: timeColor,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        child: AnimatedOpacity(
+          opacity: timeOpacity,
+          duration: _clockBeat,
+          child: Text(
+            timeText,
+            style: AppText.bodyStrong.copyWith(
+              fontSize: metrics.clockFontSize,
+              fontWeight: FontWeight.w900,
+              height: 1,
+              letterSpacing: -0.4,
+              color: timeColor,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       );
@@ -1305,15 +1320,19 @@ class _Clock extends HookWidget {
       child: Column(
         mainAxisAlignment: .center,
         children: [
-          Text(
-            timeText,
-            style: AppText.bodyStrong.copyWith(
-              fontSize: _phase == .finished && !won ? 22 : 27,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
-              height: 1,
-              color: timeColor,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          AnimatedOpacity(
+            opacity: timeOpacity,
+            duration: _clockBeat,
+            child: Text(
+              timeText,
+              style: AppText.bodyStrong.copyWith(
+                fontSize: _phase == .finished && !won ? 22 : 27,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5,
+                height: 1,
+                color: timeColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const SizedBox(height: 3),
