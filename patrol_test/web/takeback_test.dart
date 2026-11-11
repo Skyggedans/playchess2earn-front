@@ -54,6 +54,7 @@ void main() {
         await waitForPlacement($, _afterNf3);
 
         logStep('asking for the move back');
+        await $(E2eKeys.gameMoreMenu).tap();
         await $(E2eKeys.gameTakeback).tap();
         await $(E2eKeys.gameTakebackConfirm).tap();
 

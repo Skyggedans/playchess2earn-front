@@ -71,14 +71,16 @@ Future<void> resign(PatrolIntegrationTester $) async {
   await $(E2eKeys.gameResignConfirm).tap();
 }
 
-/// Offers a draw through the game controls: the half button, then the
-/// confirmation's Send.
+/// Offers a draw through the game controls: the "…" menu's draw, then the
+/// confirmation's Send. The menu is where every tier keeps it since the bar
+/// took the one set of controls (EG-731).
 ///
 /// Both steps because "Confirm resign & draw offers" is on for a seeded
 /// account — it is the server's default — and that is what the preference
 /// buys. An account with it off sends on the first tap and no Send appears.
 Future<void> offerDraw(PatrolIntegrationTester $) async {
   logStep('offering a draw');
+  await $(E2eKeys.gameMoreMenu).tap();
   await $(E2eKeys.gameOfferDraw).tap();
   await $(E2eKeys.gameOfferDrawConfirm).tap();
 }

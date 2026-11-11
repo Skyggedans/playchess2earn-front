@@ -23,6 +23,7 @@ import 'package:playchess2earn/src/features/game/presentation/controllers/analys
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_enum_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/game_controls.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/head_to_head_anchor.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
@@ -1833,8 +1834,6 @@ class _CenterBadge extends StatelessWidget {
 // Player controls — resign / cancel / rematch + the actions menu
 // ---------------------------------------------------------------------------
 
-enum _MenuAction { offerDraw, requestMoveBack }
-
 /// Closes an open table and leaves.
 ///
 /// Its own widget because the compact bar needs it too: `_Controls` only ever
@@ -1879,13 +1878,9 @@ class _Controls extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.t.game.infoBar;
     // Watch (not read) the notifier so the auto-dispose provider stays alive
     // for this widget's lifetime — otherwise the captured controller's Ref is
     // disposed before a delayed button tap (e.g. Cancel) runs.
-    final controller = ref.watch(gameControllerProvider(_gameId).notifier);
-    final isConfirmingResign = useState(false);
-
     return IntrinsicWidth(
       child: Column(
         mainAxisAlignment: .center,
@@ -1896,90 +1891,15 @@ class _Controls extends HookConsumerWidget {
           switch (_phase) {
             .finished => _RematchControl(gameId: _gameId, gameState: gameState),
             .waiting => _CancelTableButton(gameId: _gameId),
-            .live =>
-              isConfirmingResign.value
-                  ? _ResignConfirm(
-                      onConfirm: () {
-                        isConfirmingResign.value = false;
-                        controller.resign();
-                      },
-                      onCancel: () => isConfirmingResign.value = false,
-                    )
-                  : _DangerButton(
-                      icon: Icons.flag,
-                      label: l10n.resign,
-                      onPressed: () => isConfirmingResign.value = true,
-                    ),
+            // The one set of controls a game has (EG-731): the phase button,
+            // the "…" menu and their confirmations, as the phone tiers show
+            // them beside the move bar. The bar used to carry a second,
+            // simpler set of its own — a move-back sent with no question, no
+            // fifteen seconds — beside the row of icons under the move list.
+            .live => GameControls(gameId: _gameId, style: .bar),
           },
-          if (_phase == .live && !isConfirmingResign.value)
-            PopupMenuButton<_MenuAction>(
-              tooltip: '',
-              color: Palette.navy3,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
-                side: const BorderSide(color: Palette.lineStrong),
-              ),
-              onSelected: (action) => switch (action) {
-                .offerDraw => controller.offerDraw(),
-                .requestMoveBack => controller.offerRevertMove(),
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: _MenuAction.offerDraw,
-                  child: _MenuRow(glyph: '½', label: l10n.offerDraw),
-                ),
-                PopupMenuItem(
-                  value: _MenuAction.requestMoveBack,
-                  child: _MenuRow(
-                    icon: Icons.undo,
-                    label: l10n.proposeMoveBack,
-                  ),
-                ),
-              ],
-              child: Container(
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Palette.lineStrong),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.more_horiz,
-                  size: 15,
-                  color: Palette.inkDim,
-                ),
-              ),
-            ),
         ],
       ),
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({this._icon, this._glyph, required this._label});
-
-  final IconData? _icon;
-  final String? _glyph;
-  final String _label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 10,
-      children: [
-        SizedBox(
-          width: 18,
-          child: _glyph != null
-              ? Text(
-                  _glyph,
-                  textAlign: .center,
-                  style: AppText.bodyStrong.copyWith(color: Palette.yellow),
-                )
-              : Icon(_icon, size: 16, color: Palette.yellow),
-        ),
-        Text(_label, style: AppText.bodyBold),
-      ],
     );
   }
 }
@@ -2010,49 +1930,6 @@ class _DangerButton extends StatelessWidget {
       icon: Icon(_icon, size: 13, color: Palette.red),
       label: Text(_label),
       onPressed: _onPressed,
-    );
-  }
-}
-
-class _ResignConfirm extends StatelessWidget {
-  const _ResignConfirm({required this.onConfirm, required this.onCancel});
-
-  final VoidCallback onConfirm;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.t.game.infoBar;
-
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
-      spacing: 5,
-      children: [
-        Text(
-          l10n.resignConfirm,
-          textAlign: .center,
-          style: AppText.label.copyWith(fontSize: 11.5, color: Palette.red),
-        ),
-        _DangerButton(
-          icon: Icons.flag,
-          label: l10n.resignConfirmYes,
-          onPressed: onConfirm,
-        ),
-        TextButton(
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            minimumSize: const Size.fromHeight(32),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            textStyle: AppText.label.copyWith(fontSize: 11.5, letterSpacing: 0),
-          ),
-          onPressed: onCancel,
-          child: Text(l10n.cancel),
-        ),
-      ],
     );
   }
 }

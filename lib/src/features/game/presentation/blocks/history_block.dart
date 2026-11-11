@@ -6,9 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
-import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/game.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/game_controls.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/move_cell.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_score_text.dart';
@@ -34,10 +32,6 @@ class HistoryBlock extends HookConsumerWidget {
       ),
       child: gameStateAsync.maybeWhen(
         data: (gameState) {
-          // `isLive` also covers a timeout and a forfeit, which the old
-          // hand-written list missed — the controls used to survive both.
-          final isBottomBarVisible = gameState.status?.isLive ?? false;
-
           return Column(
             crossAxisAlignment: .stretch,
             children: [
@@ -68,10 +62,6 @@ class HistoryBlock extends HookConsumerWidget {
                         ),
                       ),
               ),
-              if (isBottomBarVisible && !gameState.isSpectator) ...[
-                Container(height: 1, color: Palette.line),
-                GameControls(gameId: _gameId),
-              ],
             ],
           );
         },

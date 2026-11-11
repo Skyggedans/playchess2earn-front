@@ -22,6 +22,11 @@ enum GameControlsStyle {
   /// The mockup's compact pair: one phase button (Abort, then Resign) and a
   /// "…" menu with the draw, the fifteen seconds and the move-back.
   menu,
+
+  /// The same pair stacked, for the wide info bar's narrow controls column:
+  /// the phase button over the "…" menu. A question it has to ask is scaled
+  /// to the column rather than allowed to push the players' plates aside.
+  bar,
 }
 
 /// What a player may do with [gameState] right now. One answer for both
@@ -272,16 +277,22 @@ class GameControls extends HookConsumerWidget {
             ? addTime.ask
             : null;
 
+        // The bar's column sizes itself to its content, and a question's
+        // countdown line needs a width to be drawn in.
+        Widget question(Widget asked) =>
+            style == .bar ? SizedBox(width: 230, child: asked) : asked;
+
         return switch (gameState.status) {
-          .revertMoveOffered when !meIsOfferer => _renderRevertMoveConfirmation(
-            context,
-            ref,
-            confirmationHolder,
+          .revertMoveOffered when !meIsOfferer => question(
+            _renderRevertMoveConfirmation(context, ref, confirmationHolder),
           ),
-          _ when confirmationHolder.value != null => confirmationHolder.value!,
+          _ when confirmationHolder.value != null => question(
+            confirmationHolder.value!,
+          ),
           _ => switch (style) {
-            .menu => _MenuControls(
+            .menu || .bar => _MenuControls(
               availability: availability,
+              isStacked: style == .bar,
               onAbort: () => controller().abort(),
               onResign: askResign,
               onOfferDraw: askOfferDraw,
@@ -421,6 +432,7 @@ enum _MenuItem { draw, addTime, takeback }
 class _MenuControls extends StatelessWidget {
   const _MenuControls({
     required this._availability,
+    this._isStacked = false,
     required this._onAbort,
     required this._onResign,
     required this._onOfferDraw,
@@ -429,6 +441,12 @@ class _MenuControls extends StatelessWidget {
   });
 
   final ControlsAvailability _availability;
+
+  /// The phase button over the menu, each as wide as the column, instead of
+  /// side by side.
+  final bool _isStacked;
+
+  static const double _stackedMinWidth = 110;
   final VoidCallback _onAbort;
   final VoidCallback _onResign;
   final VoidCallback _onOfferDraw;
@@ -438,6 +456,118 @@ class _MenuControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.game;
+
+    final menuItems = <PopupMenuEntry<_MenuItem>>[
+      PopupMenuItem(
+        key: E2eKeys.gameOfferDraw,
+        value: .draw,
+        enabled: _availability.canOfferDraw,
+        child: _MenuItemRow(
+          lead: Text(
+            '½',
+            style: AppText.bodyStrong.copyWith(color: Palette.yellow),
+          ),
+          label: l10n.infoBar.offerDraw,
+        ),
+      ),
+      if (_availability.hasClock && !_availability.isStaked)
+        PopupMenuItem(
+          value: .addTime,
+          enabled: _onAddTime != null,
+          child: _MenuItemRow(
+            lead: const Icon(Icons.more_time, size: 16, color: Palette.yellow),
+            label: l10n.controls.addTimeOffer,
+          ),
+        ),
+      if (!_availability.isStaked)
+        PopupMenuItem(
+          key: E2eKeys.gameTakeback,
+          value: .takeback,
+          enabled: _availability.canTakeback,
+          child: _MenuItemRow(
+            lead: const Icon(Icons.reply, size: 16, color: Palette.yellow),
+            label: l10n.infoBar.proposeMoveBack,
+          ),
+        ),
+    ];
+
+    void onSelected(_MenuItem item) => switch (item) {
+      .draw => _onOfferDraw(),
+      .addTime => _onAddTime?.call(),
+      .takeback => _onTakeback(),
+    };
+
+    if (_isStacked) {
+      final phaseStyle = TextButton.styleFrom(
+        foregroundColor: _availability.canAbort ? Palette.inkDim : Palette.red,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        minimumSize: const Size.fromHeight(32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: BorderSide(
+          color: _availability.canAbort
+              ? Palette.lineStrong
+              : Palette.redFill16,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        textStyle: AppText.label.copyWith(fontSize: 11.5, letterSpacing: 0),
+      );
+
+      // As wide as it will be once the first moves are made: "Resign" is the
+      // longer label, and a column that grew when Abort turned into it would
+      // move the players' plates under the pointer.
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: _stackedMinWidth),
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            spacing: 5,
+            children: [
+              if (_availability.canAbort)
+                TextButton.icon(
+                  key: E2eKeys.gameAbort,
+                  onPressed: _onAbort,
+                  style: phaseStyle,
+                  icon: const Icon(Icons.close, size: 13),
+                  label: Text(l10n.controls.abort),
+                )
+              else
+                TextButton.icon(
+                  key: E2eKeys.gameResign,
+                  onPressed: _availability.canResign ? _onResign : null,
+                  style: phaseStyle,
+                  icon: const Icon(Icons.flag, size: 13),
+                  label: Text(l10n.infoBar.resign),
+                ),
+              PopupMenuButton<_MenuItem>(
+                key: E2eKeys.gameMoreMenu,
+                tooltip: l10n.controls.more,
+                color: Palette.navy3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                  side: const BorderSide(color: Palette.lineStrong),
+                ),
+                onSelected: onSelected,
+                itemBuilder: (context) => menuItems,
+                child: Container(
+                  height: 32,
+                  alignment: .center,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Palette.lineStrong),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.more_horiz,
+                    size: 15,
+                    color: Palette.inkDim,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Row(
       mainAxisAlignment: .end,
@@ -462,52 +592,8 @@ class _MenuControls extends StatelessWidget {
           key: E2eKeys.gameMoreMenu,
           tooltip: l10n.controls.more,
           icon: const Icon(Icons.more_horiz, size: 18),
-          onSelected: (item) => switch (item) {
-            .draw => _onOfferDraw(),
-            .addTime => _onAddTime?.call(),
-            .takeback => _onTakeback(),
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              key: E2eKeys.gameOfferDraw,
-              value: .draw,
-              enabled: _availability.canOfferDraw,
-              child: _MenuItemRow(
-                lead: Text(
-                  '½',
-                  style: AppText.bodyStrong.copyWith(color: Palette.yellow),
-                ),
-                label: l10n.infoBar.offerDraw,
-              ),
-            ),
-            if (_availability.hasClock && !_availability.isStaked)
-              PopupMenuItem(
-                value: .addTime,
-                enabled: _onAddTime != null,
-                child: _MenuItemRow(
-                  lead: const Icon(
-                    Icons.more_time,
-                    size: 16,
-                    color: Palette.yellow,
-                  ),
-                  label: l10n.controls.addTimeOffer,
-                ),
-              ),
-            if (!_availability.isStaked)
-              PopupMenuItem(
-                key: E2eKeys.gameTakeback,
-                value: .takeback,
-                enabled: _availability.canTakeback,
-                child: _MenuItemRow(
-                  lead: const Icon(
-                    Icons.reply,
-                    size: 16,
-                    color: Palette.yellow,
-                  ),
-                  label: l10n.infoBar.proposeMoveBack,
-                ),
-              ),
-          ],
+          onSelected: onSelected,
+          itemBuilder: (context) => menuItems,
         ),
       ],
     );
