@@ -27,10 +27,15 @@ class TournamentHeroBlock extends StatelessWidget {
     super.key,
     required this._tournament,
     required this._cta,
+    this._viewersNow,
   });
 
   final Tournament _tournament;
   final Widget _cta;
+
+  /// People watching the arena's boards right now, when the page knows. It
+  /// was only ever shown to the sponsor; a crowd is the event's to show.
+  final int? _viewersNow;
 
   @override
   Widget build(BuildContext context) {
@@ -82,27 +87,63 @@ class TournamentHeroBlock extends StatelessWidget {
                   narrow: (_) => Column(
                     crossAxisAlignment: .stretch,
                     children: [
-                      Wrap(
-                        spacing: 24,
-                        runSpacing: 12,
-                        crossAxisAlignment: .center,
+                      _Tile(child: _PrizeStat(tournament: _tournament)),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: .start,
                         children: [
-                          _PrizeStat(tournament: _tournament),
-                          _TimeStat(tournament: _tournament),
+                          Expanded(
+                            child: _Tile(
+                              child: _TimeStat(tournament: _tournament),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _Tile(
+                              child: _PeopleStat(
+                                tournament: _tournament,
+                                viewersNow: _viewersNow,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
                       Row(children: [Expanded(child: _cta)]),
                     ],
                   ),
+                  // Three tiles of equal weight — what it pays, how long is
+                  // left, who is here — and then the one thing to do. As bare
+                  // columns of text the prize was a word and the people were a
+                  // chip.
                   wide: (_) => Wrap(
-                    spacing: 36,
-                    runSpacing: 18,
-                    crossAxisAlignment: .center,
+                    spacing: 12,
+                    runSpacing: 12,
+                    crossAxisAlignment: .start,
                     children: [
-                      _PrizeStat(tournament: _tournament),
-                      _TimeStat(tournament: _tournament),
-                      _cta,
+                      _Tile(child: _PrizeStat(tournament: _tournament)),
+                      _Tile(child: _TimeStat(tournament: _tournament)),
+                      _Tile(
+                        child: _PeopleStat(
+                          tournament: _tournament,
+                          viewersNow: _viewersNow,
+                        ),
+                      ),
+                      // As tall as a tile, so the button sits on their
+                      // centre line whichever row of the wrap it lands in.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: _tileHeight,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Align(
+                            widthFactor: 1,
+                            alignment: .centerLeft,
+                            child: _cta,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -379,7 +420,6 @@ class _Chips extends StatelessWidget {
       tournament.variant.label(context),
       '${t.hero.arena} · '
           '${tournament.isRated ? t.hero.rated : t.hero.casual}',
-      t.hero.field(taken: tournament.playerCount, cap: tournament.maxPlayers),
       formatDuration(Duration(minutes: tournament.durationMins)),
       ?formatRatingWindow(context, tournament.ratingMin, tournament.ratingMax),
       if (tournament.prize.entryFee > 0)
@@ -540,6 +580,22 @@ class _PrizeStat extends StatelessWidget {
           Text(t.prizeModel.freeShort, style: AppText.h2),
         const SizedBox(height: 4),
         Text(formatPrizeNote(context, prize), style: AppText.captionFaint),
+        if (prize.places.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          // What the event pays is the reason somebody opens it; the ladder
+          // used to be a strip inside the standings card.
+          Text(
+            prize.places
+                .take(3)
+                .map(
+                  (it) =>
+                      '${formatPlace(context, it.place)} '
+                      '${formatMoney(it.amount)}',
+                )
+                .join(' · '),
+            style: AppText.captionStrong,
+          ),
+        ],
         if (prize.isEscrowed) ...[
           const SizedBox(height: 6),
           Pill(
@@ -582,6 +638,12 @@ class _TimeStat extends HookWidget {
 
     final now = tournament.serverNow.add(Duration(seconds: seconds.value));
 
+    // The last two minutes of a running arena are the ones a place changes
+    // hands in; the clock says so.
+    final isClosing =
+        tournament.status == .running &&
+        tournament.endsAt.difference(now) <= const Duration(minutes: 2);
+
     final (label, value, sub) = switch (tournament.status) {
       .running || .finishing => (
         t.endsIn,
@@ -609,10 +671,94 @@ class _TimeStat extends HookWidget {
       children: [
         Text(label.toUpperCase(), style: AppText.captionFaint),
         const SizedBox(height: 4),
-        Text(value, style: AppText.display.copyWith(fontSize: 26)),
+        Text(
+          value,
+          style: AppText.display.copyWith(
+            fontSize: 30,
+            color: isClosing ? Palette.red : null,
+          ),
+        ),
         if (sub.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(sub, style: AppText.captionFaint),
+        ],
+      ],
+    );
+  }
+}
+
+/// The least a header tile stands: its tallest content, the prize with its
+/// ladder or the people with their spectators, so the three read as a row.
+const double _tileHeight = 124;
+
+/// One of the header's three facts, on a surface of its own.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 168, minHeight: _tileHeight),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brMd,
+        border: Border.all(color: Palette.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Who is here: the field, the people with the page open, and — while the
+/// arena runs — the people watching its boards.
+class _PeopleStat extends StatelessWidget {
+  const _PeopleStat({required this.tournament, required this.viewersNow});
+
+  final Tournament tournament;
+  final int? viewersNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.hero;
+    final watching = viewersNow ?? 0;
+
+    final field = [
+      t.ofCap(cap: tournament.maxPlayers),
+      if (tournament.chatOnline > 0) t.hereNow(count: tournament.chatOnline),
+    ].join(' · ');
+
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        Text(t.players.toUpperCase(), style: AppText.captionFaint),
+        const SizedBox(height: 4),
+        Text(
+          '${tournament.playerCount}',
+          style: AppText.display.copyWith(fontSize: 30),
+        ),
+        const SizedBox(height: 4),
+        Text(field, style: AppText.captionFaint),
+        if (watching > 0) ...[
+          const SizedBox(height: 4),
+          Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(
+                Icons.visibility_rounded,
+                size: 13,
+                color: Palette.green,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                t.watching(count: watching),
+                style: AppText.captionStrong.copyWith(color: Palette.green),
+              ),
+            ],
+          ),
         ],
       ],
     );

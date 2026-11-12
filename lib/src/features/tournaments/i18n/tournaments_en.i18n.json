@@ -2,6 +2,16 @@
   "title": "Tournaments",
   "create": "Create tournament",
   "openPage": "Tournament page →",
+  "race": {
+    "title": "Prize race",
+    "titleFree": "Race for the podium",
+    "paid": "top {count} paid",
+    "points": "{points} pts",
+    "chasing": "Chasing",
+    "lastPaid": "Last paid place",
+    "level": "level on points",
+    "behind": "{points} pts behind"
+  },
   "next": {
     "upNext": "Up next",
     "playingNow": "Playing now",
@@ -148,6 +158,10 @@
     "casual": "Casual",
     "arena": "Arena",
     "prizePool": "Prize pool",
+    "players": "Players",
+    "ofCap": "of {cap}",
+    "hereNow": "{count} here now",
+    "watching": "{count} watching the boards",
     "startsIn": "Starts in",
     "endsIn": "Ends in",
     "statusLabel": "Status",

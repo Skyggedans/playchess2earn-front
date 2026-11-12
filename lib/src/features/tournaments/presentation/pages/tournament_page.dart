@@ -23,6 +23,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_p
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/next_event_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/prize_race_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_reach_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_slot_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/standings_block.dart';
@@ -519,6 +520,14 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: 14),
         TournamentHeroBlock(
           tournament: tournament,
+          // Read only while the arena runs: before and after it there are no
+          // boards to be watching.
+          viewersNow: tournament.status.isLive
+              ? ref
+                    .watch(tournamentReachProvider(tournament.id))
+                    .value
+                    ?.viewersNow
+              : null,
           cta: TournamentCta(
             tournament: tournament,
             eligibility: eligibility,
@@ -534,6 +543,8 @@ class _Body extends ConsumerWidget {
           ),
         ),
         if (tournament.status.isLive) ...[
+          const SizedBox(height: 18),
+          PrizeRaceBlock(tournament: tournament),
           const SizedBox(height: 18),
           ArenaProgressBlock(tournament: tournament),
         ],
