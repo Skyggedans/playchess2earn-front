@@ -2,6 +2,11 @@
   "title": "Tournaments",
   "create": "Create tournament",
   "openPage": "Tournament page →",
+  "next": {
+    "upNext": "Up next",
+    "playingNow": "Playing now",
+    "open": "Open tournament"
+  },
   "backToLobby": "Tournaments",
   "view": {
     "day": "Day",

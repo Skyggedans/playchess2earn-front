@@ -155,7 +155,9 @@ Color scoreTone(int points) => switch (points) {
 String formatPrizeNote(BuildContext context, TournamentPrizePool prize) {
   final t = context.t.tournaments.prizeModel;
 
-  if (prize.isPaidOut) return t.paidOut;
+  // A free event settles too — with nothing to pay. Calling that "paid out"
+  // under a cancelled arena read as money having moved.
+  if (prize.isPaidOut && prize.model != .free) return t.paidOut;
 
   return switch (prize.model) {
     .free || .unknown => t.freeNote,

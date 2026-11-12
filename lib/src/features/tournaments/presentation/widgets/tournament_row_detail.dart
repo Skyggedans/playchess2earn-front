@@ -6,18 +6,18 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/event_clock.dart';
 
 /// The panel a schedule row expands into: when it starts, how it is played,
 /// what it pays, what it takes to enter — and the way in.
 ///
 /// Join enters the event from here when nothing stands between the viewer and
-/// it: a session, a free entry, a start still ahead. Everything else — a fee to
+/// it: a session, a free entry, an event not yet over. Everything else — a fee to
 /// confirm, a verdict to read, a sign-in — lives on the tournament page, so
 /// those cases, and an entry the server refuses, open it instead.
 class TournamentRowDetail extends HookConsumerWidget {
@@ -35,8 +35,11 @@ class TournamentRowDetail extends HookConsumerWidget {
     final isBusy = useState(false);
     final isSignedIn = ref.watch(sessionAccessTokenProvider) != null;
 
-    final canJoinHere =
-        isSignedIn && _card.status == .scheduled && _card.entryFee == 0;
+    // A running event is entered here too: a house arena waits for its players
+    // and stays open the whole way through. One that has closed its entries
+    // refuses, and the refusal opens the page.
+    final isOpen = _card.status == .scheduled || _card.status == .running;
+    final canJoinHere = isSignedIn && isOpen && _card.entryFee == 0;
 
     Future<void> join() async {
       isBusy.value = true;
@@ -136,7 +139,7 @@ class _Facts extends StatelessWidget {
           runSpacing: 14,
           crossAxisAlignment: .start,
           children: [
-            if (!card.hasEnded) _Clock(card: card),
+            if (!card.hasEnded) EventClock(card: card),
             _DetailColumn(
               title: t.detail.prizes,
               child: card.prizes.isEmpty
@@ -158,47 +161,6 @@ class _Facts extends StatelessWidget {
             style: AppText.captionFaint,
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// How long until it starts, or until it ends once it is running.
-///
-/// A schedule row is fetched once and gets no frames, so the server's stamp is
-/// carried forward by a local second hand — the same arrangement as the
-/// tournament page's own clock.
-class _Clock extends HookWidget {
-  const _Clock({required this.card});
-
-  final TournamentCard card;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.tournaments.hero;
-    final seconds = useState(0);
-
-    useInterval(() => seconds.value++, const Duration(seconds: 1));
-
-    useEffect(() {
-      seconds.value = 0;
-
-      return null;
-    }, [card.serverNow]);
-
-    final now = card.serverNow.add(Duration(seconds: seconds.value));
-
-    final (label, value) = card.isRunningNow
-        ? (t.endsIn, formatCountdown(card.endsAt.difference(now)))
-        : (t.startsIn, formatLead(context, card.startsAt.difference(now)));
-
-    return Column(
-      crossAxisAlignment: .start,
-      mainAxisSize: .min,
-      children: [
-        Text(label.toUpperCase(), style: AppText.captionFaint),
-        const SizedBox(height: 4),
-        Text(value, style: AppText.display.copyWith(fontSize: 22)),
       ],
     );
   }

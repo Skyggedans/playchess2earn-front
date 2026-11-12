@@ -211,6 +211,36 @@ Future<TournamentCard?> nextTournament(Ref ref, DateTime after) async {
   return page.items.firstOrNull;
 }
 
+/// Where to go from a tournament that is over: the first event still ahead or
+/// still being played, other than [tournamentId] itself.
+///
+/// The schedule answers with whatever overlaps the window, which includes the
+/// tournament on screen when it was cancelled before its end, and events that
+/// have just finished — so a handful are asked for and [upNextOf] chooses.
+@riverpod
+Future<TournamentCard?> upNextTournament(Ref ref, String tournamentId) async {
+  final now = DateTime.now();
+
+  final page = await ref
+      .watch(getTournamentScheduleUseCaseProvider)
+      .call(
+        TournamentScheduleFilter(
+          from: now,
+          to: now.add(const Duration(days: 90)),
+          size: 6,
+        ),
+      );
+
+  return upNextOf(page.items, excludingId: tournamentId);
+}
+
+/// The first of [items] that is not [excludingId] and has not ended.
+TournamentCard? upNextOf(
+  List<TournamentCard> items, {
+  required String excludingId,
+}) =>
+    items.where((card) => card.id != excludingId && !card.hasEnded).firstOrNull;
+
 @riverpod
 Future<List<TournamentDay>> tournamentCalendar(
   Ref ref,

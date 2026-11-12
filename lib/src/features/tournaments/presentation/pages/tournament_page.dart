@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boar
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/following_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/next_event_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/organizer_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/pairing_banner_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/sponsor_reach_block.dart';
@@ -535,6 +536,12 @@ class _Body extends ConsumerWidget {
         if (tournament.status.isLive) ...[
           const SizedBox(height: 18),
           ArenaProgressBlock(tournament: tournament),
+        ],
+        // Over or cancelled: the one thing left to do here is go on to the
+        // next event, so that sits directly under the verdict.
+        if (tournament.status.isTerminal) ...[
+          const SizedBox(height: 18),
+          NextEventBlock(tournamentId: tournament.id),
         ],
         // The pairing banner is the one thing a waiting player can act on, so
         // it sits above the field rather than under it.

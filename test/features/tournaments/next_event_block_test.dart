@@ -140,7 +140,7 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: NextEventBlock(tournamentId: id)),
+          home: Scaffold(body: NextEventBlock(tournamentId: id)),
         ),
       ),
     ),
