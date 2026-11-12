@@ -35,11 +35,15 @@ class EligibilityNavPill extends HookWidget {
     final groupId = useMemoized(Object.new);
 
     final isReady = _eligibility.isEligible;
+    final tone = isReady ? Palette.green : Palette.yellow;
 
     return RawFlexDropDown(
       controller: controller,
+      // The follower hangs from the pill's bottom-right corner, so without
+      // the shift back by its own width the card started where the pill ends
+      // and lay over the chat column.
       targetAnchor: Alignment.bottomRight,
-      offset: const Offset(0, 6),
+      offset: const Offset(-_menuWidth, 0),
       buttonBuilder: (context, onTap) => TapRegion(
         groupId: groupId,
         child: GestureDetector(
@@ -58,35 +62,80 @@ class EligibilityNavPill extends HookWidget {
         groupId: groupId,
         onTapOutside: (_) => controller.hide(),
         child: DropdownCard(
-          width: 320,
+          width: _menuWidth,
           title: t.title,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            mainAxisSize: .min,
-            children: [
-              ..._eligibility.requirements.map(
-                (it) => EligibilityRequirementRow(requirement: it),
-              ),
-              if (_recordingMode.recordsGames) ...[
-                Text(t.recNote, style: AppText.captionFaint),
-                const SizedBox(height: 10),
-              ],
-              // Offered only where it can be taken: the CTA in the header says
-              // the same thing, and a second one that fails would be worse than
-              // no second one at all.
-              if (!_eligibility.isJoined && isReady)
-                GoldButton(
-                  onPressed: _isBusy
-                      ? null
-                      : () {
-                          controller.hide();
-                          _onJoin();
-                        },
-                  child: Text(context.t.tournaments.cta.join),
+          trailing: Pill(
+            background: tone.withValues(alpha: 0.14),
+            foreground: tone,
+            child: Text(eligibilityStatusLabel(context, _eligibility)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              mainAxisSize: .min,
+              children: [
+                ..._eligibility.requirements.map(
+                  (it) => EligibilityRequirementRow(requirement: it),
                 ),
-            ],
+                if (_eligibility.isJoined)
+                  _Registered(label: t.youAreRegistered),
+                if (_recordingMode.recordsGames) ...[
+                  const SizedBox(height: 10),
+                  Text(t.recNote, style: AppText.captionFaint),
+                ],
+                // Offered only where it can be taken: the CTA in the header
+                // says the same thing, and a second one that fails would be
+                // worse than no second one at all.
+                if (!_eligibility.isJoined && isReady) ...[
+                  const SizedBox(height: 6),
+                  GoldButton(
+                    onPressed: _isBusy
+                        ? null
+                        : () {
+                            controller.hide();
+                            _onJoin();
+                          },
+                    child: Text(context.t.tournaments.cta.join),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+const double _menuWidth = 320;
+
+/// The line that closes the checklist for a viewer who is already in.
+class _Registered extends StatelessWidget {
+  const _Registered({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Palette.green.withValues(alpha: 0.1),
+        borderRadius: AppRadii.brSm,
+        border: Border.all(color: Palette.green.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.emoji_events_rounded,
+            size: 16,
+            color: Palette.green,
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: AppText.caption)),
+        ],
       ),
     );
   }

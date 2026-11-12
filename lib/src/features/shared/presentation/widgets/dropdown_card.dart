@@ -46,7 +46,17 @@ class DropdownCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Text(title!, style: AppText.menuTitle),
+                        // The title gives way, not the trailing answer: a
+                        // counter or a status pushed off the card's edge is
+                        // the part the menu was opened for.
+                        Flexible(
+                          child: Text(
+                            title!,
+                            style: AppText.menuTitle,
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
+                        ),
                         ?trailing,
                       ],
                     ),
