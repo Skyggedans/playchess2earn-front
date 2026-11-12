@@ -2,6 +2,25 @@
   "title": "Tournaments",
   "create": "Create tournament",
   "openPage": "Tournament page →",
+  "stage": {
+    "title": "Featured board",
+    "reasonLeader": "The leader is playing",
+    "reasonPrizePlace": "A prize place is at stake",
+    "reasonPodium": "A podium place is at stake",
+    "reasonTopBoard": "The top board right now",
+    "board": "Board {number}",
+    "watching": "{count} watching",
+    "open": "Watch this board",
+    "feed": "Live feed",
+    "feedEmpty": "What happens in the standings shows up here as it happens.",
+    "newLeader": "{name} takes the lead",
+    "intoPlaces": "{name} climbs to {place}",
+    "streak": "{name} starts a double-point streak",
+    "minutesLeft(param=n)": {
+      "one": "1 minute left",
+      "other": "{n} minutes left"
+    }
+  },
   "race": {
     "title": "Prize race",
     "titleFree": "Race for the podium",

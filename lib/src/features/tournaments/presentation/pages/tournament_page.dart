@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_progress_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/featured_board_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/following_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/invite_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_position_block.dart';
@@ -545,6 +546,8 @@ class _Body extends ConsumerWidget {
         if (tournament.status.isLive) ...[
           const SizedBox(height: 18),
           PrizeRaceBlock(tournament: tournament),
+          const SizedBox(height: 18),
+          FeaturedBoardBlock(tournament: tournament),
           const SizedBox(height: 18),
           ArenaProgressBlock(tournament: tournament),
         ],
