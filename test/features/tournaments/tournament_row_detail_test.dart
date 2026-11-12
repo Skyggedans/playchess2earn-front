@@ -124,6 +124,27 @@ void main() {
       expect(opened, 0);
     });
 
+    testWidgets('enters a running free event too — a house arena waits for '
+        'its players', (tester) async {
+      final repository = _Repository();
+      var opened = 0;
+
+      await _pump(
+        tester,
+        card: _card.copyWith(status: .running),
+        token: 'token',
+        repository: repository,
+        onOpen: () => opened++,
+      );
+
+      await tester.tap(find.widgetWithText(GoldButton, 'Join'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(repository.joined, ['arena-1']);
+      expect(opened, 0);
+    });
+
     testWidgets('opens the page when the server refuses the entry', (
       tester,
     ) async {
@@ -146,12 +167,12 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('opens the page for a guest, a paid entry and a running '
-        'event', (tester) async {
+    testWidgets('opens the page for a guest and for a paid entry', (
+      tester,
+    ) async {
       final cases = <(TournamentCard, String?)>[
         (_card, null),
         (_card.copyWith(entryFee: 5, prizeModel: .paidEntry), 'token'),
-        (_card.copyWith(status: .running), 'token'),
       ];
 
       for (final (card, token) in cases) {
