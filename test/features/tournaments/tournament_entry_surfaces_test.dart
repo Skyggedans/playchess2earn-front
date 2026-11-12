@@ -10,6 +10,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
@@ -53,6 +54,60 @@ void main() {
       );
 
       expect(find.text('registered'), findsOneWidget);
+    });
+
+    testWidgets('opens under itself, not over what is beside it', (
+      tester,
+    ) async {
+      // The pill sits at the right end of the section nav, with the chat
+      // column starting where it ends.
+      await _pump(
+        tester,
+        Align(
+          alignment: .topCenter,
+          child: EligibilityNavPill(
+            eligibility: _eligibility(isJoined: true),
+            recordingMode: TournamentRecordingMode.off,
+            isBusy: false,
+            onJoin: () {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(EligibilityNavPill));
+      await tester.pump();
+
+      final pill = tester.getRect(find.byType(EligibilityNavPill));
+      final card = tester.getRect(find.byType(DropdownCard));
+
+      expect(card.right, moreOrLessEquals(pill.right, epsilon: 1));
+      expect(card.top, greaterThanOrEqualTo(pill.bottom));
+    });
+
+    testWidgets('opened, repeats the answer and tells a registered viewer '
+        'they are in', (tester) async {
+      await _pump(
+        tester,
+        Align(
+          alignment: .topCenter,
+          child: EligibilityNavPill(
+            eligibility: _eligibility(isJoined: true),
+            recordingMode: TournamentRecordingMode.off,
+            isBusy: false,
+            onJoin: () {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(EligibilityNavPill));
+      await tester.pump();
+
+      // Once on the collapsed pill, once beside the card's title.
+      expect(find.text('registered'), findsNWidgets(2));
+      expect(
+        find.text("You're registered and eligible for prizes"),
+        findsOneWidget,
+      );
     });
   });
 
