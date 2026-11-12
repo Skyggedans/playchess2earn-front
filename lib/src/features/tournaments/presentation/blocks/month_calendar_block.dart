@@ -116,7 +116,7 @@ class _Grid extends ConsumerWidget {
 
   static String _key(DateTime at) => '${at.year}-${at.month}-${at.day}';
 
-  static const double _cellHeight = 116;
+  static const double _cellHeight = 120;
 
   static const List<String> _weekdays = [
     'Mon',
@@ -179,7 +179,20 @@ class _Cell extends StatelessWidget {
                         ? AppText.captionStrong.copyWith(color: Palette.yellow)
                         : AppText.captionStrong,
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
+                  // The count shares the date's line: on a line of its own it
+                  // cost the cell the height its last row needed, and the link
+                  // at the bottom was drawn across the border.
+                  Expanded(
+                    child: total == 0
+                        ? const SizedBox.shrink()
+                        : Text(
+                            t.total(count: total),
+                            style: AppText.captionFaint,
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
+                  ),
                   if (day?.isJoined ?? false)
                     const Icon(
                       Icons.check_circle_rounded,
@@ -201,8 +214,6 @@ class _Cell extends StatelessWidget {
               if (total == 0)
                 Text(t.none, style: AppText.captionFaint)
               else ...[
-                Text(t.total(count: total), style: AppText.captionFaint),
-                const SizedBox(height: 5),
                 ...?day?.bySpeed
                     .take(_visibleBuckets)
                     .map((bucket) => _BucketRow(bucket: bucket)),
@@ -210,22 +221,11 @@ class _Cell extends StatelessWidget {
                 // The whole cell already opens the day; the mockup names the
                 // action anyway, because a bare grid of numbers does not say it
                 // is clickable.
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: onTap,
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      minimumSize: Size.zero,
-                      tapTargetSize: .shrinkWrap,
-                    ),
-                    child: Text(
-                      t.allPerDay(count: total),
-                      style: AppText.captionStrong.copyWith(
-                        color: Palette.yellow,
-                      ),
-                    ),
-                  ),
+                Text(
+                  t.allPerDay(count: total),
+                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                  maxLines: 1,
+                  overflow: .ellipsis,
                 ),
               ],
             ],
@@ -256,7 +256,9 @@ class _BucketRow extends StatelessWidget {
           Expanded(
             child: Text(
               formatTimeControl(bucket.timeBaseMs, bucket.timeIncrementMs),
-              style: AppText.badge,
+              // The badge token's own colour is the ink for a gold fill,
+              // which is dark on this cell.
+              style: AppText.badge.copyWith(color: Palette.inkDim),
               overflow: .ellipsis,
             ),
           ),

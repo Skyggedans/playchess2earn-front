@@ -11,15 +11,12 @@ import 'package:playchess2earn/src/features/tournaments/application/tournament_r
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/arena_faq_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/day_timeline_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/live_translations_block.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/blocks/lobby_extras_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/month_calendar_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/my_record_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_filters_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_list_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/schedule_toolbar_block.dart';
-import 'package:playchess2earn/src/features/tournaments/presentation/blocks/top_players_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/week_timeline_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/dialogs/tournament_create_dialog.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -75,50 +72,7 @@ class TournamentsPage extends ConsumerWidget {
                       ),
               ),
               const SizedBox(height: 24),
-              // Side by side on a wide window, stacked when there is no
-              // room — neither is the reason anyone opened the lobby, so
-              // both give way to the schedule above them.
-              AdaptiveArea(
-                at: Breakpoints.desktop,
-                narrow: (_) => const Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    TopPlayersBlock(),
-                    SizedBox(height: 18),
-                    MyRecordBlock(),
-                  ],
-                ),
-                wide: (_) => const Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Expanded(child: TopPlayersBlock()),
-                    SizedBox(width: 18),
-                    Expanded(child: MyRecordBlock()),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              // The mockup's bottom row: the FAQ explains the format, the
-              // translations panel shows the format happening.
-              AdaptiveArea(
-                at: Breakpoints.desktop,
-                narrow: (_) => const Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    ArenaFaqBlock(),
-                    SizedBox(height: 24),
-                    LiveTranslationsBlock(),
-                  ],
-                ),
-                wide: (_) => const Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Expanded(flex: 3, child: ArenaFaqBlock()),
-                    SizedBox(width: 24),
-                    Expanded(flex: 2, child: LiveTranslationsBlock()),
-                  ],
-                ),
-              ),
+              const LobbyExtrasBlock(),
             ],
           ),
         ),

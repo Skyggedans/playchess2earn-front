@@ -493,8 +493,11 @@
   },
   "calendar": {
     "none": "Nothing on",
-    "total": "{count} tournament(s)",
-    "allPerDay": "All {count} per day"
+    "total(param=count)": {
+      "one": "{count} event",
+      "other": "{count} events"
+    },
+    "allPerDay": "All {count} →"
   },
   "boards": {
     "title": "Boards in play",
