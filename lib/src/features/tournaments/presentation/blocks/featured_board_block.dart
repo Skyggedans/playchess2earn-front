@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/entities/tourname
 import 'package:playchess2earn/src/features/tournaments/domain/featured_board.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/prize_race.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/arena_reactions.dart';
 
 /// Below this the board and the feed stack instead of standing side by side.
 const double _sideBySideWidth = 620;
@@ -67,6 +68,7 @@ class FeaturedBoardBlock extends ConsumerWidget {
             // Keyed by game: a new choice is a new board, clocks and all, not
             // the old one's state carried over to different players.
             key: ValueKey(featured.board.gameId),
+            tournamentId: _tournament.id,
             featured: featured,
             isPaid: paid > 0,
           );
@@ -97,8 +99,14 @@ class FeaturedBoardBlock extends ConsumerWidget {
 
 /// The chosen board, kept current by the game's own topic.
 class _Stage extends HookConsumerWidget {
-  const _Stage({super.key, required this.featured, required this.isPaid});
+  const _Stage({
+    super.key,
+    required this.tournamentId,
+    required this.featured,
+    required this.isPaid,
+  });
 
+  final String tournamentId;
   final FeaturedBoard featured;
   final bool isPaid;
 
@@ -171,14 +179,25 @@ class _Stage extends HookConsumerWidget {
             fen: fen,
             board: AspectRatio(
               aspectRatio: 1,
-              child: IgnorePointer(
-                child: RawBoard(
-                  // Seen from white, as the names around it are.
-                  gameState:
-                      (live ?? positionStateFromFen(fen, id: board.gameId))
-                          .copyWith(ownSide: null),
-                  isPreview: true,
-                ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: RawBoard(
+                        // Seen from white, as the names around it are.
+                        gameState:
+                            (live ??
+                                    positionStateFromFen(fen, id: board.gameId))
+                                .copyWith(ownSide: null),
+                        isPreview: true,
+                      ),
+                    ),
+                  ),
+                  // What the room is feeling, over the board it is about.
+                  Positioned.fill(
+                    child: ArenaReactionRain(tournamentId: tournamentId),
+                  ),
+                ],
               ),
             ),
           ),
@@ -187,6 +206,11 @@ class _Stage extends HookConsumerWidget {
           player: board.white,
           remaining: _remaining(.white, live, now),
           isToMove: (live?.currentSide ?? board.turn) == .white,
+        ),
+        const SizedBox(height: 12),
+        ArenaReactionBar(
+          tournamentId: tournamentId,
+          onSignIn: () => const SignInRoute().go(context),
         ),
         const SizedBox(height: 12),
         GhostButton(

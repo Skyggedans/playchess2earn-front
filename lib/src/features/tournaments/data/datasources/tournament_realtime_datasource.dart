@@ -34,3 +34,18 @@ class TournamentUserRealtimeDataSource {
     (data) => TournamentUserStompModel.fromJson(data as Map<String, dynamic>),
   );
 }
+
+/// The reactions of everyone watching one arena, as the names the server sent.
+///
+/// Public, like the scoreboard: a frame says what was felt and not by whom.
+class TournamentReactionsRealtimeDataSource {
+  const TournamentReactionsRealtimeDataSource(this._channel);
+
+  final StompClientChannel _channel;
+
+  /// The topic actually subscribed to — the seam a destination test reads.
+  String get destination => _channel.destination;
+
+  Stream<Object?> watchKinds() =>
+      _channel.stream.map((data) => (data as Map<String, dynamic>)['kind']);
+}

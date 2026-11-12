@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/integration/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/arena_feed_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_live_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -266,6 +267,10 @@ Future<void> _pump(
         tournamentLiveControllerProvider(
           tournament.id,
         ).overrideWith(() => _Live(frames)),
+        sessionAccessTokenProvider.overrideWithValue(null),
+        arenaReactionsProvider(
+          tournament.id,
+        ).overrideWith((ref) => const Stream.empty()),
         for (final board in boards)
           liveGameStateProvider(
             board.gameId,

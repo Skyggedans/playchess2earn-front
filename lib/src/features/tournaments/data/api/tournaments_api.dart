@@ -114,6 +114,14 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// A reaction to a running arena; it comes back on the reactions topic.
+  @POST('/tournaments/{tournamentId}/reactions')
+  Future<void> react(
+    @Path('tournamentId') String tournamentId,
+    @Body() Map<String, dynamic> body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/tournaments/{tournamentId}/remind')
   Future<TournamentDetailModel> remind(
     @Path('tournamentId') String tournamentId, {

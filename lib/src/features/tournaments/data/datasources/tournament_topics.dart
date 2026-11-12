@@ -11,6 +11,11 @@ abstract final class TournamentTopics {
   /// The public arena scoreboard. Watchable by a guest.
   static String arena(String tournamentId) => '/topic/tournament/$tournamentId';
 
+  /// What the people watching an arena are reacting with. Under the arena
+  /// topic's own subscribe rule, so a guest may follow it too.
+  static String reactions(String tournamentId) =>
+      '/topic/tournament/$tournamentId/reactions';
+
   /// The signed-in player's own arena channel — pairing, rank, payout. Guarded
   /// server-side so only its owner may subscribe.
   static String user(int userId) => '/topic/user/$userId/tournament';

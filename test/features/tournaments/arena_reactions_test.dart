@@ -90,6 +90,27 @@ void main() {
 
     expect(find.byKey(ArenaReactionRain.riserKey), findsNothing);
   });
+
+  testWidgets('the same reaction from two people is two in the air', (
+    tester,
+  ) async {
+    final arrivals = StreamController<ArenaReaction>();
+
+    addTearDown(arrivals.close);
+
+    await _pump(tester, id: id, token: null, arrivals: arrivals.stream);
+
+    arrivals.add(ArenaReaction.fire);
+    await tester.pump();
+    arrivals.add(ArenaReaction.fire);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byKey(ArenaReactionRain.riserKey), findsNWidgets(2));
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+  });
 }
 
 Future<void> _pump(
@@ -108,9 +129,10 @@ Future<void> _pump(
         sendArenaReactionUseCaseProvider.overrideWithValue(
           SendArenaReactionUseCase(repository: repository ?? _Repository()),
         ),
-        arenaReactionsProvider(
-          id,
-        ).overrideWith((ref) => arrivals ?? const Stream.empty()),
+        arenaReactionsProvider(id).overrideWith(
+          (ref) =>
+              arrivals?.map(ArenaReactionArrival.new) ?? const Stream.empty(),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(

@@ -8,8 +8,11 @@ import 'package:playchess2earn/src/features/tournaments/application/tournament_l
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_topics.dart';
+import 'package:playchess2earn/src/features/tournaments/data/repositories/tournament_reactions_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/arena_reaction.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournament_reactions_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/tournament_live_merge.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/cancel_tournament_use_case.dart';
@@ -27,6 +30,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/usecases/leave_to
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/pause_tournament_entry_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/resolve_tournament_code_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/resume_tournament_entry_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/send_arena_reaction_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/set_tournament_reminder_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -177,6 +181,41 @@ TournamentRealtimeDataSource tournamentRealtime(Ref ref, String tournamentId) =>
 TournamentUserRealtimeDataSource tournamentUserRealtime(Ref ref, int userId) =>
     TournamentUserRealtimeDataSource(
       ref.watch(authorizedStompChannelProvider(TournamentTopics.user(userId))),
+    );
+
+/// What the people watching [tournamentId] are reacting with, one at a time.
+///
+/// A name this build does not know is dropped rather than drawn as something
+/// else. The stream is not replayed: a reaction is of the moment, and somebody
+/// who opens the page a second later did not see it.
+@riverpod
+Stream<ArenaReactionArrival> arenaReactions(Ref ref, String tournamentId) =>
+    TournamentReactionsRealtimeDataSource(
+          ref.watch(
+            authorizedStompChannelProvider(
+              TournamentTopics.reactions(tournamentId),
+            ),
+          ),
+        )
+        .watchKinds()
+        .map(ArenaReaction.tryParse)
+        .where((it) => it != null)
+        .cast<ArenaReaction>()
+        .map(ArenaReactionArrival.new);
+
+@riverpod
+TournamentReactionsRepository tournamentReactionsRepository(Ref ref) =>
+    TournamentReactionsRepositoryImpl(
+      api: TournamentsApi(
+        ref.watch(authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
+    );
+
+@riverpod
+SendArenaReactionUseCase sendArenaReactionUseCase(Ref ref) =>
+    SendArenaReactionUseCase(
+      repository: ref.watch(tournamentReactionsRepositoryProvider),
     );
 
 /// One page of the schedule for a fully-resolved filter.
