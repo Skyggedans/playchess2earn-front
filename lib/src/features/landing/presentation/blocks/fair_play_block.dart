@@ -12,7 +12,10 @@ import 'package:playchess2earn/src/features/landing/presentation/widgets/landing
 /// enforcement points on the left, a game-review panel and the interactive
 /// Verified-Live toggle on the right.
 class FairPlayBlock extends StatelessWidget {
-  const FairPlayBlock({super.key});
+  const FairPlayBlock({super.key, required this.onReadPolicy});
+
+  /// The note's "Read the fair-play policy →" — the full policy page.
+  final VoidCallback onReadPolicy;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +26,8 @@ class FairPlayBlock extends StatelessWidget {
       bodies: t.pointBodies,
       optionalLabel: t.optional,
       note: t.note,
+      policyLink: t.policyLink,
+      onReadPolicy: onReadPolicy,
     );
 
     final right = Column(
@@ -83,12 +88,16 @@ class _FairPoints extends StatelessWidget {
     required this._bodies,
     required this._optionalLabel,
     required this._note,
+    required this._policyLink,
+    required this._onReadPolicy,
   });
 
   final List<String> _titles;
   final List<String> _bodies;
   final String _optionalLabel;
   final String _note;
+  final String _policyLink;
+  final VoidCallback _onReadPolicy;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +113,11 @@ class _FairPoints extends StatelessWidget {
             hasDivider: index < _titles.length - 1,
           ),
         const SizedBox(height: 20),
-        _FairNote(text: _note),
+        _FairNote(
+          text: _note,
+          policyLink: _policyLink,
+          onReadPolicy: _onReadPolicy,
+        ),
       ],
     );
   }
@@ -183,9 +196,15 @@ class _FairPoint extends StatelessWidget {
 }
 
 class _FairNote extends StatelessWidget {
-  const _FairNote({required this._text});
+  const _FairNote({
+    required this._text,
+    required this._policyLink,
+    required this._onReadPolicy,
+  });
 
   final String _text;
+  final String _policyLink;
+  final VoidCallback _onReadPolicy;
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +228,18 @@ class _FairNote extends StatelessWidget {
                 Text(
                   _text,
                   style: AppText.bodyDim.copyWith(fontSize: 13.5, height: 1.6),
+                ),
+                const SizedBox(height: 6),
+                InkWell(
+                  borderRadius: AppRadii.brSm,
+                  onTap: _onReadPolicy,
+                  child: Text(
+                    _policyLink,
+                    style: AppText.captionStrong.copyWith(
+                      fontSize: 13.5,
+                      color: Palette.yellow,
+                    ),
+                  ),
                 ),
               ],
             ),

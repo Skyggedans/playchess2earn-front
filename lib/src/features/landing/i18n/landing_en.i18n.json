@@ -1,4 +1,8 @@
 {
+  "nav": {
+    "watch": "Watch a live game",
+    "start": "Start playing"
+  },
   "hero": {
     "eyebrow": "Skill-based chess for real stakes",
     "titleLead": "Chess, where your rating is your ",
@@ -76,6 +80,7 @@
     ],
     "optional": "Optional",
     "note": "No system catches everything, and we don't pretend otherwise. What we commit to is transparent review, escrowed stakes, and a real right to appeal.",
+    "policyLink": "Read the fair-play policy →",
     "review": {
       "title": "Game review",
       "subtitle": "Classic 10+0 · staked",

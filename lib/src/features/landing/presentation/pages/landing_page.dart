@@ -96,12 +96,15 @@ class LandingPage extends HookConsumerWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            const PublicNav(),
+            PublicNav(onStart: onStart, onWatch: onWatch),
             HeroBlock(onStart: onStart, onWatch: onWatch),
             AntiCheatBlock(onSeeFairPlay: onSeeFairPlay),
             HowItWorksBlock(key: howKey),
             const AdvantagesBlock(),
-            FairPlayBlock(key: fairKey),
+            FairPlayBlock(
+              key: fairKey,
+              onReadPolicy: () => const FairPlayRoute().go(context),
+            ),
             const ModesBlock(),
             DemosBlock(onOpenWatch: onWatch),
             FaqBlock(key: faqKey),
