@@ -34,8 +34,10 @@ class _FakeOnboardingRepository implements OnboardingRepository {
     return const OnboardingState(completed: true, links: []);
   }
 
+  /// Nothing linked: the wizard reads this on open to restore a link.
   @override
-  Future<OnboardingState> getState() => throw UnimplementedError();
+  Future<OnboardingState> getState() async =>
+      const OnboardingState(completed: false, links: []);
 
   @override
   Future<LinkedAccount> linkLichess() => throw UnimplementedError();
