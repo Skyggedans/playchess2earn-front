@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,8 +9,10 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/data/mappers/spectator_mapper.dart';
 import 'package:playchess2earn/src/features/game/data/models/spectator.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/spectators_block.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 final _l10n = AppLocale.en.buildSync().game.spectators;
 
@@ -113,6 +116,29 @@ void main() {
 
       expect(find.text(_l10n.empty), findsOneWidget);
       expect(find.text(_l10n.guestsOnly), findsNothing);
+    });
+
+    testWidgets('each spectator row leads with their avatar, and somebody '
+        'with no picture gets the piece their name picks', (tester) async {
+      await _pumpPanel(
+        tester,
+        const GameAudience(
+          viewers: 2,
+          spectators: IListConst([
+            Spectator(userId: 2, nickname: 'qwerty56', rating: 1269),
+            Spectator(userId: 3, nickname: 'kingslayer_x', rating: 1510),
+          ]),
+        ),
+      );
+
+      expect(find.byType(UserAvatar), findsNWidgets(2));
+      // Neither has a picture, so neither falls back to the one shared mark.
+      expect(find.byType(TileAvatar), findsNWidgets(2));
+
+      final avatar = tester.getSize(find.byType(UserAvatar).first);
+
+      expect(avatar.width, greaterThanOrEqualTo(20));
+      expect(avatar.height, greaterThanOrEqualTo(20));
     });
   });
 }
