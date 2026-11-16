@@ -332,6 +332,8 @@
       "explainer": "Trophies are earned automatically as you play — every tier grants XP that raises your level and title. Friendship trophies reward playing with and against the community, not just winning. Your four highest-XP trophies are showcased on your public profile."
     },
     "referrals": {
+      "pageTitle": "Referrals",
+      "pageLede": "Invite players you’d enjoy a game with. Track who joins, what you’ve earned, and how you compare.",
       "cantLoad": "Couldn't load your referrals",
       "heroKicker": "Invite a friend",
       "heroTitle": "Bring people you enjoy playing with.",

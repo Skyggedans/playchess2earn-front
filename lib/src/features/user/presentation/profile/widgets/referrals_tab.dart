@@ -72,6 +72,7 @@ class _ReferralsView extends StatelessWidget {
         final main = Column(
           crossAxisAlignment: .stretch,
           children: [
+            const _RefPageHead(),
             _RefInviteHero(summary: summary),
             const SizedBox(height: 18),
             _RefHowItWorksCard(summary: summary),
@@ -123,6 +124,42 @@ class _ReferralsView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The page heading (mockup `.ref-pagehead`): the title on the display ramp
+/// `clamp(28px, 3vw, 38px)` and a dimmed line saying what the tab is for.
+class _RefPageHead extends StatelessWidget {
+  const _RefPageHead();
+
+  static const _titleRamp = FontRamp(min: 28, vw: 3, max: 38);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.referrals;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 22),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(
+            t.pageTitle,
+            style: AppText.display
+                .copyWith(height: 1.05)
+                .ramped(context, _titleRamp),
+          ),
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(
+              t.pageLede,
+              style: AppText.bodyDim.copyWith(fontSize: 15, height: 1.55),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
