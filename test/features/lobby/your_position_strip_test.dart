@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dar
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -84,8 +85,12 @@ class _ThreeReadRepository implements LobbyRepository {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-Future<void> _pump(WidgetTester tester, _ThreeReadRepository repository) async {
-  tester.view.physicalSize = const Size(1100, 1600);
+Future<void> _pump(
+  WidgetTester tester,
+  _ThreeReadRepository repository, {
+  double width = 1100,
+}) async {
+  tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
 
   addTearDown(tester.view.reset);
@@ -270,5 +275,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(BoostPanel), findsOneWidget);
+  });
+
+  testWidgets('on a phone the Boost button takes the strip\'s whole width '
+      'under the rank', (tester) async {
+    // `design/homepage.css:713`: at ≤680 the text and the rank share the top
+    // line and Boost runs full width beneath them, where a thumb finds it.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: myGame(),
+      ),
+      width: 390,
+    );
+
+    final boost = tester.getRect(find.byType(BoostButton));
+    final rank = tester.getRect(find.textContaining('#20').first);
+
+    // The strip pads 20 a side.
+    expect(boost.width, moreOrLessEquals(390 - 40, epsilon: 1));
+    expect(boost.top, greaterThanOrEqualTo(rank.bottom));
+  });
+
+  testWidgets('on a wide board Boost keeps its own size beside the rank', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: myGame(),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(BoostButton)).width, lessThan(200));
   });
 }
