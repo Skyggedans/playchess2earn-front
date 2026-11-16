@@ -120,9 +120,24 @@ class AnalysisBlock extends ConsumerWidget {
       AnalysisOutcome.draw => ('½', '½'),
     };
 
+    final whitePlayer = played.lobbyGame?.whitePlayer;
+    final blackPlayer = played.lobbyGame?.blackPlayer;
+
+    // The game's rating change — the same figure the result popup quotes — is
+    // the whole match's, so every round of a series shows what the match did.
     return AnalysisResultInfo(
       whiteNickname: played.whitePlayerNickname,
       blackNickname: played.blackPlayerNickname,
+      white: AnalysisPlayerInfo(
+        avatarUrl: whitePlayer?.avatarUrl,
+        rating: whitePlayer?.rating,
+        ratingDelta: played.whiteRatingDelta,
+      ),
+      black: AnalysisPlayerInfo(
+        avatarUrl: blackPlayer?.avatarUrl,
+        rating: blackPlayer?.rating,
+        ratingDelta: played.blackRatingDelta,
+      ),
       whiteScore: whiteScore,
       blackScore: blackScore,
       outcome: outcome,

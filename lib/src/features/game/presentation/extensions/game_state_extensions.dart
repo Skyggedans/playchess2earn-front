@@ -48,8 +48,9 @@ extension GameStateForRound on GameState {
     // The plates beside the board read their player off the lobby game by
     // side, so those swap with the nicknames: otherwise a strip showing the
     // round's white carries the player who is white in the live round (EG-569).
+    final isSwapped = white != whitePlayerNickname;
     final game = lobbyGame;
-    final played = game == null || white == whitePlayerNickname
+    final played = game == null || !isSwapped
         ? game
         : game.copyWith(
             whitePlayer: game.blackPlayer,
@@ -57,6 +58,10 @@ extension GameStateForRound on GameState {
           );
 
     return copyWith(
+      // The match's rating change belongs to a player, not a colour: it goes
+      // where they sat in this round (EG-749).
+      whiteRatingDelta: isSwapped ? blackRatingDelta : whiteRatingDelta,
+      blackRatingDelta: isSwapped ? whiteRatingDelta : blackRatingDelta,
       status: round.status,
       winnerSide: round.winnerSide,
       conclusionReason: round.conclusionReason,

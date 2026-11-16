@@ -16,10 +16,16 @@ class AnalysisResultInfo {
     required this.outcome,
     required this.headline,
     required this.endingText,
+    this.white,
+    this.black,
   });
 
   final String? whiteNickname;
   final String? blackNickname;
+
+  /// Who sat each side, beyond the name — null when the caller has no one.
+  final AnalysisPlayerInfo? white;
+  final AnalysisPlayerInfo? black;
 
   /// Display labels for the centre score (e.g. `1`/`0`, or `½`/`½` for a draw).
   final String whiteScore;
@@ -31,6 +37,20 @@ class AnalysisResultInfo {
 
   /// Localized description of how the game ended (checkmate, resignation, …).
   final String endingText;
+}
+
+/// One player on the result board: the picture and the rating, and what the
+/// game did to it.
+@immutable
+class AnalysisPlayerInfo {
+  const AnalysisPlayerInfo({this.avatarUrl, this.rating, this.ratingDelta});
+
+  final String? avatarUrl;
+  final int? rating;
+
+  /// Null for a casual game, where nothing was rated — not the same as a
+  /// rated game that moved the rating by nothing.
+  final int? ratingDelta;
 }
 
 /// Board move-navigation, wired by the caller to its own history controller so
