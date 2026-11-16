@@ -148,6 +148,7 @@
     "creating": "Creating…",
     "created": "Game created — waiting for an opponent",
     "createdAt": "Game created — added to the lobby at #{pos}",
+    "createdAtOf": "Game created — added to the lobby at #{pos} of {total}",
     "createError": "Could not create the game",
     "collapse": "Collapse the form",
     "expand": "Expand the form",

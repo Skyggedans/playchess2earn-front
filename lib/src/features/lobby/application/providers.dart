@@ -448,6 +448,15 @@ class LobbyListRevision extends _$LobbyListRevision {
   void bump() => state++;
 }
 
+/// How many games are waiting in the whole lobby, every filter aside — the
+/// denominator of "#5 of 45".
+///
+/// Read off [lobbyTopRows], so it follows that read's refetches: asked right
+/// after a game is posted it waits for the count that includes it.
+@riverpod
+Future<int> lobbyWaitingTotal(Ref ref) async =>
+    (await ref.watch(lobbyTopRowsProvider.future)).page.totalElements;
+
 /// The real top of the waiting list — positions 1 to [_topRowCount] — with no
 /// filter and no ordering of its own.
 ///

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -11,6 +12,7 @@ import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
@@ -96,6 +98,25 @@ class StartGameSection extends HookConsumerWidget {
 
     void signIn() => SignInRoute(from: const HomeRoute().location).go(context);
 
+    /// The whole waiting list, the new game among it, or null when the lobby
+    /// cannot say within a moment. Held for the length of the read: the count
+    /// is autoDispose, and the lobby beside the form is not guaranteed to be
+    /// the one keeping it up.
+    Future<int?> waitingTotal() async {
+      final subscription = ref.listenManual(
+        lobbyWaitingTotalProvider.future,
+        (_, _) {},
+      );
+
+      try {
+        return await subscription.read().timeout(const Duration(seconds: 2));
+      } on Object {
+        return null;
+      } finally {
+        subscription.close();
+      }
+    }
+
     Future<void> submit() async {
       if (creating.value || isAsking.value || isRefused) {
         return;
@@ -142,13 +163,27 @@ class StartGameSection extends HookConsumerWidget {
           case CaptureSeated(result: final created):
             final position = created.position;
 
+            // Out of how many (`design/home.jsx:35`): "#5" alone reads as
+            // good news at any size. Asked only when there is a place to
+            // count, and never allowed to hold the confirmation up for long.
+            final total = position == null ? null : await waitingTotal();
+
+            if (!context.mounted) return;
+
             // Where it landed, when the server said — the row's rank is what
             // decides how long it waits, and "waiting for an opponent" alone
             // left the one number that predicts that unsaid. Falls back to the
             // plain sentence rather than guessing a place.
-            final confirmation = position == null
-                ? context.t.home.cg.created
-                : context.t.home.cg.createdAt(pos: position);
+            final confirmation = switch ((position, total)) {
+              (null, _) => context.t.home.cg.created,
+              (final pos?, null) => context.t.home.cg.createdAt(pos: pos),
+              (final pos?, final of?) => context.t.home.cg.createdAtOf(
+                pos: pos,
+                // The count may predate a game posted since; a place is
+                // never out of fewer games than its own number.
+                total: max(of, pos),
+              ),
+            };
 
             AppSnack.of(context).confirm(confirmation);
         }

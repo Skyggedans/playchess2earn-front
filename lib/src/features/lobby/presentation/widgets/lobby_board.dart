@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -288,7 +289,9 @@ class LobbyBoard extends HookConsumerWidget {
       }
     }
 
-    Future<void> confirmBoost(String id, double amount) async {
+    /// [total] is the whole waiting list, which the confirmation counts the
+    /// new place against (`design/home-lobby.jsx:203`).
+    Future<void> confirmBoost(String id, double amount, int total) async {
       boostingId.value = null;
 
       try {
@@ -299,8 +302,15 @@ class LobbyBoard extends HookConsumerWidget {
         flashedId.value = id;
 
         if (context.mounted) {
+          final position = boosted.position ?? 1;
+
           AppSnack.of(context).confirm(
-            context.t.lobby.board.boostApplied(pos: boosted.position ?? 1),
+            context.t.lobby.board.boostApplied(
+              pos: position,
+              // Never below the place itself: the count is the last read's,
+              // and a lobby that grew since would otherwise say "#46 of 45".
+              total: max(total, position),
+            ),
           );
         }
       } catch (_) {
@@ -423,7 +433,8 @@ class LobbyBoard extends HookConsumerWidget {
                   ),
                   balance: _balance,
                   onClose: () => boostingId.value = null,
-                  onConfirm: (amount) => confirmBoost(boosted.id, amount),
+                  onConfirm: (amount) =>
+                      confirmBoost(boosted.id, amount, lobbyTotal),
                   onAddFunds: _onAddFunds,
                 );
 
