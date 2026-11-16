@@ -104,10 +104,53 @@ void main() {
     expect(find.text('1 event'), findsOneWidget);
     expect(find.textContaining('(s)'), findsNothing);
   });
+
+  testWidgets('on a phone a day is a compact cell: the date and a dot with '
+      'the count', (tester) async {
+    // A seventh of a phone is ~55 px. The desktop cell's time-control rows
+    // were squeezed into it until nothing in them could be read.
+    await _pump(tester, [_busy], width: 390);
+
+    expect(tester.takeException(), isNull);
+
+    final cell = find.byKey(const ValueKey('month-cell-2026-11-12'));
+
+    expect(cell, findsOneWidget);
+    expect(find.text('3+2'), findsNothing);
+    expect(find.text('All 23 →'), findsNothing);
+
+    final count = find.descendant(of: cell, matching: find.text('23'));
+
+    expect(count, findsOneWidget);
+
+    final box = tester.getRect(cell);
+    final number = tester.getRect(count);
+
+    expect(number.right, lessThanOrEqualTo(box.right));
+    expect(number.bottom, lessThanOrEqualTo(box.bottom));
+    // Compact, but still something a thumb can hit.
+    expect(box.height, greaterThanOrEqualTo(44));
+    expect(box.height, lessThan(120));
+  });
+
+  testWidgets('the phone cell still opens the day', (tester) async {
+    await _pump(tester, [_busy], width: 390);
+
+    final cell = find.byKey(const ValueKey('month-cell-2026-11-12'));
+
+    expect(
+      find.descendant(of: cell, matching: find.byType(InkWell)),
+      findsOneWidget,
+    );
+  });
 }
 
-Future<void> _pump(WidgetTester tester, List<TournamentDay> days) async {
-  tester.view.physicalSize = const Size(1400, 1200);
+Future<void> _pump(
+  WidgetTester tester,
+  List<TournamentDay> days, {
+  double width = 1400,
+}) async {
+  tester.view.physicalSize = Size(width, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
