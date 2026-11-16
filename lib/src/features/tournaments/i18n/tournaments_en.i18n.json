@@ -506,6 +506,8 @@
     "inPlay": "{count} live",
     "boardNumber": "Board {number}",
     "watch": "Watch →",
+    "rec": "REC",
+    "recTooltip": "Recorded — screen, microphone and camera are captured this game",
     "emptyUpcoming": "No games yet — boards open when the tournament starts",
     "emptyFinished": "The tournament is over",
     "cantLoad": "The boards are catching up."

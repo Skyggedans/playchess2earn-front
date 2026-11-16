@@ -38,6 +38,13 @@ class BoardsBlock extends ConsumerWidget {
     final state = ref.watch(tournamentBoardsProvider(_tournamentId));
     final boards = state.value;
 
+    // The board does not say whether its game is recorded. Under full
+    // recording every game of the arena is, which is the one case a card can
+    // claim; under "optional" it is each player's choice, and unknown here.
+    final isRecorded =
+        ref.watch(tournamentProvider(_tournamentId)).value?.recordingMode ==
+        .full;
+
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -79,6 +86,7 @@ class BoardsBlock extends ConsumerWidget {
                   .map(
                     (board) => _BoardCard(
                       board: board,
+                      isRecorded: isRecorded,
                       onTap: () => GameRoute(board.gameId).go(context),
                     ),
                   )
@@ -91,9 +99,14 @@ class BoardsBlock extends ConsumerWidget {
 }
 
 class _BoardCard extends StatelessWidget {
-  const _BoardCard({required this.board, required this.onTap});
+  const _BoardCard({
+    required this.board,
+    required this.isRecorded,
+    required this.onTap,
+  });
 
   final TournamentBoard board;
+  final bool isRecorded;
   final VoidCallback onTap;
 
   static const double _size = 232;
@@ -142,6 +155,7 @@ class _BoardCard extends StatelessWidget {
                   ),
                 ],
                 const Spacer(),
+                if (isRecorded) ...[const _RecPill(), const SizedBox(width: 8)],
                 Text(t.watch, style: AppText.captionFaint),
               ],
             ),
@@ -180,6 +194,39 @@ class _BoardCard extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             _PlayerLine(player: board.white, board: board, side: .white),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// `recmode on` — the game is being recorded, in the mockup's red dot.
+class _RecPill extends StatelessWidget {
+  const _RecPill();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.boards;
+
+    return Tooltip(
+      message: t.recTooltip,
+      child: Pill(
+        background: Palette.redFill16,
+        foreground: Palette.red,
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: Palette.red,
+                shape: .circle,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(t.rec),
           ],
         ),
       ),
