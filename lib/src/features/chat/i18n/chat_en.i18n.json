@@ -10,7 +10,13 @@
     "loadOlder": "Load older messages",
     "reply": "Reply",
     "you": "you",
-    "directEmpty": "No messages yet — say something."
+    "directEmpty": "No messages yet — say something.",
+    "quickReactions": {
+      "goodLuck": "Good luck",
+      "haveFun": "Have fun",
+      "niceMove": "Nice move",
+      "gg": "gg"
+    }
   },
   "chatInput": {
     "startTyping": "Start typing…",

@@ -30,10 +30,15 @@ class ChatTimeline extends HookConsumerWidget {
     this._mentionCandidates = const [],
     this._hiddenSystemCodes = const {},
     this._isFilling = false,
+    this._isPostingEnabled = true,
   });
 
   final ChatRoom _room;
   final ValueChanged<ChatMessage>? _onReply;
+
+  /// Whether the viewer may post here — the empty players' room offers its
+  /// quick reactions only then, as a chip that cannot send is a dead button.
+  final bool _isPostingEnabled;
 
   /// Host-supplied people who can be @mentioned — used (together with the
   /// people who have posted) to recognise mentions when highlighting text.
@@ -96,7 +101,10 @@ class ChatTimeline extends HookConsumerWidget {
                 ? ref.read(chatControllerProvider(_room).notifier).loadOlder
                 : null,
           ),
-        AsyncData() || AsyncError() => _EmptyChat(room: _room),
+        AsyncData() || AsyncError() => _EmptyChat(
+          room: _room,
+          isPostingEnabled: _isPostingEnabled,
+        ),
         _ => const Center(
           child: SizedBox(
             height: 20,
@@ -547,25 +555,79 @@ class _ReplyButton extends StatelessWidget {
 }
 
 class _EmptyChat extends StatelessWidget {
-  const _EmptyChat({required this._room});
+  const _EmptyChat({required this._room, required this._isPostingEnabled});
 
   final ChatRoom _room;
+  final bool _isPostingEnabled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.t.chat.chatTimeline;
 
+    // Only the players' room: the openers are what one player says to the
+    // other, and read oddly from a spectator, an arena or a friend.
+    final hasQuickReactions = _room is GameChatRoom && _isPostingEnabled;
+
     return Center(
-      child: EmptyState(
-        title: l10n.empty,
-        subtitle: switch (_room) {
-          SpectatorChatRoom() => l10n.spectatorsEmpty,
-          TournamentChatRoom() => l10n.arenaEmpty,
-          DirectChatRoom() => l10n.directEmpty,
-          _ => l10n.wishAGoodGame,
-        },
-        padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 12,
+        children: [
+          EmptyState(
+            title: l10n.empty,
+            subtitle: switch (_room) {
+              SpectatorChatRoom() => l10n.spectatorsEmpty,
+              TournamentChatRoom() => l10n.arenaEmpty,
+              DirectChatRoom() => l10n.directEmpty,
+              _ => l10n.wishAGoodGame,
+            },
+            padding: EdgeInsets.zero,
+          ),
+          if (hasQuickReactions) _QuickReactions(room: _room),
+        ],
       ),
+    );
+  }
+}
+
+/// `quick-reacts` — one-tap openers under the empty players' room, each
+/// posting its own words as a message.
+class _QuickReactions extends ConsumerWidget {
+  const _QuickReactions({required this._room});
+
+  final ChatRoom _room;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.chat.chatTimeline.quickReactions;
+
+    return Wrap(
+      alignment: .center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final reaction in [
+          l10n.goodLuck,
+          l10n.haveFun,
+          l10n.niceMove,
+          l10n.gg,
+        ])
+          ActionChip(
+            label: Text(
+              reaction,
+              style: AppText.caption.copyWith(
+                fontWeight: .w800,
+                color: Palette.ink,
+              ),
+            ),
+            backgroundColor: Palette.navy3,
+            side: const BorderSide(color: Palette.lineStrong),
+            shape: const StadiumBorder(),
+            visualDensity: .compact,
+            onPressed: () =>
+                ref.read(chatControllerProvider(_room).notifier).send(reaction),
+          ),
+      ],
     );
   }
 }

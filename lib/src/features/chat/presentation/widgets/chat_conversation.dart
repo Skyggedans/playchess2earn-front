@@ -53,6 +53,7 @@ class ChatConversation extends HookWidget {
       mentionCandidates: _mentionCandidates,
       hiddenSystemCodes: _hiddenSystemCodes,
       isFilling: _isFilling,
+      isPostingEnabled: _disabledHint == null,
     );
 
     return Column(
