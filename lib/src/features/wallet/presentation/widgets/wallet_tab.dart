@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
@@ -20,6 +21,7 @@ typedef _HistoryRow = ({
   DateTime? at,
   bool isDeposit,
   WalletNetwork network,
+  WalletToken token,
   double signedAmount,
   String status,
   DepositTone statusTone,
@@ -334,6 +336,7 @@ class _HistoryCard extends HookWidget {
 
     return PfCard(
       title: t.walletTab.historyTitle,
+      action: _ExportCsvButton(rows: isLoading ? const [] : rows),
       isPadded: false,
       child: Column(
         crossAxisAlignment: .stretch,
@@ -398,6 +401,7 @@ class _HistoryCard extends HookWidget {
         at: deposit.createdAt,
         isDeposit: true,
         network: deposit.network,
+        token: deposit.token,
         signedAmount: deposit.amountUsd,
         status: _depositStatus(context, deposit.status),
         statusTone: _depositTone(deposit.status),
@@ -419,6 +423,7 @@ class _HistoryCard extends HookWidget {
         at: withdrawal.createdAt,
         isDeposit: false,
         network: withdrawal.network,
+        token: withdrawal.token,
         signedAmount: -withdrawal.amount,
         status: view.label,
         statusTone: view.tone,
@@ -494,6 +499,93 @@ class _HistoryRowTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The file the export is saved under.
+const _csvFilename = 'wallet-history.csv';
+
+/// Hands the rows the card shows — its filter applied — to the platform as a
+/// CSV file: a download on the web, the share sheet elsewhere, through the
+/// same saver the sponsor statement uses. Nothing is fetched: the file is the
+/// history already loaded, so it can never disagree with the screen.
+class _ExportCsvButton extends HookConsumerWidget {
+  const _ExportCsvButton({required this.rows});
+
+  final List<_HistoryRow> rows;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet.walletTab;
+
+    final isSaving = useState(false);
+
+    Future<void> export() async {
+      // Taken before the await: the tab may be left while the file is saved.
+      final save = ref.read(fileSaverProvider);
+      final messenger = ScaffoldMessenger.of(context);
+      final text = _historyCsv(context, rows);
+
+      isSaving.value = true;
+
+      try {
+        await save(filename: _csvFilename, text: text, mimeType: 'text/csv');
+      } on Object {
+        messenger.showSnackBar(SnackBar(content: Text(t.exportFailed)));
+      } finally {
+        if (context.mounted) isSaving.value = false;
+      }
+    }
+
+    return TextButton.icon(
+      onPressed: rows.isEmpty || isSaving.value ? null : export,
+      style: TextButton.styleFrom(
+        tapTargetSize: .shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        minimumSize: Size.zero,
+      ),
+      icon: const Icon(Icons.download_rounded, size: 16),
+      label: Text(t.exportCsv, style: AppText.captionStrong),
+    );
+  }
+}
+
+/// RFC 4180: comma-separated, CRLF line ends, a field quoted when it holds a
+/// comma, a quote or a line break, and its quotes doubled.
+String _historyCsv(BuildContext context, List<_HistoryRow> rows) {
+  final t = context.t.wallet;
+
+  String field(String value) => value.contains(RegExp('[",\r\n]'))
+      ? '"${value.replaceAll('"', '""')}"'
+      : value;
+
+  final header = [
+    'Date',
+    'Type',
+    'Network',
+    'Token',
+    'Amount (USD)',
+    'Status',
+    'Tx hash',
+    'Note',
+  ];
+
+  final lines = rows.map(
+    (row) => [
+      row.at?.toUtc().toIso8601String() ?? '',
+      row.isDeposit ? t.walletTab.deposit : t.walletTab.withdrawal,
+      switch (row.network) {
+        .eth => t.networkName.eth,
+        .trx => t.networkName.trx,
+      },
+      row.token == .usdt ? t.token.usdt : t.token.usdc,
+      row.signedAmount.toStringAsFixed(2),
+      _statusText(row),
+      row.txHash ?? '',
+      row.note ?? '',
+    ].map(field).join(','),
+  );
+
+  return [header.join(','), ...lines].map((line) => '$line\r\n').join();
 }
 
 class _FilterChip extends StatelessWidget {
