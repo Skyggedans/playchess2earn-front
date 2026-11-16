@@ -175,6 +175,9 @@ Future<void> pumpGamePage(
   /// game that is not part of one, which is what most of these tests are.
   List<GameRound> rounds = const [],
   List<Override> overrides = const [],
+
+  /// The `?tab=` a link carried, for the phone's opening section.
+  String? tab,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -222,7 +225,9 @@ Future<void> pumpGamePage(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: GamePage(gameId: harnessGameId)),
+          home: Scaffold(
+            body: GamePage(gameId: harnessGameId, tab: tab),
+          ),
         ),
       ),
     ),
