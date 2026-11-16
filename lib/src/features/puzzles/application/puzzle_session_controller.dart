@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
@@ -5,6 +7,16 @@ import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'puzzle_session_controller.g.dart';
+
+/// How long after the start stamp the session is re-read — a little slack so
+/// the request lands after the server has opened play, not on the boundary.
+const _startSettle = Duration(milliseconds: 150);
+
+/// How long after the deadline the session is re-read: the server's sweeper
+/// closes an expired session on a one-second tick.
+const _deadlineGrace = Duration(seconds: 1);
+
+const _maxOverdueChecks = 5;
 
 /// What the solve screen shows on top of the session itself.
 ///
@@ -58,18 +70,34 @@ class PuzzleSolveState {
 /// is a client that could assert one.
 @riverpod
 class PuzzleSessionController extends _$PuzzleSessionController {
+  /// Fires when the countdown's start stamp passes.
+  Timer? _startTimer;
+
+  /// Fires when the session's clock runs out.
+  Timer? _deadlineTimer;
+
+  /// How many times the deadline fired on a session the server still called
+  /// live — the sweeper runs every second, so a few tries are plenty.
+  int _overdueChecks = 0;
+
   @override
   Future<PuzzleSolveState> build(String sessionId) async {
+    ref.onDispose(_cancelTimers);
+
     final session = await ref
         .read(getPuzzleSessionUseCaseProvider)
         .call(sessionId);
 
     // A matched field also has a shared scoreboard: opponents' scores, seats
     // filling, the start stamp. It never carries a position, so folding it in
-    // cannot leak the puzzle being raced.
-    if (session.mode.isMatched) {
+    // cannot leak the puzzle being raced. A rush run has nobody to share with,
+    // but the server announces its expiry on the same topic, which is how a
+    // run whose clock hit zero learns it is over.
+    if (session.mode.isMatched || session.mode == .rush) {
       _listenToScoreboard(sessionId);
     }
+
+    _schedule(session);
 
     return PuzzleSolveState(session: session);
   }
@@ -86,8 +114,11 @@ class PuzzleSessionController extends _$PuzzleSessionController {
   /// Folds a broadcast into the session on screen.
   ///
   /// Only the shared parts are taken — status, clock, and the other players'
-  /// numbers. The viewer's own current puzzle stays whatever their last REST
-  /// response said, because the broadcast has no position in it.
+  /// numbers. The broadcast has no position and no per-viewer payout in it, so
+  /// whenever the session moves to a new phase — the field filled, play began,
+  /// the session closed — or is running with no puzzle on screen, the session is
+  /// re-read: that is the only way the opener of a table gets their puzzle, and
+  /// the only way a closed session shows what the viewer actually won.
   void _applyScoreboard(PuzzleSessionStompModel update) {
     final current = state.value;
 
@@ -96,12 +127,104 @@ class PuzzleSessionController extends _$PuzzleSessionController {
     final live = puzzleStompModelToSession(update, current.session);
 
     state = AsyncData(current.copyWith(session: live));
+
+    final hasNewPhase = live.status != current.session.status;
+    final isMissingPuzzle = live.status == .running && live.current == null;
+
+    if (hasNewPhase || isMissingPuzzle) {
+      unawaited(_refresh());
+
+      return;
+    }
+
+    _schedule(live);
+  }
+
+  /// Re-reads the session from the server and puts it on screen.
+  ///
+  /// A failure keeps what is already showing: the next broadcast or timer
+  /// tries again, and a blank screen would help nobody.
+  Future<void> _refresh() async {
+    final current = state.value;
+
+    if (current == null) return;
+
+    try {
+      final session = await ref
+          .read(getPuzzleSessionUseCaseProvider)
+          .call(current.session.id);
+
+      if (!ref.mounted) return;
+
+      final latest = state.value ?? current;
+      final isNewPuzzle = latest.current?.ordinal != session.current?.ordinal;
+
+      state = AsyncData(
+        latest.copyWith(
+          session: session,
+          clearHint: isNewPuzzle,
+          clearLastResult: isNewPuzzle,
+        ),
+      );
+
+      _schedule(session);
+    } catch (_) {
+      // Keep the session on screen; see above.
+    }
+  }
+
+  /// Arms the timers a session's own stamps call for.
+  ///
+  /// Both are read against the snapshot's server clock, so they fire when the
+  /// server says rather than when this device thinks.
+  void _schedule(PuzzleSession session) {
+    _cancelTimers();
+
+    if (!session.status.isLive) return;
+
+    if (session.isCountingDown) {
+      _startTimer = Timer(session.untilStart + _startSettle, _onStart);
+    }
+
+    final remaining = session.remaining;
+
+    if (remaining == null || session.status != .running) return;
+
+    if (remaining == Duration.zero) {
+      if (_overdueChecks >= _maxOverdueChecks) return;
+
+      _overdueChecks++;
+    }
+
+    _deadlineTimer = Timer(remaining + _deadlineGrace, _refresh);
+  }
+
+  /// The start stamp has passed: lift the veil, then re-read the session for
+  /// the puzzle and a fresh server clock.
+  void _onStart() {
+    final current = state.value;
+    final starts = current?.session.startsAt;
+
+    if (current == null || starts == null) return;
+
+    state = AsyncData(
+      current.copyWith(session: current.session.copyWith(serverNow: starts)),
+    );
+
+    unawaited(_refresh());
+  }
+
+  void _cancelTimers() {
+    _startTimer?.cancel();
+    _deadlineTimer?.cancel();
   }
 
   /// Submits a move and folds the server's verdict back into the state.
   ///
   /// A rejected move leaves [PuzzleSolveState.session] untouched, so the board
-  /// re-renders the position it already had and the piece snaps back.
+  /// re-renders the position it already had and the piece snaps back. A
+  /// request that fails outright does the same, re-reads the session in case
+  /// it moved on without us, and rethrows so the screen can say so.
   Future<void> submitMove(String uci) async {
     final current = state.value;
 
@@ -126,21 +249,35 @@ class PuzzleSessionController extends _$PuzzleSessionController {
                 .inMilliseconds,
           );
 
+      final session = _applyResult(current.session, result, serve);
+
       state = AsyncData(
         current.copyWith(
-          session: _applyResult(current.session, result, serve),
+          session: session,
           lastResult: result,
           isSubmitting: false,
           clearHint: result.isCorrect,
         ),
       );
-    } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
+
+      _schedule(session);
+    } catch (_) {
+      if (ref.mounted) {
+        state = AsyncData(
+          (state.value ?? current).copyWith(isSubmitting: false),
+        );
+
+        unawaited(_refresh());
+      }
+
+      rethrow;
     }
   }
 
   /// Asks for the from-square. Free, but the server halves the puzzle's points
   /// and drops its rating credit.
+  ///
+  /// A failure leaves the state as it was and rethrows for the screen to report.
   Future<void> requestHint() async {
     final current = state.value;
     final serve = current?.current;
@@ -151,7 +288,11 @@ class PuzzleSessionController extends _$PuzzleSessionController {
         .read(requestPuzzleHintUseCaseProvider)
         .call(sessionId: current.session.id, ordinal: serve.ordinal);
 
-    state = AsyncData(current.copyWith(hintSquare: hint.fromSquare));
+    if (!ref.mounted) return;
+
+    state = AsyncData(
+      (state.value ?? current).copyWith(hintSquare: hint.fromSquare),
+    );
   }
 
   Future<void> leave() async {

@@ -53,9 +53,36 @@ class _SolveBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(
-      puzzleSessionControllerProvider(sessionId).notifier,
-    );
+    // Read at call time, never captured at build: the controller is
+    // autoDispose, and an instance captured here can be dead by the tap.
+    PuzzleSessionController controller() =>
+        ref.read(puzzleSessionControllerProvider(sessionId).notifier);
+
+    void report(String message) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    // A request that failed leaves the board where it was; the player is told
+    // and can simply try again.
+    Future<void> submitMove(String uci) async {
+      try {
+        await controller().submitMove(uci);
+      } catch (_) {
+        if (context.mounted) report(context.t.puzzles.errors.moveFailed);
+      }
+    }
+
+    Future<void> requestHint() async {
+      try {
+        await controller().requestHint();
+      } catch (_) {
+        if (context.mounted) report(context.t.puzzles.errors.hintFailed);
+      }
+    }
 
     final session = state.session;
     final serve = state.current;
@@ -118,7 +145,7 @@ class _SolveBody extends ConsumerWidget {
       return PuzzleMatchingCard(
         session: session,
         onLeave: () async {
-          await controller.leave();
+          await controller().leave();
 
           if (context.mounted) backToLobby();
         },
@@ -157,7 +184,7 @@ class _SolveBody extends ConsumerWidget {
         PuzzleSolveHead(
           session: session,
           onLeave: () async {
-            await controller.leave();
+            await controller().leave();
 
             if (context.mounted) backToLobby();
           },
@@ -177,7 +204,7 @@ class _SolveBody extends ConsumerWidget {
                     // Locked through the countdown too: the server refuses an
                     // early move, so offering one would only invite a 425.
                     isLocked: state.isSubmitting || session.isCountingDown,
-                    onMove: controller.submitMove,
+                    onMove: submitMove,
                   ),
                 ),
                 if (session.isCountingDown)
@@ -193,7 +220,7 @@ class _SolveBody extends ConsumerWidget {
           isSolved: state.isSolved,
           hintSquare: state.hintSquare,
           canHint: state.hintSquare == null && !state.isSubmitting,
-          onHint: controller.requestHint,
+          onHint: requestHint,
         ),
       ],
     );

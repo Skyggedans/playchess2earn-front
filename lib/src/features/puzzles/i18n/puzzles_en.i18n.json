@@ -117,6 +117,8 @@
   "errors": {
     "noPuzzles": "No puzzles are available right now. Try again in a moment.",
     "sessionGone": "That session is no longer available.",
+    "moveFailed": "Could not send that move. Try again.",
+    "hintFailed": "Could not get a hint. Try again.",
     "generic": "Something went wrong. Try again."
   },
   "entry": {
