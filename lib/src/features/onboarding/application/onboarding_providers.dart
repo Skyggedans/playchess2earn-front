@@ -54,10 +54,10 @@ CompleteOnboardingUseCase completeOnboardingUseCase(Ref ref) =>
     );
 
 /// Any already-verified links for the signed-in user, so a resumed wizard can
-/// restore the confirmation chip.
+/// restore the confirmation chip. Read by the wizard page on open.
 @riverpod
 Future<OnboardingState> onboardingState(Ref ref) =>
-    ref.read(getOnboardingStateUseCaseProvider).call();
+    ref.watch(getOnboardingStateUseCaseProvider).call();
 
 /// Drives the wizard's backend calls. UI state (step, picks, toggles) lives in
 /// the page via hooks; this only performs the async operations.

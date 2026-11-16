@@ -34,6 +34,26 @@ class OnboardingPage extends HookConsumerWidget {
     final linkedAccount = useState<LinkedAccount?>(null);
     final isShownToSpectators = useState(false);
     final isBusy = useState(false);
+    final restored = ref.watch(onboardingStateProvider).value;
+
+    // A player who linked an account, left and came back finds it linked
+    // still: the server keeps the verified link, so seed the strength step
+    // from it rather than asking them to link again. Only an empty slot is
+    // seeded — a link made on this visit is newer than the read.
+    useEffect(() {
+      final verified = restored?.links.where((link) => link.verified).toList();
+
+      if (verified == null || verified.isEmpty) return null;
+
+      if (linkedAccount.value == null) {
+        linkedAccount.value = verified.firstWhere(
+          (link) => link.seedPreview != null,
+          orElse: () => verified.first,
+        );
+      }
+
+      return null;
+    }, [restored]);
 
     // A verified link only unlocks Continue when it produced an importable
     // rating (seed preview). An empty import still needs a self-assessed level.
