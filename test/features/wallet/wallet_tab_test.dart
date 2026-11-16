@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_tab.dart';
@@ -89,6 +90,7 @@ Future<void> _pump(
   List<WalletNetworkInfo> networks = _networks,
   double width = 1000,
   bool isWithdrawalsFailing = false,
+  FileSaver? saver,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -98,6 +100,7 @@ Future<void> _pump(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletDepositsProvider.overrideWith((ref) async => deposits),
+        if (saver != null) fileSaverProvider.overrideWithValue(saver),
         walletWithdrawalsProvider.overrideWith(
           (ref) async =>
               isWithdrawalsFailing ? throw Exception('offline') : withdrawals,
@@ -352,5 +355,72 @@ void main() {
     );
     expect(find.text('Try again'), findsOneWidget);
     expect(find.text('No deposits or withdrawals yet'), findsNothing);
+  });
+
+  testWidgets('Export CSV saves the history the card shows, one row each', (
+    tester,
+  ) async {
+    final saved = <({String filename, String text, String mimeType})>[];
+
+    await _pump(
+      tester,
+      deposits: [
+        _credited.copyWith(createdAt: DateTime.utc(2026, 6, 12, 14, 2)),
+      ],
+      withdrawals: [
+        _rejected.copyWith(
+          createdAt: DateTime.utc(2026, 6, 9, 21, 15),
+          rejectionReason: 'Address is on a list, "sanctioned"',
+        ),
+      ],
+      saver:
+          ({
+            required String filename,
+            required String text,
+            required String mimeType,
+          }) async {
+            saved.add((filename: filename, text: text, mimeType: mimeType));
+          },
+    );
+
+    await tester.tap(find.text('Export CSV'));
+    await tester.pumpAndSettle();
+
+    expect(saved, hasLength(1));
+    expect(saved.single.filename, 'wallet-history.csv');
+    expect(saved.single.mimeType, 'text/csv');
+    expect(saved.single.text.trimRight().split('\r\n'), [
+      'Date,Type,Network,Token,Amount (USD),Status,Tx hash,Note',
+      '2026-06-12T14:02:00.000Z,Deposit,ERC-20,USDT,50.00,Credited,'
+          '0xc91a03fe,',
+      '2026-06-09T21:15:00.000Z,Withdrawal,ERC-20,USDT,-40.00,Rejected,,'
+          '"Address is on a list, ""sanctioned"""',
+    ]);
+  });
+
+  testWidgets('Export CSV follows the filter', (tester) async {
+    final saved = <String>[];
+
+    await _pump(
+      tester,
+      deposits: const [_credited],
+      withdrawals: const [_rejected],
+      saver:
+          ({
+            required String filename,
+            required String text,
+            required String mimeType,
+          }) async {
+            saved.add(text);
+          },
+    );
+
+    await tester.tap(find.text('Withdrawals'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export CSV'));
+    await tester.pumpAndSettle();
+
+    expect(saved.single, isNot(contains('Deposit,')));
+    expect(saved.single, contains('Withdrawal,'));
   });
 }
