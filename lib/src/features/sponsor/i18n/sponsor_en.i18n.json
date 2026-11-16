@@ -1,5 +1,7 @@
 {
   "page": {
+    "crumbTournaments": "Tournaments",
+    "crumbSponsors": "Sponsors",
     "verified": "Verified",
     "verifiedTooltip": "Verified by PlayInChess",
     "sponsorSince": "Sponsor since {date}",

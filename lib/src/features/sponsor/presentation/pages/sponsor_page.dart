@@ -9,6 +9,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/breadcrumbs.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
@@ -118,6 +119,7 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.sponsor.page;
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width > Breakpoints.desktop;
     final isPhone = width <= Breakpoints.phone;
@@ -152,6 +154,22 @@ class _Body extends ConsumerWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, 18, gutter, 16),
+          child: Breadcrumbs(
+            items: [
+              BreadcrumbItem(
+                t.crumbTournaments,
+                onTap: () => const TournamentsRoute().go(context),
+              ),
+              BreadcrumbItem(
+                t.crumbSponsors,
+                onTap: () => const SponsorsRoute().go(context),
+              ),
+              BreadcrumbItem(page.name),
+            ],
+          ),
+        ),
         BrandHeroBlock(
           page: page,
           entryPrice: entryPrice,
