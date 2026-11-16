@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_reminder_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
@@ -212,14 +213,17 @@ class _SchedulePager extends ConsumerWidget {
   }
 }
 
+/// The schedule before its first page: rows in the list's own rhythm, as
+/// every list in the app waits (EG-733), so what arrives lands where the eye
+/// already is instead of a spinner's box changing height under it.
 class _ScheduleLoading extends StatelessWidget {
   const _ScheduleLoading();
 
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 64),
-      child: Center(child: CircularProgressIndicator()),
+      padding: EdgeInsets.symmetric(vertical: 4),
+      child: SkeletonRows(rowCount: 6, rowHeight: 52, hasAvatar: false),
     );
   }
 }
