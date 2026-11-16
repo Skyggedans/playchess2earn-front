@@ -63,6 +63,20 @@
     "lobbyGameOutbid": "Your game slipped down the lobby",
     "unknown": "New notification"
   },
+  "destination": {
+    "opens": "opens · {destination} ↗",
+    "lobby": "Lobby",
+    "game": "Game",
+    "tournament": "Tournament",
+    "wallet": "Wallet",
+    "withdrawal": "Withdrawal status",
+    "tribunal": "Tribunal",
+    "appeal": "Appeal",
+    "profile": "Profile",
+    "settings": "Settings",
+    "brand": "Brand dashboard",
+    "messages": "Messages"
+  },
   "fairPlayToast": {
     "title": "Fair play — your stake is back",
     "cta": "See the game →"

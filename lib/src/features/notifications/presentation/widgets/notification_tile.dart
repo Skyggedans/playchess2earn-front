@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/core/widgets/unread_dot.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_destination.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
@@ -182,6 +183,7 @@ abstract class NotificationTile extends ConsumerWidget {
                           padding: const EdgeInsets.only(top: 11),
                           child: buildFooter(context, notification),
                         ),
+                      _DestinationLine(link: notification.link),
                     ],
                   ),
                 ),
@@ -227,6 +229,48 @@ String _timeLabel(BuildContext context, DateTime at) {
     // Past a week the day is the honest resolution, and the rail is narrow.
     .onDate => DateFormat.MMMd(appDateLocale).format(at),
   };
+}
+
+/// "opens · Tournament ↗" — where a tap on the row goes (mockup `.nf-dest`).
+///
+/// Nothing at all for a link that names no screen this build knows: a guess
+/// would be a promise the tap might not keep.
+class _DestinationLine extends StatelessWidget {
+  const _DestinationLine({required this.link});
+
+  final String? link;
+
+  @override
+  Widget build(BuildContext context) {
+    final destination = NotificationDestination.fromLink(link);
+
+    if (destination == null) return const SizedBox.shrink();
+
+    final t = context.t.notifications.destination;
+
+    final name = switch (destination) {
+      .lobby => t.lobby,
+      .game => t.game,
+      .tournament => t.tournament,
+      .wallet => t.wallet,
+      .withdrawal => t.withdrawal,
+      .tribunal => t.tribunal,
+      .appeal => t.appeal,
+      .profile => t.profile,
+      .settings => t.settings,
+      .brand => t.brand,
+      .messages => t.messages,
+    };
+
+    return Text(
+      t.opens(destination: name),
+      style: AppText.statusLabel.copyWith(
+        fontSize: 10.5,
+        fontWeight: FontWeight.w800,
+        letterSpacing: .4,
+      ),
+    );
+  }
 }
 
 /// The right-hand rail: dismiss, time, and the unread marker.
