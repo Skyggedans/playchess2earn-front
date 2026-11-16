@@ -8,7 +8,7 @@ void main() {
     test('home carries the marketing title and root canonical', () {
       final meta = resolveSeoMeta(Uri.parse('/'), origin: origin);
 
-      expect(meta.title, contains('PlayChess2Earn'));
+      expect(meta.title, contains('PlayInChess'));
       expect(meta.description, isNotEmpty);
       expect(meta.canonicalUrl, 'https://playchess2earn.com/');
     });
@@ -103,18 +103,18 @@ void main() {
   // so a newcomer on /onboarding had a tab called "Live chess game" (EG-721).
   test('an app screen is never titled as a live game', () {
     const screens = {
-      '/onboarding': 'Get started — PlayChess2Earn',
-      '/play': 'Play — PlayChess2Earn',
-      '/messages': 'Messages — PlayChess2Earn',
-      '/referrals': 'Referrals — PlayChess2Earn',
-      '/notifications': 'Notifications — PlayChess2Earn',
-      '/settings': 'Settings — PlayChess2Earn',
-      '/puzzles': 'Puzzles — PlayChess2Earn',
-      '/signin': 'Sign in — PlayChess2Earn',
-      '/signup': 'Create your account — PlayChess2Earn',
-      '/appeal': 'Appeal — PlayChess2Earn',
-      '/fair-play': 'Fair play — PlayChess2Earn',
-      '/eligible-jurisdictions': 'Where you can play — PlayChess2Earn',
+      '/onboarding': 'Get started — PlayInChess',
+      '/play': 'Play — PlayInChess',
+      '/messages': 'Messages — PlayInChess',
+      '/referrals': 'Referrals — PlayInChess',
+      '/notifications': 'Notifications — PlayInChess',
+      '/settings': 'Settings — PlayInChess',
+      '/puzzles': 'Puzzles — PlayInChess',
+      '/signin': 'Sign in — PlayInChess',
+      '/signup': 'Create your account — PlayInChess',
+      '/appeal': 'Appeal — PlayInChess',
+      '/fair-play': 'Fair play — PlayInChess',
+      '/eligible-jurisdictions': 'Where you can play — PlayInChess',
     };
 
     for (final MapEntry(key: path, value: title) in screens.entries) {
@@ -125,14 +125,14 @@ void main() {
   test('a tournament page is titled as a tournament', () {
     expect(
       resolveSeoMeta(Uri.parse('/tournament/42')).title,
-      'Chess tournament — PlayChess2Earn',
+      'Chess tournament — PlayInChess',
     );
   });
 
   test('a one-segment path that is no screen is still a game', () {
     expect(
       resolveSeoMeta(Uri.parse('/a1b2c3')).title,
-      'Live chess game — PlayChess2Earn',
+      'Live chess game — PlayInChess',
     );
   });
 }

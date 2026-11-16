@@ -14,8 +14,8 @@ void main() {
     });
 
     test('uses the real brand name', () {
-      expect(manifest['name'], 'PlayChess2Earn');
-      expect(manifest['short_name'], 'PlayChess2Earn');
+      expect(manifest['name'], 'PlayInChess');
+      expect(manifest['short_name'], 'PlayInChess');
     });
 
     test('drops the Flutter template description and colors', () {

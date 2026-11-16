@@ -219,7 +219,7 @@ void main() {
 
     expect(saver.text, contains('1. e4'));
     expect(saver.mimeType, 'application/x-chess-pgn');
-    expect(saver.filename, startsWith('playchess2earn-winged004-'));
+    expect(saver.filename, startsWith('playinchess-winged004-'));
     expect(saver.filename, endsWith('.pgn'));
   });
 

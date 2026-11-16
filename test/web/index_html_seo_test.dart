@@ -12,7 +12,7 @@ void main() {
 
     test('drops the Flutter template placeholders', () {
       expect(html, isNot(contains('A new Flutter project.')));
-      expect(html, contains('<title>PlayChess2Earn'));
+      expect(html, contains('<title>PlayInChess'));
     });
 
     test('keeps a static theme-color', () {

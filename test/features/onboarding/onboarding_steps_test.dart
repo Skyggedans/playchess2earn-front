@@ -34,7 +34,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
-  testWidgets('OnbHead draws the gold pawn beside the wordmark', (
+  testWidgets('OnbHead draws the brand mark beside the wordmark', (
     tester,
   ) async {
     await _pump(
@@ -42,8 +42,8 @@ void main() {
       OnbHead(step: 0, total: 4, showSkip: true, onSkip: () {}),
     );
 
-    expect(find.byType(BrandPawn), findsOneWidget);
-    expect(find.textContaining('PlayChess'), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
+    expect(find.textContaining('PlayIn'), findsOneWidget);
   });
 
   testWidgets('StepStart shows the three actions and routes on tap', (

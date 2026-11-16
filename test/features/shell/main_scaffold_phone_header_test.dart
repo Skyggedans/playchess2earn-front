@@ -315,7 +315,7 @@ void main() {
     // brand was a scaled-down one.
     await _pump(tester, 560, balance: _rich);
 
-    expect(find.text('PlayChess2Earn', findRichText: true), findsOneWidget);
+    expect(find.text('PlayInChess', findRichText: true), findsOneWidget);
     expect(
       _pawnWidthOnScreen(tester),
       moreOrLessEquals(_fullPawn, epsilon: 0.5),

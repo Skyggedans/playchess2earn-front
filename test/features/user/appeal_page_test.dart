@@ -692,7 +692,7 @@ void main() {
       await _tap(tester, find.text('Export my games'));
 
       expect(games.exported, ['g-1', 'g-2']);
-      expect(saver.filename, startsWith('playchess2earn-winged004-'));
+      expect(saver.filename, startsWith('playinchess-winged004-'));
     });
 
     testWidgets('offers a way to reach support', (tester) async {

@@ -56,7 +56,7 @@ class _RecordingSink implements ClientErrorSink {
 }
 
 const _page =
-    '<!DOCTYPE html><html><head><title>PlayChess2Earn</title></head>'
+    '<!DOCTYPE html><html><head><title>PlayInChess</title></head>'
     '<body><div id="app"></div></body></html>';
 
 /// Fires one request through the interceptor and hands back what the caller

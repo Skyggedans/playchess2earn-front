@@ -15,7 +15,7 @@ class _SpaFallback implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async => ResponseBody.fromString(
-    '<!DOCTYPE html><html><head><title>PlayChess2Earn</title></head>'
+    '<!DOCTYPE html><html><head><title>PlayInChess</title></head>'
     '<body><div id="app"></div></body></html>',
     200,
     headers: {
