@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
@@ -37,6 +38,16 @@ class TopPlayersBlock extends HookConsumerWidget {
             children: [
               Text(t.title, style: AppText.h3),
               const Spacer(),
+              // Ten rows are a teaser; the mockup's "›" is the way to the
+              // whole ranking.
+              IconButton(
+                tooltip: t.fullRanking,
+                onPressed: () => const PlayersRoute().go(context),
+                icon: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Palette.inkDim,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
