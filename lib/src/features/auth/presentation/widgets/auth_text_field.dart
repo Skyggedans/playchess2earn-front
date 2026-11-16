@@ -22,6 +22,7 @@ class AuthTextField extends StatelessWidget {
     this.autofillHints,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.message,
   });
 
   final String label;
@@ -35,6 +36,10 @@ class AuthTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
   final void Function(String)? onFieldSubmitted;
+
+  /// A line under the box about this field's value (mockup `.fld-msg`) — the
+  /// server's answer about it, which a validator cannot give.
+  final Widget? message;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +75,7 @@ class AuthTextField extends StatelessWidget {
             suffixIconConstraints: const BoxConstraints(minWidth: 44),
           ),
         ),
+        if (message != null) ...[const SizedBox(height: 7), message!],
       ],
     );
   }

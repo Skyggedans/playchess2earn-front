@@ -263,16 +263,10 @@ class SignUpPage extends HookConsumerWidget {
                 onPressed: hasWallet && !isBusy.value ? signUpWallet : null,
               ),
               const OrDivider(),
-              if (errorMessage.value != null)
-                AuthBanner(
-                  message: errorMessage.value!,
-                  actionLabel: isEmailTaken.value
-                      ? t.signUp.errorEmailTakenAction
-                      : null,
-                  onAction: isEmailTaken.value
-                      ? () => context.go('/signin')
-                      : null,
-                ),
+              // A taken address is said under the e-mail field instead, where
+              // the value it is about is (mockup `#signup/taken`).
+              if (errorMessage.value != null && !isEmailTaken.value)
+                AuthBanner(message: errorMessage.value!),
               AuthTextField(
                 key: E2eKeys.signUpEmail,
                 label: t.signUp.email,
@@ -280,6 +274,9 @@ class SignUpPage extends HookConsumerWidget {
                 hint: 'you@example.com',
                 keyboardType: .emailAddress,
                 autofillHints: const [AutofillHints.email],
+                message: isEmailTaken.value
+                    ? _EmailTakenLine(onSignIn: () => context.go('/signin'))
+                    : null,
                 validator: (text) {
                   if (text == null || text.isEmpty || !text.contains('@')) {
                     return t.signUp.invalidEmail;
@@ -374,6 +371,43 @@ class SignUpPage extends HookConsumerWidget {
       SignInCancelledException() => null,
       _ => t.errorUnknown,
     };
+  }
+}
+
+/// "That e-mail is already registered. Sign in instead" under the e-mail box
+/// (mockup `.fld-msg`): the message in red, the way out in gold.
+class _EmailTakenLine extends StatelessWidget {
+  const _EmailTakenLine({required this.onSignIn});
+
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.auth.signUp;
+    final style = AppText.caption.copyWith(
+      fontSize: 12.5,
+      height: 1.45,
+      color: Palette.red,
+    );
+
+    return Wrap(
+      spacing: 4,
+      crossAxisAlignment: .center,
+      children: [
+        Text(t.errorEmailTaken, style: style),
+        InkWell(
+          borderRadius: AppRadii.brSm,
+          onTap: onSignIn,
+          child: Text(
+            t.errorEmailTakenAction,
+            style: style.copyWith(
+              fontWeight: FontWeight.w700,
+              color: Palette.yellow,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
