@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/steps/deposit_outcome_steps.dart';
 
 const _ethOnly = [
   WalletNetworkInfo(
@@ -50,6 +51,7 @@ WalletDepositIntent _intent({
   List<WalletDeposit> deposits = const [],
   List<WalletDeposit> unmatched = const [],
   double balance = 42.5,
+  DateTime? expiresAt,
 }) => WalletDepositIntent(
   id: 7,
   network: .eth,
@@ -63,7 +65,7 @@ WalletDepositIntent _intent({
   confirmationsRequired: 12,
   minDepositUsd: 10,
   explorerTxUrl: '',
-  expiresAt: DateTime.now().add(const Duration(minutes: 29)),
+  expiresAt: expiresAt ?? DateTime.now().add(const Duration(minutes: 29)),
   deposits: deposits,
   unmatchedDeposits: unmatched,
   balanceUsd: balance,
@@ -408,6 +410,85 @@ void main() {
 
       expect(find.text('Deposit confirmed'), findsOneWidget);
       expect(find.textContaining('Confirmed in'), findsNothing);
+    },
+  );
+
+  testWidgets('a rejected transfer offers a way to reach support', (
+    tester,
+  ) async {
+    await _pump(tester, active: _intent(state: .rejected));
+
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Contact support'), findsOneWidget);
+  });
+
+  test(
+    "the mail about a rejected deposit goes to support under its number",
+    () {
+      final t = AppLocale.en.buildSync().wallet.deposit;
+      final mail = depositSupportUri(t.supportSubject(id: 7));
+
+      expect(mail.scheme, 'mailto');
+      expect(mail.path, 'support@playchess2earn.com');
+      expect(mail.queryParameters['subject'], 'Rejected deposit #7');
+    },
+  );
+
+  testWidgets('an underpayment offers to send the rest or keep what came', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      active: _intent(state: .partial, expected: 25, received: 18),
+    );
+
+    expect(find.text(r'Send the remaining $7.00'), findsOneWidget);
+    expect(find.text(r'Keep $18.00'), findsOneWidget);
+  });
+
+  testWidgets(
+    'sending the rest while the request is open asks for the difference on it',
+    (tester) async {
+      // A transfer tops the same request up only while its window is open
+      // (`CryptoDepositIntentService.attach`), so the pay step comes back with
+      // the shortfall instead of the original amount.
+      await _pump(
+        tester,
+        active: _intent(state: .partial, expected: 25, received: 18),
+      );
+
+      await tester.tap(find.text(r'Send the remaining $7.00'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Send your deposit'), findsOneWidget);
+      expect(find.text('Send exactly'), findsOneWidget);
+      expect(find.text(r'$7.00'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'sending the rest after the window closed opens a new request for it',
+    (tester) async {
+      // Past the window a transfer would attach to nothing, so the rest needs
+      // a request of its own, seeded with the difference.
+      await _pump(
+        tester,
+        active: _intent(
+          state: .partial,
+          expected: 25,
+          received: 18,
+          expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
+        ),
+      );
+
+      await tester.tap(find.text(r'Send the remaining $7.00'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add funds'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        '7.00',
+      );
     },
   );
 }
