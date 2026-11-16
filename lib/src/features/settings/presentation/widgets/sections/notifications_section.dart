@@ -21,105 +21,129 @@ class NotificationsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settings.notifications;
 
-    void save(UserSettings next) =>
-        ref.read(userSettingsProvider.notifier).save(next);
-
     return ref
         .watch(userSettingsProvider)
         .when(
-          data: (settings) {
-            final n = settings.notifications;
-
-            // (label, desc, current channels, channels -> updated prefs).
-            final types =
-                <
-                  (
-                    String,
-                    String,
-                    ChannelPrefs,
-                    NotificationPrefs Function(ChannelPrefs),
-                  )
-                >[
-                  (
-                    t.types.yourMove.label,
-                    t.types.yourMove.desc,
-                    n.yourMove,
-                    (c) => n.copyWith(yourMove: c),
-                  ),
-                  (
-                    t.types.friendChallenges.label,
-                    t.types.friendChallenges.desc,
-                    n.friendChallenges,
-                    (c) => n.copyWith(friendChallenges: c),
-                  ),
-                  (
-                    t.types.friendsSocial.label,
-                    t.types.friendsSocial.desc,
-                    n.friendsSocial,
-                    (c) => n.copyWith(friendsSocial: c),
-                  ),
-                  (
-                    t.types.tournamentStarting.label,
-                    t.types.tournamentStarting.desc,
-                    n.tournamentStarting,
-                    (c) => n.copyWith(tournamentStarting: c),
-                  ),
-                  (
-                    t.types.pairings.label,
-                    t.types.pairings.desc,
-                    n.pairings,
-                    (c) => n.copyWith(pairings: c),
-                  ),
-                  (
-                    t.types.stakeSettled.label,
-                    t.types.stakeSettled.desc,
-                    n.stakeSettled,
-                    (c) => n.copyWith(stakeSettled: c),
-                  ),
-                  (
-                    t.types.depositsWithdrawals.label,
-                    t.types.depositsWithdrawals.desc,
-                    n.depositsWithdrawals,
-                    (c) => n.copyWith(depositsWithdrawals: c),
-                  ),
-                  (
-                    t.types.tribunal.label,
-                    t.types.tribunal.desc,
-                    n.tribunal,
-                    (c) => n.copyWith(tribunal: c),
-                  ),
-                ];
-
-            return SettingsCard(
-              title: t.title,
-              trailing: const _PreviewCenterLink(),
-              children: [
-                _ColumnHeaders(push: t.push, email: t.email),
-                ...types.map(
-                  (type) => _MatrixRow(
-                    label: type.$1,
-                    description: type.$2,
-                    channels: type.$3,
-                    onChanged: (channels) => save(
-                      settings.copyWith(notifications: type.$4(channels)),
-                    ),
-                  ),
+          data: (settings) => SettingsCard(
+            title: t.title,
+            trailing: const _PreviewCenterLink(),
+            children: [
+              const NotificationPrefsMatrix(),
+              SettingsRow(
+                label: t.weeklyDigest,
+                description: t.weeklyDigestDesc,
+                hasDivider: false,
+                control: SettingsToggle(
+                  isOn: settings.weeklyDigest,
+                  onChanged: (v) => ref
+                      .read(userSettingsProvider.notifier)
+                      .save(settings.copyWith(weeklyDigest: v)),
                 ),
-                SettingsRow(
-                  label: t.weeklyDigest,
-                  description: t.weeklyDigestDesc,
-                  hasDivider: false,
-                  control: SettingsToggle(
-                    isOn: settings.weeklyDigest,
-                    onChanged: (v) => save(settings.copyWith(weeklyDigest: v)),
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ],
+          ),
           loading: () => const SettingsLoadingCard(),
           error: (_, _) => const SettingsErrorCard(),
         );
+  }
+}
+
+/// The per-category push/email matrix on its own: the column headers and one
+/// row of two switches per category, saved through the settings autosave.
+///
+/// Public through `settings/integration/widgets.dart` because the bell's
+/// dropdown opens the same matrix as its second panel (mockup `NotifSettings`)
+/// — one matrix, so the two can never disagree about what a switch means.
+/// Draws nothing until the settings have loaded, and nothing over a failed
+/// read: a switch drawn off over an unknown value would be a claim.
+class NotificationPrefsMatrix extends ConsumerWidget {
+  const NotificationPrefsMatrix({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.settings.notifications;
+    final settings = ref.watch(userSettingsProvider).value;
+
+    if (settings == null) return const SizedBox.shrink();
+
+    final n = settings.notifications;
+
+    // (label, desc, current channels, channels -> updated prefs).
+    final types =
+        <
+          (
+            String,
+            String,
+            ChannelPrefs,
+            NotificationPrefs Function(ChannelPrefs),
+          )
+        >[
+          (
+            t.types.yourMove.label,
+            t.types.yourMove.desc,
+            n.yourMove,
+            (c) => n.copyWith(yourMove: c),
+          ),
+          (
+            t.types.friendChallenges.label,
+            t.types.friendChallenges.desc,
+            n.friendChallenges,
+            (c) => n.copyWith(friendChallenges: c),
+          ),
+          (
+            t.types.friendsSocial.label,
+            t.types.friendsSocial.desc,
+            n.friendsSocial,
+            (c) => n.copyWith(friendsSocial: c),
+          ),
+          (
+            t.types.tournamentStarting.label,
+            t.types.tournamentStarting.desc,
+            n.tournamentStarting,
+            (c) => n.copyWith(tournamentStarting: c),
+          ),
+          (
+            t.types.pairings.label,
+            t.types.pairings.desc,
+            n.pairings,
+            (c) => n.copyWith(pairings: c),
+          ),
+          (
+            t.types.stakeSettled.label,
+            t.types.stakeSettled.desc,
+            n.stakeSettled,
+            (c) => n.copyWith(stakeSettled: c),
+          ),
+          (
+            t.types.depositsWithdrawals.label,
+            t.types.depositsWithdrawals.desc,
+            n.depositsWithdrawals,
+            (c) => n.copyWith(depositsWithdrawals: c),
+          ),
+          (
+            t.types.tribunal.label,
+            t.types.tribunal.desc,
+            n.tribunal,
+            (c) => n.copyWith(tribunal: c),
+          ),
+        ];
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _ColumnHeaders(push: t.push, email: t.email),
+        ...types.map(
+          (type) => _MatrixRow(
+            label: type.$1,
+            description: type.$2,
+            channels: type.$3,
+            onChanged: (channels) => ref
+                .read(userSettingsProvider.notifier)
+                .save(settings.copyWith(notifications: type.$4(channels))),
+          ),
+        ),
+      ],
+    );
   }
 }
 

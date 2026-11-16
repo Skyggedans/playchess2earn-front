@@ -63,6 +63,12 @@
     "lobbyGameOutbid": "Your game slipped down the lobby",
     "unknown": "New notification"
   },
+  "settingsPanel": {
+    "title": "Notification settings",
+    "back": "Back to notifications",
+    "note": "The weekly digest and the rest of your notification settings are in",
+    "moreLink": "Settings ↗"
+  },
   "destination": {
     "opens": "opens · {destination} ↗",
     "lobby": "Lobby",

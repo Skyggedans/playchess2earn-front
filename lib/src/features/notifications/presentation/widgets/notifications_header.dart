@@ -10,11 +10,15 @@ import 'package:playchess2earn/src/features/notifications/application/providers.
 /// the title, how many are unread, "mark all read", and the way through to the
 /// per-category settings.
 class NotificationsHeader extends ConsumerWidget {
-  const NotificationsHeader({super.key, this.onNavigated});
+  const NotificationsHeader({super.key, this.onNavigated, this.onOpenSettings});
 
   /// Lets the header close the surface it is drawn in after sending the user
   /// to Settings — see [NotificationTile.onNavigated].
   final VoidCallback? onNavigated;
+
+  /// What the gear does where the host has the matrix to hand — the dropdown
+  /// swaps to its settings panel. Null sends the user to Settings instead.
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,10 +57,12 @@ class NotificationsHeader extends ConsumerWidget {
             visualDensity: .compact,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
             padding: EdgeInsets.zero,
-            onPressed: () {
-              context.go('/settings/notifications');
-              onNavigated?.call();
-            },
+            onPressed:
+                onOpenSettings ??
+                () {
+                  context.go('/settings/notifications');
+                  onNavigated?.call();
+                },
           ),
         ],
       ),
