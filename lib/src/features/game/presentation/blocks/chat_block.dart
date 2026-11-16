@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// `chatpanel` — the in-game chat card. Players see the private players' room;
 /// spectators see the shared spectators' room. Styled to sit beside the moves
@@ -48,7 +49,16 @@ class ChatBlock extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          _ChatHeader(spectators: isSpectator),
+          _ChatHeader(
+            spectators: isSpectator,
+            // The rating in the category being played, from the player's seat
+            // — the account's own is the fallback, not the first choice.
+            seatRating: switch (gameState?.ownSide) {
+              .white => gameState?.lobbyGame?.whitePlayer?.rating,
+              .black => gameState?.lobbyGame?.blackPlayer?.rating,
+              null => null,
+            },
+          ),
           Container(height: 1, color: Palette.line),
           ChatConversation(
             room: isSpectator
@@ -81,15 +91,18 @@ class ChatBlock extends ConsumerWidget {
   }
 }
 
-/// `chat-head` — the spectators' room label, or the local player's identity.
+/// `chat-head` — the spectators' room label, or the local player's identity:
+/// avatar, nickname and rating.
 class _ChatHeader extends ConsumerWidget {
-  const _ChatHeader({required this._spectators});
+  const _ChatHeader({required this._spectators, this._seatRating});
 
   final bool _spectators;
+  final int? _seatRating;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUser = ref.watch(currentUserProvider).value;
+    final rating = _seatRating ?? currentUser?.rating;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -109,7 +122,15 @@ class _ChatHeader extends ConsumerWidget {
                   nickname: currentUser?.nickname,
                   size: 26,
                 ),
-                Text(currentUser?.nickname ?? '', style: AppText.bodyBold),
+                Flexible(
+                  child: Text(
+                    currentUser?.nickname ?? '',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: AppText.bodyBold,
+                  ),
+                ),
+                if (rating != null) UserRating(rating: rating),
               ],
       ),
     );
