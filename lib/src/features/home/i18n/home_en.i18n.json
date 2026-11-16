@@ -20,7 +20,7 @@
   "mission": {
     "eyebrow": "Our mission",
     "headline": "Building the world’s best arena for chess played for real money.",
-    "lede": "We believe skill on the board should pay. PlayChess2Earn pairs provably-fair online play with something no other platform offers — bringing your real, over-the-board games into the system. Sit at a physical board, record the match on our offline mode, and play for the same stakes, the same fairness, and the same instant payouts as online.",
+    "lede": "We believe skill on the board should pay. PlayInChess pairs provably-fair online play with something no other platform offers — bringing your real, over-the-board games into the system. Sit at a physical board, record the match on our offline mode, and play for the same stakes, the same fairness, and the same instant payouts as online.",
     "stakesTitle": "Play online for stakes",
     "stakesDesc": "Get matched by rating and play head-to-head for real money.",
     "otbTitle": "Over-the-board, recorded",
@@ -55,7 +55,7 @@
     "amlKyc": "AML / KYC",
     "licensing": "Eligible jurisdictions",
     "responsibly": "Play responsibly · 18+",
-    "copyright": "© 2026 PlayChess2Earn. All rights reserved."
+    "copyright": "© 2026 PlayInChess. All rights reserved."
   },
   "stats": {
     "heading": "Your performance",
@@ -159,7 +159,7 @@
     "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
   },
   "marketing": {
-    "showMore": "More about PlayChess2Earn",
+    "showMore": "More about PlayInChess",
     "showLess": "Hide the intro"
   },
   "speed": {

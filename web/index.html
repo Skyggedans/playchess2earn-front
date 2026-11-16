@@ -36,11 +36,12 @@
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="PlayChess2Earn">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="PlayInChess">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" href="favicon.ico?v=2" sizes="any"/>
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=2"/>
 
   <!-- The build this page came from. Stamped by the image (see Dockerfile);
        `dev` in a local build, which is what the app's own BUILD_ID defaults to.
@@ -99,7 +100,7 @@
 
   <!-- Fallback title, used only when the SSI include above is empty (backend
        unreachable). The per-route <title> from the include wins when present. -->
-  <title>PlayChess2Earn — Play Live Chess for Stakes</title>
+  <title>PlayInChess — Play Live Chess for Stakes</title>
   <link rel="manifest" href="manifest.json">
 
   <!-- What the browser paints before the engine does (EG-733). Without it the
@@ -141,11 +142,11 @@
   </style>
 </head>
 <body>
-  <!-- The brand's pawn (assets/svg/P.svg in the theme's gold), drawn here so
+  <!-- The brand mark (assets/svg/brand_mark.svg), drawn here so
        there is nothing to fetch. The mark, until the app draws. Gone at the first frame; a boot that
        never gets there keeps it, over the same dark, rather than a blank. -->
   <div id="pc2e-splash" aria-hidden="true">
-    <svg viewBox="6 6 33 34" xmlns="http://www.w3.org/2000/svg"><path d="m22 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38-1.95 1.12-3.28 3.21-3.28 5.62 0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#E3B172" stroke="#E3B172" stroke-linecap="round" stroke-width="1.5"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="c"><circle cx="32" cy="32" r="21.5"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="#E3B172"/><circle cx="32" cy="32" r="24.5" fill="#0A0F29"/><g clip-path="url(#c)"><rect x="8" y="8" width="16" height="16" fill="#E3B172"/><rect x="40" y="8" width="16" height="16" fill="#E3B172"/><rect x="24" y="24" width="16" height="16" fill="#E3B172"/><rect x="8" y="40" width="16" height="16" fill="#E3B172"/><rect x="40" y="40" width="16" height="16" fill="#E3B172"/></g></svg>
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {

@@ -1,11 +1,11 @@
 import 'package:playchess2earn/src/core/seo/seo_meta.dart';
 
-const _siteName = 'PlayChess2Earn';
+const _siteName = 'PlayInChess';
 const _defaultOgImage = 'https://playchess2earn.com/og-default.png';
 
-const _homeTitle = 'PlayChess2Earn — Play Live Chess for Stakes';
+const _homeTitle = 'PlayInChess — Play Live Chess for Stakes';
 const _homeDescription =
-    'PlayChess2Earn is a play-to-earn chess platform: play live video chess '
+    'PlayInChess is a play-to-earn chess platform: play live video chess '
     'matches for real stakes, climb Glicko-2 ratings, follow players and '
     'compete on the global leaderboard.';
 
@@ -75,7 +75,7 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
 
   if (path == '/welcome') {
     return SeoMeta(
-      title: 'PlayChess2Earn — Chess played for real stakes',
+      title: 'PlayInChess — Chess played for real stakes',
       description:
           'Get matched by rating, play head-to-head for a stake you choose, and '
           'the winner takes the pot — settled in USDT or USDC. No house edge, '

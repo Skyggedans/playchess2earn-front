@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_mark.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaffold.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
@@ -70,7 +70,7 @@ void main() {
     await _pumpAt(tester, 1440);
 
     expect(find.byType(MainMenu), findsOneWidget);
-    expect(find.byType(BrandPawn), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
     expect(find.textContaining('hess'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -90,7 +90,7 @@ void main() {
     // phone and small tablet with an unbranded bar.
     await _pumpAt(tester, 390);
 
-    expect(find.byType(BrandPawn), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -99,7 +99,7 @@ void main() {
   ) async {
     await _pumpAt(tester, 360);
 
-    expect(find.byType(BrandPawn), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
     expect(find.textContaining('hess'), findsNothing);
     expect(tester.takeException(), isNull);
   });

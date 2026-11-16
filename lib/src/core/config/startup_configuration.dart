@@ -62,7 +62,7 @@ class ConfigurationErrorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'PlayChess2Earn',
+      title: 'PlayInChess',
       home: Scaffold(
         backgroundColor: Palette.navy1,
         body: SafeArea(

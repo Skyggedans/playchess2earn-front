@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// Where a live footer entry goes.
 ///
@@ -204,22 +204,21 @@ class _Brand extends StatelessWidget {
         const Text.rich(
           TextSpan(
             children: [
-              // The pawn stands on the wordmark's baseline, as it does in the
+              // The mark stands on the wordmark's baseline, as it does in the
               // app-bar logo.
               WidgetSpan(
                 alignment: .baseline,
                 baseline: .alphabetic,
                 child: Padding(
                   padding: EdgeInsets.only(right: 8),
-                  child: PieceMark(role: .pawn, size: 24),
+                  child: BrandMark(size: 24),
                 ),
               ),
-              TextSpan(text: 'PlayChess'),
+              TextSpan(text: 'PlayIn'),
               TextSpan(
-                text: '2',
+                text: 'Chess',
                 style: TextStyle(color: Palette.yellow),
               ),
-              TextSpan(text: 'Earn'),
             ],
           ),
           style: TextStyle(

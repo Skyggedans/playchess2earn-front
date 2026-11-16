@@ -1,6 +1,6 @@
 {
-    "name": "PlayChess2Earn",
-    "short_name": "PlayChess2Earn",
+    "name": "PlayInChess",
+    "short_name": "PlayInChess",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#080C22",

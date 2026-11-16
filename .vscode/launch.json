@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "PlayChess2Earn Dev Web",
+            "name": "PlayInChess Dev Web",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -29,7 +29,7 @@
             // module requests over HTTP/1.1). Flutter serves plain HTTP on
             // loopback:8091; an nginx HTTP/2 proxy (trusted mkcert cert) fronts
             // it on :8090, so the browser URL/origin/cert stay identical.
-            "name": "PlayChess2Earn Dev Web (HTTP/2)",
+            "name": "PlayInChess Dev Web (HTTP/2)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -72,7 +72,7 @@
             // Dart extension's raw :8091 auto-open is disabled above.
         },
         {
-            "name": "PlayChess2Earn Dev Web (LAN)",
+            "name": "PlayInChess Dev Web (LAN)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -93,7 +93,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Dev Web (LAN HTTPS / camera)",
+            "name": "PlayInChess Dev Web (LAN HTTPS / camera)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -117,7 +117,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Dev Win",
+            "name": "PlayInChess Dev Win",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -131,7 +131,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Dev Web (with auth server)",
+            "name": "PlayInChess Dev Web (with auth server)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -149,7 +149,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Prod Web",
+            "name": "PlayInChess Prod Web",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -167,7 +167,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Prod Web (HTTPS)",
+            "name": "PlayInChess Prod Web (HTTPS)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
@@ -186,7 +186,7 @@
             ]
         },
         {
-            "name": "PlayChess2Earn Prod Win",
+            "name": "PlayInChess Prod Win",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",

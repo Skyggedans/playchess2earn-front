@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_mark.dart';
 
 class MainLogo extends ConsumerWidget {
   const MainLogo({super.key, this.hasWordmark = true});
@@ -17,7 +17,7 @@ class MainLogo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final title = context.t.common.appTitle;
-    final accentIndex = title.indexOf('2');
+    final accentIndex = title.indexOf('Chess');
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -30,9 +30,9 @@ class MainLogo extends ConsumerWidget {
           spacing: 10,
           children: [
             const Baseline(
-              baseline: BrandPawn.defaultSize,
+              baseline: BrandMark.defaultSize,
               baselineType: .alphabetic,
-              child: BrandPawn(),
+              child: BrandMark(),
             ),
             if (hasWordmark)
               // Shrinks rather than overflows: in a face wider than the
@@ -49,10 +49,9 @@ class MainLogo extends ConsumerWidget {
                             children: [
                               TextSpan(text: title.substring(0, accentIndex)),
                               TextSpan(
-                                text: title[accentIndex],
+                                text: title.substring(accentIndex),
                                 style: const TextStyle(color: Palette.yellow),
                               ),
-                              TextSpan(text: title.substring(accentIndex + 1)),
                             ],
                           ),
                     style: AppText.brand,

@@ -8,7 +8,7 @@
   },
   "unreachable": {
     "tag": "Service unavailable",
-    "title": "We can't reach PlayChess2Earn",
+    "title": "We can't reach PlayInChess",
     "body": "Several requests in a row got no answer. This may be our servers or your connection — either way, nothing below has changed.",
     "retry": "Try again"
   },

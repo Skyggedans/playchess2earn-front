@@ -20,7 +20,7 @@ import 'package:playchess2earn/src/features/notifications/application/providers.
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_mark.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_icons.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaffold.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -146,9 +146,9 @@ Future<void> _openDrawer(WidgetTester tester) async {
 /// transform above it, the app's own 1.2× scale included, so an untouched
 /// mark measures `defaultSize × factor` and a squeezed one measures less.
 double _pawnWidthOnScreen(WidgetTester tester) =>
-    tester.getRect(find.byType(BrandPawn)).width;
+    tester.getRect(find.byType(BrandMark)).width;
 
-const _fullPawn = BrandPawn.defaultSize * GlobalUiScale.factor;
+const _fullPawn = BrandMark.defaultSize * GlobalUiScale.factor;
 
 void main() {
   // Real type, not the placeholder face: its digits run almost twice as wide

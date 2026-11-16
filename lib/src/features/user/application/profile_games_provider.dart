@@ -36,7 +36,7 @@ String pgnFilename(String name) {
 
   final stamp = machineStampDate(DateTime.now());
 
-  return 'playchess2earn-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
+  return 'playinchess-${safe.isEmpty ? 'games' : safe}-$stamp.pgn';
 }
 
 /// One export: the document, and what the numbers behind it were.

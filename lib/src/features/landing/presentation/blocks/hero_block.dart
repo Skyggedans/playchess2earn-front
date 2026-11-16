@@ -202,7 +202,7 @@ class _HeroBoardPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const BrandPawn(),
+              const BrandMark(),
               const SizedBox(height: 14),
               SizedBox(
                 width: 22,

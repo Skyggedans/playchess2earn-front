@@ -18,7 +18,7 @@ import 'package:playchess2earn/src/features/messages/application/messages_provid
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/controllers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_pawn.dart';
+import 'package:playchess2earn/src/features/shell/presentation/widgets/brand_mark.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_menu.dart';
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaffold.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -124,9 +124,9 @@ Future<void> _pump(
 /// The mark as drawn, in window pixels: the rect follows every transform above
 /// it, so a title the `FittedBox` has scaled measures less than the full mark.
 double _pawn(WidgetTester tester) =>
-    tester.getRect(find.byType(BrandPawn)).width;
+    tester.getRect(find.byType(BrandMark)).width;
 
-const _fullPawn = BrandPawn.defaultSize * GlobalUiScale.factor;
+const _fullPawn = BrandMark.defaultSize * GlobalUiScale.factor;
 
 /// The account button in the app's own logical pixels.
 double _accountWidth(WidgetTester tester) =>

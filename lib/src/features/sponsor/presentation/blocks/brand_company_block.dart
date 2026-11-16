@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// The company facts.
 ///
-/// "Verified by PlayChess2Earn" is worded that way on purpose. A person read
+/// "Verified by PlayInChess" is worded that way on purpose. A person read
 /// the application and said yes; there is no KYB provider behind it, and
 /// borrowing that word would claim an assurance nobody performed.
 class BrandCompanyBlock extends StatelessWidget {

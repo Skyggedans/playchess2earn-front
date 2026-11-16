@@ -69,14 +69,14 @@ class OnbHead extends StatelessWidget {
   }
 }
 
-/// The wizard's brand mark: the shared gold [BrandPawn] followed by the
+/// The wizard's brand mark: the shared gold [BrandMark] followed by the
 /// wordmark. The onboarding mockup inverts the app-bar colouring — the label is
-/// gold with the "2" in ink — so it draws its own text instead of reusing
+/// gold with "Chess" in ink — so it draws its own text instead of reusing
 /// [MainLogo], and it stays untappable: the wizard owns navigation.
 class _Wordmark extends StatelessWidget {
   const _Wordmark();
 
-  static const double _pawnSize = 23;
+  static const double _markSize = 23;
 
   @override
   Widget build(BuildContext context) {
@@ -89,12 +89,12 @@ class _Wordmark extends StatelessWidget {
       spacing: 9,
       children: [
         const Baseline(
-          baseline: _pawnSize,
+          baseline: _markSize,
           baselineType: .alphabetic,
-          child: BrandPawn(size: _pawnSize),
+          child: BrandMark(size: _markSize),
         ),
         // Flexible so a cramped viewport ellipsizes the label instead of
-        // overflowing the header row — the pawn always stays visible.
+        // overflowing the header row — the mark always stays visible.
         Flexible(
           child: Text.rich(
             TextSpan(

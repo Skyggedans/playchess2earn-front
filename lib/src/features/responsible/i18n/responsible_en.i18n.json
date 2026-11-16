@@ -53,7 +53,7 @@
     "hours24": "24 hours",
     "days": "{count} days",
     "dialogTitle": "Pause for {label}?",
-    "dialogSub": "A hard pause on the money side of PlayChess2Earn — by your own decision.",
+    "dialogSub": "A hard pause on the money side of PlayInChess — by your own decision.",
     "point1Strong": "Deposits and money games are blocked",
     "point1": " until {date}.",
     "point2": "Games already in progress finish normally — stakes settle as usual.",

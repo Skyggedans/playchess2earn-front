@@ -139,7 +139,7 @@ class _Brand extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .center,
       children: [
-        const BrandPawn(size: 24),
+        const BrandMark(size: 24),
         const SizedBox(width: 10),
         Text.rich(
           accentIndex < 0

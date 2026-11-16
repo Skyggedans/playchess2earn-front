@@ -1,6 +1,6 @@
 # playchess2earn
 
-The PlayChess2Earn client: Flutter 3.44.2 / Dart 3.12, web first, feature-sliced
+The PlayInChess client: Flutter 3.44.2 / Dart 3.12, web first, feature-sliced
 under `lib/src/features/`, with Riverpod, go_router, Freezed + auto_mappr and
 slang. The Kotlin server lives in a **separate repository**,
 [`playchess2earn-back`](https://gitlab.com/playchess2earn/playchess2earn-back)
@@ -62,13 +62,13 @@ bundle.
 
 ## Debug from a local network device
 
-Use the VS Code launch configuration `PlayChess2Earn Dev Web (LAN)` to open
+Use the VS Code launch configuration `PlayInChess Dev Web (LAN)` to open
 the development build on both this computer and another device on the same
 network.
 
 1. Start the local API and LiveKit services so that they listen on a LAN
    interface, not only on `127.0.0.1`.
-2. In VS Code, run `PlayChess2Earn Dev Web (LAN)` and enter this computer's
+2. In VS Code, run `PlayInChess Dev Web (LAN)` and enter this computer's
    LAN IP address, for example `192.168.1.42`.
 3. On another device, open `http://192.168.1.42:8090`, replacing the address
    with the value entered in VS Code.
@@ -91,7 +91,7 @@ video publishing on a phone or tablet:
    the home router resolves to this computer, for example `pc2e.home`.
 3. Install and trust the `mkcert` local CA on each test device.
 4. Start the local HTTP API on port `8080` and LiveKit on port `7880`.
-5. Run `PlayChess2Earn Dev Web (LAN HTTPS / camera)` and open
+5. Run `PlayInChess Dev Web (LAN HTTPS / camera)` and open
    `https://<LAN_HOST>:8090` on the device.
 
 When the HTTPS launch configuration starts, it automatically regenerates its

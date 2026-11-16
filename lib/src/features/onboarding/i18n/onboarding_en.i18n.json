@@ -1,8 +1,8 @@
 {
   "shell": {
-    "brandLead": "PlayChess",
-    "brandAccent": "2",
-    "brandTail": "Earn",
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
     "stepOf": "Step {n} of {total}",
     "skip": "Skip setup",
     "back": "Back",

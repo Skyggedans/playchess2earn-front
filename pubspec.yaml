@@ -1,5 +1,5 @@
 name: playchess2earn
-description: PlayChess2Earn crypto chess client application.
+description: PlayInChess crypto chess client application.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 

@@ -32,7 +32,7 @@ class PieceMark extends StatelessWidget {
     this.color = Palette.yellow,
   }) : role = _roleForSeed(seed);
 
-  /// The size of the brand mark beside the wordmark (`BrandPawn`).
+  /// The size of the brand mark beside the wordmark (`BrandMark`).
   static const double defaultSize = 26;
 
   final PieceRole role;
