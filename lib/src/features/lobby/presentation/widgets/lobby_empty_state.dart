@@ -16,6 +16,7 @@ class LobbyEmptyState extends StatelessWidget {
     super.key,
     required this._onClearFilter,
     this._onlineCount,
+    this.onCreateGame,
   });
 
   /// Null when the waiting list itself is empty; otherwise clears the filter
@@ -27,6 +28,10 @@ class LobbyEmptyState extends StatelessWidget {
   /// "nobody is waiting" otherwise reads as "nobody is here", and the people
   /// who are here are the reason to post a game.
   final int? _onlineCount;
+
+  /// Takes the viewer to the create-game form, when the host has one to take
+  /// them to. Offered under an empty waiting list only.
+  final VoidCallback? onCreateGame;
 
   @override
   Widget build(BuildContext context) {

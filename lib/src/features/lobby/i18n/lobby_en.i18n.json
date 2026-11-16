@@ -52,6 +52,7 @@
       "other": "{count} players online right now"
     },
     "clearFilter": "Clear filter",
+    "createGame": "Create game",
     "showing": "Showing {from}–{to} of {total}",
     "rec": "Rec",
     "recHint": "Recorded game: both players share their camera, microphone and screen.",

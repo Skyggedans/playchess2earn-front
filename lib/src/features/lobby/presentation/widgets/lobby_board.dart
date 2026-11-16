@@ -147,10 +147,15 @@ class LobbyBoard extends HookConsumerWidget {
     super.key,
     required this._balance,
     required this._onAddFunds,
+    this._onCreateGame,
   });
 
   final double _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Takes the viewer to the create-game form beside the board. Offered by the
+  /// empty waiting list, whose whole message is "post one".
+  final VoidCallback? _onCreateGame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -470,7 +475,7 @@ class LobbyBoard extends HookConsumerWidget {
                   // Nobody waiting and no filter hiding them: say who is
                   // here instead (EG-733).
                   if (rows.isEmpty && filter.isEmpty) {
-                    return const _EmptyLobby();
+                    return _EmptyLobby(onCreateGame: _onCreateGame);
                   }
 
                   return LobbyRatingClosed(
@@ -530,13 +535,16 @@ class LobbyBoard extends HookConsumerWidget {
 /// A widget of its own so that only an empty lobby asks for the count: the
 /// board with games on it has no use for the request.
 class _EmptyLobby extends ConsumerWidget {
-  const _EmptyLobby();
+  const _EmptyLobby({required this._onCreateGame});
+
+  final VoidCallback? _onCreateGame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return LobbyEmptyState(
       onClearFilter: null,
       onlineCount: ref.watch(playersStatsProvider).value?.online,
+      onCreateGame: _onCreateGame,
     );
   }
 }
