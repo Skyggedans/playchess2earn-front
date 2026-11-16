@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/spectator.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The "Spectators" panel — who is watching the game live, mirroring the
 /// improved-game mockup: a header with the live count, a short note, then the
@@ -220,6 +221,13 @@ class _SpectatorRow extends StatelessWidget {
               textAlign: .center,
               style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
             ),
+          ),
+          // `design/game.jsx:162`. A spectator with no picture gets the piece
+          // their name picks rather than the one mark everybody shared (EG-733).
+          UserAvatar(
+            avatarUrl: _spectator.avatarUrl,
+            nickname: _spectator.nickname,
+            size: 26,
           ),
           Expanded(
             child: Text(
