@@ -9,6 +9,8 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/featured_game.dart';
 
 void main() {
@@ -64,5 +66,57 @@ void main() {
       tester.getRect(find.byKey(E2eKeys.pocketSlot('white', 'pawn'))).top,
       greaterThanOrEqualTo(board.bottom),
     );
+  });
+
+  testWidgets('a titled player carries the title badge on the hero board, '
+      'as on the grid card', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [currentUserProvider.overrideWith((ref) async => null)],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: darkTheme,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: FeaturedGame(
+                  state: GameState(
+                    id: 'g1',
+                    receivedAt: DateTime(2026, 10, 1),
+                    fen:
+                        'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+                    whitePlayerNickname: 'angryswan732',
+                    blackPlayerNickname: 'kingslayer_x',
+                    lobbyGame: Game.defaults().copyWith(
+                      id: 'g1',
+                      whitePlayer: const User(
+                        id: 1,
+                        nickname: 'angryswan732',
+                        title: 'GM',
+                      ),
+                      blackPlayer: const User(
+                        id: 2,
+                        nickname: 'kingslayer_x',
+                        title: 'IM',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(TitleBadge), findsNWidgets(2));
+    expect(find.text('GM'), findsOneWidget);
+    expect(find.text('IM'), findsOneWidget);
   });
 }
