@@ -568,23 +568,27 @@ class _EmptyChat extends StatelessWidget {
     // other, and read oddly from a spectator, an arena or a friend.
     final hasQuickReactions = _room is GameChatRoom && _isPostingEnabled;
 
+    // Scrolls rather than overflowing: on a narrow card the chips wrap onto
+    // rows the capped timeline does not always have room for.
     return Center(
-      child: Column(
-        mainAxisSize: .min,
-        spacing: 12,
-        children: [
-          EmptyState(
-            title: l10n.empty,
-            subtitle: switch (_room) {
-              SpectatorChatRoom() => l10n.spectatorsEmpty,
-              TournamentChatRoom() => l10n.arenaEmpty,
-              DirectChatRoom() => l10n.directEmpty,
-              _ => l10n.wishAGoodGame,
-            },
-            padding: EdgeInsets.zero,
-          ),
-          if (hasQuickReactions) _QuickReactions(room: _room),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 12,
+          children: [
+            EmptyState(
+              title: l10n.empty,
+              subtitle: switch (_room) {
+                SpectatorChatRoom() => l10n.spectatorsEmpty,
+                TournamentChatRoom() => l10n.arenaEmpty,
+                DirectChatRoom() => l10n.directEmpty,
+                _ => l10n.wishAGoodGame,
+              },
+              padding: EdgeInsets.zero,
+            ),
+            if (hasQuickReactions) _QuickReactions(room: _room),
+          ],
+        ),
       ),
     );
   }
@@ -624,6 +628,7 @@ class _QuickReactions extends ConsumerWidget {
             side: const BorderSide(color: Palette.lineStrong),
             shape: const StadiumBorder(),
             visualDensity: .compact,
+            materialTapTargetSize: .shrinkWrap,
             onPressed: () =>
                 ref.read(chatControllerProvider(_room).notifier).send(reaction),
           ),
