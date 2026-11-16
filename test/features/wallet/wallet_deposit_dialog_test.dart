@@ -17,6 +17,7 @@ const _ethOnly = [
     minWithdrawalUsd: 5,
     dailyWithdrawalLimitUsd: 1000,
     explorerTxUrl: '',
+    withdrawalEtaMinutes: 5,
   ),
 ];
 
@@ -110,9 +111,23 @@ void main() {
     // so a disabled chain must not be reachable from the picker at all.
     await _pump(tester);
 
-    expect(find.text('Ethereum · ERC-20'), findsOneWidget);
-    expect(find.text('Tron · TRC-20'), findsNothing);
+    expect(find.text('ERC-20'), findsOneWidget);
+    expect(find.text('TRC-20'), findsNothing);
   });
+
+  testWidgets(
+    'each network is a row naming its chain, confirmations and time',
+    (tester) async {
+      // The fee column of the mockup has no data behind it on a deposit: we
+      // take no cut and the chain fee is the sending wallet's, so the row
+      // states what the server does know.
+      await _pump(tester);
+
+      expect(find.text('ERC-20'), findsOneWidget);
+      expect(find.text('Ethereum'), findsOneWidget);
+      expect(find.text('12 confirmations · ~5 min'), findsOneWidget);
+    },
+  );
 
   testWidgets('says deposits are unavailable when no network is enabled', (
     tester,

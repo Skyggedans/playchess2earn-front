@@ -546,7 +546,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Ethereum · ERC-20'));
+    await tester.tap(find.text('ERC-20'));
     await tester.pumpAndSettle();
 
     expect(
@@ -955,6 +955,17 @@ void main() {
     expect(find.text(r'fee $1.00 · ~5 min'), findsOneWidget);
     // Unknown payout time (0) is left out rather than invented.
     expect(find.text(r'fee $2.00'), findsOneWidget);
+  });
+
+  testWidgets('each network row names its chain beside the standard', (
+    tester,
+  ) async {
+    await _pump(tester, networks: [..._networks, _tron]);
+
+    expect(find.text('ERC-20'), findsOneWidget);
+    expect(find.text('Ethereum'), findsOneWidget);
+    expect(find.text('TRC-20'), findsOneWidget);
+    expect(find.text('Tron'), findsOneWidget);
   });
 
   testWidgets('Paste fills the address from the clipboard', (tester) async {
