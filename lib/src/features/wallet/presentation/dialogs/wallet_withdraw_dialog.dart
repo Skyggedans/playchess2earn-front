@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_co
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_network_row.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
 
 final _trcAddress = RegExp(r'^T[1-9A-HJ-NP-Za-km-z]{25,40}$');
@@ -420,11 +421,18 @@ class _WithdrawForm extends HookConsumerWidget {
         _FieldLabel(t.withdraw.network),
         const SizedBox(height: 6),
         ...networks.map(
-          (info) => _NetworkRow(
+          (info) => WalletNetworkRow(
             key: E2eKeys.withdrawNetwork(info.network.name),
-            label: networkLabel(info.network),
-            fee: walletAmount(info.withdrawalFeeUsd),
-            etaMinutes: info.withdrawalEtaMinutes,
+            network: info.network,
+            // The time is left out when the server does not know it.
+            detail: info.withdrawalEtaMinutes > 0
+                ? t.withdraw.networkFeeEta(
+                    fee: walletAmount(info.withdrawalFeeUsd),
+                    minutes: info.withdrawalEtaMinutes,
+                  )
+                : t.withdraw.networkFee(
+                    fee: walletAmount(info.withdrawalFeeUsd),
+                  ),
             isSelected: info.network == network.value,
             onTap: () => network.value = info.network,
           ),
@@ -1059,81 +1067,6 @@ class _InfoNotice extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// One selectable network: a radio dot, its name, and what a payout there costs
-/// and how long it takes. The time is left out when the server does not know it.
-class _NetworkRow extends StatelessWidget {
-  const _NetworkRow({
-    required this.label,
-    required this.fee,
-    required this.etaMinutes,
-    required this.isSelected,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final String fee;
-  final int etaMinutes;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet.withdraw;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.brMd,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? Palette.yellowFill12 : Palette.navy1,
-            borderRadius: AppRadii.brMd,
-            border: Border.all(
-              color: isSelected ? Palette.lineStrong : Palette.line,
-            ),
-          ),
-          child: Row(
-            spacing: 10,
-            children: [
-              Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: .circle,
-                  border: Border.all(
-                    color: isSelected ? Palette.yellow : Palette.inkFaint,
-                    width: isSelected ? 5 : 1.5,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppText.bodyStrong.copyWith(fontSize: 13),
-                ),
-              ),
-              // Flexible, so on a phone the line wraps instead of pushing the
-              // row past the dialog's edge.
-              Flexible(
-                child: Text(
-                  etaMinutes > 0
-                      ? t.networkFeeEta(fee: fee, minutes: etaMinutes)
-                      : t.networkFee(fee: fee),
-                  textAlign: .end,
-                  style: AppText.captionFaint,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

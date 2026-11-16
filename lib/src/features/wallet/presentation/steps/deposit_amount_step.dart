@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/wallet/application/wallet_provider.d
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_network_row.dart';
 
 const _presets = [10, 25, 50, 100];
 
@@ -139,15 +140,25 @@ class DepositAmountStep extends HookConsumerWidget {
           onSelect: (tk) => token.value = tk,
         ),
         const SizedBox(height: 14),
-        _StepChoiceRow<WalletNetwork>(
-          label: t.deposit.network,
-          values: networks.map((n) => n.network).toList(),
-          selected: network.value,
-          labelOf: (n) => switch (n) {
-            .eth => t.network.eth,
-            .trx => t.network.trx,
-          },
-          onSelect: (n) => network.value = n,
+        Text(t.deposit.network, style: AppText.fieldLabel),
+        const SizedBox(height: 6),
+        // The time is the chain's own, as the server states it for payouts;
+        // there is no fee to show, since we take none and the chain fee is the
+        // sending wallet's.
+        ...networks.map(
+          (n) => WalletNetworkRow(
+            network: n.network,
+            detail: n.withdrawalEtaMinutes > 0
+                ? t.deposit.networkConfirmationsEta(
+                    count: n.confirmationsRequired,
+                    minutes: n.withdrawalEtaMinutes,
+                  )
+                : t.deposit.networkConfirmations(
+                    count: n.confirmationsRequired,
+                  ),
+            isSelected: n.network == network.value,
+            onTap: () => network.value = n.network,
+          ),
         ),
         const SizedBox(height: 14),
         // Dimmed rather than removed when the cap is reached: the amount field

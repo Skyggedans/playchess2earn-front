@@ -41,7 +41,9 @@
     "cantLoad": "Couldn't load your wallet",
     "disclaimer": "Game wins, losses and escrow movements live in the Balance tab.",
     "signIn": "Sign in to see your wallet",
-    "loadFailed": "Could not load your deposits and withdrawals"
+    "loadFailed": "Could not load your deposits and withdrawals",
+    "exportCsv": "Export CSV",
+    "exportFailed": "Couldn't export your history"
   },
   "deposit": {
     "title": "Add funds",
@@ -94,7 +96,16 @@
     "strayTitle": "A transfer arrived that this request did not expect",
     "strayNote": "It was credited in full anyway — {amount} on {network}.",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "networkConfirmations": "{count} confirmations",
+    "networkConfirmationsEta": "{count} confirmations · ~{minutes} min",
+    "minutesLeft": "≈ {minutes} min left",
+    "confirmedIn": "Confirmed in {minutes} min",
+    "copyAmount": "Copy amount",
+    "sendRemainingAction": "Send the remaining {amount}",
+    "keepAction": "Keep {amount}",
+    "contactSupport": "Contact support",
+    "supportSubject": "Rejected deposit #{id}"
   },
   "withdraw": {
     "title": "Withdraw funds",
@@ -157,6 +168,14 @@
   "network": {
     "eth": "Ethereum · ERC-20",
     "trx": "Tron · TRC-20"
+  },
+  "networkName": {
+    "eth": "ERC-20",
+    "trx": "TRC-20"
+  },
+  "networkChain": {
+    "eth": "Ethereum",
+    "trx": "Tron"
   },
   "token": {
     "usdt": "USDT",
