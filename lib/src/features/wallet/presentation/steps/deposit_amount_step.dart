@@ -28,6 +28,8 @@ class DepositAmountStep extends HookConsumerWidget {
     required this.networks,
     required this.onOpened,
     this.prefillUsd,
+    this.initialNetwork,
+    this.initialToken,
   });
 
   final List<WalletNetworkInfo> networks;
@@ -38,12 +40,22 @@ class DepositAmountStep extends HookConsumerWidget {
   /// making them work it out against the default.
   final double? prefillUsd;
 
+  /// The chain and token to start on — those of the request being topped up,
+  /// so the rest goes where the first part went.
+  final WalletNetwork? initialNetwork;
+  final WalletToken? initialToken;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
 
-    final network = useState(networks.preferredNetwork);
-    final token = useState(WalletToken.usdt);
+    final network = useState(
+      networks.any((n) => n.network == initialNetwork)
+          ? initialNetwork!
+          : networks.preferredNetwork,
+    );
+
+    final token = useState(initialToken ?? WalletToken.usdt);
     final amountController = useTextEditingController(
       text: prefillUsd == null ? '25' : prefillUsd!.toStringAsFixed(2),
     );

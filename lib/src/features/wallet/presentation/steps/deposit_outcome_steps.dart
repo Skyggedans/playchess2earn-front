@@ -1,29 +1,62 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/steps/deposit_pay_step.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Less arrived than was promised.
 ///
 /// Deliberately not an error screen: the shortfall is still money, it is
 /// already on the balance, and the address keeps accepting the rest.
-class DepositUnderpaidStep extends StatelessWidget {
+///
+/// "Send the remaining" goes back to paying this same request while its window
+/// is open — a transfer attaches to an open request only until it expires
+/// (`CryptoDepositIntentService.attach`). Past that, [onTopUp] opens a new
+/// request for the difference instead.
+class DepositUnderpaidStep extends HookWidget {
   const DepositUnderpaidStep({
     super.key,
     required this.intent,
     required this.onDone,
+    required this.onTopUp,
   });
 
   final WalletDepositIntent intent;
+
+  /// Keeps what arrived and closes the flow.
   final VoidCallback onDone;
+
+  /// Starts a new request for the given shortfall, in USD.
+  final ValueChanged<double> onTopUp;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.wallet.deposit;
     final remaining = intent.expectedAmountUsd - intent.receivedAmountUsd;
+
+    final isSending = useState(false);
+
+    if (isSending.value) {
+      return DepositPayStep(intent: intent, sendUsd: remaining);
+    }
+
+    void sendRemaining() {
+      if (intent.expiresAt.isAfter(DateTime.now())) {
+        isSending.value = true;
+
+        return;
+      }
+
+      onTopUp(remaining);
+    }
 
     return Column(
       mainAxisSize: .min,
@@ -58,7 +91,19 @@ class DepositUnderpaidStep extends StatelessWidget {
           DepositStrayNotice(deposits: intent.unmatchedDeposits),
         ],
         const SizedBox(height: 20),
-        GhostButton(expand: true, onPressed: onDone, child: Text(t.done)),
+        GoldButton(
+          expand: true,
+          onPressed: sendRemaining,
+          child: Text(t.sendRemainingAction(amount: walletAmount(remaining))),
+        ),
+        const SizedBox(height: 10),
+        GhostButton(
+          expand: true,
+          onPressed: onDone,
+          child: Text(
+            t.keepAction(amount: walletAmount(intent.receivedAmountUsd)),
+          ),
+        ),
       ],
     );
   }
@@ -123,9 +168,24 @@ class DepositRejectedStep extends StatelessWidget {
             ),
       actionLabel: t.tryAgain,
       onAction: onStartOver,
+      secondaryLabel: t.contactSupport,
+      onSecondary: () => unawaited(
+        launchUrl(
+          depositSupportUri(t.supportSubject(id: intent.id)),
+          mode: .externalApplication,
+        ),
+      ),
     );
   }
 }
+
+/// The mail a person sends to support about a rejected deposit: to support,
+/// under the request's own number.
+Uri depositSupportUri(String subject) => Uri(
+  scheme: 'mailto',
+  path: supportEmail,
+  queryParameters: {'subject': subject},
+);
 
 /// The user cancelled, or a newer request took over. Both are dead ends whose
 /// only sensible move is to start again.
@@ -162,6 +222,8 @@ class _OutcomeShell extends StatelessWidget {
     required this.onAction,
     this.subtitle,
     this.body,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final IconData icon;
@@ -171,6 +233,10 @@ class _OutcomeShell extends StatelessWidget {
   final Widget? body;
   final String actionLabel;
   final VoidCallback onAction;
+
+  /// A quieter second way out, under the main one.
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +262,14 @@ class _OutcomeShell extends StatelessWidget {
         if (body != null) ...[const SizedBox(height: 18), body!],
         const SizedBox(height: 20),
         GoldButton(expand: true, onPressed: onAction, child: Text(actionLabel)),
+        if (secondaryLabel != null) ...[
+          const SizedBox(height: 10),
+          GhostButton(
+            expand: true,
+            onPressed: onSecondary,
+            child: Text(secondaryLabel!),
+          ),
+        ],
       ],
     );
   }

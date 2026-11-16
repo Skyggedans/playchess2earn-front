@@ -52,6 +52,10 @@ class WalletDepositDialog extends HookConsumerWidget {
     // reload resumes rather than starting over.
     final intentId = useState<int?>(null);
 
+    // The rest of an underpaid request whose window has closed: a new request
+    // is opened for it, on the same chain and token.
+    final topUp = useState<({WalletDepositIntent intent, double usd})?>(null);
+
     final resumed = activeAsync.asData?.value;
 
     useEffect(() {
@@ -82,7 +86,9 @@ class WalletDepositDialog extends HookConsumerWidget {
         ? DepositCard(
             child: DepositAmountStep(
               networks: networks,
-              prefillUsd: prefillUsd,
+              prefillUsd: topUp.value?.usd ?? prefillUsd,
+              initialNetwork: topUp.value?.intent.network,
+              initialToken: topUp.value?.intent.token,
               onOpened: (intent) => intentId.value = intent.id,
             ),
           )
@@ -90,6 +96,10 @@ class WalletDepositDialog extends HookConsumerWidget {
             id: id,
             networks: networks,
             onStartOver: () => intentId.value = null,
+            onTopUp: (intent, usd) {
+              topUp.value = (intent: intent, usd: usd);
+              intentId.value = null;
+            },
           );
   }
 }
@@ -100,6 +110,7 @@ class _OpenDeposit extends HookConsumerWidget {
     required this.id,
     required this.networks,
     required this.onStartOver,
+    required this.onTopUp,
   });
 
   final int id;
@@ -107,6 +118,9 @@ class _OpenDeposit extends HookConsumerWidget {
   /// The chain facts the steps draw from — how long a network takes to settle.
   final List<WalletNetworkInfo> networks;
   final VoidCallback onStartOver;
+
+  /// Opens a new request for what an underpaid one still lacks, in USD.
+  final void Function(WalletDepositIntent intent, double usd) onTopUp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,7 +201,11 @@ class _OpenDeposit extends HookConsumerWidget {
           onDone: done,
           onCreateGame: createGame,
         ),
-        .partial => DepositUnderpaidStep(intent: intent, onDone: done),
+        .partial => DepositUnderpaidStep(
+          intent: intent,
+          onDone: done,
+          onTopUp: (usd) => onTopUp(intent, usd),
+        ),
         .expired => DepositExpiredStep(
           intent: intent,
           onStartOver: onStartOver,

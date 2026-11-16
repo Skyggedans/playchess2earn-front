@@ -237,7 +237,10 @@ void main() {
     expect(find.text('Partial amount received'), findsOneWidget);
     expect(find.text(r'$25.00'), findsOneWidget);
     expect(find.text(r'$18.00'), findsOneWidget);
-    expect(find.textContaining(r'remaining $7.00'), findsOneWidget);
+    expect(
+      find.textContaining(r'remaining $7.00 to the same address'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an overpayment is credited in full, not treated as a problem', (
