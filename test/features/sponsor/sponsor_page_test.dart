@@ -79,7 +79,14 @@ void main() {
     expect(find.byType(BrandCompanyBlock), findsOneWidget);
     expect(find.byType(BrandPersonBlock), findsOneWidget);
     expect(find.byType(BrandPerkBlock), findsOneWidget);
-    expect(find.text('NORDWING'), findsOneWidget);
+    // Once in the hero; the trail above it names the brand too.
+    expect(
+      find.descendant(
+        of: find.byType(BrandHeroBlock),
+        matching: find.text('NORDWING'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the page asks for the slug it was routed with', (tester) async {
