@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
@@ -1328,6 +1329,13 @@ class WizardRulesStep extends ConsumerWidget {
               description:
                   '${draft.recordingMode == .full ? t.recNoteFull : t.recNoteOptional} '
                   '${t.recNoteTail}',
+              linkLabel: t.recHowItWorks,
+              // The wizard is a dialog over the page and the explanation is a
+              // page of its own, so the dialog closes on the way there.
+              onLink: () {
+                const FairPlayRoute().go(context);
+                Navigator.of(context).maybePop();
+              },
             ),
           ),
       ],

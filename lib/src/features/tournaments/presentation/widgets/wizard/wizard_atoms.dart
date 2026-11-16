@@ -279,18 +279,28 @@ class WizardToggleRow extends StatelessWidget {
 }
 
 /// A quiet explanatory panel.
+///
+/// With [_linkLabel] and [_onLink] the description ends in a link, the way the
+/// mockup ends the recording note in "How it works".
 class WizardNote extends StatelessWidget {
   const WizardNote({
     super.key,
     required this._title,
     required this._description,
+    this._linkLabel,
+    this._onLink,
   });
 
   final String _title;
   final String _description;
+  final String? _linkLabel;
+  final VoidCallback? _onLink;
 
   @override
   Widget build(BuildContext context) {
+    final linkLabel = _linkLabel;
+    final onLink = _onLink;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -305,7 +315,30 @@ class WizardNote extends StatelessWidget {
             Text(_title, style: AppText.bodyBold),
             const SizedBox(height: 4),
           ],
-          Text(_description, style: AppText.captionFaint),
+          Text.rich(
+            TextSpan(
+              text: _description,
+              children: [
+                if (linkLabel != null && onLink != null) ...[
+                  const TextSpan(text: ' '),
+                  WidgetSpan(
+                    alignment: .baseline,
+                    baseline: .alphabetic,
+                    child: InkWell(
+                      onTap: onLink,
+                      child: Text(
+                        linkLabel,
+                        style: AppText.captionStrong.copyWith(
+                          color: Palette.yellow,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            style: AppText.captionFaint,
+          ),
         ],
       ),
     );
