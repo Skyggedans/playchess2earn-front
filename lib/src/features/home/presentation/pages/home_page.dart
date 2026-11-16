@@ -141,6 +141,7 @@ class HomePage extends HookConsumerWidget {
                 at: Breakpoints.laptop,
                 narrow: (_) => _HomeContent(
                   onHowItWorks: () => scrollTo(performanceKey),
+                  onCreateGame: () => scrollTo(railKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
                   performanceKey: performanceKey,
@@ -155,6 +156,7 @@ class HomePage extends HookConsumerWidget {
                 ),
                 wide: (_) => _HomeContent(
                   onHowItWorks: () => scrollTo(performanceKey),
+                  onCreateGame: () => scrollTo(railKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
                   performanceKey: performanceKey,
@@ -189,6 +191,7 @@ class HomePage extends HookConsumerWidget {
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
     required this._onHowItWorks,
+    required this._onCreateGame,
     required this._railKey,
     required this._lobbyKey,
     required this._performanceKey,
@@ -201,6 +204,7 @@ class _HomeContent extends StatelessWidget {
   });
 
   final VoidCallback _onHowItWorks;
+  final VoidCallback _onCreateGame;
   final GlobalKey _railKey;
   final GlobalKey _lobbyKey;
   final GlobalKey _performanceKey;
@@ -224,6 +228,7 @@ class _HomeContent extends StatelessWidget {
           stacked: _isStacked,
           onAddFunds: _onAddFunds,
           onHowItWorks: _onHowItWorks,
+          onCreateGame: _onCreateGame,
         ),
         MarketingToggle(
           isExpanded: _isMarketingExpanded,

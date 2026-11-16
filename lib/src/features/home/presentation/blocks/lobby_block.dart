@@ -20,6 +20,7 @@ class LobbyBlock extends StatelessWidget {
     required this._stacked,
     required this._onAddFunds,
     required this._onHowItWorks,
+    required this._onCreateGame,
   });
 
   final GlobalKey _railKey;
@@ -28,6 +29,9 @@ class LobbyBlock extends StatelessWidget {
   final bool _stacked;
   final ValueChanged<double?> _onAddFunds;
   final VoidCallback _onHowItWorks;
+
+  /// Brings the form into view — the empty lobby's way to post the first game.
+  final VoidCallback _onCreateGame;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,11 @@ class LobbyBlock extends StatelessWidget {
 
     final lobby = KeyedSubtree(
       key: _lobbyKey,
-      child: LobbyBoard(balance: _balance, onAddFunds: _onAddFunds),
+      child: LobbyBoard(
+        balance: _balance,
+        onAddFunds: _onAddFunds,
+        onCreateGame: _onCreateGame,
+      ),
     );
 
     if (_stacked) {

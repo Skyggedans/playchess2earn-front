@@ -16,7 +16,7 @@ class LobbyEmptyState extends StatelessWidget {
     super.key,
     required this._onClearFilter,
     this._onlineCount,
-    this.onCreateGame,
+    this._onCreateGame,
   });
 
   /// Null when the waiting list itself is empty; otherwise clears the filter
@@ -31,12 +31,13 @@ class LobbyEmptyState extends StatelessWidget {
 
   /// Takes the viewer to the create-game form, when the host has one to take
   /// them to. Offered under an empty waiting list only.
-  final VoidCallback? onCreateGame;
+  final VoidCallback? _onCreateGame;
 
   @override
   Widget build(BuildContext context) {
     final board = context.t.lobby.board;
     final onClearFilter = _onClearFilter;
+    final onCreateGame = _onCreateGame;
     final isFiltered = onClearFilter != null;
     final online = _onlineCount ?? 0;
 
@@ -51,13 +52,21 @@ class LobbyEmptyState extends StatelessWidget {
       badge: isFiltered
           ? null
           : const Opacity(opacity: .5, child: PieceMark(role: .pawn, size: 48)),
-      action: isFiltered
-          ? GhostButton(
-              onPressed: onClearFilter,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              child: Text(board.clearFilter),
-            )
-          : null,
+      // `design/errors-system.jsx:115`: the quiet lobby's way out is gold, and
+      // it is the form itself rather than a sentence pointing at it.
+      action: switch ((isFiltered, onCreateGame)) {
+        (true, _) => GhostButton(
+          onPressed: onClearFilter,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Text(board.clearFilter),
+        ),
+        (false, final create?) => GoldButton(
+          onPressed: create,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Text(board.createGame),
+        ),
+        _ => null,
+      },
       footnote: !isFiltered && online > 1
           ? board.playersOnline(
               n: online,
