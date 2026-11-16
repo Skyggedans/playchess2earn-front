@@ -1100,18 +1100,22 @@ class WalletWithdrawStatusRoute extends GoRouteData
 /// row of the profile's history opens, now that the history lists rounds
 /// (EG-490). It points the post-game analysis at that round instead of the
 /// last; on a live game, or a round the match never had, it does nothing.
+///
+/// [tab] (`?tab=game|chat|analysis`) is the section a phone opens on — the
+/// board unless it says `chat`; the wider tiers show both side by side.
 class GameRoute extends GoRouteData with $GameRoute {
-  const GameRoute(this.id, {this.round});
+  const GameRoute(this.id, {this.round, this.tab});
 
   static final GlobalKey<NavigatorState> $parentNavigatorKey =
       shellNavigatorKey;
 
   final String id;
   final int? round;
+  final String? tab;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return GamePage(gameId: id, round: round);
+    return GamePage(gameId: id, round: round, tab: tab);
   }
 }
 

@@ -57,7 +57,7 @@ bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 /// laptop put the bottom ranks — and a crazyhouse player's own hand — below
 /// the fold, under clocks that scrolled away once you went looking.
 class GamePage extends HookConsumerWidget {
-  const GamePage({super.key, required this._gameId, this._round});
+  const GamePage({super.key, required this._gameId, this._round, this._tab});
 
   /// Per-tier content cap + horizontal padding. Desktop reuses the shared
   /// [AppLayout] content tokens (matching the home page); the narrower tiers
@@ -84,6 +84,10 @@ class GamePage extends HookConsumerWidget {
   /// The round of a series a link named (`/<id>?round=n`), for the post-game
   /// analysis to open on — see [AnalysisCursor.openLinkedRound].
   final int? _round;
+
+  /// The phone section a link named (`?tab=game|chat|analysis`) to open on —
+  /// see [_MobileTab.fromQuery].
+  final String? _tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -163,6 +167,7 @@ class GamePage extends HookConsumerWidget {
     if (width <= Breakpoints.phone) {
       body = _MobileLayout(
         gameId: _gameId,
+        initialTab: _MobileTab.fromQuery(_tab),
         isWaiting: isWaiting,
         isWaitingRoom: isWaitingRoom,
         isFinished: isFinished,
@@ -710,7 +715,18 @@ class _TabletLayout extends HookConsumerWidget {
   }
 }
 
-enum _MobileTab { game, chat }
+enum _MobileTab {
+  game,
+  chat;
+
+  /// The section a `?tab=` names. `analysis` is the board's own tab once the
+  /// game is over — it holds the analysis and says so — and anything this
+  /// client does not know opens on the board, as a plain link does.
+  static _MobileTab fromQuery(String? tab) => switch (tab) {
+    'chat' => chat,
+    _ => game,
+  };
+}
 
 /// The phone tier: one section at a time (board vs chat), chosen from a pinned
 /// bottom tab bar — the mockup's `.mtabs`. The standalone video panel is gone;
@@ -718,19 +734,23 @@ enum _MobileTab { game, chat }
 class _MobileLayout extends HookConsumerWidget {
   const _MobileLayout({
     required this.gameId,
+    required this.initialTab,
     required this.isWaiting,
     required this.isWaitingRoom,
     required this.isFinished,
   });
 
   final String gameId;
+
+  /// Where the page opens; the bar moves freely from there.
+  final _MobileTab initialTab;
   final bool isWaiting;
   final bool isWaitingRoom;
   final bool isFinished;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tab = useState(_MobileTab.game);
+    final tab = useState(initialTab);
 
     final isSplit =
         resolveCompactLayout(
