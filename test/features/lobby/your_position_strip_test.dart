@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -79,6 +80,13 @@ class _ThreeReadRepository implements LobbyRepository {
 
     return filter == null ? top : board;
   }
+
+  /// Where a boost lands the game, as the server would answer it.
+  int boostedTo = 3;
+
+  @override
+  Future<Game> setCommission(String id, double commission) async =>
+      _game(19, nickname: _me, position: boostedTo);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -314,5 +322,36 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(BoostButton)).width, lessThan(200));
+  });
+
+  testWidgets('a boost confirms the new place out of the whole lobby', (
+    tester,
+  ) async {
+    // `design/home-lobby.jsx:203`: "Boosted! Your game is now #3 of 45". The
+    // toast said the place alone, which reads as good news at any size.
+    await _pump(
+      tester,
+      _ThreeReadRepository(
+        board: _page(otherPage(), number: 1),
+        top: topThree(),
+        mine: myGame(),
+      ),
+    );
+
+    await tester.tap(find.text(t.lobby.lobbyGrid.boost));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BoostPanel),
+            matching: find.byType(GoldButton),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+
+    expect(find.textContaining('#3 of 45'), findsOneWidget);
   });
 }

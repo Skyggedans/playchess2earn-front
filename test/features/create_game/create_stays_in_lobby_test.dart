@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,11 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/domain/entities/page.dart' as domain;
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/domain/usecases/create_public_game_use_case.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/lobby/domain/entities/lobby.dart';
+import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -69,6 +74,19 @@ Future<void> _pump(WidgetTester tester) async {
         captureDevicesRepositoryProvider.overrideWithValue(
           FakeCaptureDevices(),
         ),
+        // The whole waiting list, which the confirmation counts the new
+        // game's place against — the new game among them.
+        lobbyTopRowsProvider.overrideWith(
+          (ref) async => Lobby(
+            filteredTopic: '/topic/lobby/filter/test',
+            page: domain.Page<Game, LobbySorting>(
+              content: const IListConst<Game>([]),
+              number: 0,
+              totalPages: 15,
+              totalElements: 45,
+            ),
+          ),
+        ),
         createPublicGameUseCaseProvider.overrideWith(
           (ref) => CreatePublicGameUseCase(
             createGame: (game, {screenCapable}) async =>
@@ -113,7 +131,8 @@ void main() {
     await _pump(tester);
     await _post(tester);
 
-    expect(find.text(t.home.cg.createdAt(pos: 5)), findsOneWidget);
+    // `design/home.jsx:35`: "added to the lobby at #5 of 45".
+    expect(find.textContaining('#5 of 45'), findsOneWidget);
   });
 
   testWidgets('the button goes back to offering the next game', (tester) async {
