@@ -15,6 +15,7 @@ PuzzleSession _session({
   int solved = 7,
   int score = 12,
   int? place,
+  int rivals = 0,
 }) => PuzzleSession(
   id: 'abc123',
   mode: mode,
@@ -35,6 +36,17 @@ PuzzleSession _session({
       isYou: true,
       place: place,
     ),
+    for (final index in Iterable<int>.generate(rivals))
+      PuzzlePlayer(
+        nickname: 'rival$index',
+        score: 0,
+        solved: 0,
+        misses: 0,
+        combo: 0,
+        outcome: .lost,
+        payout: 0,
+        isYou: false,
+      ),
   ],
 );
 
@@ -91,7 +103,9 @@ void main() {
 
     expect(find.text('No payout'), findsOneWidget);
     expect(find.text('−'), findsOneWidget);
-    expect(find.text('10'), findsOneWidget);
+    // The net figure, and the stake line under it that explains it.
+    expect(find.text('10'), findsNWidgets(2));
+    expect(find.text('lost'), findsOneWidget);
   });
 
   testWidgets('a free session shows no payout box at all', (tester) async {
@@ -109,11 +123,19 @@ void main() {
   testWidgets('a ranked field reports where the player placed', (tester) async {
     await _pump(
       tester,
-      _session(mode: .race, stake: 10, outcome: .placed, payout: 27, place: 2),
+      _session(
+        mode: .race,
+        stake: 10,
+        outcome: .placed,
+        payout: 27,
+        place: 2,
+        rivals: 5,
+      ),
     );
 
     expect(find.text('Placed'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    // "2/6" — the place out of the field it was won in (`result.jsx:25`).
+    expect(find.text('2/6', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the solve counters come straight off the player row', (
@@ -126,5 +148,41 @@ void main() {
 
     expect(find.text('7'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
+  });
+
+  testWidgets('the card names the arena in its own glyph and name', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _session(mode: .rush, stake: 10, outcome: .won, payout: 24),
+    );
+
+    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
+  });
+
+  testWidgets('a win says what the net is made of: payout and stake', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _session(mode: .rush, stake: 10, outcome: .won, payout: 24),
+    );
+
+    expect(find.text('payout'), findsOneWidget);
+    expect(find.text('24'), findsOneWidget);
+    expect(find.text('stake'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+  });
+
+  testWidgets('a free session has no stake line', (tester) async {
+    await _pump(
+      tester,
+      _session(mode: .free, stake: 0, outcome: .won, payout: 0, solved: 1),
+    );
+
+    expect(find.text('stake'), findsNothing);
+    expect(find.text('Free puzzle'), findsOneWidget);
   });
 }

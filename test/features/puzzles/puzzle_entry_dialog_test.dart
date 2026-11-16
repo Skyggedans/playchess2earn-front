@@ -28,6 +28,22 @@ const _duel = PuzzleModeInfo(
   isAvailable: true,
 );
 
+const _race = PuzzleModeInfo(
+  key: PuzzleMode.race,
+  seats: 6,
+  stakes: [5, 10],
+  rakeBps: 600,
+  isAvailable: true,
+);
+
+const _tournament = PuzzleModeInfo(
+  key: PuzzleMode.tournament,
+  seats: 20,
+  stakes: [5, 10],
+  rakeBps: 600,
+  isAvailable: true,
+);
+
 Future<void> _pump(
   WidgetTester tester,
   double availableUsd, {
@@ -138,7 +154,7 @@ void main() {
 
     expect(chipLabelColor(tester, '25'), ui.primary);
     expect(chipLabelColor(tester, '10'), ui.inkDim);
-    expect(find.text('Start run · 25'), findsOneWidget);
+    expect(find.text('Find opponent · 25'), findsOneWidget);
   });
 
   testWidgets('a stake the server did not publish falls back to the default', (
@@ -150,6 +166,63 @@ void main() {
     final ui = UiKitTheme.of(context);
 
     expect(chipLabelColor(tester, '10'), ui.primary);
+    expect(find.text('Find opponent · 10'), findsOneWidget);
+  });
+
+  testWidgets('the dialog says what the arena is before what it costs', (
+    tester,
+  ) async {
+    await _pump(tester, 100);
+
+    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(
+      find.text(
+        'Solve against the clock. Three misses end the run. Reach the target '
+        'to win the multiplier.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
+  });
+
+  testWidgets('the fair-play promise sits under the call to action', (
+    tester,
+  ) async {
+    await _pump(tester, 100);
+
+    expect(
+      find.text('Fair-play protected · escrowed stake · instant payout'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a rush payout states the multiple it pays', (tester) async {
+    // 22.56 back on 10 in: the multiple beside it is read off the same net
+    // figure, so the two can never disagree.
+    await _pump(tester, 100);
+
+    expect(find.text(' · 2.3×'), findsOneWidget);
+  });
+
+  testWidgets('a duel has no multiple to state', (tester) async {
+    await _pump(tester, 100, mode: _duel);
+
+    expect(find.textContaining('×'), findsNothing);
+  });
+
+  testWidgets('the call to action says what it does in each arena', (
+    tester,
+  ) async {
+    await _pump(tester, 100);
+
     expect(find.text('Start run · 10'), findsOneWidget);
+
+    await _pump(tester, 100, mode: _race);
+
+    expect(find.text('Join race · 10'), findsOneWidget);
+
+    await _pump(tester, 100, mode: _tournament);
+
+    expect(find.text('Enter tournament · 10'), findsOneWidget);
   });
 }
