@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,6 +19,18 @@ const _ethOnly = [
     dailyWithdrawalLimitUsd: 1000,
     explorerTxUrl: '',
     withdrawalEtaMinutes: 5,
+  ),
+];
+
+const _ethNoEta = [
+  WalletNetworkInfo(
+    network: .eth,
+    supportedTokens: [.usdt, .usdc],
+    confirmationsRequired: 12,
+    withdrawalFeeUsd: 1,
+    minWithdrawalUsd: 5,
+    dailyWithdrawalLimitUsd: 1000,
+    explorerTxUrl: '',
   ),
 ];
 
@@ -70,6 +83,10 @@ Future<void> _pump(
   WidgetTester tester, {
   List<WalletNetworkInfo> networks = _ethOnly,
   WalletDepositIntent? active,
+
+  /// What each poll of the open request answers, read afresh every time —
+  /// for a test that watches the request change state.
+  WalletDepositIntent Function()? live,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -87,7 +104,7 @@ Future<void> _pump(
         if (active != null)
           walletDepositIntentProvider(
             active.id,
-          ).overrideWith((ref) async => active),
+          ).overrideWith((ref) async => live?.call() ?? active),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -271,4 +288,126 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the confirming step says roughly how long is left', (
+    tester,
+  ) async {
+    // Ethereum settles in ~5 min over 12 confirmations; 9 are still to come,
+    // so 5 × 9 / 12 = 3.75, rounded up rather than promising too soon.
+    await _pump(
+      tester,
+      active: _intent(
+        state: .detected,
+        received: 25,
+        confirmations: 3,
+        deposits: const [_detected],
+      ),
+    );
+
+    expect(find.text('≈ 4 min left'), findsOneWidget);
+  });
+
+  testWidgets('without a known chain time no estimate is invented', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      networks: _ethNoEta,
+      active: _intent(
+        state: .detected,
+        received: 25,
+        confirmations: 3,
+        deposits: const [_detected],
+      ),
+    );
+
+    expect(find.textContaining('min left'), findsNothing);
+  });
+
+  testWidgets('the exact amount has its own copy button, copying the number', (
+    tester,
+  ) async {
+    String? copied;
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await _pump(tester, active: _intent(state: .awaiting));
+
+    await tester.tap(find.text('Copy amount'));
+    await tester.pump();
+
+    // What a wallet's amount field accepts: no currency sign.
+    expect(copied, '25.00');
+  });
+
+  testWidgets(
+    'a deposit watched until it credits says how long confirming took',
+    (tester) async {
+      var current = _intent(
+        state: .detected,
+        received: 25,
+        confirmations: 3,
+        deposits: [
+          _detected.copyWith(
+            createdAt: DateTime.now().subtract(const Duration(minutes: 6)),
+          ),
+        ],
+      );
+
+      await _pump(tester, active: current, live: () => current);
+
+      current = current.copyWith(
+        state: .matched,
+        confirmations: 12,
+        deposits: [
+          current.deposits.first.copyWith(status: .credited, confirmations: 12),
+        ],
+      );
+
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Deposit confirmed'), findsOneWidget);
+      expect(find.textContaining('Confirmed in 6 min'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a deposit found already credited does not guess how long it took',
+    (tester) async {
+      // The server keeps no credit time, so a duration is only known when this
+      // screen saw the moment itself.
+      await _pump(
+        tester,
+        active: _intent(
+          state: .matched,
+          received: 25,
+          deposits: [
+            _detected.copyWith(
+              status: .credited,
+              createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Deposit confirmed'), findsOneWidget);
+      expect(find.textContaining('Confirmed in'), findsNothing);
+    },
+  );
 }
