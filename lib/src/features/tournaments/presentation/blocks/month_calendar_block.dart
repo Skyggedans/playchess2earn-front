@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournament_schedule_controller.dart';
@@ -67,6 +68,11 @@ class _Grid extends ConsumerWidget {
       builder: (context, constraints) {
         final cellWidth = constraints.maxWidth / 7;
 
+        // A seventh of a phone is ~55 px: the time-control rows cannot be read
+        // in it, so a phone gets the date and a dot with the day's count.
+        final isCompact = constraints.maxWidth < Breakpoints.phone;
+        final cellHeight = isCompact ? _compactCellHeight : _cellHeight;
+
         return Column(
           crossAxisAlignment: .stretch,
           children: [
@@ -88,22 +94,34 @@ class _Grid extends ConsumerWidget {
                   final index = week * 7 + weekday - leading;
 
                   if (index < 0 || index >= total) {
-                    return SizedBox(width: cellWidth, height: _cellHeight);
+                    return SizedBox(width: cellWidth, height: cellHeight);
                   }
 
                   final date = from.add(Duration(days: index));
+                  final day = byDate[_key(date)];
+                  final isToday = _key(date) == today;
+
+                  void open() => ref
+                      .read(tournamentScheduleControllerProvider.notifier)
+                      .openDay(date);
 
                   return SizedBox(
+                    key: ValueKey('month-cell-${_key(date)}'),
                     width: cellWidth,
-                    height: _cellHeight,
-                    child: _Cell(
-                      date: date,
-                      day: byDate[_key(date)],
-                      isToday: _key(date) == today,
-                      onTap: () => ref
-                          .read(tournamentScheduleControllerProvider.notifier)
-                          .openDay(date),
-                    ),
+                    height: cellHeight,
+                    child: isCompact
+                        ? _CompactCell(
+                            date: date,
+                            day: day,
+                            isToday: isToday,
+                            onTap: open,
+                          )
+                        : _Cell(
+                            date: date,
+                            day: day,
+                            isToday: isToday,
+                            onTap: open,
+                          ),
                   );
                 }),
               );
@@ -117,6 +135,8 @@ class _Grid extends ConsumerWidget {
   static String _key(DateTime at) => '${at.year}-${at.month}-${at.day}';
 
   static const double _cellHeight = 120;
+
+  static const double _compactCellHeight = 56;
 
   static const List<String> _weekdays = [
     'Mon',
@@ -238,6 +258,88 @@ class _Cell extends StatelessWidget {
   /// How many `(speed, time control)` rows fit before the cell crowds. The rest
   /// are behind the tap, which is what the day view is for.
   static const int _visibleBuckets = 3;
+}
+
+/// A phone's month cell: the date, and a dot with the day's count.
+///
+/// The dot takes the tone of the day's busiest speed, so a glance down the
+/// month still says which days are bullet and which are rapid; the rest is
+/// one tap away in the day view.
+class _CompactCell extends StatelessWidget {
+  const _CompactCell({
+    required this.date,
+    required this.day,
+    required this.onTap,
+    required this.isToday,
+  });
+
+  final DateTime date;
+  final TournamentDay? day;
+  final VoidCallback onTap;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = day?.total ?? 0;
+    final buckets = day?.bySpeed ?? const <TournamentDayBucket>[];
+
+    final tone = buckets.isEmpty
+        ? Palette.yellow
+        : speedTone(buckets.reduce((a, b) => b.count > a.count ? b : a).speed);
+
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: InkWell(
+        onTap: total == 0 ? null : onTap,
+        borderRadius: AppRadii.brSm,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+          decoration: BoxDecoration(
+            color: Palette.navy2,
+            borderRadius: AppRadii.brSm,
+            border: Border.all(
+              color: isToday
+                  ? Palette.yellow
+                  : (day?.isJoined ?? false)
+                  ? Palette.lineStrong
+                  : Palette.line,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Text(
+                '${date.day}',
+                style: isToday
+                    ? AppText.captionStrong.copyWith(color: Palette.yellow)
+                    : AppText.captionStrong,
+              ),
+              if (total > 0)
+                Row(
+                  mainAxisAlignment: .center,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(color: tone, shape: .circle),
+                    ),
+                    const SizedBox(width: 3),
+                    Flexible(
+                      child: Text(
+                        '$total',
+                        style: AppText.badge.copyWith(color: Palette.inkDim),
+                        maxLines: 1,
+                        overflow: .clip,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _BucketRow extends StatelessWidget {
