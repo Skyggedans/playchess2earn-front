@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
@@ -49,6 +50,22 @@ PuzzleSession _session() => PuzzleSession(
     ply: 0,
     servedAt: _now,
   ),
+);
+
+PuzzleMoveResult _result({
+  required bool isCorrect,
+  bool isSolved = false,
+  int points = 0,
+}) => PuzzleMoveResult(
+  isCorrect: isCorrect,
+  isSolved: isSolved,
+  result: isSolved ? .solved : .pending,
+  points: points,
+  score: points,
+  solvedCount: isSolved ? 1 : 0,
+  misses: isCorrect ? 0 : 1,
+  combo: 0,
+  fen: _fen,
 );
 
 class _FakeRepository implements PuzzlesRepository {
@@ -129,7 +146,58 @@ Future<void> _playRookToA8(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 16));
 }
 
+/// How far the shake has pushed the board sideways right now.
+double _shakeOffset(WidgetTester tester) => tester
+    .widget<Transform>(
+      find
+          .descendant(
+            of: find.byType(ShakeableDialog),
+            matching: find.byType(Transform),
+          )
+          .first,
+    )
+    .transform
+    .getTranslation()
+    .x;
+
 void main() {
+  testWidgets('a wrong move shakes the board', (tester) async {
+    await _pump(
+      tester,
+      _FakeRepository(onSubmit: () async => _result(isCorrect: false)),
+    );
+
+    expect(_shakeOffset(tester), 0);
+
+    await _playRookToA8(tester);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(_shakeOffset(tester).abs(), greaterThan(1));
+
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a right move does not shake, and flashes its points', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakeRepository(
+        onSubmit: () async =>
+            _result(isCorrect: true, isSolved: true, points: 3),
+      ),
+    );
+
+    await _playRookToA8(tester);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(_shakeOffset(tester), 0);
+    expect(find.text('+3'), findsOneWidget);
+    expect(find.text('Solved!'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a move the server never answered keeps the board and says so', (
     tester,
   ) async {
@@ -157,5 +225,30 @@ void main() {
 
     expect(find.byType(cg.Chessboard), findsOneWidget);
     expect(find.text('Could not get a hint. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('a hint lights the from-square on the board', (tester) async {
+    await _pump(
+      tester,
+      _FakeRepository(
+        onHint: () async =>
+            const PuzzleHint(fromSquare: 'a1', pointsFactorBps: 5000),
+      ),
+    );
+
+    await tester.tap(find.text('Hint'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final marker = find.byKey(const ValueKey('puzzle-hint-square'));
+
+    expect(marker, findsOneWidget);
+
+    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    final size = board.squareSize;
+    final a1 = _square(tester, dc.Square.a1);
+
+    expect(tester.getCenter(marker).dx, moreOrLessEquals(a1.dx, epsilon: 1));
+    expect(tester.getCenter(marker).dy, moreOrLessEquals(a1.dy, epsilon: 1));
+    expect(tester.getSize(marker).width, moreOrLessEquals(size, epsilon: 1));
   });
 }
