@@ -27,6 +27,11 @@
     "chatTitle": "Live chat",
     "watch": "Watch live"
   },
+  "error": {
+    "title": "Could not load the live boards",
+    "subtitle": "The live feed did not answer. Nothing is wrong with the games themselves.",
+    "retry": "Retry"
+  },
   "grid": {
     "empty": "No live boards match these filters right now.",
     "reset": "Reset filters"

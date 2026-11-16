@@ -3,23 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
-import 'package:money2/money2.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.dart';
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/entities/watch_pulse.dart';
+import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/providers.dart';
 import 'package:playchess2earn/src/features/watch/application/providers.dart';
 import 'package:playchess2earn/src/features/watch/application/tournaments_adapter.dart';
 import 'package:playchess2earn/src/features/watch/application/watch_tweaks_controller.dart';
-import 'package:playchess2earn/src/features/watch/domain/entities/watch_tweaks.dart';
 import 'package:playchess2earn/src/features/watch/domain/entities/watch_highlights.dart';
+import 'package:playchess2earn/src/features/watch/domain/entities/watch_tweaks.dart';
+import 'package:playchess2earn/src/features/watch/domain/enums/watch_accent.dart';
 import 'package:playchess2earn/src/features/watch/presentation/pages/watch_page.dart';
 
 /// A fixed layout, so a test does not depend on what is on the device.
@@ -65,6 +67,11 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
+      // A fresh scope per pump: one test lays the hub out twice, and a second
+      // pump into the same scope would keep the first one's overrides.
+      key: UniqueKey(),
+      // The app retries failed builds; a failing feed here must stay failed.
+      retry: (_, _) => null,
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(null)),
         liveGamesProvider.overrideWith((ref) => live),
@@ -233,5 +240,139 @@ void main() {
     expect(find.text('Featured board · live'.toUpperCase()), findsOneWidget);
     // The featured board is the biggest pool, and is not repeated in the grid.
     expect(find.text('Live →'), findsNWidgets(2));
+  });
+
+  group('the saved layout tweaks', () {
+    final boards = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    testWidgets('the feed density lays the boards out as fewer, wider cards '
+        'than the grid', (tester) async {
+      await _pump(
+        tester,
+        live: Stream.value(IList(boards)),
+        seeded: boards,
+        tweaks: const WatchTweaks(hasFeatured: false, hasRail: false),
+      );
+
+      final gridWidth = tester.getSize(find.byType(LiveGameCard).first).width;
+
+      // The grid card says its pool the short way; only the feed card spells
+      // the prize out.
+      expect(find.text('${t.home.live.win} '), findsNothing);
+
+      await _pump(
+        tester,
+        live: Stream.value(IList(boards)),
+        seeded: boards,
+        tweaks: const WatchTweaks(
+          density: .feed,
+          hasFeatured: false,
+          hasRail: false,
+        ),
+      );
+
+      final feedWidth = tester.getSize(find.byType(LiveGameCard).first).width;
+
+      expect(find.text('${t.home.live.win} '), findsNWidgets(3));
+      expect(feedWidth, greaterThan(gridWidth * 1.3));
+    });
+
+    testWidgets('the chosen accent reaches the cards in the grid', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        live: Stream.value(IList(boards)),
+        seeded: boards,
+        tweaks: const WatchTweaks(hasFeatured: false, accent: .green),
+      );
+
+      // The biggest board's pool: 100 a side.
+      final pool = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(LiveGameCard),
+          matching: find.text('200'),
+        ),
+      );
+
+      expect(pool.style?.color, WatchAccent.green.color);
+    });
+  });
+
+  group('a feed that fails', () {
+    testWidgets('says so and offers a retry instead of announcing quiet '
+        'hours', (tester) async {
+      await _pump(tester, live: Stream.error(Exception('socket down')));
+
+      expect(find.textContaining('Quiet hours'), findsNothing);
+      expect(find.text(t.watch.error.title), findsOneWidget);
+      expect(find.text(t.watch.error.retry), findsOneWidget);
+    });
+
+    testWidgets('the retry asks for the feed again', (tester) async {
+      final boards = [
+        _board('g1', stake: 100),
+        _board('g2', stake: 50),
+        _board('g3', stake: 10),
+      ];
+
+      var attempts = 0;
+
+      tester.view.physicalSize = const Size(1400, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            currentUserProvider.overrideWith((ref) => Future.value(null)),
+            liveGamesProvider.overrideWith((ref) {
+              attempts++;
+
+              return attempts == 1
+                  ? Stream.error(Exception('socket down'))
+                  : Stream.value(IList(boards));
+            }),
+            watchPulseProvider.overrideWith((ref) => const Stream.empty()),
+            nextTournamentsProvider.overrideWith(
+              (ref) => Future.value(const <TournamentCard>[]),
+            ),
+            watchHighlightsProvider.overrideWith(
+              (ref) => Future.value(const WatchHighlights()),
+            ),
+            chatControllerProvider.overrideWith2((_) => _StubChatController()),
+            for (final game in boards)
+              liveGameStateProvider(
+                game.id!,
+              ).overrideWith((ref) => Stream.value(game)),
+            watchTweaksControllerProvider.overrideWith(
+              () => _StubTweaks(const WatchTweaks()),
+            ),
+          ],
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: darkTheme,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              home: const Scaffold(body: WatchPage()),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.watch.error.retry));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pumpAndSettle();
+
+      expect(attempts, 2);
+      expect(find.text(t.watch.error.title), findsNothing);
+      expect(find.text('Live →'), findsNWidgets(2));
+    });
   });
 }
