@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 
 /// The "3 · 2 · 1 · GO" a matched session opens with.
 ///
@@ -50,10 +51,8 @@ class PuzzleCountdownVeil extends HookWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            Text(
-              _modeName(context, _session.mode),
-              style: AppText.captionStrong.copyWith(color: Palette.yellow),
-            ),
+            // `.cd-mode` — the glyph and name in the mode's accent.
+            PuzzleModeLabel(mode: _session.mode),
             const SizedBox(height: 10),
             Text(
               seconds > 0 ? '$seconds' : t.solve.go,
@@ -75,18 +74,5 @@ class PuzzleCountdownVeil extends HookWidget {
         ),
       ),
     );
-  }
-
-  String _modeName(BuildContext context, PuzzleMode mode) {
-    final t = context.t.puzzles.modes;
-
-    return switch (mode) {
-      .free => t.free.name,
-      .rush => t.rush.name,
-      .duel => t.duel.name,
-      .race => t.race.name,
-      .tournament => t.tournament.name,
-      .unknown => '',
-    };
   }
 }

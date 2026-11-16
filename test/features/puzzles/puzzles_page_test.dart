@@ -638,13 +638,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Start run · 25'), findsOneWidget);
+    expect(find.text('Find opponent · 25'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 30));
     await tester.pump();
 
     expect(fetches, hasLength(2));
-    expect(find.text('Start run · 25'), findsOneWidget);
+    expect(find.text('Find opponent · 25'), findsOneWidget);
     expect(find.textContaining('Solve sharp'), findsOneWidget);
   });
 
@@ -668,7 +668,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Start run · 25'), findsNothing);
+      expect(find.text('Find opponent · 25'), findsNothing);
     },
   );
 
@@ -686,7 +686,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Start run · 25'), findsOneWidget);
+    expect(find.text('Find opponent · 25'), findsOneWidget);
   });
 
   testWidgets('a session left mid-way gets a strip at the top of the hub', (

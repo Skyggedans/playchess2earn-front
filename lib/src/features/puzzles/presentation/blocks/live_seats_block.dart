@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_head.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -167,7 +168,7 @@ class _SeatCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    _modeName(context, seat.mode).toUpperCase(),
+                    seat.mode.copy(context).name.toUpperCase(),
                     style: AppText.label.copyWith(letterSpacing: .6),
                     maxLines: 1,
                     overflow: .ellipsis,
@@ -243,18 +244,5 @@ class _SeatCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _modeName(BuildContext context, PuzzleMode mode) {
-    final t = context.t.puzzles.modes;
-
-    return switch (mode) {
-      .free => t.free.name,
-      .rush => t.rush.name,
-      .duel => t.duel.name,
-      .race => t.race.name,
-      .tournament => t.tournament.name,
-      .unknown => '',
-    };
   }
 }

@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 
 /// The bar above the board: how to leave, what is being played, and what is at
 /// stake.
@@ -41,10 +42,9 @@ class PuzzleSolveHead extends StatelessWidget {
           child: Column(
             mainAxisSize: .min,
             children: [
-              Text(
-                isPaid ? _session.mode.name.toUpperCase() : t.freeLabel,
-                style: AppText.captionStrong.copyWith(color: Palette.yellow),
-              ),
+              // `.sh-mode` — the glyph and the mode's own name, never the
+              // enum's.
+              PuzzleModeLabel(mode: _session.mode),
               if (serve != null) ...[
                 const SizedBox(height: 2),
                 Text(

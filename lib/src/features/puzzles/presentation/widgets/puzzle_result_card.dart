@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 
 /// The payout screen. A free session has no payout box at all — there is no
 /// money to report, and showing a zero would read as a loss.
@@ -40,6 +41,9 @@ class PuzzleResultCard extends StatelessWidget {
             color: accent,
           ),
           const SizedBox(height: 14),
+          // `.result-mode` — which arena this was, in its own accent.
+          PuzzleModeLabel(mode: _session.mode),
+          const SizedBox(height: 8),
           Text(
             isPaid
                 ? (isWin ? t.win : t.loss)
@@ -78,6 +82,12 @@ class PuzzleResultCard extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 8),
+            _StakeLine(
+              isWin: isWin,
+              payout: you?.payout ?? 0,
+              stake: _session.stake,
+            ),
           ],
           const SizedBox(height: 20),
           Wrap(
@@ -86,7 +96,11 @@ class PuzzleResultCard extends StatelessWidget {
             alignment: .center,
             children: [
               if (you?.place != null)
-                _ResultStat(label: t.placed, value: '${you!.place}'),
+                _ResultStat(
+                  label: t.placed,
+                  value: '${you!.place}',
+                  field: _session.players.length,
+                ),
               _ResultStat(label: t.solved, value: '${you?.solved ?? 0}'),
               _ResultStat(label: t.points, value: '${you?.score ?? 0}'),
             ],
@@ -110,19 +124,70 @@ class PuzzleResultCard extends StatelessWidget {
 }
 
 class _ResultStat extends StatelessWidget {
-  const _ResultStat({required this.label, required this.value});
+  const _ResultStat({required this.label, required this.value, this.field});
 
   final String label;
   final String value;
 
+  /// How many played, beside a place — "2/6" says more than "2".
+  final int? field;
+
   @override
   Widget build(BuildContext context) {
+    final style = AppText.display.copyWith(fontSize: 26);
+
     return Column(
       mainAxisSize: .min,
       children: [
-        Text(value, style: AppText.display.copyWith(fontSize: 26)),
+        Text.rich(
+          TextSpan(
+            text: value,
+            style: style,
+            children: [
+              if (field != null)
+                TextSpan(
+                  text: '/$field',
+                  style: AppText.bodyDim.copyWith(fontSize: 14),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: 2),
         Text(label, style: AppText.caption),
+      ],
+    );
+  }
+}
+
+/// `pot · stake` under a win, `stake lost` under a loss — what the net figure
+/// above it is made of.
+class _StakeLine extends StatelessWidget {
+  const _StakeLine({
+    required this.isWin,
+    required this.payout,
+    required this.stake,
+  });
+
+  final bool isWin;
+  final double payout;
+  final double stake;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.result;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      spacing: 5,
+      children: [
+        if (isWin) ...[
+          Text(t.payout, style: AppText.caption),
+          CoinAmount(amount: puzzleAmount(payout), size: 12),
+          Text('·', style: AppText.caption),
+        ],
+        Text(t.stake, style: AppText.caption),
+        CoinAmount(amount: puzzleAmount(stake), size: 12),
+        if (!isWin) Text(t.lost, style: AppText.caption),
       ],
     );
   }

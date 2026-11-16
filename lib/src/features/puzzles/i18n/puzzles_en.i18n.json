@@ -79,7 +79,6 @@
   },
   "solve": {
     "leave": "Leave",
-    "freeLabel": "Free puzzle",
     "pot": "pot",
     "practice": "practice",
     "whiteToMove": "White to move",
@@ -111,6 +110,9 @@
     "solved": "Solved",
     "points": "Points",
     "placed": "Placed",
+    "payout": "payout",
+    "stake": "stake",
+    "lost": "lost",
     "backToLobby": "Back to lobby",
     "playAgain": "Play again"
   },
@@ -132,6 +134,10 @@
     "addFunds": "Add funds",
     "escrow": "will be held in escrow until the session settles.",
     "start": "Start run",
+    "findOpponent": "Find opponent",
+    "joinRace": "Join race",
+    "enterTournament": "Enter tournament",
+    "multiplier": "{value}×",
     "cancel": "Cancel",
     "fairPlay": "Fair-play protected · escrowed stake · instant payout",
     "failed": "Could not start the session. Try again.",

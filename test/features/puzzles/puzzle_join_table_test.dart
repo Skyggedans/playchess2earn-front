@@ -87,7 +87,7 @@ void main() {
       final calls = _RecordingStart();
 
       await _pump(tester, calls, initialStake: 25, tableId: 'tapped01');
-      await tester.tap(find.text('Start run · 25'));
+      await tester.tap(find.text('Find opponent · 25'));
       await tester.pumpAndSettle();
 
       expect(calls.tableIds.single, 'tapped01');
@@ -104,7 +104,7 @@ void main() {
       await _pump(tester, calls, initialStake: 25, tableId: 'tapped01');
       await tester.tap(find.text('10'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Start run · 10'));
+      await tester.tap(find.text('Find opponent · 10'));
       await tester.pumpAndSettle();
 
       expect(calls.tableIds.single, isNull);
@@ -121,7 +121,7 @@ void main() {
       );
 
       await _pump(tester, calls, initialStake: 25, tableId: 'tapped01');
-      await tester.tap(find.text('Start run · 25'));
+      await tester.tap(find.text('Find opponent · 25'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('no longer open'), findsOneWidget);

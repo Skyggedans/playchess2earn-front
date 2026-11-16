@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 
 /// One arena in the mode grid.
 ///
@@ -21,8 +22,8 @@ class PuzzleModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.puzzles.modes;
-    final copy = _copy(context, _mode.key);
-    final accent = _accent(_mode.key);
+    final copy = _mode.key.copy(context);
+    final accent = _mode.key.accent;
     final isEnabled = _mode.isAvailable;
 
     // `.mode-card.hot` — the border warms towards the arena's own accent.
@@ -60,7 +61,7 @@ class PuzzleModeCard extends StatelessWidget {
                     crossAxisAlignment: .center,
                     children: [
                       GlyphBadge(
-                        icon: _icon(_mode.key),
+                        icon: _mode.key.icon,
                         background: accent.withValues(alpha: .16),
                         foreground: accent,
                       ),
@@ -165,58 +166,4 @@ class PuzzleModeCard extends StatelessWidget {
       child: GestureDetector(onTap: () => _onPlay(_mode.key), child: card),
     );
   }
-
-  ({String name, String tagline, String blurb}) _copy(
-    BuildContext context,
-    PuzzleMode mode,
-  ) {
-    final t = context.t.puzzles.modes;
-
-    return switch (mode) {
-      .free => (
-        name: t.free.name,
-        tagline: t.free.tagline,
-        blurb: t.free.blurb,
-      ),
-      .rush => (
-        name: t.rush.name,
-        tagline: t.rush.tagline,
-        blurb: t.rush.blurb,
-      ),
-      .duel => (
-        name: t.duel.name,
-        tagline: t.duel.tagline,
-        blurb: t.duel.blurb,
-      ),
-      .race => (
-        name: t.race.name,
-        tagline: t.race.tagline,
-        blurb: t.race.blurb,
-      ),
-      .tournament => (
-        name: t.tournament.name,
-        tagline: t.tournament.tagline,
-        blurb: t.tournament.blurb,
-      ),
-      .unknown => (name: '', tagline: '', blurb: ''),
-    };
-  }
-
-  IconData _icon(PuzzleMode mode) => switch (mode) {
-    .free => Icons.extension_outlined,
-    .rush => Icons.local_fire_department_outlined,
-    .duel => Icons.bolt_outlined,
-    .race => Icons.flag_outlined,
-    .tournament => Icons.emoji_events_outlined,
-    .unknown => Icons.help_outline,
-  };
-
-  Color _accent(PuzzleMode mode) => switch (mode) {
-    .free => Palette.blueBright,
-    .rush => Palette.red,
-    .duel => Palette.yellow,
-    .race => Palette.green,
-    .tournament => Palette.yellowBright,
-    .unknown => Palette.inkDim,
-  };
 }

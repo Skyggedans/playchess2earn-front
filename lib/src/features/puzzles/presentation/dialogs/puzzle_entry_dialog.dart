@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 /// Picks a stake and opens a staked session.
@@ -40,6 +41,7 @@ class PuzzleEntryDialog extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.puzzles;
+    final copy = _mode.key.copy(context);
     final stakes = _mode.stakes;
     final stake = useState<double>(_openingStake(stakes));
 
@@ -102,11 +104,13 @@ class PuzzleEntryDialog extends HookConsumerWidget {
               mainAxisSize: .min,
               crossAxisAlignment: .stretch,
               children: [
-                Text(
-                  _modeName(context, _mode.key),
-                  style: AppText.h2,
-                  textAlign: .center,
-                ),
+                // `.em-glyph` / `.em-title` / `.em-blurb` — what this arena is
+                // before what it costs.
+                Icon(_mode.key.icon, size: 34, color: _mode.key.accent),
+                const SizedBox(height: 8),
+                Text(copy.name, style: AppText.h2, textAlign: .center),
+                const SizedBox(height: 6),
+                Text(copy.blurb, style: AppText.bodyDim, textAlign: .center),
                 const SizedBox(height: 18),
                 Text(
                   t.entry.stakeLabel.toUpperCase(),
@@ -130,6 +134,7 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                 _SummaryRow(
                   label: _payoutLabel(context, _mode),
                   amount: _payout(_mode, stake.value),
+                  multiplier: _multiplier(context, _mode, stake.value),
                   isAccented: true,
                 ),
                 _SummaryRow(label: t.entry.balance, amount: balance),
@@ -155,7 +160,8 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                     expand: true,
                     onPressed: isBusy.value ? null : start,
                     child: Text(
-                      '${t.entry.start} · ${puzzleAmount(stake.value)}',
+                      '${_callToAction(context, _mode.key)} · '
+                      '${puzzleAmount(stake.value)}',
                     ),
                   )
                 else
@@ -172,6 +178,28 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(t.entry.cancel),
+                ),
+                const SizedBox(height: 12),
+                // `.em-fair` — the promise the escrow line above makes good on.
+                Row(
+                  mainAxisAlignment: .center,
+                  children: [
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 14,
+                      color: Palette.inkFaint,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        t.entry.fairPlay,
+                        textAlign: .center,
+                        style: AppText.caption.copyWith(
+                          color: Palette.inkFaint,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -191,17 +219,27 @@ class PuzzleEntryDialog extends HookConsumerWidget {
     return stakes.length > 1 ? stakes[1] : (stakes.firstOrNull ?? 0);
   }
 
-  String _modeName(BuildContext context, PuzzleMode mode) {
-    final t = context.t.puzzles.modes;
+  /// The button says what pressing it does in this arena (`result.jsx:83`).
+  String _callToAction(BuildContext context, PuzzleMode mode) {
+    final t = context.t.puzzles.entry;
 
     return switch (mode) {
-      .free => t.free.name,
-      .rush => t.rush.name,
-      .duel => t.duel.name,
-      .race => t.race.name,
-      .tournament => t.tournament.name,
-      .unknown => '',
+      .duel => t.findOpponent,
+      .race => t.joinRace,
+      .tournament => t.enterTournament,
+      _ => t.start,
     };
+  }
+
+  /// Rush pays a multiple of the stake, and the multiple is the bet — so it
+  /// sits beside the payout (`result.jsx:74`). Read off the net payout shown
+  /// next to it, so the two figures always agree. Null for every other mode.
+  String? _multiplier(BuildContext context, PuzzleModeInfo mode, double stake) {
+    if (mode.key != .rush || stake <= 0) return null;
+
+    final value = _payout(mode, stake) / stake;
+
+    return context.t.puzzles.entry.multiplier(value: value.toStringAsFixed(1));
   }
 
   String _payoutLabel(BuildContext context, PuzzleModeInfo mode) {
@@ -230,25 +268,34 @@ class _SummaryRow extends StatelessWidget {
   const _SummaryRow({
     required this.label,
     required this.amount,
+    this.multiplier,
     this.isAccented = false,
   });
 
   final String label;
   final double amount;
+
+  /// A trailing `· N×` after the amount, for the one mode that pays a multiple.
+  final String? multiplier;
+
   final bool isAccented;
 
   @override
   Widget build(BuildContext context) {
+    final color = isAccented ? Palette.yellow : null;
+    final multiplier = this.multiplier;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Expanded(child: Text(label, style: AppText.bodyDim)),
-          CoinAmount(
-            amount: puzzleAmount(amount),
-            size: 14,
-            color: isAccented ? Palette.yellow : null,
-          ),
+          CoinAmount(amount: puzzleAmount(amount), size: 14, color: color),
+          if (multiplier != null)
+            Text(
+              ' · $multiplier',
+              style: AppText.bodyBold.copyWith(color: color),
+            ),
         ],
       ),
     );
