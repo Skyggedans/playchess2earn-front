@@ -411,4 +411,29 @@ void main() {
 
     expect(find.text('3 days'), findsNWidgets(2));
   });
+
+  testWidgets('a row must say which screen it opens', (tester) async {
+    await _pump(tester, _notification(link: '/tournament/t1'));
+
+    expect(find.text('opens · Tournament ↗'), findsOneWidget);
+  });
+
+  testWidgets('a player-shaped row must name the profile it opens', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(type: .followed, fromUser: _sender, link: '/@alice'),
+    );
+
+    expect(find.text('opens · Profile ↗'), findsOneWidget);
+  });
+
+  testWidgets('a row whose link names no known screen must say nothing', (
+    tester,
+  ) async {
+    await _pump(tester, _notification());
+
+    expect(find.textContaining('opens ·'), findsNothing);
+  });
 }
