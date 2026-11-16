@@ -273,15 +273,26 @@ class _ScheduleEmpty extends ConsumerWidget {
             ),
       icon: Icons.emoji_events_rounded,
       size: .full,
-      action: Row(
-        mainAxisSize: .min,
+      // A Wrap: three buttons are more than a phone holds abreast.
+      action: Wrap(
+        alignment: .center,
         spacing: 10,
+        runSpacing: 10,
         children: [
           GoldButton(
             onPressed: () => showTournamentCreateDialog(context),
             child: Text(t.action),
           ),
           if (next != null) _NotifyButton(tournament: next),
+          // `design/errors-system.jsx:101`. The schedule has no status filter,
+          // so "past" is the window before this one — where the finished
+          // events are.
+          GhostButton(
+            onPressed: () => ref
+                .read(tournamentScheduleControllerProvider.notifier)
+                .step(-1),
+            child: Text(t.seePast),
+          ),
         ],
       ),
     );
