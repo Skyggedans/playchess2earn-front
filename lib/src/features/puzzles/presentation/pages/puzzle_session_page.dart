@@ -9,9 +9,11 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_board.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_matching_card.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_move_feedback.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_head.dart';
@@ -193,23 +195,38 @@ class _SolveBody extends ConsumerWidget {
         // A wrong move shakes the board, which is the feedback the mockup gives
         // — but it happens only once the server has said so.
         ShakeableDialog(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: PuzzleBoard(
-                    fen: serve.fen,
-                    hintSquare: state.hintSquare,
-                    // Locked through the countdown too: the server refuses an
-                    // early move, so offering one would only invite a 425.
-                    isLocked: state.isSubmitting || session.isCountingDown,
-                    onMove: submitMove,
+          child: _ShakeOnWrongMove(
+            sessionId: sessionId,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: PuzzleBoard(
+                      fen: serve.fen,
+                      hintSquare: state.hintSquare,
+                      // Locked through the countdown too: the server refuses
+                      // an early move, so offering one would only invite a 425.
+                      isLocked: state.isSubmitting || session.isCountingDown,
+                      onMove: submitMove,
+                    ),
                   ),
-                ),
-                if (session.isCountingDown)
-                  Positioned.fill(child: PuzzleCountdownVeil(session: session)),
-              ],
+                  if (state.lastResult case final result?)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: PuzzleMoveFeedback(
+                          key: ObjectKey(result),
+                          result: result,
+                          accent: session.mode.accent,
+                        ),
+                      ),
+                    ),
+                  if (session.isCountingDown)
+                    Positioned.fill(
+                      child: PuzzleCountdownVeil(session: session),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -261,6 +278,32 @@ class _SolveBody extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Shakes the board when the server calls a move wrong.
+///
+/// Sits under the [ShakeableDialog] so its notification has somewhere to
+/// bubble to, and compares verdicts by identity: two misses in a row can carry
+/// equal numbers, and each one is its own shake.
+class _ShakeOnWrongMove extends ConsumerWidget {
+  const _ShakeOnWrongMove({required this.sessionId, required this.child});
+
+  final String sessionId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(puzzleSessionControllerProvider(sessionId), (previous, next) {
+      final result = next.value?.lastResult;
+      final isNewVerdict = !identical(previous?.value?.lastResult, result);
+
+      if (isNewVerdict && result != null && !result.isCorrect) {
+        ShakeNotification().dispatch(context);
+      }
+    });
+
+    return child;
   }
 }
 

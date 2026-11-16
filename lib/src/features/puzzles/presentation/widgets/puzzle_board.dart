@@ -49,27 +49,55 @@ class PuzzleBoard extends StatelessWidget {
             _onMove(uci);
           },
         ),
-        if (_hintSquare != null)
-          Positioned.fill(child: IgnorePointer(child: _HintGlow())),
+        if (_hintSquare case final hint?)
+          Positioned.fill(
+            child: IgnorePointer(
+              // Inside the board's frame, where the squares start.
+              child: Padding(
+                padding: const EdgeInsets.all(boardBorderWidth),
+                child: _HintSquare(square: hint, isBlackBelow: _isBlackToMove),
+              ),
+            ),
+          ),
       ],
     );
   }
+
+  /// The board is drawn from the side to move, which the fen's second field
+  /// names.
+  bool get _isBlackToMove => _fen.split(' ').elementAtOrNull(1) == 'b';
 }
 
-/// A soft wash over the board while a hint is showing.
+/// The hinted from-square, lit on the board itself (`solve.jsx:164`).
 ///
-/// Deliberately not a square marker: chessground owns square geometry, and a
-/// hand-computed overlay would drift from it on every board size. The from-square
-/// is spoken instead, in the footer text next to the hint button.
-class _HintGlow extends StatelessWidget {
-  const _HintGlow();
+/// Placed by fraction of the board rather than by pixel: the board is a square
+/// of eight equal files and ranks, so an eighth of it is one square at any
+/// size, and nothing here has to know how chessground lays itself out.
+class _HintSquare extends StatelessWidget {
+  const _HintSquare({required this.square, required this.isBlackBelow});
+
+  final String square;
+  final bool isBlackBelow;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(boardCornerRadius),
-        border: Border.all(color: Palette.yellow, width: 2),
+    final file = square.codeUnitAt(0) - 'a'.codeUnitAt(0);
+    final rank = int.tryParse(square.substring(1)) ?? 1;
+    final column = isBlackBelow ? 7 - file : file;
+    final row = isBlackBelow ? rank - 1 : 8 - rank;
+
+    return Align(
+      alignment: FractionalOffset(column / 7, row / 7),
+      child: FractionallySizedBox(
+        widthFactor: 1 / 8,
+        heightFactor: 1 / 8,
+        child: DecoratedBox(
+          key: const ValueKey('puzzle-hint-square'),
+          decoration: BoxDecoration(
+            color: Palette.yellow.withValues(alpha: .28),
+            border: Border.all(color: Palette.yellow, width: 2),
+          ),
+        ),
       ),
     );
   }
