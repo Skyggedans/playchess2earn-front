@@ -452,6 +452,8 @@
     "running": "Arena in progress",
     "finishing": "Finishing — boards playing out",
     "over": "Arena over",
+    "canceled": "Arena canceled",
+    "startsIn": "Starts in {time}",
     "noGamesYet": "Your first pairing is on its way",
     "gamesPlayed": "You have played {count} game(s)",
     "standBy": "Stand by — pairing you with an opponent",

@@ -548,9 +548,11 @@ class _Body extends ConsumerWidget {
           PrizeRaceBlock(tournament: tournament),
           const SizedBox(height: 18),
           FeaturedBoardBlock(tournament: tournament),
-          const SizedBox(height: 18),
-          ArenaProgressBlock(tournament: tournament),
         ],
+        // The timeline stands in every phase, as the mockup draws it: what is
+        // ahead before the start, how far along during, that it is done after.
+        const SizedBox(height: 18),
+        ArenaProgressBlock(tournament: tournament),
         // Over or cancelled: the one thing left to do here is go on to the
         // next event, so that sits directly under the verdict.
         if (tournament.status.isTerminal) ...[

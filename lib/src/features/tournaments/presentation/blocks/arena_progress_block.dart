@@ -14,6 +14,9 @@ import 'package:playchess2earn/src/features/tournaments/presentation/tournament_
 /// nodes under it are the viewer's own games: what actually advances for them.
 /// Those nodes went unbuilt for a while and this comment described them anyway;
 /// they exist now.
+///
+/// It stands on the page in every phase, as the mockup's timeline does: before
+/// the start it counts down to the first pairing, after the end it is full.
 class ArenaProgressBlock extends HookWidget {
   const ArenaProgressBlock({super.key, required this._tournament});
 
@@ -40,9 +43,17 @@ class ArenaProgressBlock extends HookWidget {
     final total = _tournament.endsAt.difference(_tournament.startsAt);
     final done = now.difference(_tournament.startsAt);
 
-    final progress = total.inSeconds <= 0
-        ? 0.0
-        : (done.inSeconds / total.inSeconds).clamp(0.0, 1.0);
+    // The clock is only the truth while the arena runs. One that finished
+    // early is still finished, and one that was cancelled never ran at all —
+    // a bar half-filled by the wall clock would claim games nobody played.
+    final progress = switch (_tournament.status) {
+      .completed => 1.0,
+      .canceled || .scheduled => 0.0,
+      _ =>
+        total.inSeconds <= 0
+            ? 0.0
+            : (done.inSeconds / total.inSeconds).clamp(0.0, 1.0),
+    };
 
     final gamesPlayed = _tournament.me?.gamesPlayed ?? 0;
 
@@ -57,13 +68,25 @@ class ArenaProgressBlock extends HookWidget {
                 .scheduled => t.notStarted,
                 .running => t.running,
                 .finishing => t.finishing,
-                .completed || .canceled || .unknown => t.over,
+                .canceled => t.canceled,
+                .completed || .unknown => t.over,
               }, style: AppText.bodyBold),
               const Spacer(),
               if (_tournament.status.isLive)
                 Pill(
                   child: Text(
                     formatCountdown(_tournament.endsAt.difference(now)),
+                  ),
+                )
+              else if (_tournament.status == .scheduled)
+                Pill(
+                  child: Text(
+                    t.startsIn(
+                      time: formatLead(
+                        context,
+                        _tournament.startsAt.difference(now),
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -78,7 +101,10 @@ class ArenaProgressBlock extends HookWidget {
               valueColor: const AlwaysStoppedAnimation(Palette.yellow),
             ),
           ),
-          if (_tournament.isJoined) ...[
+          // After the end "your first pairing is on its way" is a promise the
+          // arena can no longer keep; only the games that happened are left.
+          if (_tournament.isJoined &&
+              (gamesPlayed > 0 || !_tournament.status.isTerminal)) ...[
             const SizedBox(height: 12),
             // The nodes this block's own doc has always promised. A round
             // timeline cannot exist here, but the viewer's games can — and
