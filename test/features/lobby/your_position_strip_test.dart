@@ -294,8 +294,10 @@ void main() {
     final boost = tester.getRect(find.byType(BoostButton));
     final rank = tester.getRect(find.textContaining('#20').first);
 
-    // The strip pads 20 a side.
-    expect(boost.width, moreOrLessEquals(390 - 40, epsilon: 1));
+    final boardWidth = tester.getSize(find.byType(LobbyBoard)).width;
+
+    // Inside the board's 1 px border, and the strip pads 20 a side.
+    expect(boost.width, moreOrLessEquals(boardWidth - 2 - 40, epsilon: 1));
     expect(boost.top, greaterThanOrEqualTo(rank.bottom));
   });
 

@@ -352,6 +352,8 @@ class BoostButton extends StatelessWidget {
             ),
             child: Row(
               mainAxisSize: .min,
+              // Centred when a phone strip stretches it to the full width.
+              mainAxisAlignment: .center,
               children: [
                 const Icon(Icons.bolt),
                 const SizedBox(width: 6),

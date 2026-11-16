@@ -898,47 +898,31 @@ class _YourPositionStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = _YourGameInfo(row: _row);
 
-    // A Wrap, not a Row: the rank and two buttons are more than a phone's
-    // width holds beside each other, and a strip that is about the player's
-    // own game is the last place to drop one of them.
-    final rankBoost = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: .center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '#${_row.position}'),
-                TextSpan(text: ' / $_total', style: AppText.caption),
-              ],
-            ),
-            style: AppText.display.copyWith(
-              fontSize: 20,
-              color: Palette.yellow,
-            ),
-          ),
-        ),
-        GhostButton(
-          onPressed: _onOpen,
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              const Icon(Icons.grid_view_rounded, size: 14),
-              const SizedBox(width: 6),
-              Text(
-                context.t.lobby.board.openBoard,
-                style: AppText.captionStrong,
-              ),
-            ],
-          ),
-        ),
-        BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost),
-      ],
+    final rank = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '#${_row.position}'),
+          TextSpan(text: ' / $_total', style: AppText.caption),
+        ],
+      ),
+      style: AppText.display.copyWith(fontSize: 20, color: Palette.yellow),
     );
+
+    final openBoard = GhostButton(
+      onPressed: _onOpen,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+      child: Row(
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          const Icon(Icons.grid_view_rounded, size: 14),
+          const SizedBox(width: 6),
+          Text(context.t.lobby.board.openBoard, style: AppText.captionStrong),
+        ],
+      ),
+    );
+
+    final boost = BoostButton(isOpen: _isBoostOpen, onTap: _onToggleBoost);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
@@ -950,11 +934,25 @@ class _YourPositionStrip extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, c) {
-          // Stack the rank+boost under the info when the strip is tight.
-          if (c.isNarrowerThan(Breakpoints.smallPhone)) {
+          // `design/homepage.css:707-713`: on a phone the text and the rank
+          // share the top line and Boost runs the full width beneath them.
+          // The board button, which the mockup does not have, goes under it.
+          if (c.isNarrowerThan(Breakpoints.phone)) {
             return Column(
-              crossAxisAlignment: .start,
-              children: [info, const SizedBox(height: 8), rankBoost],
+              crossAxisAlignment: .stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: info),
+                    const SizedBox(width: 12),
+                    rank,
+                  ],
+                ),
+                const SizedBox(height: 10),
+                boost,
+                const SizedBox(height: 8),
+                openBoard,
+              ],
             );
           }
 
@@ -962,7 +960,21 @@ class _YourPositionStrip extends StatelessWidget {
             children: [
               Expanded(child: info),
               const SizedBox(width: 14),
-              rankBoost,
+              // A Wrap, not a Row: a strip that is about the player's own game
+              // is the last place to drop one of these.
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: .center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: rank,
+                  ),
+                  openBoard,
+                  boost,
+                ],
+              ),
             ],
           );
         },
