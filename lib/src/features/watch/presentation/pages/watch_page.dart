@@ -128,6 +128,10 @@ class WatchPage extends HookConsumerWidget {
               const SizedBox(height: 22),
               _WatchBody(
                 isLoading: liveAsync.isLoading,
+                // Only while nothing is on hand: a feed that drops after it
+                // delivered keeps showing the boards it last had.
+                hasFailed: liveAsync.hasError && all.isEmpty,
+                onRetry: () => ref.invalidate(liveGamesProvider),
                 mode: mode,
                 liveCount: renderable.length,
                 featured: isLedByFeatured ? featured : null,
@@ -148,6 +152,8 @@ class WatchPage extends HookConsumerWidget {
 class _WatchBody extends StatelessWidget {
   const _WatchBody({
     required this._isLoading,
+    required this._hasFailed,
+    required this._onRetry,
     required this._mode,
     required this._liveCount,
     required this._featured,
@@ -157,6 +163,11 @@ class _WatchBody extends StatelessWidget {
   });
 
   final bool _isLoading;
+
+  /// The live feed failed with nothing on hand. Its empty list would otherwise
+  /// read as zero boards and announce quiet hours that may not exist.
+  final bool _hasFailed;
+  final VoidCallback _onRetry;
   final WatchMode _mode;
   final int _liveCount;
 
@@ -172,6 +183,10 @@ class _WatchBody extends StatelessWidget {
     // Nothing has arrived yet: a quiet panel here would announce a lull that
     // may not exist.
     if (_isLoading && _featured == null) return const _Connecting();
+
+    if (_hasFailed) {
+      return _FeedError(accent: _tweaks.accent.color, onRetry: _onRetry);
+    }
 
     final main = _MainColumn(
       mode: _mode,
@@ -228,6 +243,8 @@ class _MainColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFeed = _tweaks.density == .feed;
+
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -244,13 +261,20 @@ class _MainColumn extends StatelessWidget {
           _GridEmpty(accent: _tweaks.accent.color, onReset: _onResetFilters)
         else
           AdaptiveColumns(
-            minItemWidth: 300,
-            maxColumns: 3,
+            // `.wt-grid.wide` (`design/watch.css:39`): the feed card is the
+            // roomier one, so it takes fewer, wider columns than the grid.
+            minItemWidth: isFeed ? 400 : 300,
+            maxColumns: isFeed ? 2 : 3,
             spacing: 16,
             runSpacing: 16,
             children: [
               for (final g in _gridGames)
-                LiveGameCard(key: ValueKey(g.id), snapshot: g, density: .grid),
+                LiveGameCard(
+                  key: ValueKey(g.id),
+                  snapshot: g,
+                  density: _tweaks.density,
+                  accent: _tweaks.accent.color,
+                ),
             ],
           ),
       ],
@@ -287,6 +311,45 @@ class _GridEmpty extends StatelessWidget {
           ),
           onPressed: _onReset,
           child: Text(t.reset),
+        ),
+      ),
+    );
+  }
+}
+
+/// The live feed did not answer. Said as a failure, with the way to ask again,
+/// rather than as an empty hub.
+class _FeedError extends StatelessWidget {
+  const _FeedError({required this._accent, required this._onRetry});
+
+  final Color _accent;
+  final VoidCallback _onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.watch.error;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 24),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brXl,
+        border: Border.all(color: Palette.line),
+      ),
+      child: EmptyState(
+        title: t.title,
+        subtitle: t.subtitle,
+        icon: Icons.wifi_off_rounded,
+        // The container above already supplies the padding.
+        padding: EdgeInsets.zero,
+        action: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: _accent,
+            textStyle: AppText.captionStrong,
+          ),
+          onPressed: _onRetry,
+          child: Text(t.retry),
         ),
       ),
     );
