@@ -86,15 +86,26 @@ class WalletDepositDialog extends HookConsumerWidget {
               onOpened: (intent) => intentId.value = intent.id,
             ),
           )
-        : _OpenDeposit(id: id, onStartOver: () => intentId.value = null);
+        : _OpenDeposit(
+            id: id,
+            networks: networks,
+            onStartOver: () => intentId.value = null,
+          );
   }
 }
 
 /// Polls one open request and draws whichever step its state calls for.
 class _OpenDeposit extends HookConsumerWidget {
-  const _OpenDeposit({required this.id, required this.onStartOver});
+  const _OpenDeposit({
+    required this.id,
+    required this.networks,
+    required this.onStartOver,
+  });
 
   final int id;
+
+  /// The chain facts the steps draw from — how long a network takes to settle.
+  final List<WalletNetworkInfo> networks;
   final VoidCallback onStartOver;
 
   @override
@@ -103,6 +114,18 @@ class _OpenDeposit extends HookConsumerWidget {
     final intent = intentAsync.asData?.value;
 
     final isSettled = intent != null && _isSettled(intent.state);
+
+    // Whether this screen has seen the request still open. Only then is the
+    // moment it settles the moment the money was credited, give or take a
+    // poll — the server keeps no credit time to read it from.
+    final wasWatched = useRef(false);
+
+    if (intent != null && !isSettled) wasWatched.value = true;
+
+    final settledAt = useMemoized(
+      () => isSettled && wasWatched.value ? DateTime.now() : null,
+      [isSettled],
+    );
 
     useInterval(() {
       if (isSettled) return;
@@ -129,14 +152,38 @@ class _OpenDeposit extends HookConsumerWidget {
 
     void done() => Navigator.of(context).maybePop();
 
+    final etaMinutes =
+        networks
+            .where((n) => n.network == intent.network)
+            .firstOrNull
+            ?.withdrawalEtaMinutes ??
+        0;
+
+    final arrivals = intent.deposits
+        .where((d) => d.status != .failed)
+        .map((d) => d.createdAt)
+        .nonNulls;
+
+    final firstArrival = arrivals.isEmpty
+        ? null
+        : arrivals.reduce((a, b) => a.isBefore(b) ? a : b);
+
+    final confirmedIn = settledAt == null || firstArrival == null
+        ? null
+        : settledAt.difference(firstArrival);
+
     void createGame() => const HomeRoute().go(context);
 
     return DepositCard(
       child: switch (intent.state) {
         .awaiting => DepositPayStep(intent: intent),
-        .detected => DepositConfirmingStep(intent: intent),
+        .detected => DepositConfirmingStep(
+          intent: intent,
+          etaMinutes: etaMinutes,
+        ),
         .matched || .overpaid => DepositSuccessStep(
           intent: intent,
+          confirmedIn: confirmedIn,
           onDone: done,
           onCreateGame: createGame,
         ),

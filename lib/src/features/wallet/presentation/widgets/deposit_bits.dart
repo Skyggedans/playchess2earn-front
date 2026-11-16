@@ -139,26 +139,43 @@ class DepositCopyField extends StatelessWidget {
               maxLines: 1,
             ),
           ),
-          TextButton(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: value));
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(content: Text(context.t.wallet.deposit.copied)),
-                );
-            },
-            style: TextButton.styleFrom(
-              tapTargetSize: .shrinkWrap,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              minimumSize: Size.zero,
-            ),
-            child: Text(
-              copyLabel,
-              style: AppText.captionStrong.copyWith(color: Palette.yellow),
-            ),
-          ),
+          DepositCopyButton(value: value, label: copyLabel),
         ],
+      ),
+    );
+  }
+}
+
+/// A text button that puts [value] on the clipboard and says so.
+class DepositCopyButton extends StatelessWidget {
+  const DepositCopyButton({
+    super.key,
+    required this.value,
+    required this.label,
+  });
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        Clipboard.setData(ClipboardData(text: value));
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.t.wallet.deposit.copied)),
+          );
+      },
+      style: TextButton.styleFrom(
+        tapTargetSize: .shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        minimumSize: Size.zero,
+      ),
+      child: Text(
+        label,
+        style: AppText.captionStrong.copyWith(color: Palette.yellow),
       ),
     );
   }

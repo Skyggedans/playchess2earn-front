@@ -13,9 +13,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// The countdown is on the request, not the address: the address is permanent
 /// and anything sent to it is credited whether this reaches zero or not.
 class DepositPayStep extends HookWidget {
-  const DepositPayStep({super.key, required this.intent});
+  const DepositPayStep({super.key, required this.intent, this.sendUsd});
 
   final WalletDepositIntent intent;
+
+  /// What to ask for when it is not the request's own amount — the rest of an
+  /// underpayment, sent to the same request while its window is open.
+  final double? sendUsd;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,7 @@ class DepositPayStep extends HookWidget {
     useInterval(() => now.value = DateTime.now(), const Duration(seconds: 1));
 
     final left = intent.expiresAt.difference(now.value);
+    final amountUsd = sendUsd ?? intent.expectedAmountUsd;
 
     final networkLabel = switch (intent.network) {
       .eth => t.network.eth,
@@ -72,10 +77,15 @@ class DepositPayStep extends HookWidget {
             ),
             Expanded(
               child: Text(
-                walletAmount(intent.expectedAmountUsd),
+                walletAmount(amountUsd),
                 style: AppText.h3.copyWith(color: Palette.yellow),
                 textAlign: .end,
               ),
+            ),
+            // The bare number, which is what a wallet's amount field takes.
+            DepositCopyButton(
+              value: amountUsd.toStringAsFixed(2),
+              label: t.deposit.copyAmount,
             ),
           ],
         ),

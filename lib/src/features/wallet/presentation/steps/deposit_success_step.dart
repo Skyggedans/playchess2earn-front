@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -16,9 +18,15 @@ class DepositSuccessStep extends StatelessWidget {
     required this.intent,
     required this.onDone,
     required this.onCreateGame,
+    this.confirmedIn,
   });
 
   final WalletDepositIntent intent;
+
+  /// From the transfer's arrival to its credit, when this screen saw the
+  /// credit happen. The server keeps no credit time, so a request found
+  /// already credited has none, and none is shown.
+  final Duration? confirmedIn;
   final VoidCallback onDone;
   final VoidCallback onCreateGame;
 
@@ -73,6 +81,13 @@ class DepositSuccessStep extends StatelessWidget {
             ],
           ),
         ),
+        if (confirmedIn != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            t.confirmedIn(minutes: max(1, confirmedIn!.inMinutes)),
+            style: AppText.caption.copyWith(color: Palette.inkDim),
+          ),
+        ],
         if (txHash != null) ...[
           const SizedBox(height: 12),
           Align(
