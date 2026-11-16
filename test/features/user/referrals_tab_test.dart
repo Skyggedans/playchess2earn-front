@@ -267,4 +267,27 @@ void main() {
       expect(find.text('?'), findsOneWidget);
     });
   });
+
+  testWidgets('the tab must open on its page heading and what it is for', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    final heading = find.text('Referrals');
+    final blurb = find.text(
+      'Invite players you’d enjoy a game with. Track who joins, what you’ve '
+      'earned, and how you compare.',
+    );
+
+    expect(heading, findsOneWidget);
+    expect(blurb, findsOneWidget);
+    // Above the invite hero, not somewhere down the column.
+    expect(
+      tester.getRect(heading).bottom,
+      lessThan(
+        tester.getRect(find.text('Bring people you enjoy playing with.')).top,
+      ),
+    );
+    expect(tester.getSize(heading).height, greaterThan(0));
+  });
 }
