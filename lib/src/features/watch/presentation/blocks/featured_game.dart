@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/watch/presentation/blocks/featured_chat.dart';
 
 String _fmtClock(Duration d) {
@@ -85,6 +86,7 @@ class _BoardColumn extends StatelessWidget {
         const SizedBox(height: 12),
         _PlayerLine(
           name: state.blackPlayerNickname ?? '—',
+          title: lobby?.blackPlayer?.title,
           rating: lobby?.blackPlayer?.rating,
           time: state.blackPlayerTime,
           white: false,
@@ -102,6 +104,7 @@ class _BoardColumn extends StatelessWidget {
         const SizedBox(height: 6),
         _PlayerLine(
           name: state.whitePlayerNickname ?? '—',
+          title: lobby?.whitePlayer?.title,
           rating: lobby?.whitePlayer?.rating,
           time: state.whitePlayerTime,
           white: true,
@@ -277,6 +280,7 @@ class _FeaturedFlag extends StatelessWidget {
 class _PlayerLine extends StatelessWidget {
   const _PlayerLine({
     required this._name,
+    required this._title,
     required this._rating,
     required this._time,
     required this._white,
@@ -284,6 +288,9 @@ class _PlayerLine extends StatelessWidget {
   });
 
   final String _name;
+
+  /// GM/IM/FM/CM, or null below that — the badge the grid card carries.
+  final String? _title;
   final int? _rating;
   final Duration _time;
   final bool _white;
@@ -305,6 +312,10 @@ class _PlayerLine extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
+        if (_title case final title?) ...[
+          TitleBadge(title),
+          const SizedBox(width: 6),
+        ],
         Flexible(
           child: Text(
             _name,
