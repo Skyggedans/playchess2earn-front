@@ -136,7 +136,8 @@
     "action": "Create tournament",
     "nextUp": "Next up: {name} — {when}",
     "notify": "Notify me about new events",
-    "notified": "You'll be told when it opens"
+    "notified": "You'll be told when it opens",
+    "seePast": "See past tournaments"
   },
   "errors": {
     "load": "Could not load the schedule",
