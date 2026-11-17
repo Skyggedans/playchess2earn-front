@@ -17,12 +17,10 @@ class PuzzleResultCard extends StatelessWidget {
   const PuzzleResultCard({
     super.key,
     required this._session,
-    required this._onBackToLobby,
     required this._onPlayAgain,
   });
 
   final PuzzleSession _session;
-  final VoidCallback _onBackToLobby;
   final VoidCallback _onPlayAgain;
 
   @override
@@ -130,17 +128,9 @@ class PuzzleResultCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          Row(
-            mainAxisSize: .min,
-            children: [
-              GhostButton(
-                onPressed: _onBackToLobby,
-                child: Text(t.backToLobby),
-              ),
-              const SizedBox(width: 12),
-              GoldButton(onPressed: _onPlayAgain, child: Text(t.playAgain)),
-            ],
-          ),
+          // No in-app "Back to lobby" beside it, though `result.jsx` draws
+          // one: back is the browser button and the AppBar arrow.
+          GoldButton(onPressed: _onPlayAgain, child: Text(t.playAgain)),
         ],
       ),
     );

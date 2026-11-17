@@ -116,7 +116,6 @@
     "payout": "payout",
     "stake": "stake",
     "lost": "lost",
-    "backToLobby": "Back to lobby",
     "playAgain": "Play again"
   },
   "errors": {

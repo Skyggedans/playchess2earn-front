@@ -135,11 +135,7 @@ class _SolveBody extends ConsumerWidget {
 
     if (session.status.isOver ||
         session.status == PuzzleSessionStatus.canceled) {
-      return PuzzleResultCard(
-        session: session,
-        onBackToLobby: backToLobby,
-        onPlayAgain: playAgain,
-      );
+      return PuzzleResultCard(session: session, onPlayAgain: playAgain);
     }
 
     // Waiting for a field. The stake is already escrowed against this session,
@@ -156,11 +152,7 @@ class _SolveBody extends ConsumerWidget {
     }
 
     if (serve == null) {
-      return PuzzleResultCard(
-        session: session,
-        onBackToLobby: backToLobby,
-        onPlayAgain: playAgain,
-      );
+      return PuzzleResultCard(session: session, onPlayAgain: playAgain);
     }
 
     Future<void> cashOut() async {

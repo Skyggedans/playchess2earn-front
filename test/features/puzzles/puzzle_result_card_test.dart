@@ -65,11 +65,7 @@ Future<void> _pump(WidgetTester tester, PuzzleSession session) async {
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: PuzzleResultCard(
-                session: session,
-                onBackToLobby: () {},
-                onPlayAgain: () {},
-              ),
+              child: PuzzleResultCard(session: session, onPlayAgain: () {}),
             ),
           ),
         ),
