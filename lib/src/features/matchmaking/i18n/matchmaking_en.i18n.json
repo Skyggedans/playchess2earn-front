@@ -5,7 +5,14 @@
     "poolBoth": "{count} searching at this stake · avg wait {wait}s",
     "poolCountOnly": "{count} searching at this stake",
     "poolAlone": "You're first at this stake — hang on",
-    "cancel": "Cancel search"
+    "cancel": "Cancel search",
+    "timeLeft": "Gives up in {time}"
+  },
+  "noOpponent": {
+    "title": "No opponent found",
+    "body": "Nobody took these terms within {seconds} seconds. Search again, or pick a game from the lobby.",
+    "searchAgain": "Search again",
+    "browseLobby": "Browse the lobby"
   },
   "found": {
     "tag": "Opponent found",
@@ -34,6 +41,9 @@
     "signIn": "Sign in to play for stakes",
     "expired": "That match offer expired — searching again",
     "failed": "Something went wrong. Try again.",
+    "stalled": "Matchmaking isn't answering. Check your connection and try again.",
+    "retry": "Try again",
+    "leave": "Leave",
     "captureNeeded": "Start a recorded search from the form — it asks for your camera, microphone and screen first."
   }
 }

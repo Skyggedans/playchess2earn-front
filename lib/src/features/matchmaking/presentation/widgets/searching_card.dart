@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
+import 'package:playchess2earn/src/features/matchmaking/presentation/matchmaking_limits.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_terms.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -17,12 +18,17 @@ class SearchingCard extends StatelessWidget {
     required this._pool,
     required this._isBusy,
     required this._onCancel,
+    this._countdown,
   });
 
   final MatchmakingCriteria _criteria;
   final MatchmakingPoolStats? _pool;
   final bool _isBusy;
   final VoidCallback _onCancel;
+
+  /// Runs from 0 to 1 over [matchmakingSearchLimit], the time the search has
+  /// to find somebody; null draws no countdown.
+  final Animation<double>? _countdown;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,8 @@ class SearchingCard extends StatelessWidget {
               ],
             ),
             _PoolLine(pool: _pool),
+            if (_countdown case final countdown?)
+              _TimeLeft(countdown: countdown),
             GhostButton(
               expand: true,
               onPressed: _isBusy ? null : _onCancel,
@@ -140,5 +148,35 @@ class _PoolLine extends StatelessWidget {
     };
 
     return Text(text, style: AppText.captionFaint, textAlign: .center);
+  }
+}
+
+/// "Gives up in 0:42" — what is left of [matchmakingSearchLimit], so the
+/// minute a search is called off at comes as no surprise (EG-764).
+class _TimeLeft extends StatelessWidget {
+  const _TimeLeft({required this._countdown});
+
+  final Animation<double> _countdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.matchmaking.searching;
+
+    return AnimatedBuilder(
+      animation: _countdown,
+      builder: (context, _) {
+        final limit = matchmakingSearchLimit.inMilliseconds;
+        final left = limit * (1 - _countdown.value);
+        final seconds = (left / 1000).ceil();
+        final minutes = seconds ~/ 60;
+        final rest = (seconds % 60).toString().padLeft(2, '0');
+
+        return Text(
+          l10n.timeLeft(time: '$minutes:$rest'),
+          style: AppText.captionFaint,
+          textAlign: .center,
+        );
+      },
+    );
   }
 }

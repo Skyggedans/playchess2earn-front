@@ -12,9 +12,11 @@ import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/matchmaking/application/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/enums/matchmaking_phase.dart';
+import 'package:playchess2earn/src/features/matchmaking/presentation/matchmaking_limits.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/escrow_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/match_found_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/matchmaking_stage.dart';
+import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/no_opponent_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/searching_card.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
@@ -38,6 +40,11 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 /// finding one, wherever it was ended, lets it go. A recorded draft that
 /// arrives with no grant to run on goes back to the form, which asks; a search
 /// whose screen share stops is left for the player and sends them home.
+///
+/// Neither wait is open-ended (EG-764). A search that finds nobody within
+/// [matchmakingSearchLimit] is called off on the server and says so, offering
+/// the same search again or the lobby; a page with no answer from matchmaking
+/// within [matchmakingConnectLimit] says that, offering Try again and Leave.
 class MatchmakingPage extends HookConsumerWidget {
   const MatchmakingPage({super.key});
 
@@ -45,8 +52,18 @@ class MatchmakingPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(matchmakingControllerProvider);
     final isBusy = useState(false);
+    final hasFoundNobody = useState(false);
+    final search = state.value;
+    final criteria = search?.criteria;
 
-    _useAutoStart(context, ref, state, isBusy);
+    // The terms survive the search they belonged to, for the card that says
+    // nobody was found on them.
+    final lastCriteria = useRef<MatchmakingCriteria?>(null);
+
+    if (criteria != null) lastCriteria.value = criteria;
+
+    final restart = _useAutoStart(context, ref, state, isBusy);
+
     _useMatchedRedirect(context, ref, state);
     _useEndedSearchRelease(ref, state);
 
@@ -103,11 +120,83 @@ class MatchmakingPage extends HookConsumerWidget {
       if (context.mounted) const HomeRoute().go(context);
     }
 
+    // The minute ran out with nobody found: the search is called off on the
+    // server, as Cancel search would, and the page says so. A call-off that
+    // failed leaves the search on screen, still cancellable by hand.
+    Future<void> giveUp() async {
+      final grants = ref.read(captureGrantProvider.notifier);
+
+      hasFoundNobody.value = true;
+
+      final hasCalledOff = await run(
+        () => ref.read(matchmakingControllerProvider.notifier).cancel(),
+      );
+
+      if (!context.mounted) return;
+
+      if (!hasCalledOff) {
+        hasFoundNobody.value = false;
+
+        return;
+      }
+
+      unawaited(grants.releaseSearch());
+    }
+
+    // The same draft once more. A recorded one asks for its capture in this
+    // click, as the form's Find an opponent does: the one the search ran on
+    // was let go with it.
+    Future<void> searchAgain() async {
+      final isRecordable = ref.read(newGameDraftProvider).recordable;
+
+      if (isRecordable && !await askForSearchCapture(context, ref)) return;
+
+      if (!context.mounted) return;
+
+      hasFoundNobody.value = false;
+      restart();
+    }
+
+    // Asks the server where the player stands again, and searches from there
+    // as a fresh landing would.
+    void retry() {
+      hasFoundNobody.value = false;
+      restart();
+      ref.invalidate(matchmakingControllerProvider);
+    }
+
+    final isSearching = search?.phase == .searching && search?.pairing == null;
+
+    final countdown = _useSearchLimit(
+      isSearching: isSearching,
+      onLapse: () => unawaited(giveUp()),
+    );
+
+    final isActive = search?.phase.isActive ?? false;
+
     return MatchmakingStage(
+      // A value the controller is reloading over stays on screen: a socket
+      // rebuilt under a running search asks the server again, and the search
+      // has not stopped for it.
       child: switch (state) {
-        AsyncError(:final error) => _Failed(error: error, onLeave: leave),
-        AsyncData(value: final data) => _Card(
-          state: data,
+        AsyncError(:final error) => _Failed(
+          message:
+              fullTableHeldText(context, error) ??
+              context.t.matchmaking.errors.failed,
+          isBusy: isBusy.value,
+          onRetry: retry,
+          onLeave: leave,
+        ),
+        _ when hasFoundNobody.value && !isActive => NoOpponentCard(
+          criteria: lastCriteria.value,
+          isBusy: isBusy.value,
+          onSearchAgain: () => unawaited(searchAgain()),
+          onBrowseLobby: () => const HomeRoute().go(context),
+        ),
+        _ when search != null && criteria != null => _Card(
+          state: search,
+          criteria: criteria,
+          countdown: isSearching ? countdown : null,
           isBusy: isBusy.value,
           onLeave: leave,
           onAccept: (id) async {
@@ -125,9 +214,46 @@ class MatchmakingPage extends HookConsumerWidget {
             () => ref.read(matchmakingControllerProvider.notifier).decline(id),
           ),
         ),
-        _ => const _Connecting(),
+        _ => _Connecting(isBusy: isBusy.value, onRetry: retry, onLeave: leave),
       },
     );
+  }
+
+  /// Gives the search on screen [matchmakingSearchLimit] to find somebody,
+  /// counted from the moment this page saw it searching, and calls [onLapse]
+  /// when that runs out. An offer stops the count; a search the offer fell
+  /// back to starts a fresh one.
+  ///
+  /// The returned countdown runs from 0 to 1 over the limit, for the searching
+  /// card's "Gives up in".
+  AnimationController _useSearchLimit({
+    required bool isSearching,
+    required VoidCallback onLapse,
+  }) {
+    final countdown = useAnimationController(duration: matchmakingSearchLimit);
+    final lapse = useRef(onLapse)..value = onLapse;
+
+    useEffect(() {
+      void onStatus(AnimationStatus status) {
+        if (status == .completed) lapse.value();
+      }
+
+      countdown.addStatusListener(onStatus);
+
+      return () => countdown.removeStatusListener(onStatus);
+    }, [countdown]);
+
+    useEffect(() {
+      if (isSearching) {
+        unawaited(countdown.forward(from: 0));
+      } else {
+        countdown.stop();
+      }
+
+      return null;
+    }, [isSearching]);
+
+    return countdown;
   }
 
   /// Starts a search when the player arrives idle — the create-game form hands
@@ -141,13 +267,17 @@ class MatchmakingPage extends HookConsumerWidget {
   /// when the page is gone by the time the server answers. A page left before
   /// any search started lets a pending grant go with it, and one that lands in
   /// a search already running settles it there.
-  void _useAutoStart(
+  ///
+  /// Returns the way to do it all again — Search again, Try again — as if the
+  /// page had just been landed on: the next idle answer starts the draft.
+  VoidCallback _useAutoStart(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<MatchmakingState> state,
     ValueNotifier<bool> isBusy,
   ) {
     final hasStarted = useRef(false);
+    final attempt = useState(0);
 
     // Keyed on nothing, so the cleanup runs only when the page goes: the
     // auto-start's own effect is cleaned up on every state change, the
@@ -215,7 +345,12 @@ class MatchmakingPage extends HookConsumerWidget {
       );
 
       return () => isDisposed = true;
-    }, [state]);
+    }, [state, attempt.value]);
+
+    return () {
+      hasStarted.value = false;
+      attempt.value++;
+    };
   }
 
   /// Settles a grant the Find an opponent click left pending when the page
@@ -331,67 +466,105 @@ class MatchmakingPage extends HookConsumerWidget {
   }
 }
 
+/// The card for the stage the search is at: searching, an offer on the table,
+/// or the stake escrowed waiting on the opponent.
 class _Card extends ConsumerWidget {
   const _Card({
-    required this.state,
-    required this.isBusy,
-    required this.onLeave,
-    required this.onAccept,
-    required this.onDecline,
+    required this._state,
+    required this._criteria,
+    required this._countdown,
+    required this._isBusy,
+    required this._onLeave,
+    required this._onAccept,
+    required this._onDecline,
   });
 
-  final MatchmakingState state;
-  final bool isBusy;
-  final VoidCallback onLeave;
-  final void Function(String pairingId) onAccept;
-  final void Function(String pairingId) onDecline;
+  final MatchmakingState _state;
+  final MatchmakingCriteria _criteria;
+  final Animation<double>? _countdown;
+  final bool _isBusy;
+  final VoidCallback _onLeave;
+  final void Function(String pairingId) _onAccept;
+  final void Function(String pairingId) _onDecline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final criteria = state.criteria;
-    final pairing = state.pairing;
-
-    // Idle and matched both mean there is nothing to decide here: the first is
-    // the instant before the auto-start lands, the second the instant before
-    // the redirect fires.
-    if (criteria == null) {
-      return const _Connecting();
-    }
+    final pairing = _state.pairing;
 
     if (pairing == null) {
       return SearchingCard(
-        criteria: criteria,
-        pool: state.pool,
-        isBusy: isBusy,
-        onCancel: onLeave,
+        criteria: _criteria,
+        pool: _state.pool,
+        isBusy: _isBusy,
+        onCancel: _onLeave,
+        countdown: _countdown,
       );
     }
 
-    if (state.phase == .awaitingOpponent) {
+    if (_state.phase == .awaitingOpponent) {
       return EscrowCard(
-        criteria: criteria,
+        criteria: _criteria,
         pairing: pairing,
-        isBusy: isBusy,
-        onCancel: onLeave,
+        isBusy: _isBusy,
+        onCancel: _onLeave,
       );
     }
 
     return MatchFoundCard(
-      criteria: criteria,
+      criteria: _criteria,
       pairing: pairing,
       you: ref.watch(currentUserProvider).value,
-      isBusy: isBusy,
-      onAccept: () => onAccept(pairing.id),
-      onDecline: () => onDecline(pairing.id),
+      isBusy: _isBusy,
+      onAccept: () => _onAccept(pairing.id),
+      onDecline: () => _onDecline(pairing.id),
     );
   }
 }
 
-class _Connecting extends StatelessWidget {
-  const _Connecting();
+/// Waiting on matchmaking: for the server's first answer, the search the page
+/// has just asked for, or the redirect a match is about to make.
+///
+/// Never for ever. Past [matchmakingConnectLimit] it says matchmaking is not
+/// answering and offers Try again and Leave instead (EG-764); Try again gives
+/// the next wait a fresh limit.
+class _Connecting extends HookWidget {
+  const _Connecting({
+    required this._isBusy,
+    required this._onRetry,
+    required this._onLeave,
+  });
+
+  final bool _isBusy;
+  final VoidCallback _onRetry;
+  final VoidCallback _onLeave;
 
   @override
   Widget build(BuildContext context) {
+    final hasLapsed = useState(false);
+
+    useEffect(() {
+      if (hasLapsed.value) return null;
+
+      final timer = Timer(
+        matchmakingConnectLimit,
+        () => hasLapsed.value = true,
+      );
+
+      return timer.cancel;
+    }, [hasLapsed.value]);
+
+    if (hasLapsed.value) {
+      return _Failed(
+        message: context.t.matchmaking.errors.stalled,
+        isBusy: _isBusy,
+        onRetry: () {
+          hasLapsed.value = false;
+          _onRetry();
+        },
+        onLeave: _onLeave,
+      );
+    }
+
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 120),
       child: CircularProgressIndicator(),
@@ -399,12 +572,21 @@ class _Connecting extends StatelessWidget {
   }
 }
 
-/// A search that never started. A server that refused it because the player
-/// already holds a recorded table says so in its own words.
+/// A search that never started, or a matchmaking that never answered, with
+/// the way to try again and the way out. A server that refused the search
+/// because the player already holds a recorded table says so in its own
+/// words.
 class _Failed extends StatelessWidget {
-  const _Failed({required this._error, required this._onLeave});
+  const _Failed({
+    required this._message,
+    required this._isBusy,
+    required this._onRetry,
+    required this._onLeave,
+  });
 
-  final Object _error;
+  final String _message;
+  final bool _isBusy;
+  final VoidCallback _onRetry;
   final VoidCallback _onLeave;
 
   @override
@@ -419,15 +601,33 @@ class _Failed extends StatelessWidget {
           mainAxisSize: .min,
           spacing: 18,
           children: [
-            Text(
-              fullTableHeldText(context, _error) ?? l10n.failed,
-              style: AppText.bodyDim,
-              textAlign: .center,
-            ),
-            GhostButton(
-              expand: true,
-              onPressed: _onLeave,
-              child: Text(context.t.matchmaking.searching.cancel),
+            Text(_message, style: AppText.bodyDim, textAlign: .center),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: GhostButton(
+                    expand: true,
+                    onPressed: _isBusy ? null : _onLeave,
+                    child: Text(
+                      l10n.leave,
+                      overflow: .ellipsis,
+                      textAlign: .center,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GoldButton(
+                    expand: true,
+                    onPressed: _isBusy ? null : _onRetry,
+                    child: Text(
+                      l10n.retry,
+                      overflow: .ellipsis,
+                      textAlign: .center,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
