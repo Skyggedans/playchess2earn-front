@@ -300,6 +300,8 @@ void main() {
       'Responsible play',
       'AML / KYC',
       'Licensing',
+      'Terms of service',
+      'Privacy policy',
     ];
 
     for (final label in live) {

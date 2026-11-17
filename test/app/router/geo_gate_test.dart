@@ -123,6 +123,9 @@ void main() {
       '/reset-password/abc',
       '/welcome',
       '/eligible-jurisdictions',
+      // What somebody refused service agreed to, and what we hold about them.
+      '/terms',
+      '/privacy',
     ]) {
       await _pump(
         tester,

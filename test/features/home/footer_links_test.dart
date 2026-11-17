@@ -23,6 +23,8 @@ const _live = <String>[
   'Responsible play',
   'AML / KYC',
   'Eligible jurisdictions',
+  'Terms of service',
+  'Privacy policy',
 ];
 
 const _dead = <String>[
@@ -33,8 +35,6 @@ const _dead = <String>[
   'Careers',
   'Blog',
   'Press kit',
-  'Terms of service',
-  'Privacy policy',
 ];
 
 Future<List<HomeFooterDestination>> _pump(
@@ -75,6 +75,18 @@ void main() {
     await tester.tap(find.text('Watch live'));
 
     expect(followed, [HomeFooterDestination.watchLive]);
+  });
+
+  testWidgets('the legal column leads to the two documents', (tester) async {
+    final followed = await _pump(tester);
+
+    await tester.tap(find.text('Terms of service'));
+    await tester.tap(find.text('Privacy policy'));
+
+    expect(followed, [
+      HomeFooterDestination.terms,
+      HomeFooterDestination.privacy,
+    ]);
   });
 
   testWidgets('a dead entry is copy, and does not pretend otherwise', (

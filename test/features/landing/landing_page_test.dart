@@ -46,6 +46,8 @@ GoRouter _buildRouter() => GoRouter(
       '/signup',
       '/puzzles',
       '/eligible-jurisdictions',
+      '/terms',
+      '/privacy',
       '/settings/:section',
       '/tournaments',
       '/watch',
@@ -140,6 +142,8 @@ void main() {
     'Responsible play': '/settings/responsible-play',
     'AML / KYC': '/settings/verification',
     'Licensing': '/eligible-jurisdictions',
+    'Terms of service': '/terms',
+    'Privacy policy': '/privacy',
   };
 
   for (final MapEntry(key: label, value: path) in destinations.entries) {
