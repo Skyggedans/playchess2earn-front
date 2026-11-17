@@ -8,6 +8,11 @@ import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_loo
 
 /// The payout screen. A free session has no payout box at all — there is no
 /// money to report, and showing a zero would read as a loss.
+///
+/// A refunded staked session — a table that never started, or a duel nobody
+/// solved — is neither: the whole stake went back, so it reads in gold with
+/// the amount returned, the way the game's aborted card does
+/// (`flow-results.jsx`, `aborted`).
 class PuzzleResultCard extends StatelessWidget {
   const PuzzleResultCard({
     super.key,
@@ -26,8 +31,20 @@ class PuzzleResultCard extends StatelessWidget {
     final you = _session.you;
     final isPaid = _session.stake > 0;
     final isWin = you?.outcome.isPaying ?? false;
+    final isRefunded = isPaid && you?.outcome == .refunded;
     final net = (you?.payout ?? 0) - (isPaid ? _session.stake : 0);
-    final accent = isWin ? Palette.green : Palette.red;
+
+    final accent = isRefunded
+        ? Palette.yellow
+        : (isWin ? Palette.green : Palette.red);
+
+    final icon = isRefunded
+        ? Icons.replay_rounded
+        : (isWin ? Icons.emoji_events_outlined : Icons.shield_moon_outlined);
+
+    final title = isPaid
+        ? (isRefunded ? t.refundedTitle : (isWin ? t.win : t.loss))
+        : (isWin ? t.freeWin : t.freeLoss);
 
     return SurfaceCard(
       padding: const EdgeInsets.all(28),
@@ -35,19 +52,13 @@ class PuzzleResultCard extends StatelessWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .center,
         children: [
-          Icon(
-            isWin ? Icons.emoji_events_outlined : Icons.shield_moon_outlined,
-            size: 52,
-            color: accent,
-          ),
+          Icon(icon, size: 52, color: accent),
           const SizedBox(height: 14),
           // `.result-mode` — which arena this was, in its own accent.
           PuzzleModeLabel(mode: _session.mode),
           const SizedBox(height: 8),
           Text(
-            isPaid
-                ? (isWin ? t.win : t.loss)
-                : (isWin ? t.freeWin : t.freeLoss),
+            title,
             style: AppText.display.copyWith(fontSize: 30),
             textAlign: .center,
           ),
@@ -60,34 +71,47 @@ class PuzzleResultCard extends StatelessWidget {
                 borderRadius: AppRadii.brLg,
                 border: Border.all(color: Palette.line),
               ),
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  Text(
-                    net < 0 ? '−' : '+',
-                    style: AppText.display.copyWith(
-                      fontSize: 32,
-                      color: accent,
+              child: isRefunded
+                  // `.result-refund` — no signed figure: nothing was won or
+                  // lost, and the amount returned is the stake line's.
+                  ? Text(
+                      t.refund,
+                      style: AppText.display.copyWith(
+                        fontSize: 26,
+                        color: accent,
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: .min,
+                      children: [
+                        Text(
+                          net < 0 ? '−' : '+',
+                          style: AppText.display.copyWith(
+                            fontSize: 32,
+                            color: accent,
+                          ),
+                        ),
+                        CoinAmount(
+                          amount: puzzleAmount(net),
+                          size: 24,
+                          color: accent,
+                          style: AppText.display.copyWith(
+                            fontSize: 32,
+                            color: accent,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  CoinAmount(
-                    amount: puzzleAmount(net),
-                    size: 24,
-                    color: accent,
-                    style: AppText.display.copyWith(
-                      fontSize: 32,
-                      color: accent,
-                    ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(height: 8),
-            _StakeLine(
-              isWin: isWin,
-              payout: you?.payout ?? 0,
-              stake: _session.stake,
-            ),
+            if (isRefunded)
+              _RefundLine(stake: _session.stake)
+            else
+              _StakeLine(
+                isWin: isWin,
+                payout: you?.payout ?? 0,
+                stake: _session.stake,
+              ),
           ],
           const SizedBox(height: 20),
           Wrap(
@@ -188,6 +212,29 @@ class _StakeLine extends StatelessWidget {
         Text(t.stake, style: AppText.caption),
         CoinAmount(amount: puzzleAmount(stake), size: 12),
         if (!isWin) Text(t.lost, style: AppText.caption),
+      ],
+    );
+  }
+}
+
+/// `stake X refunded to your balance` under a refund — the whole stake, since
+/// the server returns it untouched whichever way the session failed to play.
+class _RefundLine extends StatelessWidget {
+  const _RefundLine({required this.stake});
+
+  final double stake;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.result;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      spacing: 5,
+      children: [
+        Text(t.stake, style: AppText.caption),
+        CoinAmount(amount: puzzleAmount(stake), size: 12),
+        Text(t.refundedToBalance, style: AppText.caption),
       ],
     );
   }
