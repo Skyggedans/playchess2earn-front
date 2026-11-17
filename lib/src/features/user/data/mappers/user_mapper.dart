@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/account_lock.da
 import 'package:playchess2earn/src/features/user/domain/entities/chat_mute.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
@@ -37,6 +38,9 @@ import 'user_mapper.auto_mappr.dart';
         Field('isOnline', from: 'online'),
         Field('lastSeenAt', custom: UserMapper.lastSeenAt),
       ],
+    ),
+    MapType<UserSponsorModel, UserSponsor>(
+      fields: [Field('isVerified', from: 'verified')],
     ),
     MapType<ChatMuteModel, ChatMute>(
       fields: [

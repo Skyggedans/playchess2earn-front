@@ -28,6 +28,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_activity.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/trophy.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
@@ -1005,23 +1006,40 @@ class _Showcase extends StatelessWidget {
   }
 }
 
-/// The Overview rail's sponsor card: the brand this player acts for, or an
-/// invitation to start funding prize pools.
+/// The Overview rail's sponsor card: the brand this player acts for, or, on
+/// one's own profile, an invitation to start funding prize pools.
 ///
-/// Own profile only. Nothing on the wire says which brands somebody *else*
-/// acts for, and the mockup draws no card at all for a profile with no active
-/// sponsorship — so a visitor is shown nothing rather than a guess. The
+/// One's own card reads one's own brands, drafts and brands under review
+/// included. A visitor's reads [sponsor], the brand the profile's payload names
+/// (EG-756) — only ever one whose page is public — and the mockup draws no
+/// card at all for a profile with no active sponsorship, so a null [sponsor]
+/// (an unsponsored player, or a server from before the field) is nothing. The
 /// brand's figures and its event list are on the brand's own page, which the
 /// "Page →" link reaches; re-aggregating them here would cost a second request
 /// on every profile view for numbers that page already presents.
 class SponsorCard extends ConsumerWidget {
-  const SponsorCard({super.key, required this.isOwn});
+  const SponsorCard({super.key, required this.isOwn, this.sponsor});
 
   final bool isOwn;
 
+  /// The brand the viewed profile's player acts for, off their profile.
+  final UserSponsor? sponsor;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!isOwn) return const SizedBox.shrink();
+    if (!isOwn) {
+      final sponsor = this.sponsor;
+
+      if (sponsor == null) return const SizedBox.shrink();
+
+      return _BrandRow(
+        slug: sponsor.slug,
+        name: sponsor.name,
+        logoUrl: sponsor.logoUrl,
+        accent: sponsor.accent,
+        isVerified: sponsor.isVerified,
+      );
+    }
 
     final async = ref.watch(myBrandsProvider);
 
@@ -1037,7 +1055,17 @@ class SponsorCard extends ConsumerWidget {
         .where((brand) => brand.status != SponsorStatus.closed)
         .toList();
 
-    return mine.isEmpty ? const _BecomeSponsor() : _BrandRow(brand: mine.first);
+    if (mine.isEmpty) return const _BecomeSponsor();
+
+    final brand = mine.first;
+
+    return _BrandRow(
+      slug: brand.slug,
+      name: brand.name,
+      logoUrl: brand.logoUrl,
+      accent: brand.accent,
+      isVerified: brand.status == .verified,
+    );
   }
 }
 
@@ -1072,10 +1100,22 @@ class _BecomeSponsor extends StatelessWidget {
   }
 }
 
+/// One brand on the card, from either source: one's own brand summary or the
+/// sponsor a visited profile names.
 class _BrandRow extends StatelessWidget {
-  const _BrandRow({required this.brand});
+  const _BrandRow({
+    required this.slug,
+    required this.name,
+    required this.logoUrl,
+    required this.accent,
+    required this.isVerified,
+  });
 
-  final BrandSummary brand;
+  final String slug;
+  final String name;
+  final String? logoUrl;
+  final String? accent;
+  final bool isVerified;
 
   @override
   Widget build(BuildContext context) {
@@ -1092,7 +1132,7 @@ class _BrandRow extends StatelessWidget {
               overflow: .ellipsis,
             ),
           ),
-          if (brand.status == SponsorStatus.verified) ...[
+          if (isVerified) ...[
             const SizedBox(width: 8),
             _VerifiedChip(label: t.sponsorVerified),
           ],
@@ -1100,20 +1140,15 @@ class _BrandRow extends StatelessWidget {
       ),
       action: PfCardLink(
         label: t.sponsorPage,
-        onTap: () => context.go('/sponsor/${brand.slug}'),
+        onTap: () => context.go('/sponsor/$slug'),
       ),
       child: Row(
         children: [
-          BrandLogo(
-            name: brand.name,
-            logoUrl: brand.logoUrl,
-            accent: brand.accent,
-            size: 40,
-          ),
+          BrandLogo(name: name, logoUrl: logoUrl, accent: accent, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              brand.name,
+              name,
               style: AppText.bodyStrong,
               maxLines: 1,
               overflow: .ellipsis,

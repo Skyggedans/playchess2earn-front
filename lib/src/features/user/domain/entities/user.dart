@@ -3,6 +3,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/account_lock.da
 import 'package:playchess2earn/src/features/user/domain/entities/chat_mute.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 part 'user.freezed.dart';
@@ -69,5 +70,10 @@ abstract class User with _$User {
     /// Whether this account is at the board — null when the viewer may not
     /// know, which is not the same as being away. See [UserPresence].
     UserPresence? presence,
+
+    /// The brand this player acts for, when its page is public — what a
+    /// visitor's sponsor card draws. Null for everybody else, on the realtime
+    /// contract, and from a server that predates EG-756. See [UserSponsor].
+    UserSponsor? sponsor,
   }) = _User;
 }

@@ -45,7 +45,7 @@ class OverviewTab extends StatelessWidget {
       AboutCard(user: user, aboutUser: aboutUser, isOwn: isOwn),
       // The mockup's order: the brand and the trophy case sit between About
       // and the friends preview (design/profile-overview.jsx:252-260).
-      SponsorCard(isOwn: isOwn),
+      SponsorCard(isOwn: isOwn, sponsor: aboutUser.sponsor),
       TrophiesShowcaseCard(userId: userId, onSeeAll: onGoToTrophies),
       FriendsPreviewCard(userId: userId, isOwn: isOwn, onSeeAll: onGoToFriends),
       ActivityCard(userId: userId),

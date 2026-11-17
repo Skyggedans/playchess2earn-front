@@ -63,6 +63,27 @@ abstract class UserPresenceModel with _$UserPresenceModel {
       _$UserPresenceModelFromJson(json);
 }
 
+/// The brand a player acts for — mirrors the backend `UserSponsorDto` (EG-756).
+///
+/// Present on a public profile only, and only for a brand whose page is public
+/// (verified or restricted); absent for everybody else and from the players
+/// nested on a lobby row. [logoUrl] and [accent] are absent when the brand set
+/// none.
+@Freezed(copyWith: false, equal: false)
+abstract class UserSponsorModel with _$UserSponsorModel {
+  const factory UserSponsorModel({
+    required int id,
+    required String slug,
+    required String name,
+    String? logoUrl,
+    String? accent,
+    required bool verified,
+  }) = _UserSponsorModel;
+
+  factory UserSponsorModel.fromJson(Map<String, dynamic> json) =>
+      _$UserSponsorModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
   const factory UserModel({
@@ -111,6 +132,9 @@ abstract class UserModel with _$UserModel {
 
     /// Null when this viewer may not see it — see [UserPresenceModel].
     UserPresenceModel? presence,
+
+    /// Null when the player acts for no public brand — see [UserSponsorModel].
+    UserSponsorModel? sponsor,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
