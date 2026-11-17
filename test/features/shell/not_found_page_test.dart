@@ -63,7 +63,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('"Back to lobby" returns to the home lobby', (tester) async {
+  testWidgets('its lobby action is a destination, never a "Back to" link', (
+    tester,
+  ) async {
+    await _pump(tester, _buildRouter(), user: _user);
+
+    expect(find.textContaining('Back to'), findsNothing);
+    expect(find.text('Go to the lobby'), findsOneWidget);
+  });
+
+  testWidgets('the lobby action returns to the home lobby', (tester) async {
     final router = _buildRouter();
 
     await _pump(tester, router, user: _user);

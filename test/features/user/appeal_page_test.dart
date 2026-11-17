@@ -630,6 +630,15 @@ void main() {
       expect(reads, 2);
       expect(find.text('the lobby'), findsOneWidget);
     });
+
+    testWidgets('the lobby action is a destination, never a "Back to" link', (
+      tester,
+    ) async {
+      await _pump(tester, user: _unlockedUser(), mine: upheld());
+
+      expect(find.textContaining('Back to'), findsNothing);
+      expect(find.text('Go to the lobby →'), findsOneWidget);
+    });
   });
 
   group('a rejected appeal', () {

@@ -73,6 +73,10 @@ Future<void> _pump(WidgetTester tester, {required bool throwOnConfirm}) async {
   );
 }
 
+/// Back is the browser button and the app bar arrow — never an in-page
+/// "Back to sign in" link (EG-759).
+const _backToSignIn = 'Back to sign in';
+
 void main() {
   testWidgets('shows the verifying state before the confirm resolves', (
     tester,
@@ -89,7 +93,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Email verified'), findsOneWidget);
+    // The way on is the primary action, not a link back.
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text(_backToSignIn), findsNothing);
   });
 
   testWidgets('a failed confirm shows the expired dead-end', (tester) async {
@@ -98,6 +104,8 @@ void main() {
 
     expect(find.text('That link has expired'), findsOneWidget);
     expect(find.text('Send a new link'), findsOneWidget);
+    expect(find.text(_backToSignIn), findsNothing);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
   });
 
   testWidgets('resending from the expired state confirms the new link was sent', (
@@ -117,5 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Check your inbox'), findsOneWidget);
+    expect(find.text(_backToSignIn), findsNothing);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
   });
 }

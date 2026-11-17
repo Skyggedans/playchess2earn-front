@@ -346,19 +346,26 @@ void main() {
   });
 
   group('the way out', () {
-    testWidgets('an abort offers the lobby and a new search, not a rematch', (
-      tester,
-    ) async {
-      // A rematch of a game that never started is not a thing to offer.
-      await _pump(
-        tester,
-        _finished(status: .aborted, winner: null, reason: .aborted, rake: '0'),
-      );
+    testWidgets(
+      'an abort offers a new search, not a rematch nor "Back to lobby"',
+      (tester) async {
+        // A rematch of a game that never started is not a thing to offer, and
+        // the way back to the lobby is the browser's and the app bar's (EG-759).
+        await _pump(
+          tester,
+          _finished(
+            status: .aborted,
+            winner: null,
+            reason: .aborted,
+            rake: '0',
+          ),
+        );
 
-      expect(find.text(_result.backToLobby), findsOneWidget);
-      expect(find.text(_result.findNewGame), findsOneWidget);
-      expect(find.text(_game.rematch), findsNothing);
-    });
+        expect(find.text('Back to lobby'), findsNothing);
+        expect(find.text(_result.findNewGame), findsOneWidget);
+        expect(find.text(_game.rematch), findsNothing);
+      },
+    );
 
     testWidgets(
       "a new search after an abort keeps the game's own recording choice",
@@ -405,7 +412,7 @@ void main() {
 
         expect(find.text(_result.analyze), findsOneWidget);
         expect(find.text(_game.rematch), findsOneWidget);
-        expect(find.text(_result.backToLobby), findsNothing);
+        expect(find.text('Back to lobby'), findsNothing);
       },
     );
 
