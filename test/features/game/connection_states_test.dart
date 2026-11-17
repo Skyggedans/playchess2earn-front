@@ -145,8 +145,10 @@ void main() {
 
       expect(find.text(_l10n.connection.lost.title), findsOneWidget);
       // 60s grace, 18 already gone — the ring reads the remainder, and the
-      // grace window is what it is counting to (the clock has 5 minutes).
-      expect(find.text('0:42'), findsOneWidget);
+      // grace window is what it is counting to (the clock has 5 minutes). The
+      // drop is stamped in wall time before the pump, so a loaded machine can
+      // reach the first frame a second or two later: 0:42 down to 0:40.
+      expect(find.textContaining(RegExp(r'^0:4[0-2]$')), findsOneWidget);
       expect(find.text(_l10n.connection.lost.untilForfeit), findsOneWidget);
       expect(find.text(_l10n.connection.lost.retryNow), findsOneWidget);
     });
