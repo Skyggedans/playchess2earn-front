@@ -20,7 +20,6 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/game_actio
 import 'package:playchess2earn/src/features/game/presentation/widgets/payout_breakdown.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_celebration.dart';
-import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/user/integration/pgn.dart';
 
 /// The four endings the card has to tell apart.
@@ -394,11 +393,12 @@ class _ResultFigure extends StatelessWidget {
 /// The way out of the card, which is not the same way for every ending.
 ///
 /// A rematch of a game that never started is not a thing to offer, so an abort
-/// gets the lobby and a fresh search instead — seeded from the terms of the
-/// board that just failed, because "one more like that" is what the button means.
-/// A Full board's search asks for the screen, the camera and the microphone in
-/// that press, since the search page has no click to ask in; a source refused
-/// there is said in a toast and the card stays.
+/// gets the way home instead, with the form there seeded from the terms of the
+/// board that just failed, because "one more like that" is what the button
+/// means. The home page is where the next game is chosen — a search, a lobby
+/// row, a game of the player's own — so the button starts none of them; a Full
+/// search asks for its screen, camera and microphone in the form's own Find an
+/// opponent click (EG-764).
 class _ResultActions extends ConsumerWidget {
   const _ResultActions({
     required this.gameId,
@@ -437,23 +437,14 @@ class _ResultActions extends ConsumerWidget {
               label: l10n.result.findNewGame,
               icon: Icons.search,
               isPrimary: true,
-              onPressed: () async {
+              onPressed: () {
                 final terms = gameState.lobbyGame;
 
                 if (terms != null) {
                   ref.read(newGameDraftProvider.notifier).replace(terms);
                 }
 
-                // A Full game's terms make a Full search, and the search page
-                // cannot ask for its capture: nothing awaited before this, so
-                // the picker gets the click.
-                final isRecordable = ref.read(newGameDraftProvider).recordable;
-
-                if (isRecordable && !await askForSearchCapture(context, ref)) {
-                  return;
-                }
-
-                if (context.mounted) const PlayRoute().go(context);
+                const HomeRoute().go(context);
               },
             ),
           ],
