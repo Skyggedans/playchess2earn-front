@@ -91,6 +91,7 @@ Future<void> _pump(
   double width = 1000,
   bool isWithdrawalsFailing = false,
   FileSaver? saver,
+  WalletWithdrawalQuote? limits,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -100,6 +101,7 @@ Future<void> _pump(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletDepositsProvider.overrideWith((ref) async => deposits),
+        walletWithdrawalLimitsProvider.overrideWith((ref) async => limits),
         if (saver != null) fileSaverProvider.overrideWithValue(saver),
         walletWithdrawalsProvider.overrideWith(
           (ref) async =>
@@ -127,7 +129,107 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// The no-amount quote of a player who has withdrawn [used] of a lifetime
+/// [allowance] without verifying.
+WalletWithdrawalQuote _limits({
+  double? allowance = 500,
+  double used = 420,
+  WalletVerificationStatus status = .notStarted,
+}) => WalletWithdrawalQuote(
+  network: .eth,
+  areWithdrawalsEnabled: true,
+  feeUsd: 1,
+  minAmountUsd: 5,
+  dailyLimitUsd: 1000,
+  dailyRemainingUsd: 1000,
+  availableUsd: 100,
+  maxAmountUsd: 100,
+  isValid: true,
+  verificationStatus: status,
+  unverifiedAllowanceUsd: allowance,
+  unverifiedUsedUsd: allowance == null ? null : used,
+  unverifiedRemainingUsd: allowance == null ? null : allowance - used,
+);
+
 void main() {
+  testWidgets('a player without verification sees the no-KYC limit, how much '
+      'of it is used and what is left, with a way to verify', (tester) async {
+    await _pump(tester, limits: _limits());
+
+    final row = find.byKey(E2eKeys.walletNoKycLimit);
+
+    expect(row, findsOneWidget);
+    expect(tester.getSize(row).height, greaterThan(0));
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.textContaining(
+          r'Withdrawals up to $500 lifetime need no verification — '
+          r'$420 used, $80 left.',
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    final verify = find.byKey(E2eKeys.walletNoKycVerify);
+
+    expect(verify, findsOneWidget);
+    expect(tester.getSize(verify).height, greaterThan(0));
+    expect(
+      find.descendant(of: verify, matching: find.text('Verify identity')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a used-up allowance says nothing is left and still offers the '
+      'check', (tester) async {
+    await _pump(tester, limits: _limits(used: 500));
+
+    expect(find.textContaining(r'$500 used, $0 left.'), findsOneWidget);
+    expect(find.byKey(E2eKeys.walletNoKycVerify), findsOneWidget);
+  });
+
+  testWidgets('a verified player, or one with no allowance in force, sees no '
+      'limit row', (tester) async {
+    await _pump(tester, limits: _limits(allowance: null));
+
+    expect(find.byKey(E2eKeys.walletNoKycLimit), findsNothing);
+    expect(find.textContaining('need no verification'), findsNothing);
+
+    await _pump(tester);
+
+    expect(find.byKey(E2eKeys.walletNoKycLimit), findsNothing);
+  });
+
+  testWidgets('a check already in review is said, not offered again', (
+    tester,
+  ) async {
+    await _pump(tester, limits: _limits(status: .inReview));
+
+    expect(find.byKey(E2eKeys.walletNoKycLimit), findsOneWidget);
+    expect(find.byKey(E2eKeys.walletNoKycVerify), findsNothing);
+    expect(
+      find.textContaining('Your verification is in review'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the wide history names each row\'s type, as the mockup draws', (
+    tester,
+  ) async {
+    await _pump(tester, withdrawals: const [_rejected]);
+
+    expect(find.text('Type'), findsOneWidget);
+    expect(find.text('Deposit'), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byKey(E2eKeys.walletHistoryWithdrawal(7)),
+        matching: find.text('Withdrawal'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a deposit still confirming shows how far along it is', (
     tester,
   ) async {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
@@ -58,7 +59,11 @@ const _filed = WalletWithdrawal(
 
 /// Mounts a page at `/` plus both withdrawal routes, so what is under test is
 /// the route data's own presentation rather than a hand-built dialog.
-Future<GoRouter> _pump(WidgetTester tester, {required String location}) async {
+Future<GoRouter> _pump(
+  WidgetTester tester, {
+  required String location,
+  List<WalletWithdrawal> withdrawals = const [_filed],
+}) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -70,6 +75,11 @@ Future<GoRouter> _pump(WidgetTester tester, {required String location}) async {
         builder: (_, _) =>
             const Scaffold(body: Center(child: Text('the page underneath'))),
         routes: [
+          GoRoute(
+            path: 'wallet/history',
+            pageBuilder: (context, state) =>
+                const WalletHistoryRoute().buildPage(context, state),
+          ),
           GoRoute(
             path: 'wallet/withdraw',
             pageBuilder: (context, state) =>
@@ -93,7 +103,8 @@ Future<GoRouter> _pump(WidgetTester tester, {required String location}) async {
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => _networks),
         walletBalanceProvider.overrideWith((ref) async => _balance),
-        walletWithdrawalsProvider.overrideWith((ref) async => [_filed]),
+        walletWithdrawalsProvider.overrideWith((ref) async => withdrawals),
+        walletDepositsProvider.overrideWith((ref) async => const []),
         walletWithdrawalQuoteProvider(
           WalletNetwork.trx,
         ).overrideWith((ref) async => _quote),
@@ -246,7 +257,38 @@ void main() {
     expect(find.text('the lobby'), findsOneWidget);
   });
 
+  testWidgets('/wallet/history opens the wallet history, over the page', (
+    tester,
+  ) async {
+    await _pump(tester, location: '/wallet/history');
+
+    expect(find.byType(WalletHistoryDialog), findsOneWidget);
+    expect(find.text('Wallet history'), findsOneWidget);
+    expect(find.text('the page underneath'), findsOneWidget);
+    expect(find.byType(ModalBarrier), findsWidgets);
+  });
+
+  testWidgets('View history on a settled payout swaps the status for the '
+      'history modal, still over the page', (tester) async {
+    // The mockup's `location.hash = "history"`: one modal replaces the other,
+    // rather than the player being taken off to their profile.
+    await _pump(
+      tester,
+      location: '/wallet/withdraw/12',
+      withdrawals: [_filed.copyWith(status: .completed)],
+    );
+
+    await tester.tap(find.text('View history'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WalletWithdrawStatusDialog), findsNothing);
+    expect(find.byType(WalletHistoryDialog), findsOneWidget);
+    expect(find.byKey(E2eKeys.walletHistoryWithdrawal(12)), findsOneWidget);
+    expect(find.text('the page underneath'), findsOneWidget);
+  });
+
   test('the routes round-trip through their links', () {
+    expect(const WalletHistoryRoute().location, '/wallet/history');
     expect(const WalletWithdrawRoute().location, '/wallet/withdraw');
     expect(const WalletWithdrawStatusRoute(12).location, '/wallet/withdraw/12');
   });
