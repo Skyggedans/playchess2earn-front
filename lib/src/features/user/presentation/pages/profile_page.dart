@@ -257,6 +257,7 @@ class _ProfileScaffold extends ConsumerWidget {
                 isOwn: isOwn,
                 onReputationTap: () => goToTab('reputation'),
                 challengePolicy: profileUser.challengePolicy,
+                winnerBadges: profileUser.winnerBadges,
               ),
               ProfileTabs(tabs: tabs, selected: selected, onSelect: goToTab),
               _TabBody(

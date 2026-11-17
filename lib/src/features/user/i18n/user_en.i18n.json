@@ -25,7 +25,9 @@
       "cantLoadProfile": "Couldn't load this profile.",
       "comingSoon": "{label} — coming soon",
       "memberSince": "Member since {date}",
-      "reputationChip": "{score} · {band}"
+      "reputationChip": "{score} · {band}",
+      "winnerBadgeChampion": "{brand} Champion '{year}",
+      "winnerBadgePlace": "{brand} · #{place} '{year}"
     },
     "block": {
       "title": "Block {nickname}?",

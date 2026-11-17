@@ -84,6 +84,29 @@ abstract class UserSponsorModel with _$UserSponsorModel {
       _$UserSponsorModelFromJson(json);
 }
 
+/// One winner badge a player carries — mirrors the backend
+/// `UserWinnerBadgeDto` (EG-763).
+///
+/// A paid place on an event of a brand's campaigns, for a brand the player let
+/// put them on a badge. Present on a public profile only. [wonAt] is when the
+/// event ended, in epoch milliseconds; [logoUrl] and [accent] are absent when
+/// the brand set none.
+@Freezed(copyWith: false, equal: false)
+abstract class UserWinnerBadgeModel with _$UserWinnerBadgeModel {
+  const factory UserWinnerBadgeModel({
+    required int sponsorId,
+    required String sponsorSlug,
+    required String sponsorName,
+    String? logoUrl,
+    String? accent,
+    required int place,
+    required int wonAt,
+  }) = _UserWinnerBadgeModel;
+
+  factory UserWinnerBadgeModel.fromJson(Map<String, dynamic> json) =>
+      _$UserWinnerBadgeModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class UserModel with _$UserModel {
   const factory UserModel({
@@ -135,6 +158,9 @@ abstract class UserModel with _$UserModel {
 
     /// Null when the player acts for no public brand — see [UserSponsorModel].
     UserSponsorModel? sponsor,
+
+    /// Null when the player carries none — see [UserWinnerBadgeModel].
+    List<UserWinnerBadgeModel>? winnerBadges,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

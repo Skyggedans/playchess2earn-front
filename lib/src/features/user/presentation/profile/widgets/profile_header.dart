@@ -17,6 +17,7 @@ import 'package:playchess2earn/src/features/user/application/follow_provider.dar
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/friend.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_winner_badge.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/block_player_dialog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/report_player_dialog.dart';
@@ -24,8 +25,8 @@ import 'package:playchess2earn/src/features/user/presentation/profile/profile_vi
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 
 /// The profile header: avatar (with presence dot), identity (name, title badge,
-/// reputation chip, activity line), the own/visitor action row, and the
-/// five-cell stats strip.
+/// reputation chip, sponsors' winner badges, activity line), the own/visitor
+/// action row, and the five-cell stats strip.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
@@ -35,6 +36,7 @@ class ProfileHeader extends StatelessWidget {
     required this.onReputationTap,
     this.avatarUrl,
     this.challengePolicy = ChallengePolicy.everyone,
+    this.winnerBadges,
   });
 
   final ProfileUser user;
@@ -49,6 +51,10 @@ class ProfileHeader extends StatelessWidget {
 
   /// The visited user's challenge-privacy setting — gates the Challenge button.
   final ChallengePolicy challengePolicy;
+
+  /// The sponsors' winner badges, straight off the [User] like [avatarUrl] —
+  /// null or empty draws none (EG-763).
+  final List<UserWinnerBadge>? winnerBadges;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +74,7 @@ class ProfileHeader extends StatelessWidget {
               final identity = _Identity(
                 user: user,
                 onReputationTap: onReputationTap,
+                winnerBadges: winnerBadges ?? const [],
               );
 
               final Widget actions = isOwn
@@ -157,10 +164,15 @@ class _Avatar extends StatelessWidget {
 }
 
 class _Identity extends StatelessWidget {
-  const _Identity({required this.user, required this.onReputationTap});
+  const _Identity({
+    required this.user,
+    required this.onReputationTap,
+    required this.winnerBadges,
+  });
 
   final ProfileUser user;
   final VoidCallback onReputationTap;
+  final List<UserWinnerBadge> winnerBadges;
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +200,18 @@ class _Identity extends StatelessWidget {
               ),
           ],
         ),
+        // The sponsor mockup's "Winner profile badge" sits right under the
+        // nickname (design/sponsor-promo.jsx, `.spm-badge { margin-top: 4px }`).
+        if (winnerBadges.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: winnerBadges
+                .map((badge) => WinnerBadge(badge: badge))
+                .toList(),
+          ),
+        ],
         const SizedBox(height: 8),
         _MetaLine(
           segments: [
@@ -249,6 +273,67 @@ class TitleBadge extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(5)),
       ),
       child: Text(title, style: AppText.label.copyWith(color: Palette.navy1)),
+    );
+  }
+}
+
+/// A sponsor's winner badge (EG-763): the amber pill the sponsor mockup puts
+/// under a winner's nickname (`.spm-badge`), "NORDWING Champion '26" behind a
+/// trophy — drawn as an icon, since an emoji glyph falls back to a colour font
+/// on Chrome and Android. A place below the first names the place. Like every
+/// brand placement it links back to the brand's page.
+class WinnerBadge extends StatelessWidget {
+  const WinnerBadge({super.key, required this.badge});
+
+  final UserWinnerBadge badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = context.t.user.profile.status;
+    final year = (badge.wonAt.year % 100).toString().padLeft(2, '0');
+
+    final label = badge.place == 1
+        ? status.winnerBadgeChampion(brand: badge.sponsorName, year: year)
+        : status.winnerBadgePlace(
+            brand: badge.sponsorName,
+            place: badge.place,
+            year: year,
+          );
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => context.go('/sponsor/${badge.sponsorSlug}'),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: const BoxDecoration(
+            gradient: primaryGradient,
+            borderRadius: BorderRadius.all(Radius.circular(999)),
+          ),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(
+                Icons.emoji_events_rounded,
+                size: 14,
+                color: Palette.onPrimary,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  style: AppText.pill.copyWith(
+                    color: Palette.onPrimary,
+                    fontWeight: .w900,
+                  ),
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

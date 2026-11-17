@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/chat_mute.dart'
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_winner_badge.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 part 'user.freezed.dart';
@@ -75,5 +76,11 @@ abstract class User with _$User {
     /// visitor's sponsor card draws. Null for everybody else, on the realtime
     /// contract, and from a server that predates EG-756. See [UserSponsor].
     UserSponsor? sponsor,
+
+    /// The winner badges this player carries, the latest first — what the
+    /// profile header draws under the nickname. Null when there are none, on
+    /// the realtime contract, and from a server that predates EG-763. See
+    /// [UserWinnerBadge].
+    List<UserWinnerBadge>? winnerBadges,
   }) = _User;
 }

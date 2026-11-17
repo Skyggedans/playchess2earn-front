@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/chat_mute.dart'
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_presence.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_winner_badge.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
@@ -42,6 +43,9 @@ import 'user_mapper.auto_mappr.dart';
     MapType<UserSponsorModel, UserSponsor>(
       fields: [Field('isVerified', from: 'verified')],
     ),
+    MapType<UserWinnerBadgeModel, UserWinnerBadge>(
+      fields: [Field('wonAt', custom: UserMapper.wonAt)],
+    ),
     MapType<ChatMuteModel, ChatMute>(
       fields: [
         Field('mutedAt', custom: UserMapper.mutedAt),
@@ -62,6 +66,9 @@ class UserMapper extends $UserMapper {
 
   static bool stompIsAdmin(StompUserModel model) =>
       model.roles?.contains(Role.ADMIN) ?? false;
+
+  static DateTime wonAt(UserWinnerBadgeModel model) =>
+      DateTime.fromMillisecondsSinceEpoch(model.wonAt);
 
   static DateTime lockedAt(AccountLockModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.lockedAt);
