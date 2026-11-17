@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The race's side panel: the clock beside the viewer's place, then every
 /// player at the table on one shared lane, advancing as they score.
@@ -209,13 +210,10 @@ class _Track extends StatelessWidget {
                   bottom: 0,
                   child: Center(
                     key: ValueKey('race-racer-$nickname'),
-                    child: Text(
-                      isYou ? '♞' : '♟',
-                      style: AppText.body.copyWith(
-                        fontSize: 18,
-                        height: 1,
-                        color: isYou ? Palette.yellow : Palette.ink,
-                      ),
+                    child: PieceMark(
+                      role: isYou ? .knight : .pawn,
+                      size: 18,
+                      color: isYou ? Palette.yellow : Palette.ink,
                     ),
                   ),
                 ),
