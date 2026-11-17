@@ -81,6 +81,10 @@ abstract class PuzzleModeInfo with _$PuzzleModeInfo {
     int? durationSecs,
     int? targetSolves,
     int? multiplierBps,
+
+    /// The server's pot split, in basis points per paid place, best place
+    /// first; null when the mode ranks no field or the server did not say.
+    List<int>? splitBps,
   }) = _PuzzleModeInfo;
 }
 
@@ -127,6 +131,9 @@ abstract class PuzzleSession with _$PuzzleSession {
     DateTime? deadlineAt,
     PuzzleServe? current,
     int? ratingDelta,
+
+    /// The shares the podium is paid, as [PuzzleModeInfo.splitBps].
+    List<int>? splitBps,
   }) = _PuzzleSession;
 
   const PuzzleSession._();

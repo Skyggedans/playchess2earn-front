@@ -77,6 +77,11 @@ abstract class PuzzleModeInfoModel with _$PuzzleModeInfoModel {
     int? durationSecs,
     int? targetSolves,
     int? multiplierBps,
+
+    /// How a ranked field's pot is split, in basis points per paid place, best
+    /// place first. Absent for a mode that ranks no field, and from a server
+    /// that predates EG-766.
+    List<int>? splitBps,
   }) = _PuzzleModeInfoModel;
 
   factory PuzzleModeInfoModel.fromJson(Map<String, dynamic> json) =>
@@ -128,6 +133,10 @@ abstract class PuzzleSessionModel with _$PuzzleSessionModel {
     int? deadlineAt,
     PuzzleServeModel? current,
     int? ratingDelta,
+
+    /// As [PuzzleModeInfoModel.splitBps]: the shares this session's podium is
+    /// paid.
+    List<int>? splitBps,
   }) = _PuzzleSessionModel;
 
   factory PuzzleSessionModel.fromJson(Map<String, dynamic> json) =>

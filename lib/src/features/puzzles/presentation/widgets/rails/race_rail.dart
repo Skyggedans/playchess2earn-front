@@ -5,6 +5,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -35,6 +36,7 @@ class RaceRail extends StatelessWidget {
     final leaderScore = standings.firstOrNull?.score ?? 0;
     final line = math.max(_raceLine, leaderScore);
     final accent = _session.mode.accent;
+    final split = _session.splitBps;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -77,7 +79,9 @@ class RaceRail extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               Text(
-                t.splits,
+                split == null || split.isEmpty
+                    ? t.splits
+                    : _splitLine(context, split),
                 style: AppText.captionFaint.copyWith(color: Palette.inkDim),
               ),
             ],
@@ -85,6 +89,19 @@ class RaceRail extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// The server's split, every paid place named: `Podium splits the pot — 1st
+  /// 50% · 2nd 30% · 3rd 20%`. Only a server that predates EG-766 leaves the
+  /// mockup's line in its place.
+  String _splitLine(BuildContext context, List<int> split) {
+    final t = context.t.puzzles.rails.race;
+    final shares = split.indexed
+        .where((entry) => entry.$2 > 0)
+        .map((entry) => t.share(n: entry.$1 + 1, share: puzzleShare(entry.$2)))
+        .join(t.shareSeparator);
+
+    return t.splitsOf(shares: shares);
   }
 }
 

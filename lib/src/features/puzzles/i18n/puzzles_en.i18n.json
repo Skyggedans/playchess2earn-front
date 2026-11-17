@@ -172,7 +172,15 @@
     "race": {
       "title": "Live race · to {count} pts",
       "place": "P{place}",
-      "splits": "Podium splits the pot — 1st 50% · 2nd 30% · 3rd 20%"
+      "splits": "Podium splits the pot — 1st 50% · 2nd 30% · 3rd 20%",
+      "splitsOf": "Podium splits the pot — {shares}",
+      "share(ordinal)": {
+        "one": "{n}st {share}",
+        "two": "{n}nd {share}",
+        "few": "{n}rd {share}",
+        "other": "{n}th {share}"
+      },
+      "shareSeparator": " · "
     },
     "tournament": {
       "title": "Standings",
