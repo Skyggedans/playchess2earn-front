@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(800, 600);
@@ -10,6 +11,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: darkTheme,
       home: Scaffold(
         body: Align(
           alignment: .topLeft,

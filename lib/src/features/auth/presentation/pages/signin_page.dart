@@ -216,11 +216,10 @@ class SignInPage extends HookConsumerWidget {
                 key: E2eKeys.signInSubmit,
                 expand: true,
                 onPressed: isBusy.value ? null : submitPassword,
-                child:
+                isBusy:
                     isBusy.value &&
-                        pendingAction.value == _SignInAction.password
-                    ? const _ButtonSpinner()
-                    : Text(t.signIn.signIn),
+                    pendingAction.value == _SignInAction.password,
+                child: Text(t.signIn.signIn),
               ),
               AuthFooter(
                 text: t.signIn.noAccount,
@@ -253,20 +252,5 @@ class SignInPage extends HookConsumerWidget {
       SignInCancelledException() => null,
       _ => t.errorUnknown,
     };
-  }
-}
-
-class _ButtonSpinner extends StatelessWidget {
-  const _ButtonSpinner();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.square(
-      dimension: 16,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: Palette.onPrimary,
-      ),
-    );
   }
 }

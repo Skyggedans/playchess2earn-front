@@ -43,6 +43,9 @@ class Pill extends StatelessWidget {
 }
 
 /// Primary gradient action.
+///
+/// [isBusy] is the state between a tap and its answer: the label gives way to
+/// a small spinner in the same box, so the button neither dims nor resizes.
 class GoldButton extends StatelessWidget {
   const GoldButton({
     super.key,
@@ -50,12 +53,14 @@ class GoldButton extends StatelessWidget {
     required this._child,
     this._padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
     this._expand = false,
+    this._isBusy = false,
   });
 
   final VoidCallback? _onPressed;
   final Widget _child;
   final EdgeInsets _padding;
   final bool _expand;
+  final bool _isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +69,7 @@ class GoldButton extends StatelessWidget {
     return _PressableButton(
       onPressed: _onPressed,
       expand: _expand,
+      isBusy: _isBusy,
       decoration: BoxDecoration(
         gradient: ui.primaryGradient,
         borderRadius: _brMd,
@@ -211,6 +217,7 @@ class _PressableButton extends StatefulWidget {
     required this._iconColor,
     this._minHeight,
     this._expand = false,
+    this._isBusy = false,
   });
 
   final VoidCallback? _onPressed;
@@ -225,6 +232,10 @@ class _PressableButton extends StatefulWidget {
   final double? _minHeight;
   final bool _expand;
 
+  /// Working on the last tap: taps are ignored, but the button keeps its full
+  /// strength, because a request in flight is not a disabled action.
+  final bool _isBusy;
+
   @override
   State<_PressableButton> createState() => _PressableButtonState();
 }
@@ -234,7 +245,8 @@ class _PressableButtonState extends State<_PressableButton> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget._onPressed != null;
+    final isBusy = widget._isBusy;
+    final enabled = widget._onPressed != null && !isBusy;
     final minHeight = widget._minHeight;
 
     final label = DefaultTextStyle.merge(
@@ -242,7 +254,23 @@ class _PressableButtonState extends State<_PressableButton> {
       textAlign: TextAlign.center,
       child: IconTheme.merge(
         data: IconThemeData(color: widget._iconColor, size: 16),
-        child: widget._child,
+        // While busy the label stays laid out but unpainted, so the button
+        // keeps the size it had, and the spinner sits in its centre.
+        child: isBusy
+            ? Stack(
+                alignment: .center,
+                children: [
+                  Opacity(opacity: 0, child: widget._child),
+                  SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: widget._iconColor,
+                    ),
+                  ),
+                ],
+              )
+            : widget._child,
       ),
     );
 
@@ -255,20 +283,26 @@ class _PressableButtonState extends State<_PressableButton> {
         constraints: minHeight == null
             ? null
             : BoxConstraints(minHeight: minHeight),
-        // A bare Align would take every pixel of width it is offered; the
-        // width factor keeps a non-expanding button as wide as its label
-        // while the floor still centres that label vertically.
-        child: minHeight == null ? label : Align(widthFactor: 1, child: label),
+        // Always an Align, so the child keeps its own size: an expanded button
+        // otherwise hands it the whole width, and a square spinner is painted
+        // as a flat ellipse across the button (EG-758). The width factor keeps
+        // a non-expanding button as wide as its label; the height factor does
+        // the same for its height unless a floor has to centre the label.
+        child: Align(
+          widthFactor: 1,
+          heightFactor: minHeight == null ? 1 : null,
+          child: label,
+        ),
       ),
     );
 
     return Opacity(
-      opacity: enabled ? 1 : .45,
+      opacity: enabled || isBusy ? 1 : .45,
       child: GestureDetector(
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapUp: enabled ? (_) => setState(() => _down = false) : null,
         onTapCancel: enabled ? () => setState(() => _down = false) : null,
-        onTap: widget._onPressed,
+        onTap: enabled ? widget._onPressed : null,
         child: widget._expand
             ? SizedBox(width: double.infinity, child: content)
             : content,

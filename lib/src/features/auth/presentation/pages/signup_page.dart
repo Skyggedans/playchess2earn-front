@@ -365,9 +365,8 @@ class SignUpPage extends HookConsumerWidget {
                 key: E2eKeys.signUpSubmit,
                 expand: true,
                 onPressed: canSubmit ? submit : null,
-                child: isBusy.value && pendingAction.value == .password
-                    ? const _ButtonSpinner()
-                    : Text(t.signUp.signUp),
+                isBusy: isBusy.value && pendingAction.value == .password,
+                child: Text(t.signUp.signUp),
               ),
               AuthFooter(
                 text: t.signUp.haveAccount,
@@ -437,21 +436,6 @@ class _EmailTakenLine extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ButtonSpinner extends StatelessWidget {
-  const _ButtonSpinner();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.square(
-      dimension: 16,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: Palette.onPrimary,
-      ),
     );
   }
 }

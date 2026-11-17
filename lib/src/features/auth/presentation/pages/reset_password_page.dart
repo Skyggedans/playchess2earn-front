@@ -126,15 +126,8 @@ class ResetPasswordPage extends HookConsumerWidget {
               GoldButton(
                 expand: true,
                 onPressed: canSubmit ? submit : null,
-                child: isBusy.value
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Palette.onPrimary,
-                        ),
-                      )
-                    : Text(t.submit),
+                isBusy: isBusy.value,
+                child: Text(t.submit),
               ),
               const SizedBox(height: 22),
               Center(

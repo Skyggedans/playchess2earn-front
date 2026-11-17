@@ -259,15 +259,8 @@ class _ExpiredState extends HookConsumerWidget {
             GoldButton(
               expand: true,
               onPressed: isBusy.value ? null : submit,
-              child: isBusy.value
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Palette.onPrimary,
-                      ),
-                    )
-                  : Text(t.sendNewLink),
+              isBusy: isBusy.value,
+              child: Text(t.sendNewLink),
             ),
             const SizedBox(height: 22),
             Center(
