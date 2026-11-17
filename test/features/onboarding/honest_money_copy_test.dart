@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/features/onboarding/domain/entities/money_example.dart';
 
 /// What the product says about money has to be what the server does (EG-721).
 ///
@@ -22,8 +23,14 @@ void main() {
   });
 
   test("onboarding's worked example pays what the server pays", () {
-    expect(onboarding.money.payoutAmount, r'$19.50');
-    expect(onboarding.money.payoutFee, contains(r'$0.50'));
+    final example = MoneyExample.from(rakeBps: defaultSettlementRakeBps);
+
+    expect(example.payoutCents, 1950);
+    expect(example.feeCents, 50);
+    expect(
+      onboarding.money.payoutFee(fee: r'$0.50', percent: '5'),
+      r'− $0.50 platform fee (5% of the winnings)',
+    );
   });
 
   test('the rake line of a result says what the percentage is of', () {

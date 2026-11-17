@@ -46,6 +46,18 @@ void main() {
     expect(entity.links.single.username, 'alice');
   });
 
+  test('onboarding state carries the settlement rake it was sent', () {
+    const model = OnboardingStateModel(completed: true, settlementRakeBps: 700);
+
+    expect(onboardingStateModelToEntity(model).settlementRakeBps, 700);
+  });
+
+  test('onboarding state from a server that sends no rake has none', () {
+    final model = OnboardingStateModel.fromJson(const {'completed': false});
+
+    expect(onboardingStateModelToEntity(model).settlementRakeBps, isNull);
+  });
+
   test('chess.com verify maps its optional nested account', () {
     const verified = ChessComVerifyModel(
       verified: true,
