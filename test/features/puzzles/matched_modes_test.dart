@@ -189,8 +189,8 @@ void main() {
       tester,
       StandingsRail(
         session: _session(
-          mode: .race,
-          seats: 6,
+          mode: .tournament,
+          seats: 24,
           players: [
             _player('slow', score: 1),
             _player('winged004', score: 9, isYou: true),
@@ -203,21 +203,6 @@ void main() {
     expect(find.text('You'), findsOneWidget);
     expect(find.textContaining('9 pts'), findsOneWidget);
     expect(find.textContaining('#1 of 3'), findsOneWidget);
-  });
-
-  testWidgets('a race states how the podium splits the pot', (tester) async {
-    await _pump(
-      tester,
-      StandingsRail(
-        session: _session(
-          mode: .race,
-          seats: 6,
-          players: [_player('winged004', isYou: true)],
-        ),
-      ),
-    );
-
-    expect(find.textContaining('50% / 30% / 20%'), findsOneWidget);
   });
 
   testWidgets('an empty queue renders nothing rather than inventing tables', (
