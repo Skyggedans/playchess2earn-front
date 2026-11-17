@@ -27,7 +27,9 @@ class BalanceAndStakeSection extends HookWidget {
 
   final Game _game;
   final void Function(Game) _onGameUpdated;
-  final double _balance;
+
+  /// Null while the wallet has not answered: drawn as a dash, never as a zero.
+  final double? _balance;
   final ValueChanged<double?> _onAddFunds;
 
   /// In a free-play region there is no stake to set and nothing to top up, so
@@ -127,7 +129,7 @@ class BalanceAndStakeSection extends HookWidget {
                   ),
                   const SizedBox(height: 3),
                   CoinAmount(
-                    amount: _balance.toStringAsFixed(2),
+                    amount: _balance?.toStringAsFixed(2) ?? '—',
                     size: 15,
                     style: const TextStyle(
                       fontSize: 21,

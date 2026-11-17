@@ -482,8 +482,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 16));
 
-      expect(find.text('Could not load your balance.'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text(cg.challengeBalanceFailed), findsOneWidget);
+      expect(find.text(cg.challengeBalanceRetry), findsOneWidget);
       expect(_sendSpinner, findsNothing);
       expect(_sendTap(tester), isNull);
     },
@@ -511,13 +511,13 @@ void main() {
     expect(calls, 1);
 
     isOffline = false;
-    await tester.ensureVisible(find.text('Try again'));
-    await tester.tap(find.text('Try again'));
+    await tester.ensureVisible(find.text(cg.challengeBalanceRetry));
+    await tester.tap(find.text(cg.challengeBalanceRetry));
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump();
 
     expect(calls, 2);
-    expect(find.text('Could not load your balance.'), findsNothing);
+    expect(find.text(cg.challengeBalanceFailed), findsNothing);
     expect(_sendTap(tester), isNotNull);
   });
 }

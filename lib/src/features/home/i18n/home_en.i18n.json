@@ -156,6 +156,8 @@
     "challengeTitle": "Challenge {nickname}",
     "challengeSend": "Send challenge",
     "challengeSending": "Sending…",
+    "challengeBalanceFailed": "Could not load your balance.",
+    "challengeBalanceRetry": "Try again",
     "challengeSent": "Challenge sent to {nickname}",
     "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
   },

@@ -57,10 +57,23 @@ class ChallengeDialog extends HookConsumerWidget {
 
     final isSending = useState(false);
     final isSignedIn = ref.watch(currentUserProvider).value != null;
-    final balance =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+    final balanceAsync = ref.watch(walletBalanceProvider);
 
-    final isInsufficient = draft.value.betAmount > balance;
+    // Null until the wallet has answered. A balance on its way is not a zero:
+    // judged as one, every staked challenge read as short and Send stayed dead
+    // until it arrived (EG-771).
+    final balance = balanceAsync.value?.availableUsd;
+    final isBalanceFailed =
+        balance == null && balanceAsync.hasError && !balanceAsync.isLoading;
+
+    // Only a signed-in challenger's stake is judged against the balance: a
+    // free challenge has nothing to cover, and a guest's Send goes to sign-in.
+    final isFundsJudged = isSignedIn && draft.value.betAmount > 0;
+    final isBalancePending =
+        isFundsJudged && balance == null && !isBalanceFailed;
+
+    final isInsufficient =
+        isFundsJudged && (balance == null || draft.value.betAmount > balance);
 
     // This dialog sits on the root navigator and the deposit modal on the
     // shell one, so it has to close before the modal is pushed — otherwise the
@@ -72,7 +85,9 @@ class ChallengeDialog extends HookConsumerWidget {
     void addFunds(double? shortfall) {
       final prefill =
           shortfall ??
-          (isInsufficient ? draft.value.betAmount - balance : null);
+          (isInsufficient && balance != null
+              ? draft.value.betAmount - balance
+              : null);
 
       Navigator.of(context).pop();
 
@@ -190,6 +205,10 @@ class ChallengeDialog extends HookConsumerWidget {
                 balance: balance,
                 onAddFunds: addFunds,
               ),
+              if (isSignedIn && isBalanceFailed)
+                _BalanceFailedLine(
+                  onRetry: () => ref.invalidate(walletBalanceProvider),
+                ),
               ModeAndSideSection(game: draft.value, onGameUpdated: update),
               TimeControlSection(game: draft.value, onGameUpdated: update),
               FairPlaySection(
@@ -202,6 +221,9 @@ class ChallengeDialog extends HookConsumerWidget {
               GoldButton(
                 onPressed: isSending.value || isInsufficient ? null : submit,
                 expand: true,
+                // While the balance loads the label waits on a spinner; on a
+                // failed read the line above offers the retry.
+                isBusy: isBalancePending,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
                   isSending.value
@@ -222,6 +244,35 @@ Game _freshChallenge() {
   final draft = Game.smartDefaults();
 
   return draft.copyWith(recordable: !draft.bet.isZero);
+}
+
+/// Says the balance could not be read, with the one way forward beside it.
+class _BalanceFailedLine extends StatelessWidget {
+  const _BalanceFailedLine({required this._onRetry});
+
+  final VoidCallback _onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final cg = context.t.home.cg;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            cg.challengeBalanceFailed,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ),
+        const SizedBox(width: 10),
+        GhostButton(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          onPressed: _onRetry,
+          child: Text(cg.challengeBalanceRetry),
+        ),
+      ],
+    );
+  }
 }
 
 class _DialogHeader extends StatelessWidget {
