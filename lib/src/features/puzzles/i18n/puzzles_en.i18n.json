@@ -165,14 +165,15 @@
       "winnerTakes": "Winner takes"
     },
     "race": {
-      "title": "Live race",
-      "splits": "Podium splits the pot — 50% / 30% / 20%",
-      "points": "{count} pts"
+      "title": "Live race · to {count} pts",
+      "place": "P{place}",
+      "splits": "Podium splits the pot — 1st 50% · 2nd 30% · 3rd 20%"
     },
     "tournament": {
       "title": "Standings",
       "prize": "prize",
-      "place": "#{place} of {field}"
+      "place": "#{place} of {field}",
+      "points": "{count} pts"
     }
   },
   "live": {

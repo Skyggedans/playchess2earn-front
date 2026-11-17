@@ -7,11 +7,9 @@ import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.d
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
-/// The live field for a race or a tournament.
-///
-/// One widget for both: they differ only in how many seats they have and how
-/// many of them are paid, and both rank the same way the server settles — score
-/// first, solves as the tie-break.
+/// The live field for a tournament, ranked the way the server settles — score
+/// first, solves as the tie-break. A race draws its field as lanes instead, in
+/// `RaceRail`.
 class StandingsRail extends StatelessWidget {
   const StandingsRail({super.key, required this._session});
 
@@ -20,10 +18,9 @@ class StandingsRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.puzzles.rails;
-    final isRace = _session.mode == PuzzleMode.race;
     final standings = _session.standings;
     final yourPlace = standings.indexWhere((p) => p.isYou) + 1;
-    final paidPlaces = isRace ? 3 : 5;
+    const paidPlaces = 5;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -60,10 +57,7 @@ class StandingsRail extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(
-                    isRace ? t.race.title : t.tournament.title,
-                    style: AppText.bodyBold,
-                  ),
+                  Text(t.tournament.title, style: AppText.bodyBold),
                   const Spacer(),
                   Text('${t.tournament.prize} ', style: AppText.caption),
                   CoinAmount(
@@ -81,11 +75,6 @@ class StandingsRail extends StatelessWidget {
                   player: player,
                   isPaid: index < paidPlaces,
                 ),
-              const SizedBox(height: 10),
-              Text(
-                isRace ? t.race.splits : '',
-                style: AppText.caption.copyWith(color: Palette.inkFaint),
-              ),
             ],
           ),
         ),
@@ -136,7 +125,10 @@ class _StandingRow extends StatelessWidget {
               overflow: .ellipsis,
             ),
           ),
-          Text(t.race.points(count: player.score), style: AppText.caption),
+          Text(
+            t.tournament.points(count: player.score),
+            style: AppText.caption,
+          ),
         ],
       ),
     );

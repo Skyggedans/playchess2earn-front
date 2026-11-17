@@ -250,8 +250,12 @@ void main() {
       expect(track.height, 22);
       expect(name.width, 64);
       expect(points.width, 28);
-      // Two 18px card paddings and two 8px gaps leave the track the rest.
-      expect(track.width, closeTo(width - 36 - 64 - 28 - 16, 0.5));
+      final lane = tester.getSize(find.byKey(const ValueKey('leader')));
+
+      // The lane fills the card inside its 18px padding and 1px border, and
+      // the track takes what the name, the score and two 8px gaps leave.
+      expect(lane.width, closeTo(width - 38, 0.5));
+      expect(track.width, closeTo(lane.width - 64 - 28 - 16, 0.5));
       expect(tester.getSize(_racer('leader')).height, lessThanOrEqualTo(22));
       expect(tester.takeException(), isNull);
     });

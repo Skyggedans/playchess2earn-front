@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_head.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/duel_rail.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/race_rail.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/rush_rail.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -249,7 +250,7 @@ class _SolveBody extends ConsumerWidget {
         onCashOut: cashOut,
       ),
       PuzzleMode.duel => DuelRail(session: session),
-      PuzzleMode.race ||
+      PuzzleMode.race => RaceRail(session: session),
       PuzzleMode.tournament => StandingsRail(session: session),
       _ => null,
     };
