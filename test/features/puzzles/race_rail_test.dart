@@ -8,6 +8,8 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/race_rail.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/piece_role.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 PuzzlePlayer _player(String nickname, {int score = 0, bool isYou = false}) =>
     PuzzlePlayer(
@@ -171,18 +173,23 @@ void main() {
     (tester) async {
       await _pump(tester, _race(_field));
 
-      final you = tester.widget<Text>(
-        find.descendant(of: _racer('winged004'), matching: find.byType(Text)),
+      // Vector pieces, never Unicode glyphs: those fall back to a colour-emoji
+      // font on Chrome and Android and ignore the tint (piece_mark_test).
+      final you = tester.widget<PieceMark>(
+        find.descendant(
+          of: _racer('winged004'),
+          matching: find.byType(PieceMark),
+        ),
       );
 
-      final rival = tester.widget<Text>(
-        find.descendant(of: _racer('leader'), matching: find.byType(Text)),
+      final rival = tester.widget<PieceMark>(
+        find.descendant(of: _racer('leader'), matching: find.byType(PieceMark)),
       );
 
-      expect(you.data, '♞');
-      expect(you.style?.color, Palette.yellow);
-      expect(rival.data, '♟');
-      expect(rival.style?.color, isNot(Palette.yellow));
+      expect(you.role, PieceRole.knight);
+      expect(you.color, Palette.yellow);
+      expect(rival.role, PieceRole.pawn);
+      expect(rival.color, isNot(Palette.yellow));
 
       final name = tester.widget<Text>(find.text('You'));
 
