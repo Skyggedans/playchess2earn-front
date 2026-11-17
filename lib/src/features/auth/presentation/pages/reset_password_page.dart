@@ -8,7 +8,6 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_banner.dart';
-import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/password_strength.dart';
@@ -28,6 +27,8 @@ class ResetPasswordPage extends HookConsumerWidget {
     final confirmController = useTextEditingController();
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final errorMessage = useState<String?>(null);
+    // A dead link has one way on — a fresh one — so its banner offers it.
+    final isDeadLink = useState(false);
     final isBusy = useState(false);
 
     // Rebuild as either field changes so the CTA gate re-evaluates.
@@ -60,6 +61,10 @@ class ResetPasswordPage extends HookConsumerWidget {
 
       if (result.hasError) {
         errorMessage.value = _errorMessage(context, result.error);
+        isDeadLink.value = switch (result.error) {
+          ExpiredTokenException() || InvalidTokenException() => true,
+          _ => false,
+        };
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) ShakeNotification().dispatch(context);
@@ -89,8 +94,14 @@ class ResetPasswordPage extends HookConsumerWidget {
                 style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
               ),
               const SizedBox(height: 24),
-              if (errorMessage.value != null)
-                AuthBanner(message: errorMessage.value!),
+              ?switch (errorMessage.value) {
+                final message? => AuthBanner(
+                  message: message,
+                  actionLabel: isDeadLink.value ? t.requestNewLink : null,
+                  onAction: () => context.go('/forgot-password'),
+                ),
+                null => null,
+              },
               AuthPasswordField(
                 label: t.newPassword,
                 controller: passwordController,
@@ -128,14 +139,6 @@ class ResetPasswordPage extends HookConsumerWidget {
                 onPressed: canSubmit ? submit : null,
                 isBusy: isBusy.value,
                 child: Text(t.submit),
-              ),
-              const SizedBox(height: 22),
-              Center(
-                child: AuthTextLink(
-                  label: t.backToSignIn,
-                  leadingIcon: Icons.arrow_back,
-                  onTap: () => context.go('/signin'),
-                ),
               ),
             ],
           ),

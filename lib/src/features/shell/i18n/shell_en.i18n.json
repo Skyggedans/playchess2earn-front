@@ -15,7 +15,7 @@
     "code": "404",
     "title": "This square is off the board.",
     "message": "The link is broken or the page has moved. Your balance, active games and history are all exactly where you left them.",
-    "lobby": "Back to lobby",
+    "lobby": "Go to the lobby",
     "myGames": "My games",
     "support": "Keep landing here? Tell support — include the link you followed.",
     "supportSubject": "Broken link on PlayInChess",

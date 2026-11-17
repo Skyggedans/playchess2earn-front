@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-/// An inline gold text link (mockup `.fld-link` / `.auth-foot a`), optionally
-/// with a leading icon (e.g. the back arrow on "Back to sign in").
+/// An inline gold text link (mockup `.fld-link` / `.auth-foot a`).
 class AuthTextLink extends StatelessWidget {
   const AuthTextLink({
     super.key,
     required this.label,
     required this.onTap,
-    this.leadingIcon,
     this.fontSize = 13.5,
   });
 
   final String label;
   final VoidCallback onTap;
-  final IconData? leadingIcon;
   final double fontSize;
 
   @override
@@ -23,21 +20,12 @@ class AuthTextLink extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: onTap,
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            if (leadingIcon != null) ...[
-              Icon(leadingIcon, size: 15, color: Palette.yellow),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: AppText.bodyBold.copyWith(
-                fontSize: fontSize,
-                color: Palette.yellow,
-              ),
-            ),
-          ],
+        child: Text(
+          label,
+          style: AppText.bodyBold.copyWith(
+            fontSize: fontSize,
+            color: Palette.yellow,
+          ),
         ),
       ),
     );

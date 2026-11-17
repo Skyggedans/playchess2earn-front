@@ -781,7 +781,7 @@
         "reputationPlain": "Your reputation is restored, as if the verdict had never happened.",
         "archive": "Case #{id} is marked “Overturned on appeal” in the public Tribunal archive.",
         "opponent": "Your opponent was told the verdict was overturned. They keep their refund — the platform paid yours back, not them.",
-        "lobby": "Back to the lobby →",
+        "lobby": "Go to the lobby →",
         "overturnedAt": "Overturned {date}"
       },
       "rejected": {

@@ -434,12 +434,6 @@ class _ResultActions extends ConsumerWidget {
           spacing: 12,
           children: [
             GameActionButton(
-              label: l10n.result.backToLobby,
-              icon: Icons.home_outlined,
-              isPrimary: false,
-              onPressed: () => const HomeRoute().go(context),
-            ),
-            GameActionButton(
               label: l10n.result.findNewGame,
               icon: Icons.search,
               isPrimary: true,

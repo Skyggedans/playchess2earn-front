@@ -7,7 +7,6 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/domain/errors/auth_exception.dart';
-import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_links.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_resend_row.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/auth_state_icon.dart';
@@ -209,13 +208,6 @@ class _ExpiredState extends HookConsumerWidget {
             hint: t.resendHint,
             countdownLabel: (time) => t.resendIn(time: time),
           ),
-          Center(
-            child: AuthTextLink(
-              label: t.backToSignIn,
-              leadingIcon: Icons.arrow_back,
-              onTap: () => context.go('/signin'),
-            ),
-          ),
         ],
       );
     }
@@ -261,14 +253,6 @@ class _ExpiredState extends HookConsumerWidget {
               onPressed: isBusy.value ? null : submit,
               isBusy: isBusy.value,
               child: Text(t.sendNewLink),
-            ),
-            const SizedBox(height: 22),
-            Center(
-              child: AuthTextLink(
-                label: t.backToSignIn,
-                leadingIcon: Icons.arrow_back,
-                onTap: () => context.go('/signin'),
-              ),
             ),
           ],
         ),
