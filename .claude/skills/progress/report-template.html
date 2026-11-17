@@ -379,6 +379,15 @@
   }
   .colophon p { margin: 0 0 6px; }
 
+  .fig-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .fig-label { font-size: 13px; color: var(--muted); }
+  .review { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .review-item dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; margin: 10px 0 0; font-size: 14px; }
+  .review-item dt { color: var(--muted); }
+  .review-item dd { margin: 0; }
+  .kind { font-size: 12px; color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  @media (max-width: 560px) { .review-item dl { grid-template-columns: 1fr; gap: 2px; } .review-item dd { margin-bottom: 8px; } }
+
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -404,6 +413,8 @@
   "screens": [],
   "noMockup": [],
   "next": [],
+  "deferred": [],
+  "designReview": [],
   "notes": ""
 }
 </script>
@@ -455,12 +466,21 @@
     D.weighting ? `взвешивание: ${D.weighting}` : null
   ].filter(Boolean).join(' · ');
 
+  // Two figures when the run carries a launch scope: `overallLaunch` scores
+  // against the mockups minus the agreed post-launch items, `overall` against
+  // the full mockups. The trend stays on `overall` so it compares with history.
+  const hasLaunch = typeof D.overallLaunch === 'number';
+  const figure = (v, label) => `<div class="fig-wrap">
+      <span class="fig" style="--c:${tone(v)}">${v == null ? '—' : Math.round(v)}<sup>%</sup></span>
+      ${label ? `<span class="fig-label">${esc(label)}</span>` : ''}
+    </div>`;
   out.push(`<section class="headline">
     <div class="headline-top">
-      <span class="fig" style="--c:${tone(D.overall)}">${D.overall == null ? '—' : Math.round(D.overall)}<sup>%</sup></span>
+      ${hasLaunch ? figure(D.overallLaunch, 'к запуску') : ''}
+      ${figure(D.overall, hasLaunch ? 'от полного макета' : '')}
       ${diff == null ? '' : `<span class="delta ${dCls}">${dTxt}</span>`}
     </div>
-    ${meter(D.overall)}
+    ${meter(hasLaunch ? D.overallLaunch : D.overall)}
     ${counts ? `<p class="headline-note">${esc(counts)}</p>` : ''}
     ${D.summary ? `<p class="headline-note" style="color:var(--ink)">${esc(D.summary)}</p>` : ''}
   </section>`);
@@ -597,6 +617,45 @@
         <span class="gain">${esc(n.gain || '')}</span>
         ${n.why ? `<p class="why">${esc(n.why)}</p>` : ''}
       </li>`).join('')}</ol>
+    </section>`);
+  }
+
+  /* deferred --------------------------------------------------------------- */
+  if (has(D.deferred)) {
+    out.push(`<section>
+      <h2>Не учитывалось — отложено до запуска</h2>
+      <p class="headline-note">Нарисовано в макетах, но по решению команды делается после запуска. В цифру «к запуску» не входит, в «от полного макета» — входит.</p>
+      <div class="chips">${D.deferred.map((d) =>
+        `<span class="chip">${esc(d.title)}${d.screens ? `<span class="id">${esc(d.screens)}</span>` : ''}</span>`).join('')}</div>
+    </section>`);
+  }
+
+  /* design review ------------------------------------------------------------ */
+  if (has(D.designReview)) {
+    const KIND = {
+      server: ['сервер этого не умеет', 'var(--low)'],
+      decision: ['решили иначе', 'var(--mid)'],
+      rule: ['противоречит правилам продукта', 'var(--mid)'],
+      deferred: ['отложено', 'var(--muted)'],
+      unclear: ['макет неоднозначен', 'var(--muted)']
+    };
+    out.push(`<section>
+      <h2>Макеты: что пересмотреть</h2>
+      <p class="headline-note">Места, где макет расходится с тем, что продукт делает на самом деле. Каждый пункт — вопрос дизайнеру: поправить макет или поставить задачу на сервер.</p>
+      <div class="review">${D.designReview.map((r) => {
+        const [word, c] = KIND[r.kind] || [r.kind || '', 'var(--muted)'];
+        return `<article class="card review-item">
+          <div class="card-head">
+            <h4>${esc(r.screen || '')}${r.ref ? `<span class="id">${esc(r.ref)}</span>` : ''}</h4>
+            ${word ? `<span class="kind" style="--c:${c}">${esc(word)}</span>` : ''}
+          </div>
+          <dl>
+            <dt>В макете</dt><dd>${esc(r.drawn || '')}</dd>
+            <dt>В продукте</dt><dd>${esc(r.actual || '')}</dd>
+            ${r.proposal ? `<dt>Предложение</dt><dd>${esc(r.proposal)}</dd>` : ''}
+          </dl>
+        </article>`;
+      }).join('')}</div>
     </section>`);
   }
 
