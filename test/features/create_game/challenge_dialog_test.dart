@@ -26,6 +26,27 @@ import '../../support/fake_capture.dart';
 
 Money _usdt(num amount) => Money.fromNum(amount, isoCode: 'USDT');
 
+WalletBalance _balance(double availableUsd) =>
+    WalletBalance(availableUsd: availableUsd, pendingUsd: 0, currency: 'USD');
+
+/// What a tap on Send would do; null while it takes no taps.
+GestureTapCallback? _sendTap(WidgetTester tester) => tester
+    .widget<GestureDetector>(
+      find
+          .descendant(
+            of: find.byType(GoldButton),
+            matching: find.byType(GestureDetector),
+          )
+          .first,
+    )
+    .onTap;
+
+/// The spinner a busy Send turns in place of its label.
+final _sendSpinner = find.descendant(
+  of: find.byType(GoldButton),
+  matching: find.byType(CircularProgressIndicator),
+);
+
 class _Harness {
   _Harness(this.container, this.devices, this.sent);
 
@@ -46,6 +67,8 @@ Future<_Harness> _pump(
   double availableUsd = 500,
   FakeCaptureDevices? devices,
   bool isSignedIn = true,
+  Future<WalletBalance> Function(Ref ref)? balance,
+  bool isSettled = true,
 }) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
@@ -82,17 +105,17 @@ Future<_Harness> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
+      key: UniqueKey(),
+      // A failed balance read is answered by the dialog, not by a retry timer
+      // that would outlive the test.
+      retry: (_, _) => null,
       overrides: [
         currentUserProvider.overrideWith(
           (ref) async =>
               isSignedIn ? const User(id: 7, nickname: 'challenger') : null,
         ),
         walletBalanceProvider.overrideWith(
-          (ref) => WalletBalance(
-            availableUsd: availableUsd,
-            pendingUsd: 0,
-            currency: 'USD',
-          ),
+          balance ?? (ref) async => _balance(availableUsd),
         ),
         captureDevicesRepositoryProvider.overrideWithValue(capture),
         createChallengeGameUseCaseProvider.overrideWith(
@@ -116,7 +139,11 @@ Future<_Harness> _pump(
     ),
   );
 
-  await tester.pumpAndSettle();
+  if (isSettled) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
 
   final container = ProviderScope.containerOf(
     tester.element(find.text('challenge')),
@@ -380,4 +407,117 @@ void main() {
       expect(app.grant, isNull);
     },
   );
+
+  // EG-771: a balance on its way was read as zero, so every staked challenge
+  // was judged short and Send stayed dead until the wallet answered.
+  testWidgets(
+    'a staked challenge whose balance is still on its way waits on a small '
+    'spinner, not a shortfall',
+    (tester) async {
+      final pending = Completer<WalletBalance>();
+
+      await _pump(tester, balance: (ref) => pending.future, isSettled: false);
+
+      expect(_sendSpinner, findsOneWidget);
+
+      final size = tester.getSize(_sendSpinner);
+
+      expect(size.width, size.height);
+      expect(size.width, lessThanOrEqualTo(24));
+      expect(_sendTap(tester), isNull);
+      expect(find.text('0.00'), findsNothing);
+
+      pending.complete(_balance(500));
+      await tester.pump();
+      await tester.pump();
+
+      expect(_sendSpinner, findsNothing);
+      expect(_sendTap(tester), isNotNull);
+      expect(find.text('500.00'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a slow balance that turns out short still holds Send', (
+    tester,
+  ) async {
+    final pending = Completer<WalletBalance>();
+
+    await _pump(tester, balance: (ref) => pending.future, isSettled: false);
+
+    pending.complete(_balance(1));
+    await tester.pump();
+    await tester.pump();
+
+    expect(_sendSpinner, findsNothing);
+    expect(_sendTap(tester), isNull);
+  });
+
+  testWidgets('a free challenge never waits on the balance', (tester) async {
+    final pending = Completer<WalletBalance>();
+
+    final app = await _pump(
+      tester,
+      balance: (ref) => pending.future,
+      isSettled: false,
+    );
+
+    await _typeStake(tester, '0');
+
+    expect(_sendSpinner, findsNothing);
+    expect(_sendTap(tester), isNotNull);
+
+    await _send(tester);
+
+    expect(app.sent.single.$1.bet.isZero, isTrue);
+  });
+
+  testWidgets(
+    'a balance that could not be read says so with Try again and judges no '
+    'shortfall',
+    (tester) async {
+      await _pump(
+        tester,
+        balance: (ref) async => throw Exception('offline'),
+        isSettled: false,
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(find.text('Could not load your balance.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(_sendSpinner, findsNothing);
+      expect(_sendTap(tester), isNull);
+    },
+  );
+
+  testWidgets('Try again reads the balance again and frees Send', (
+    tester,
+  ) async {
+    var calls = 0;
+    var isOffline = true;
+
+    await _pump(
+      tester,
+      balance: (ref) async {
+        calls++;
+
+        if (isOffline) throw Exception('offline');
+
+        return _balance(500);
+      },
+      isSettled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(calls, 1);
+
+    isOffline = false;
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump();
+
+    expect(calls, 2);
+    expect(find.text('Could not load your balance.'), findsNothing);
+    expect(_sendTap(tester), isNotNull);
+  });
 }
