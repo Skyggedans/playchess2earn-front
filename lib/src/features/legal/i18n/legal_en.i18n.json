@@ -1,0 +1,199 @@
+{
+  "draftTitle": "Draft — pending legal review",
+  "draftBody": "This document is a working draft written to describe how PlayInChess works today. It has not yet been reviewed by counsel and may change before it becomes binding.",
+  "lastUpdated": "Last updated 2026-11-17",
+  "terms": {
+    "title": "Terms of Service",
+    "intro": "These terms govern your use of PlayInChess: the website, the apps and every game, puzzle, tournament and payment made through them. By creating an account or playing, you agree to them. If you do not agree, please do not use the service.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Who we are",
+        "body": [
+          "PlayInChess (\"we\", \"us\") operates a platform where players compete at chess against one another, for free or for a stake they choose. We are not a party to any game: we never play against you, and outcomes are decided by the moves on the board, not by chance.",
+          "Questions about these terms can be sent to the support address listed in the Contact section below."
+        ]
+      },
+      {
+        "heading": "2. Eligibility",
+        "body": [
+          "You must be at least 18 years old, and of legal age to take part in real-money skill games where you live, to open an account or play for a stake.",
+          "Real-money play is offered only in the regions on our published list of eligible jurisdictions. In some regions only free play is available, and in others the service is not available at all. We determine your region from your connection, and you must not use a VPN, proxy or any other means to appear to be somewhere else.",
+          "One person, one account. You may not open accounts for anybody else, share your account, or play on another person's."
+        ]
+      },
+      {
+        "heading": "3. Your account",
+        "body": [
+          "You can register with an e-mail address and password, through a supported third-party sign-in, or with a browser crypto wallet. You are responsible for keeping your credentials and devices secure and for everything done through your account.",
+          "Tell us at once if you believe your account has been used without your permission. You can review and end your active sessions from Settings."
+        ]
+      },
+      {
+        "heading": "4. Games and stakes",
+        "body": [
+          "When you join a staked game, the stake is taken from your available balance and held in escrow for the duration of the game. Neither player can spend an escrowed stake.",
+          "When the game settles, the pot is released to the winner, minus a flat platform fee shown before you commit. A draw returns both stakes in full and takes no fee. A game that is aborted before both players have moved, or voided because of a fault on our side, also returns both stakes in full.",
+          "Results follow the rules of chess and the time control chosen for the game. Losing on time, resigning, abandoning or disconnecting for longer than the game allows counts as a loss. The detailed game rules published in the app form part of these terms."
+        ]
+      },
+      {
+        "heading": "5. Fair play",
+        "body": [
+          "Every game must be played by you alone. Engine or other computer assistance, help from another person, colluding with an opponent, deliberately losing (including to move money between accounts) and exploiting bugs are all forbidden.",
+          "Staked games are screened automatically for engine assistance and unusual patterns. A game that raises a flag may be held for review before it settles. If a violation is confirmed, the stake is returned to the honest player and we may restrict, suspend or permanently close the offending account.",
+          "Every decision can be appealed. Our review body, the Tribunal, shows you what was found and lets you respond before a decision becomes final. While an account is locked you can still withdraw your own balance and file or follow an appeal."
+        ]
+      },
+      {
+        "heading": "6. Deposits and withdrawals",
+        "body": [
+          "Balances are held in US-dollar stablecoins. You can deposit USDT on the networks the wallet lists at the time, currently Ethereum (ERC-20) and Tron (TRC-20). Send only the token and network shown on the deposit screen: funds sent on another network or in another token may be lost and cannot always be recovered.",
+          "A deposit is credited once the network has confirmed it. Network fees for sending a deposit are paid by your own wallet. Withdrawals are paid to the address you give us, and you are responsible for entering it correctly.",
+          "We do not provide investment, exchange or custody services beyond holding the balance you use to play, and your balance earns no interest."
+        ]
+      },
+      {
+        "heading": "7. Identity verification (KYC)",
+        "body": [
+          "You can withdraw up to a no-verification allowance without proving who you are. Beyond it, a one-time identity check is required: a photo of a government ID and a selfie, reviewed by a person.",
+          "We may also ask for verification at any time to meet anti-money-laundering obligations, to investigate fraud, or before releasing a large withdrawal. We may delay or refuse a withdrawal until the check is complete."
+        ]
+      },
+      {
+        "heading": "8. Puzzles, tournaments, sponsorship and referrals",
+        "body": [
+          "Puzzles may be played for a stake. A puzzle session is settled on the result shown when it ends, and the same fair-play rules apply.",
+          "Tournaments follow the entry fee, prize structure and schedule published on each tournament's page. A tournament may be cancelled if it does not reach its minimum number of players, in which case entry fees are refunded.",
+          "Brands may sponsor games, tournaments or prizes. Sponsored rewards are subject to the conditions shown with them. Referral bonuses are paid only for genuine new players; rewards obtained through fake or duplicate accounts are forfeited."
+        ]
+      },
+      {
+        "heading": "9. Recording, live video and chat",
+        "body": [
+          "Some games can be played with camera and microphone on, and may be streamed live to your opponent and to spectators. You choose whether to play a recorded game, and the game shows clearly when recording is active. In a game that requires camera and microphone, letting a required source stay off past the time the game allows loses the game, as a disconnection would.",
+          "In chat and on video, be respectful. Harassment, hate speech, threats, sharing other people's personal information, spam and advertising are not allowed. Reports go to the Tribunal."
+        ]
+      },
+      {
+        "heading": "10. Responsible play",
+        "body": [
+          "Playing for money should stay fun. In Settings you can set deposit, stake and loss limits, take a timeout or self-exclude for a longer period or for good. A timeout or self-exclusion cannot be ended early, by you or by support.",
+          "While a limit, timeout or self-exclusion is active, deposits and money games are restricted as described in the app. Withdrawals stay open."
+        ]
+      },
+      {
+        "heading": "11. Closing your account",
+        "body": [
+          "You can close your account at any time from Settings, once your remaining balance has been withdrawn. We may suspend or close an account that breaks these terms, and will return any balance that is not subject to a confirmed violation or a legal hold.",
+          "Games and Tribunal records stay public after an account is closed, because the rules require an audit trail. How we handle your personal data is described in the Privacy Policy."
+        ]
+      },
+      {
+        "heading": "12. Liability",
+        "body": [
+          "We work to keep the service available and fair, but we provide it as it is and cannot promise it will never be interrupted. If a technical failure on our side prevents a game from being completed fairly, we will void it and return the stakes.",
+          "To the extent the law allows, we are not liable for losses caused by your own devices or connection, by blockchain networks, or by events outside our reasonable control. Nothing in these terms limits any right you have that cannot be limited by law."
+        ]
+      },
+      {
+        "heading": "13. Changes to these terms",
+        "body": [
+          "We may update these terms as the service changes. We will show the date of the latest version at the top of this page and tell you in advance of any material change. Continuing to use the service after a change takes effect means you accept it."
+        ]
+      },
+      {
+        "heading": "14. Contact",
+        "body": [
+          "For any question about these terms, write to support@playchess2earn.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This policy explains what personal data PlayInChess collects when you use the service, why we collect it, how long we keep it and the choices you have.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Who is responsible",
+        "body": [
+          "PlayInChess is responsible for the personal data described here. You can reach us about privacy at the address in the Contact section below."
+        ]
+      },
+      {
+        "heading": "2. What we collect",
+        "body": [
+          "Account data: your nickname, e-mail address, password (stored only as a secure hash), the sign-in method you use, your profile details and your settings.",
+          "Wallet data: the blockchain addresses you deposit from and withdraw to, your transaction history and your balance. If you sign in with a crypto wallet, the wallet's public address.",
+          "Game data: your games and their moves, ratings, puzzle and tournament results, chat messages, reports and Tribunal cases. Games are public by design.",
+          "Verification data: when an identity check is required, a photo of your ID document and a selfie, and the outcome of the review.",
+          "Recording data: when you turn recording on for a game, your camera and microphone are streamed live through our video provider to your opponent and to spectators.",
+          "Device and connection data: your IP address, the country it resolves to, browser and device type and session information. We use these to decide which services are available in your region, to keep your account secure and to detect fraud."
+        ]
+      },
+      {
+        "heading": "3. Why we use it",
+        "body": [
+          "To run your account and the games you play, settle stakes and process deposits and withdrawals.",
+          "To meet our legal obligations, including age and region checks, anti-money-laundering rules and identity verification.",
+          "To keep play fair: screening games for engine assistance, investigating reports and deciding appeals.",
+          "To enforce the responsible-play limits, timeouts and self-exclusions you set.",
+          "To keep the service working: diagnosing errors, preventing abuse and sending you the notifications you have chosen to receive."
+        ]
+      },
+      {
+        "heading": "4. Cookies and local storage",
+        "body": [
+          "We use cookies and your browser's local storage to keep you signed in, remember your preferences (such as notices you have dismissed) and protect your session. These are needed for the service to work.",
+          "We do not use advertising cookies or sell your data to advertisers."
+        ]
+      },
+      {
+        "heading": "5. Who we share it with",
+        "body": [
+          "Service providers that run parts of the platform for us, under contract: hosting, the live-video service used for recorded games, push notifications (Firebase Cloud Messaging) and e-mail delivery.",
+          "Blockchain networks: deposits and withdrawals are public on the network they use, by the nature of the technology.",
+          "Other players and spectators see your nickname, profile, games, ratings and, when you turn it on, your video.",
+          "Authorities, when the law requires it or to protect players from fraud."
+        ]
+      },
+      {
+        "heading": "6. How long we keep it",
+        "body": [
+          "We keep account data while your account is open. When you close your account, your profile and personal data are removed within 30 days.",
+          "Games, Tribunal records and the financial records the law requires us to keep are retained after closure, as needed for the audit trail and for the periods the applicable rules set."
+        ]
+      },
+      {
+        "heading": "7. Your rights",
+        "body": [
+          "Depending on where you live, you may have the right to access the data we hold about you, correct it, have it deleted, restrict or object to how we use it, and receive a copy in a portable format. You can also complain to your local data-protection authority.",
+          "Many of these you can do yourself in Settings: edit your profile, manage notifications, end sessions and close your account. For anything else, write to us."
+        ]
+      },
+      {
+        "heading": "8. Security",
+        "body": [
+          "We protect your data with encryption in transit, hashed passwords, access controls and monitoring. No system is perfectly secure, so please use a strong, unique password and keep your wallet's keys to yourself — we will never ask for them."
+        ]
+      },
+      {
+        "heading": "9. Age",
+        "body": [
+          "PlayInChess is for adults. We do not knowingly collect data from anyone under 18, and we will close any account we find belongs to a minor."
+        ]
+      },
+      {
+        "heading": "10. Changes to this policy",
+        "body": [
+          "We may update this policy as the service changes. The date of the latest version is shown at the top of this page, and we will tell you in advance of any material change."
+        ]
+      },
+      {
+        "heading": "11. Contact",
+        "body": [
+          "For any privacy question or request, write to support@playchess2earn.com."
+        ]
+      }
+    ]
+  }
+}

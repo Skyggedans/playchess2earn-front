@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +46,22 @@ class SignUpPage extends HookConsumerWidget {
     final isEmailTaken = useState(false);
     final isBusy = useState(false);
     final hasWallet = ref.watch(isWalletAvailableProvider);
+
+    // The consent line names two documents, and both names are links. Pushed
+    // rather than gone to, so the half-filled form is still here when the
+    // reader comes back.
+    final termsLink = useMemoized(TapGestureRecognizer.new);
+    final privacyLink = useMemoized(TapGestureRecognizer.new);
+
+    useEffect(() {
+      return () {
+        termsLink.dispose();
+        privacyLink.dispose();
+      };
+    }, const []);
+
+    termsLink.onTap = () => unawaited(context.push<void>('/terms'));
+    privacyLink.onTap = () => unawaited(context.push<void>('/privacy'));
 
     Future<void> submit() async {
       if (!formKey.currentState!.validate()) {
@@ -317,9 +336,20 @@ class SignUpPage extends HookConsumerWidget {
                 },
               ),
               const SizedBox(height: 19),
-              ConsentCheckbox(
+              ConsentCheckbox.rich(
                 key: E2eKeys.signUpAgreeTerms,
-                label: t.signUp.agreeTerms,
+                richLabel: t.signUp.agreeTerms(
+                  terms: (text) => TextSpan(
+                    text: text,
+                    style: ConsentCheckbox.linkStyle,
+                    recognizer: termsLink,
+                  ),
+                  privacy: (text) => TextSpan(
+                    text: text,
+                    style: ConsentCheckbox.linkStyle,
+                    recognizer: privacyLink,
+                  ),
+                ),
                 isChecked: hasAgreedTerms.value,
                 onChanged: (v) => hasAgreedTerms.value = v,
               ),

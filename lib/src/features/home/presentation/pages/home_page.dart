@@ -103,6 +103,10 @@ class HomePage extends HookConsumerWidget {
           const VerificationRoute().go(context);
         case .jurisdictions:
           const EligibleJurisdictionsRoute().go(context);
+        case .terms:
+          const TermsRoute().go(context);
+        case .privacy:
+          const PrivacyRoute().go(context);
         case .contact:
           unawaited(
             launchUrl(

@@ -210,7 +210,7 @@ class _FooterColumns extends StatelessWidget {
 /// over a word that does nothing is worse than no cursor at all.
 ///
 /// Still dead: Over-the-board and Variants guide have no page, Careers and Blog
-/// no site, and Terms of service and Privacy policy no document yet.
+/// no site.
 const Set<String> footerDestinations = {
   'Lobby',
   'Create a game',
@@ -225,6 +225,8 @@ const Set<String> footerDestinations = {
   'Responsible play',
   'AML / KYC',
   'Licensing',
+  'Terms of service',
+  'Privacy policy',
 };
 
 class _FooterLink extends StatelessWidget {

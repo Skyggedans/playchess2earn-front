@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
 import 'package:playchess2earn/src/features/kyc/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
+import 'package:playchess2earn/src/features/legal/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
@@ -87,6 +88,12 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // refusing someone service and then hiding the reason is worse than
     // refusing them.
     TypedGoRoute<EligibleJurisdictionsRoute>(path: '/eligible-jurisdictions'),
+    // The two legal documents, for the same reasons and in the same place:
+    // literal single segments before the catch-all `/:id`, linked from the
+    // auth pages, and readable from behind every wall — what somebody agreed
+    // to, and what we hold about them, is not something to refuse them.
+    TypedGoRoute<TermsRoute>(path: '/terms'),
+    TypedGoRoute<PrivacyRoute>(path: '/privacy'),
     // The pre-game screen (searching → opponent found → stake escrowed). Also a
     // literal single segment, so it must precede the catch-all `/:id`, which
     // would otherwise resolve it as a game id.
@@ -149,6 +156,8 @@ class RootShellRouteData extends ShellRouteData {
   static bool _isFullBleed(String location) =>
       location == '/welcome' ||
       location == '/eligible-jurisdictions' ||
+      location == '/terms' ||
+      location == '/privacy' ||
       location == '/signin' ||
       location == '/signup' ||
       location == '/forgot-password' ||
@@ -450,6 +459,30 @@ class EligibleJurisdictionsRoute extends GoRouteData
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const EligibleJurisdictionsPage();
+  }
+}
+
+class TermsRoute extends GoRouteData with $TermsRoute {
+  const TermsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const TermsPage();
+  }
+}
+
+class PrivacyRoute extends GoRouteData with $PrivacyRoute {
+  const PrivacyRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PrivacyPage();
   }
 }
 

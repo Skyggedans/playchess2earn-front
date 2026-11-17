@@ -87,6 +87,10 @@ class LandingPage extends HookConsumerWidget {
         // The lobby's footer reads the same entry as "where we may operate".
         case 'Licensing':
           const EligibleJurisdictionsRoute().go(context);
+        case 'Terms of service':
+          const TermsRoute().go(context);
+        case 'Privacy policy':
+          const PrivacyRoute().go(context);
       }
     }
 

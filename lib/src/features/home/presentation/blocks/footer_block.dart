@@ -20,6 +20,8 @@ enum HomeFooterDestination {
   responsiblePlay,
   amlKyc,
   jurisdictions,
+  terms,
+  privacy,
 }
 
 /// A footer entry. [destination] is null for the ones that have nowhere to go,
@@ -33,16 +35,15 @@ typedef _FooterCol = ({String title, List<_FooterLink> links});
 /// The columns are deliberately part-live, the same call the landing footer
 /// made: the mockup renders all twenty as anchors, but every one of its hrefs
 /// is `#` with `preventDefault`, so imitating a link would be inventing a
-/// destination. Ten of them lead somewhere real; the other ten stay plain text,
-/// because a pointer cursor over a word that does nothing is worse than no
-/// cursor at all.
+/// destination. Thirteen of them lead somewhere real; the other seven stay
+/// plain text, because a pointer cursor over a word that does nothing is worse
+/// than no cursor at all.
 ///
 /// Deliberately dead, and why: Over-the-board, How it works, Variants guide and
 /// FAQ have no page in this app (the landing's versions are anchors inside the
 /// landing, which no route can land on); Careers, Blog and Press kit have
-/// no site; Terms of service and Privacy policy have no document yet. When any
-/// of them gets one, it gets a [HomeFooterDestination] and this comment gets
-/// shorter.
+/// no site. When any of them gets one, it gets a [HomeFooterDestination] and
+/// this comment gets shorter.
 /// `.foot-bottom` goes to a column at 680; see [_Bottom].
 ///
 /// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
@@ -96,8 +97,8 @@ class FooterBlock extends StatelessWidget {
       (
         title: l10n.home.footer.colLegal,
         links: [
-          (label: l10n.home.footer.terms, destination: null),
-          (label: l10n.home.footer.privacy, destination: null),
+          (label: l10n.home.footer.terms, destination: .terms),
+          (label: l10n.home.footer.privacy, destination: .privacy),
           // The limits, timeouts and self-exclusion the footer has been
           // promising all along.
           (

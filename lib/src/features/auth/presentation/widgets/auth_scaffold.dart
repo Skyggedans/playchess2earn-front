@@ -85,10 +85,8 @@ class _AuthPane extends StatelessWidget {
 
 /// The small 18+/jurisdictions footnote under the form (mockup `.auth-legal`).
 ///
-/// All three spans were underlined like links and none of them did anything.
-/// "Eligible jurisdictions" now goes to the published list. Terms and Privacy
-/// have no page to point at yet, so they are drawn as plain text rather than
-/// left looking tappable — half-live links in one sentence read as a bug.
+/// All three spans are links: "Eligible jurisdictions" to the published list,
+/// Terms and Privacy to the two documents.
 ///
 /// A [HookWidget] because a [TextSpan.recognizer] has to be disposed, and a
 /// StatelessWidget has nowhere to do it.
@@ -99,10 +97,20 @@ class AuthLegalNote extends HookWidget {
   Widget build(BuildContext context) {
     final t = context.t.auth.legal;
     final jurisdictions = useMemoized(TapGestureRecognizer.new);
+    final terms = useMemoized(TapGestureRecognizer.new);
+    final privacy = useMemoized(TapGestureRecognizer.new);
 
-    useEffect(() => jurisdictions.dispose, const []);
+    useEffect(() {
+      return () {
+        jurisdictions.dispose();
+        terms.dispose();
+        privacy.dispose();
+      };
+    }, const []);
 
     jurisdictions.onTap = () => context.go('/eligible-jurisdictions');
+    terms.onTap = () => context.go('/terms');
+    privacy.onTap = () => context.go('/privacy');
 
     final baseStyle = AppText.captionFaint.copyWith(
       fontSize: 11.5,
@@ -125,9 +133,9 @@ class AuthLegalNote extends HookWidget {
             recognizer: jurisdictions,
           ),
           const TextSpan(text: ' · '),
-          TextSpan(text: t.terms),
+          TextSpan(text: t.terms, style: linkStyle, recognizer: terms),
           const TextSpan(text: ' · '),
-          TextSpan(text: t.privacy),
+          TextSpan(text: t.privacy, style: linkStyle, recognizer: privacy),
         ],
       ),
     );

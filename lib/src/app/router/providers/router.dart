@@ -48,6 +48,9 @@ bool _isAuthFlowLocation(String location) =>
     // Readable by anyone, including a signed-in player who has not finished
     // onboarding — it is where the wall's own link points.
     location == const EligibleJurisdictionsRoute().location ||
+    // The same for the two documents the sign-up form asks them to accept.
+    location == const TermsRoute().location ||
+    location == const PrivacyRoute().location ||
     location.startsWith('/reset-password/') ||
     location.startsWith('/emailconfirm/');
 
