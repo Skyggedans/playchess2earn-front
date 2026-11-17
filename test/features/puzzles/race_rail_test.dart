@@ -23,7 +23,7 @@ PuzzlePlayer _player(String nickname, {int score = 0, bool isYou = false}) =>
       isYou: isYou,
     );
 
-PuzzleSession _race(List<PuzzlePlayer> players) {
+PuzzleSession _race(List<PuzzlePlayer> players, {List<int>? splitBps}) {
   final now = DateTime(2026, 8, 1, 10);
 
   return PuzzleSession(
@@ -36,6 +36,7 @@ PuzzleSession _race(List<PuzzlePlayer> players) {
     serverNow: now,
     deadlineAt: now.add(const Duration(seconds: 90)),
     players: players,
+    splitBps: splitBps,
   );
 }
 
@@ -232,11 +233,39 @@ void main() {
     expect(tester.widget<Text>(find.text('P2')).style?.color, Palette.green);
   });
 
-  testWidgets('the podium split is stated under the lanes', (tester) async {
+  testWidgets('a server that sends no split leaves the mockup’s line under '
+      'the lanes', (tester) async {
     await _pump(tester, _race(_field));
 
     expect(
       find.text('Podium splits the pot — 1st 50% · 2nd 30% · 3rd 20%'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the podium split under the lanes is the one the server pays '
+      'by', (tester) async {
+    await _pump(tester, _race(_field, splitBps: [6000, 4000]));
+
+    expect(
+      find.text('Podium splits the pot — 1st 60% · 2nd 40%'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('3rd'), findsNothing);
+  });
+
+  testWidgets('every paid place is named, past the podium too, with its '
+      'share to a tenth of a percent', (tester) async {
+    await _pump(
+      tester,
+      _race(_field, splitBps: [3334, 3333, 1250, 1000, 1083]),
+    );
+
+    expect(
+      find.text(
+        'Podium splits the pot — 1st 33.3% · 2nd 33.3% · 3rd 12.5% · '
+        '4th 10% · 5th 10.8%',
+      ),
       findsOneWidget,
     );
   });
