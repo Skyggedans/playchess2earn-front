@@ -457,7 +457,18 @@ abstract final class E2eKeys {
   static ValueKey<String> withdrawNetwork(String network) =>
       ValueKey<String>('e2e-withdraw-network:$network');
 
-  /// One withdrawal's row in the wallet tab's money history, by its id.
+  /// The wallet history modal's card (`/wallet/history`, EG-768).
+  static const walletHistoryDialog = ValueKey<String>(
+    'e2e-wallet-history-dialog',
+  );
+
+  /// The Wallet tab's no-KYC withdrawal limit row, and its Verify identity
+  /// link (EG-768).
+  static const walletNoKycLimit = ValueKey<String>('e2e-wallet-no-kyc-limit');
+  static const walletNoKycVerify = ValueKey<String>('e2e-wallet-no-kyc-verify');
+
+  /// One withdrawal's row in the wallet's money history — the Wallet tab's and
+  /// the history modal's — by its id.
   static ValueKey<String> walletHistoryWithdrawal(int id) =>
       ValueKey<String>('e2e-wallet-history-withdrawal:$id');
 
@@ -555,6 +566,13 @@ abstract final class E2eKeys {
 
   /// The admin menu's way to the test-money page (EG-709).
   static const userMenuTestMoney = ValueKey<String>('e2e-user-menu-test-money');
+
+  /// The account menu's wallet rows: Add funds, Withdraw and History (EG-768).
+  static const userMenuAddFunds = ValueKey<String>('e2e-user-menu-add-funds');
+  static const userMenuWithdraw = ValueKey<String>('e2e-user-menu-withdraw');
+  static const userMenuWalletHistory = ValueKey<String>(
+    'e2e-user-menu-wallet-history',
+  );
 
   /// The test-money page's nickname, amount and submit (EG-709).
   static const adminTestMoneyNickname = ValueKey<String>(

@@ -48,6 +48,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<WalletDepositRoute>(path: '/wallet/deposit'),
     TypedGoRoute<WalletWithdrawRoute>(path: '/wallet/withdraw'),
     TypedGoRoute<WalletWithdrawStatusRoute>(path: '/wallet/withdraw/:id'),
+    TypedGoRoute<WalletHistoryRoute>(path: '/wallet/history'),
     // Post-signup onboarding wizard. Full-bleed (its own chrome) and gated by the
     // router so a signed-in user who hasn't completed it lands here once.
     TypedGoRoute<OnboardingRoute>(path: '/onboarding'),
@@ -1121,6 +1122,28 @@ class WalletWithdrawStatusRoute extends GoRouteData
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return DialogPage(
       builder: (_) => WalletWithdrawStatusDialog(id: id),
+      barrierColor: Palette.overlayScrim,
+      key: state.pageKey,
+    );
+  }
+}
+
+/// Deposits and withdrawals of the last 30 days (`/wallet/history`), reached
+/// from the account menu's History and a settled withdrawal's View history.
+///
+/// A modal that is also a real route, like the rest of the wallet layer: the
+/// history is looked at over whatever the player was doing, and the link
+/// survives a reload.
+class WalletHistoryRoute extends GoRouteData with $WalletHistoryRoute {
+  const WalletHistoryRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return DialogPage(
+      builder: (_) => const WalletHistoryDialog(),
       barrierColor: Palette.overlayScrim,
       key: state.pageKey,
     );

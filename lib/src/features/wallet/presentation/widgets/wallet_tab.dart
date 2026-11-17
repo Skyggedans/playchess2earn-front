@@ -12,33 +12,7 @@ import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/withdrawal_status_view.dart';
-
-typedef _HistoryRow = ({
-  /// The withdrawal's id — null on a deposit. Keys the row for E2E.
-  int? withdrawalId,
-  DateTime? at,
-  bool isDeposit,
-  WalletNetwork network,
-  WalletToken token,
-  double signedAmount,
-  String status,
-  DepositTone statusTone,
-  String? txHash,
-
-  /// Where this chain's transactions can be looked at, with `{tx}` for the
-  /// hash. Empty when this deployment has no explorer for it.
-  String explorerTxUrl,
-
-  /// Confirmations so far and the count needed, on a deposit still gathering
-  /// them. Null once there is nothing left to wait for.
-  ({int done, int total})? progress,
-
-  /// Why the money did not move — the server's reason on a refused withdrawal.
-  /// Null when there is nothing to explain.
-  String? note,
-});
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_history_list.dart';
 
 /// The Wallet tab: on-chain money movement only — deposit and withdraw actions
 /// plus the deposits & withdrawals history. Own-profile only.
@@ -104,6 +78,7 @@ class WalletTab extends ConsumerWidget {
               isLoading: isLoading,
             ),
           const SizedBox(height: 18),
+          const _NoKycLimitRow(),
           Text(
             t.walletTab.disclaimer,
             style: AppText.caption.copyWith(
@@ -111,6 +86,77 @@ class WalletTab extends ConsumerWidget {
               height: 1.5,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The withdrawal limit of a player who has not verified their identity, as
+/// the mockup's Wallet tab states it under the history: how much may leave
+/// without a check, how much of it has, what is left, and the way to lift it.
+///
+/// Draws nothing until the quote says an allowance is in force — a verified
+/// player, a deployment that does not enforce one and a read still on its way
+/// all look the same, and none of them has a limit to state.
+class _NoKycLimitRow extends ConsumerWidget {
+  const _NoKycLimitRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet.walletTab;
+
+    final limits = ref.watch(walletWithdrawalLimitsProvider).asData?.value;
+    final allowance = limits?.unverifiedAllowanceUsd;
+
+    if (limits == null || allowance == null || !limits.areWithdrawalsEnabled) {
+      return const SizedBox.shrink();
+    }
+
+    final used = limits.unverifiedUsedUsd ?? 0;
+    final left = limits.unverifiedRemainingUsd ?? (allowance - used);
+    final isInReview = limits.verificationStatus == .inReview;
+    final style = AppText.caption.copyWith(
+      color: Palette.inkFaint,
+      height: 1.5,
+    );
+
+    final strong = style.copyWith(color: Palette.ink, fontWeight: .w700);
+
+    TextSpan amount(double value) =>
+        TextSpan(text: walletAmount(value, isCompact: true), style: strong);
+
+    return Padding(
+      key: E2eKeys.walletNoKycLimit,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: .center,
+        children: [
+          Text.rich(
+            t.noKycLimit(
+              cap: amount(allowance),
+              used: amount(used),
+              left: amount(left < 0 ? 0 : left),
+            ),
+            style: style,
+          ),
+          if (isInReview)
+            Text(t.noKycInReview, style: style)
+          else
+            TextButton(
+              key: E2eKeys.walletNoKycVerify,
+              onPressed: () => const VerificationRoute().go(context),
+              style: TextButton.styleFrom(
+                tapTargetSize: .shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: Size.zero,
+              ),
+              child: Text(
+                t.noKycVerify,
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              ),
+            ),
         ],
       ),
     );
@@ -127,177 +173,6 @@ class _Status extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 40),
       child: Center(child: child),
-    );
-  }
-}
-
-enum _HistoryFilter { all, deposits, withdrawals }
-
-/// Below this the five columns would squeeze each other, so the card keeps
-/// its tiles.
-const _tableMinWidth = 600.0;
-
-Key? _rowKey(_HistoryRow row) => row.withdrawalId == null
-    ? null
-    : E2eKeys.walletHistoryWithdrawal(row.withdrawalId!);
-
-String _networkLabel(BuildContext context, WalletNetwork network) {
-  final t = context.t.wallet;
-
-  return switch (network) {
-    .eth => t.network.eth,
-    .trx => t.network.trx,
-  };
-}
-
-/// "Credited" with its count while a deposit is still gathering confirmations.
-String _statusText(_HistoryRow row) => row.progress == null
-    ? row.status
-    : '${row.status} · ${row.progress!.done}/${row.progress!.total}';
-
-/// The hash, shortened, with the explorer arrow — or a dash when the money has
-/// not hit the chain.
-class _TxCell extends StatelessWidget {
-  const _TxCell({required this.row});
-
-  final _HistoryRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final hash = row.txHash;
-
-    if (hash == null || hash.isEmpty) {
-      return Text(
-        '—',
-        style: AppText.caption.copyWith(color: Palette.inkFaint),
-      );
-    }
-
-    return Wrap(
-      spacing: 6,
-      crossAxisAlignment: .center,
-      children: [
-        Text(
-          walletShortHash(hash),
-          style: AppText.caption.copyWith(
-            fontFamily: 'monospace',
-            color: Palette.inkDim,
-          ),
-        ),
-        DepositExplorerLink(
-          txHash: hash,
-          urlTemplate: row.explorerTxUrl,
-          isCompact: true,
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoryHeader extends StatelessWidget {
-  const _HistoryHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet.walletTab;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Palette.line),
-          bottom: BorderSide(color: Palette.line),
-        ),
-      ),
-      child: Row(
-        children: [
-          for (final (flex, label) in [
-            (_dateFlex, t.colDate),
-            (_networkFlex, t.colNetwork),
-            (_amountFlex, t.colAmount),
-            (_statusFlex, t.colStatus),
-            (_txFlex, t.colTx),
-          ])
-            Expanded(
-              flex: flex,
-              child: Text(
-                label,
-                style: AppText.captionStrong.copyWith(color: Palette.inkFaint),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-const _dateFlex = 3;
-const _networkFlex = 2;
-const _amountFlex = 2;
-const _statusFlex = 3;
-const _txFlex = 3;
-
-class _HistoryTableRow extends StatelessWidget {
-  const _HistoryTableRow({super.key, required this.row});
-
-  final _HistoryRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final note = row.note;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          Expanded(
-            flex: _dateFlex,
-            child: Text(
-              walletDate(row.at, withTime: true),
-              style: AppText.caption.copyWith(color: Palette.inkDim),
-            ),
-          ),
-          Expanded(
-            flex: _networkFlex,
-            child: Text(
-              _networkLabel(context, row.network),
-              style: AppText.caption.copyWith(color: Palette.inkDim),
-            ),
-          ),
-          Expanded(
-            flex: _amountFlex,
-            child: Text(
-              walletSignedAmount(row.signedAmount),
-              style: AppText.bodyStrong.copyWith(
-                color: row.signedAmount < 0 ? Palette.red : Palette.green,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: _statusFlex,
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                DepositStatusPill(
-                  tone: row.statusTone,
-                  label: _statusText(row),
-                ),
-                // A refusal without its reason reads as money vanishing.
-                if (note != null && note.isNotEmpty)
-                  Text(
-                    note,
-                    style: AppText.caption.copyWith(color: Palette.red),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            flex: _txFlex,
-            child: _TxCell(row: row),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -321,18 +196,14 @@ class _HistoryCard extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.wallet;
-    final filter = useState(_HistoryFilter.all);
+    final filter = useState(WalletHistoryFilter.all);
 
-    final rows =
-        _rows(
-            context,
-          ).where((row) => _matches(filter.value, row.isDeposit)).toList()
-          ..sort((a, b) {
-            final aAt = a.at?.millisecondsSinceEpoch ?? 0;
-            final bAt = b.at?.millisecondsSinceEpoch ?? 0;
-
-            return bAt.compareTo(aAt);
-          });
+    final rows = walletHistoryRows(
+      context,
+      deposits: deposits,
+      withdrawals: withdrawals,
+      networks: networks,
+    ).where(filter.value.matches).toList();
 
     return PfCard(
       title: t.walletTab.historyTitle,
@@ -350,16 +221,9 @@ class _HistoryCard extends HookWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final option in _HistoryFilter.values)
-                  _FilterChip(
-                    label: _filterLabel(context, option),
-                    isSelected: option == filter.value,
-                    onTap: () => filter.value = option,
-                  ),
-              ],
+            child: WalletHistoryFilterChips(
+              value: filter.value,
+              onChanged: (option) => filter.value = option,
             ),
           ),
           if (isLoading)
@@ -367,134 +231,8 @@ class _HistoryCard extends HookWidget {
           else if (rows.isEmpty)
             PfMuted(t.walletTab.empty)
           else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= _tableMinWidth;
-
-                return Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    if (isWide) const _HistoryHeader(),
-                    for (final row in rows)
-                      isWide
-                          ? _HistoryTableRow(key: _rowKey(row), row: row)
-                          : _HistoryRowTile(key: _rowKey(row), row: row),
-                  ],
-                );
-              },
-            ),
+            WalletHistoryTable(rows: rows),
           const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-
-  List<_HistoryRow> _rows(BuildContext context) {
-    WalletNetworkInfo? infoOf(WalletNetwork network) =>
-        networks.where((n) => n.network == network).firstOrNull;
-
-    final depositRows = deposits.map((deposit) {
-      final info = infoOf(deposit.network);
-
-      return (
-        withdrawalId: null,
-        at: deposit.createdAt,
-        isDeposit: true,
-        network: deposit.network,
-        token: deposit.token,
-        signedAmount: deposit.amountUsd,
-        status: _depositStatus(context, deposit.status),
-        statusTone: _depositTone(deposit.status),
-        txHash: deposit.txHash,
-        explorerTxUrl: info?.explorerTxUrl ?? '',
-        // Only a deposit still gathering confirmations has anything to count.
-        progress: deposit.status == .detected && info != null
-            ? (done: deposit.confirmations, total: info.confirmationsRequired)
-            : null,
-        note: null,
-      );
-    });
-
-    final withdrawalRows = withdrawals.map((withdrawal) {
-      final view = withdrawalStatusView(context, withdrawal);
-
-      return (
-        withdrawalId: withdrawal.id,
-        at: withdrawal.createdAt,
-        isDeposit: false,
-        network: withdrawal.network,
-        token: withdrawal.token,
-        signedAmount: -withdrawal.amount,
-        status: view.label,
-        statusTone: view.tone,
-        txHash: withdrawal.txHash,
-        explorerTxUrl: infoOf(withdrawal.network)?.explorerTxUrl ?? '',
-        progress: null,
-        note: withdrawal.rejectionReason,
-      );
-    });
-
-    return [...depositRows, ...withdrawalRows];
-  }
-}
-
-class _HistoryRowTile extends StatelessWidget {
-  const _HistoryRowTile({super.key, required this.row});
-
-  final _HistoryRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.wallet;
-
-    final networkLabel = _networkLabel(context, row.network);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-      child: Row(
-        children: [
-          Icon(
-            row.isDeposit ? Icons.south_east : Icons.north_east,
-            size: 18,
-            color: row.isDeposit ? Palette.green : Palette.red,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  row.isDeposit ? t.walletTab.deposit : t.walletTab.withdrawal,
-                  style: AppText.bodyStrong.copyWith(fontSize: 13),
-                ),
-                Text(
-                  '$networkLabel · ${walletDate(row.at, withTime: true)}',
-                  style: AppText.caption.copyWith(color: Palette.inkFaint),
-                ),
-                // A refusal without its reason reads as money vanishing; the
-                // server sends one, so it goes right under the row.
-                if (row.note != null && row.note!.isNotEmpty)
-                  Text(
-                    row.note!,
-                    style: AppText.caption.copyWith(color: Palette.red),
-                  ),
-                _TxCell(row: row),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: .end,
-            children: [
-              Text(
-                walletSignedAmount(row.signedAmount),
-                style: AppText.bodyStrong.copyWith(
-                  color: row.signedAmount < 0 ? Palette.red : Palette.green,
-                ),
-              ),
-              const SizedBox(height: 2),
-              DepositStatusPill(tone: row.statusTone, label: _statusText(row)),
-            ],
-          ),
         ],
       ),
     );
@@ -511,7 +249,7 @@ const _csvFilename = 'wallet-history.csv';
 class _ExportCsvButton extends HookConsumerWidget {
   const _ExportCsvButton({required this.rows});
 
-  final List<_HistoryRow> rows;
+  final List<WalletHistoryRow> rows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -551,7 +289,7 @@ class _ExportCsvButton extends HookConsumerWidget {
 
 /// RFC 4180: comma-separated, CRLF line ends, a field quoted when it holds a
 /// comma, a quote or a line break, and its quotes doubled.
-String _historyCsv(BuildContext context, List<_HistoryRow> rows) {
+String _historyCsv(BuildContext context, List<WalletHistoryRow> rows) {
   final t = context.t.wallet;
 
   String field(String value) => value.contains(RegExp('[",\r\n]'))
@@ -572,14 +310,14 @@ String _historyCsv(BuildContext context, List<_HistoryRow> rows) {
   final lines = rows.map(
     (row) => [
       row.at?.toUtc().toIso8601String() ?? '',
-      row.isDeposit ? t.walletTab.deposit : t.walletTab.withdrawal,
+      walletHistoryTypeLabel(context, row),
       switch (row.network) {
         .eth => t.networkName.eth,
         .trx => t.networkName.trx,
       },
       row.token == .usdt ? t.token.usdt : t.token.usdc,
       row.signedAmount.toStringAsFixed(2),
-      _statusText(row),
+      walletHistoryStatusText(row),
       row.txHash ?? '',
       row.note ?? '',
     ].map(field).join(','),
@@ -587,74 +325,3 @@ String _historyCsv(BuildContext context, List<_HistoryRow> rows) {
 
   return [header.join(','), ...lines].map((line) => '$line\r\n').join();
 }
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected ? Palette.yellowFill12 : Palette.navy3,
-          borderRadius: AppRadii.brSm,
-          border: Border.all(
-            color: isSelected ? Palette.lineStrong : Palette.line,
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppText.caption.copyWith(
-            color: isSelected ? Palette.yellow : Palette.inkDim,
-            fontWeight: .w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-bool _matches(_HistoryFilter filter, bool isDeposit) => switch (filter) {
-  _HistoryFilter.all => true,
-  _HistoryFilter.deposits => isDeposit,
-  _HistoryFilter.withdrawals => !isDeposit,
-};
-
-String _filterLabel(BuildContext context, _HistoryFilter filter) {
-  final t = context.t.wallet;
-
-  return switch (filter) {
-    _HistoryFilter.all => t.walletTab.filterAll,
-    _HistoryFilter.deposits => t.walletTab.filterDeposits,
-    _HistoryFilter.withdrawals => t.walletTab.filterWithdrawals,
-  };
-}
-
-String _depositStatus(BuildContext context, WalletDepositStatus status) {
-  final t = context.t.wallet.depositStatus;
-
-  return switch (status) {
-    .detected => t.detected,
-    .confirmed => t.confirmed,
-    .credited => t.credited,
-    .sweeping => t.sweeping,
-    .swept => t.swept,
-    .failed => t.failed,
-  };
-}
-
-DepositTone _depositTone(WalletDepositStatus status) => switch (status) {
-  .credited || .swept => .good,
-  .failed => .bad,
-  _ => .pending,
-};

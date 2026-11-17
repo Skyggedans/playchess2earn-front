@@ -673,7 +673,9 @@ class _Actions extends HookConsumerWidget {
       if (showsHistory)
         GoldButton(
           key: E2eKeys.withdrawViewHistory,
-          onPressed: () => const MyProfileTabRoute('wallet').go(context),
+          // The history modal takes this one's place over the same page, as
+          // the mockup's `location.hash = "history"` does.
+          onPressed: () => const WalletHistoryRoute().pushReplacement(context),
           expand: true,
           child: Text(t.history),
         ),

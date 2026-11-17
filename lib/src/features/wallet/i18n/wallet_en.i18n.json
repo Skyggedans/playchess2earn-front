@@ -43,7 +43,18 @@
     "signIn": "Sign in to see your wallet",
     "loadFailed": "Could not load your deposits and withdrawals",
     "exportCsv": "Export CSV",
-    "exportFailed": "Couldn't export your history"
+    "exportFailed": "Couldn't export your history",
+    "noKycLimit(rich)": "Withdrawals up to {cap} lifetime need no verification — {used} used, {left} left.",
+    "noKycVerify": "Verify identity",
+    "noKycInReview": "Your verification is in review."
+  },
+  "historyModal": {
+    "title": "Wallet history",
+    "subtitle": "Deposits and withdrawals · last 30 days",
+    "withdraw": "Withdraw",
+    "addFunds": "Add funds",
+    "empty": "No deposits or withdrawals in the last 30 days",
+    "older": "Older movements — Profile → Wallet"
   },
   "deposit": {
     "title": "Add funds",

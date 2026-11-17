@@ -138,6 +138,9 @@
     "markAntiCheat": "Fair-play anti-cheat"
   },
   "userMenu": {
+    "addFunds": "Add funds",
+    "withdraw": "Withdraw",
+    "walletHistory": "History",
     "inbox": "Inbox",
     "profile": "Profile",
     "settings": "Settings",

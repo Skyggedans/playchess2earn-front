@@ -168,6 +168,21 @@ Future<WalletWithdrawalQuote> walletWithdrawalQuote(
     .read(getWalletWithdrawalQuoteUseCaseProvider)
     .call(network: network, amount: amount);
 
+/// The caller's withdrawal limits with no amount asked about — what the Wallet
+/// tab's no-KYC row draws. Null when the deployment accepts no network.
+///
+/// The no-verification allowance is the user's, not the chain's, so the first
+/// network `GET /wallet/networks` lists (only enabled ones are) answers for all.
+@riverpod
+Future<WalletWithdrawalQuote?> walletWithdrawalLimits(Ref ref) async {
+  final networks = await ref.watch(walletNetworksProvider.future);
+  final network = networks.firstOrNull?.network;
+
+  if (network == null) return null;
+
+  return ref.watch(walletWithdrawalQuoteProvider(network).future);
+}
+
 /// The deposit address for [network], derived on first request.
 @riverpod
 Future<WalletDepositAddress> walletDepositAddress(

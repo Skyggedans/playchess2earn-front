@@ -199,11 +199,39 @@ class _UserMenuCard extends ConsumerWidget {
                 router.go(testMoneyLocation);
               },
             ),
-          Container(
-            height: 1,
-            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-            color: Palette.line,
-          ),
+          const _MenuDivider(),
+          // The wallet's modals, opened over the page the menu was opened on
+          // — pushed, so closing one goes back to it.
+          for (final (key, icon, label, location) in [
+            (
+              E2eKeys.userMenuAddFunds,
+              Icons.add,
+              menu.addFunds,
+              const WalletDepositRoute().location,
+            ),
+            (
+              E2eKeys.userMenuWithdraw,
+              Icons.north_east,
+              menu.withdraw,
+              const WalletWithdrawRoute().location,
+            ),
+            (
+              E2eKeys.userMenuWalletHistory,
+              Icons.schedule,
+              menu.walletHistory,
+              const WalletHistoryRoute().location,
+            ),
+          ])
+            _MenuRow(
+              key: key,
+              icon: icon,
+              label: label,
+              onTap: () {
+                close();
+                router.push<void>(location);
+              },
+            ),
+          const _MenuDivider(),
           _MenuRow(
             icon: Icons.logout,
             label: menu.signOut,
@@ -219,6 +247,19 @@ class _UserMenuCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MenuDivider extends StatelessWidget {
+  const _MenuDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      color: Palette.line,
     );
   }
 }
