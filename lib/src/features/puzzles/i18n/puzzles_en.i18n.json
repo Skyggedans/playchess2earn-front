@@ -164,7 +164,8 @@
       "out": "Out",
       "title": "First correct wins",
       "body": "You and your opponent race the same puzzle. Submit the right move first and the pot is yours.",
-      "winnerTakes": "Winner takes"
+      "winnerTakes": "Winner takes",
+      "ratedWinnerTakes": "Opponent rating {rating} · winner takes"
     },
     "race": {
       "title": "Live race · to {count} pts",

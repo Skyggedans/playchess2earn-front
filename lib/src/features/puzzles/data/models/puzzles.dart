@@ -97,6 +97,12 @@ abstract class PuzzlePlayerModel with _$PuzzlePlayerModel {
     required bool isYou,
     String? avatarUrl,
     int? place,
+
+    /// The puzzle rating; absent from a server that predates EG-762.
+    int? rating,
+
+    /// The verified title only, never a tier derived from a chess rating.
+    String? title,
   }) = _PuzzlePlayerModel;
 
   factory PuzzlePlayerModel.fromJson(Map<String, dynamic> json) =>
@@ -331,6 +337,8 @@ abstract class PuzzleStompPlayerModel with _$PuzzleStompPlayerModel {
     required int misses,
     required bool isDone,
     String? avatarUrl,
+    int? rating,
+    String? title,
   }) = _PuzzleStompPlayerModel;
 
   factory PuzzleStompPlayerModel.fromJson(Map<String, dynamic> json) =>

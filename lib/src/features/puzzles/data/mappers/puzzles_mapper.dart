@@ -188,6 +188,9 @@ PuzzleSession puzzleStompModelToSession(
         : DateTime.fromMillisecondsSinceEpoch(update.deadlineAt!),
     players: update.players.map((player) {
       final isYou = you != null && player.nickname == you.nickname;
+      final known = current.players
+          .where((p) => p.nickname == player.nickname)
+          .firstOrNull;
 
       return PuzzlePlayer(
         nickname: player.nickname,
@@ -200,6 +203,10 @@ PuzzleSession puzzleStompModelToSession(
         payout: isYou ? you.payout : 0,
         isYou: isYou,
         place: isYou ? you.place : null,
+        // An older server's broadcast names neither; keep what the REST
+        // session said rather than blanking the badge on the first frame.
+        rating: player.rating ?? known?.rating,
+        title: player.title ?? known?.title,
       );
     }).toList(),
   );

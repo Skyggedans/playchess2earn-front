@@ -97,6 +97,12 @@ abstract class PuzzlePlayer with _$PuzzlePlayer {
     required bool isYou,
     String? avatarUrl,
     int? place,
+
+    /// The player's puzzle rating, or null when the server did not say.
+    int? rating,
+
+    /// The verified title (GM, IM, FM…), or null for none.
+    String? title,
   }) = _PuzzlePlayer;
 }
 
