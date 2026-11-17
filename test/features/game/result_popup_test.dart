@@ -89,7 +89,8 @@ GameState _finished({
 /// the way it is while a settlement is being re-read. [isRealMoneyAllowed] is
 /// the region a new-game draft is seeded for.
 ///
-/// The card sits at `/` with `/play` beside it, where "Find a new game" leads.
+/// The card sits on its game's own address, with the home page at `/` — where
+/// "Find a new game" leads — and the search page at `/play` beside it.
 Future<void> _pump(
   WidgetTester tester,
   GameState gameState, {
@@ -107,9 +108,14 @@ Future<void> _pump(
   addTearDown(tester.view.resetPhysicalSize);
 
   final router = GoRouter(
+    initialLocation: '/g1',
     routes: [
       GoRoute(
         path: '/',
+        builder: (_, _) => const Scaffold(body: Text('home')),
+      ),
+      GoRoute(
+        path: '/g1',
         builder: (_, _) => Scaffold(
           body: ResultPopup(
             gameId: 'g1',
@@ -368,8 +374,12 @@ void main() {
     );
 
     testWidgets(
-      "a new search after an abort keeps the game's own recording choice",
+      "a new game after an abort goes home with the game's own terms on the form, its recording choice kept",
       (tester) async {
+        // The home form is where the next game is chosen — its Find an
+        // opponent, a lobby row or a game of the player's own — so the button
+        // lands there rather than in a search the player never asked for
+        // (EG-764).
         // A free draft takes over a staked Off game's terms. Edited in as a
         // stake set from zero they would turn Full; handed over whole, the
         // search is Off as the game was.
@@ -399,7 +409,8 @@ void main() {
 
         final draft = container.read(newGameDraftProvider);
 
-        expect(find.text('matchmaking'), findsOneWidget);
+        expect(find.text('home'), findsOneWidget);
+        expect(find.text('matchmaking'), findsNothing);
         expect(draft.bet, _usdt('10'));
         expect(draft.recordable, isFalse);
       },

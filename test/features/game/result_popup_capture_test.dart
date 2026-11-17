@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
@@ -23,10 +24,10 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 import '../../support/fake_capture.dart';
 import '../../support/fake_matchmaking.dart';
 
-/// "Find a new game" after an abort looks for a game on the aborted one's own
-/// terms. The search page has no click of its own to ask for a capture in, so
-/// a Full game's button asks for the screen, the camera and the microphone in
-/// its own click before it leaves.
+/// "Find a new game" after an abort goes home with the aborted game's own
+/// terms on the form, whose Find an opponent asks for a Full search's screen,
+/// camera and microphone in its own click. The card asks for nothing and
+/// starts no search of its own (EG-764).
 class _Harness {
   _Harness(this.container, this.router, this.devices, this.repository);
 
@@ -61,7 +62,8 @@ GameState _aborted({required bool isRecordable}) => GameState(
   ),
 );
 
-/// The card at `/`, with the real search page at `/play`.
+/// The card on its game's address, with the home page at `/` and the real
+/// search page at `/play`.
 Future<_Harness> _pump(
   WidgetTester tester, {
   bool isRecordable = true,
@@ -98,9 +100,14 @@ Future<_Harness> _pump(
   container.listen(captureGrantProvider, (_, _) {});
 
   final router = GoRouter(
+    initialLocation: '/g1',
     routes: [
       GoRoute(
         path: '/',
+        builder: (_, _) => const Scaffold(body: Text('home')),
+      ),
+      GoRoute(
+        path: '/g1',
         builder: (_, _) => Scaffold(
           body: ResultPopup(
             gameId: 'g1',
@@ -148,64 +155,31 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  final capture = t.recording.capture;
   final findNewGame = t.game.result.findNewGame;
 
-  testWidgets(
-    'Find a new game after an aborted Full game asks in its click and searches with the screen declared',
-    (tester) async {
-      final app = await _pump(tester);
+  for (final isRecordable in [true, false]) {
+    final mode = isRecordable ? 'Full' : 'Off';
 
-      await tester.tap(find.text(findNewGame));
-      await _settle(tester);
+    testWidgets(
+      'Find a new game after an aborted $mode game goes home with its terms on the form, asking for nothing and starting no search',
+      (tester) async {
+        final app = await _pump(tester, isRecordable: isRecordable);
 
-      expect(app.devices.asked, const [
-        CaptureSource.screen,
-        CaptureSource.camera,
-        CaptureSource.microphone,
-      ]);
-      expect(app.location, '/play');
-      expect(app.repository.started, const <bool?>[true]);
-      expect(app.grant?.seat, const CaptureSeat.searching());
-      expect(find.text(t.matchmaking.errors.captureNeeded), findsNothing);
-    },
-  );
+        await tester.tap(find.text(findNewGame));
+        await _settle(tester);
 
-  testWidgets(
-    'a source refused in the click keeps the card, says which and how, and starts no search',
-    (tester) async {
-      final app = await _pump(
-        tester,
-        devices: FakeCaptureDevices(isCameraGranted: false),
-      );
+        final draft = app.container.read(newGameDraftProvider);
 
-      await tester.tap(find.text(findNewGame));
-      await _settle(tester);
-
-      expect(app.location, '/');
-      expect(find.text(findNewGame), findsOneWidget);
-      expect(app.repository.started, isEmpty);
-      expect(
-        find.textContaining(capture.requires(sources: capture.sourceCamera)),
-        findsOneWidget,
-      );
-      expect(app.grant, isNull);
-    },
-  );
-
-  testWidgets('Find a new game after an aborted Off game asks for nothing', (
-    tester,
-  ) async {
-    final app = await _pump(tester, isRecordable: false);
-
-    await tester.tap(find.text(findNewGame));
-    await _settle(tester);
-
-    expect(app.devices.asked, isEmpty);
-    expect(app.location, '/play');
-    expect(app.repository.started, const <bool?>[null]);
-    expect(app.grant, isNull);
-  });
+        expect(app.location, '/');
+        expect(find.text('home'), findsOneWidget);
+        expect(app.devices.asked, isEmpty);
+        expect(app.repository.started, isEmpty);
+        expect(app.grant, isNull);
+        expect(draft.bet, _usdt('10'));
+        expect(draft.recordable, isRecordable);
+      },
+    );
+  }
 }
 
 const _user = User(
