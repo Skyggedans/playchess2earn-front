@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
@@ -184,5 +185,81 @@ void main() {
 
     expect(find.text('stake'), findsNothing);
     expect(find.text('Free puzzle'), findsOneWidget);
+  });
+
+  group('a refunded session', () {
+    testWidgets(
+      'tells the player the stake came back, never that it was lost',
+      (tester) async {
+        // The server records REFUNDED for a table that never started and for a
+        // duel nobody solved: either way the whole stake goes back.
+        await _pump(
+          tester,
+          _session(mode: .duel, stake: 10, outcome: .refunded, payout: 0),
+        );
+
+        expect(find.text('Stake refunded'), findsOneWidget);
+        expect(find.text('No payout'), findsNothing);
+        expect(find.text('lost'), findsNothing);
+        expect(find.text('−'), findsNothing);
+      },
+    );
+
+    testWidgets('names the amount that went back to the balance', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _session(mode: .duel, stake: 10, outcome: .refunded, payout: 0),
+      );
+
+      expect(find.text('refund'), findsOneWidget);
+      expect(find.text('stake'), findsOneWidget);
+      expect(find.text('10'), findsOneWidget);
+      expect(find.text('refunded to your balance'), findsOneWidget);
+    });
+
+    testWidgets('is drawn in gold, neither the win green nor the loss red', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _session(mode: .duel, stake: 10, outcome: .refunded, payout: 10),
+      );
+
+      final refund = tester.widget<Text>(find.text('refund'));
+      final icon = tester.widget<Icon>(find.byIcon(Icons.replay_rounded));
+
+      expect(refund.style?.color, Palette.yellow);
+      expect(icon.color, Palette.yellow);
+    });
+  });
+
+  group('every outcome a staked session settles into has its own title', () {
+    const titles = {
+      PuzzlePlayerOutcome.pending: 'No payout',
+      PuzzlePlayerOutcome.won: 'You won!',
+      PuzzlePlayerOutcome.lost: 'No payout',
+      PuzzlePlayerOutcome.cashedOut: 'You won!',
+      PuzzlePlayerOutcome.placed: 'You won!',
+      PuzzlePlayerOutcome.forfeited: 'No payout',
+      PuzzlePlayerOutcome.refunded: 'Stake refunded',
+      PuzzlePlayerOutcome.unknown: 'No payout',
+    };
+
+    test('the table covers the whole enum', () {
+      expect(titles.keys, unorderedEquals(PuzzlePlayerOutcome.values));
+    });
+
+    for (final MapEntry(key: outcome, value: title) in titles.entries) {
+      testWidgets('${outcome.name} reads "$title"', (tester) async {
+        await _pump(
+          tester,
+          _session(mode: .rush, stake: 10, outcome: outcome, payout: 24),
+        );
+
+        expect(find.text(title), findsOneWidget);
+      });
+    }
   });
 }

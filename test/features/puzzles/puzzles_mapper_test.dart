@@ -248,6 +248,27 @@ void main() {
     expect(puzzleCount(4127), '4,127');
     expect(puzzleCount(1234567), '1,234,567');
   });
+
+  test('a REFUNDED player row decodes into the refunded outcome', () {
+    // The backend's `PuzzlePlayerOutcome.REFUNDED`: the session never started,
+    // or a duel nobody solved — the stake went back either way.
+    final model = PuzzlePlayerModel.fromJson(const {
+      'nickname': 'winged004',
+      'score': 0,
+      'solved': 0,
+      'misses': 0,
+      'combo': 0,
+      'outcome': 'REFUNDED',
+      'payout': 10,
+      'isYou': true,
+    });
+
+    expect(model.outcome, PuzzlePlayerModelOutcome.REFUNDED);
+    expect(
+      decodePuzzlePlayerOutcome(model.outcome),
+      PuzzlePlayerOutcome.refunded,
+    );
+  });
 }
 
 /// The smallest `GET /puzzles/hub` body that decodes, with the parts under
