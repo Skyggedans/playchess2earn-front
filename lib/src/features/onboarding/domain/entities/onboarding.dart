@@ -26,6 +26,11 @@ abstract class OnboardingState with _$OnboardingState {
   const factory OnboardingState({
     required bool completed,
     required List<LinkedAccount> links,
+
+    /// The platform's cut of a decisive staked game, in basis points — what
+    /// the money step's worked example is computed from. Null when the server
+    /// did not send it.
+    int? settlementRakeBps,
   }) = _OnboardingState;
 }
 

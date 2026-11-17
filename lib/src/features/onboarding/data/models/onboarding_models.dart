@@ -59,6 +59,10 @@ abstract class OnboardingStateModel with _$OnboardingStateModel {
   const factory OnboardingStateModel({
     required bool completed,
     @Default(<LinkedAccountModel>[]) List<LinkedAccountModel> links,
+
+    /// The platform's cut of a decisive staked game, in basis points; absent
+    /// from a server older than EG-769.
+    int? settlementRakeBps,
   }) = _OnboardingStateModel;
 
   factory OnboardingStateModel.fromJson(Map<String, dynamic> json) =>

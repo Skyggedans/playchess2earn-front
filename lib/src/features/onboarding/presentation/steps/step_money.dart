@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/features/onboarding/application/onboarding_providers.dart';
+import 'package:playchess2earn/src/features/onboarding/domain/entities/money_example.dart';
 import 'package:playchess2earn/src/features/onboarding/presentation/widgets/onb_step_header.dart';
 
 /// Two panes of money copy need more than a phone and less than a tablet —
@@ -31,31 +35,43 @@ class StepMoney extends StatelessWidget {
   }
 }
 
-class _MoneyFlow extends StatelessWidget {
+/// A dollar figure from cents: `$10`, `$19.50`, `$0.50`.
+String _usd(int cents) => '\$${formatCoinAmount(cents / 100)}';
+
+/// The stake → escrow → payout diagram. Every figure is worked out from one
+/// example stake and the rate the server settles at, read off the onboarding
+/// state; while that loads, or when it fails, the default rate stands in, so
+/// the diagram never shows a payout and a fee that disagree (EG-769).
+class _MoneyFlow extends ConsumerWidget {
   const _MoneyFlow();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.onboarding.money;
+    final rakeBps = ref.watch(onboardingStateProvider).value?.settlementRakeBps;
+    final example = MoneyExample.from(rakeBps: rakeBps);
 
     final stake = _MoneyNode(
       tag: t.stakeTag,
-      amount: t.stakeAmount,
+      amount: t.stakeAmount(stake: _usd(example.stakeCents)),
       sub: t.stakeSub,
     );
 
     final escrow = _MoneyNode(
       tag: t.escrowTag,
-      amount: t.escrowAmount,
+      amount: t.escrowAmount(pot: _usd(example.potCents)),
       sub: t.escrowSub,
       isEscrow: true,
     );
 
     final payout = _MoneyNode(
       tag: t.payoutTag,
-      amount: t.payoutAmount,
+      amount: t.payoutAmount(payout: _usd(example.payoutCents)),
       sub: t.payoutSub,
-      fee: t.payoutFee,
+      fee: t.payoutFee(
+        fee: _usd(example.feeCents),
+        percent: formatBasisPoints(example.rakeBps),
+      ),
     );
 
     return LayoutBuilder(
