@@ -100,12 +100,13 @@ class _SolveBody extends ConsumerWidget {
     ///
     /// A staked replay re-checks the balance first: the session that just ended
     /// may well have consumed it, and the honest answer is the add-funds route
-    /// rather than a rejected request.
+    /// rather than a rejected request. A balance that has not arrived is not
+    /// a zero, though: then the server, which refuses a stake it cannot cover,
+    /// is the one to judge (EG-767).
     Future<void> playAgain() async {
-      final balance =
-          ref.read(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+      final balance = ref.read(walletBalanceProvider).value?.availableUsd;
 
-      if (session.mode.isPaid && balance < session.stake) {
+      if (session.mode.isPaid && balance != null && balance < session.stake) {
         ref.invalidate(puzzleHubProvider);
         const WalletDepositRoute().push<void>(context);
 

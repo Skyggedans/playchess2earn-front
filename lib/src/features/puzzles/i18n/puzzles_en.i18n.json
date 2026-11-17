@@ -133,6 +133,8 @@
     "prizePot": "Prize pot ({count} players)",
     "balance": "Your balance",
     "notEnough": "Not enough balance — add funds first.",
+    "balanceFailed": "Could not load your balance.",
+    "balanceRetry": "Try again",
     "addFunds": "Add funds",
     "escrow": "will be held in escrow until the session settles.",
     "start": "Start run",

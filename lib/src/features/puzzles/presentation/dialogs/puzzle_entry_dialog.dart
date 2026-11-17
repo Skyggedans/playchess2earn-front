@@ -46,10 +46,17 @@ class PuzzleEntryDialog extends HookConsumerWidget {
     final stake = useState<double>(_openingStake(stakes));
 
     final isBusy = useState(false);
-    final balance =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+    final balanceAsync = ref.watch(walletBalanceProvider);
 
-    final hasFunds = balance >= stake.value;
+    // Null until the wallet has answered. A balance on its way is not a zero:
+    // judged as one, a slow network told a funded player to deposit (EG-767).
+    final balance = balanceAsync.value?.availableUsd;
+    final isBalanceFailed =
+        balance == null && balanceAsync.hasError && !balanceAsync.isLoading;
+
+    final isBalancePending = balance == null && !isBalanceFailed;
+    final hasFunds = balance != null && balance >= stake.value;
+    final isShort = balance != null && balance < stake.value;
 
     Future<void> start() async {
       if (isBusy.value || !hasFunds) return;
@@ -137,9 +144,17 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                   multiplier: _multiplier(context, _mode, stake.value),
                   isAccented: true,
                 ),
-                _SummaryRow(label: t.entry.balance, amount: balance),
+                if (balance != null)
+                  _SummaryRow(label: t.entry.balance, amount: balance),
                 const SizedBox(height: 14),
-                if (!hasFunds)
+                if (isBalanceFailed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _BalanceFailedLine(
+                      onRetry: () => ref.invalidate(walletBalanceProvider),
+                    ),
+                  ),
+                if (isShort)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
@@ -155,10 +170,14 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
                 const SizedBox(height: 16),
-                if (hasFunds)
+                if (!isShort)
+                  // Live only on a balance that covers the stake: while it
+                  // loads the label waits on a spinner, and on a failed read
+                  // the line above offers the retry.
                   GoldButton(
                     expand: true,
-                    onPressed: isBusy.value ? null : start,
+                    isBusy: isBalancePending,
+                    onPressed: isBusy.value || !hasFunds ? null : start,
                     child: Text(
                       '${_callToAction(context, _mode.key)} · '
                       '${puzzleAmount(stake.value)}',
@@ -261,6 +280,35 @@ class PuzzleEntryDialog extends HookConsumerWidget {
     };
 
     return gross * (10000 - mode.rakeBps) / 10000;
+  }
+}
+
+/// Says the balance could not be read, with the one way forward beside it.
+class _BalanceFailedLine extends StatelessWidget {
+  const _BalanceFailedLine({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.entry;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            t.balanceFailed,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ),
+        const SizedBox(width: 10),
+        GhostButton(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          onPressed: onRetry,
+          child: Text(t.balanceRetry),
+        ),
+      ],
+    );
   }
 }
 
