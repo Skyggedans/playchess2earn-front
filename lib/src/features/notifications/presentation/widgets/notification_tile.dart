@@ -7,11 +7,13 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/unread_dot.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_cta.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_destination.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/presentation/widgets/notification_visuals.dart';
@@ -173,6 +175,15 @@ abstract class NotificationTile extends ConsumerWidget {
                       if (notification.priority.isWorthLabelling)
                         PriorityPill(priority: notification.priority),
                       buildContent(context, notification),
+                      if (notification.meta != null ||
+                          notification.deadline != null)
+                        _MetaBlock(notification: notification),
+                      if (notification.cta case final cta?
+                          when notification.link?.isNotEmpty ?? false)
+                        _CtaButton(
+                          cta: cta,
+                          onPressed: () => _open(context, ref),
+                        ),
                       if (_hasFooter)
                         Container(
                           decoration: const BoxDecoration(
@@ -268,6 +279,123 @@ class _DestinationLine extends StatelessWidget {
         fontSize: 10.5,
         fontWeight: FontWeight.w800,
         letterSpacing: .4,
+      ),
+    );
+  }
+}
+
+/// The row's second line and, under it, the countdown to its deadline (mockup
+/// `.nf-meta` + `.nf-timer`).
+///
+/// One block rather than two column children: a deadline that has gone draws
+/// nothing, and as a child of its own beside the meta line it would still
+/// leave the column's gap behind it.
+class _MetaBlock extends StatelessWidget {
+  const _MetaBlock({required this._notification});
+
+  final Notification _notification;
+
+  @override
+  Widget build(BuildContext context) {
+    final meta = _notification.meta;
+    final deadline = _notification.deadline;
+
+    return Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
+      children: [
+        if (meta != null) Text(meta, style: AppText.captionFaint),
+        if (deadline != null)
+          _Countdown(
+            deadline: deadline,
+            isStart: _notification.type == .tournamentStarting,
+          ),
+      ],
+    );
+  }
+}
+
+/// A live countdown to [_deadline], ticking once a second, gone once the
+/// deadline has passed.
+///
+/// The last second shows until it has gone, as on the game clocks: 9:41.5 left
+/// reads 9:42.
+class _Countdown extends HookWidget {
+  const _Countdown({required this._deadline, required this._isStart});
+
+  final DateTime _deadline;
+
+  /// A tournament's start reads "Starts in …"; anything else "… left".
+  final bool _isStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = useNow();
+    final left = _deadline.difference(now);
+
+    if (left <= Duration.zero) return const SizedBox.shrink();
+
+    final time = _countdownLabel(left);
+    final t = context.t.notifications.row;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        mainAxisSize: .min,
+        spacing: 5,
+        children: [
+          const Icon(Icons.schedule, size: 11, color: Palette.red),
+          Text(
+            _isStart ? t.startsIn(time: time) : t.timeLeft(time: time),
+            style: AppText.statusLabel.copyWith(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: Palette.red,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `9:42` under the hour, `1:02:05` past it — whole seconds, rounded up.
+String _countdownLabel(Duration left) {
+  final seconds = (left.inMilliseconds / 1000).ceil();
+  final hours = seconds ~/ 3600;
+  final minutes = (seconds % 3600) ~/ 60;
+  final ss = (seconds % 60).toString().padLeft(2, '0');
+
+  if (hours == 0) return '$minutes:$ss';
+
+  return '$hours:${minutes.toString().padLeft(2, '0')}:$ss';
+}
+
+/// The button the server offers on the row (mockup `.nf-cta .nf-btn.go`). It
+/// does what a tap on the row does — mark it read and follow its link — and
+/// is only drawn when there is a link to follow.
+class _CtaButton extends StatelessWidget {
+  const _CtaButton({required this._cta, required this._onPressed});
+
+  final NotificationCta _cta;
+  final VoidCallback _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.notifications.row.cta;
+
+    final label = switch (_cta) {
+      .makeMove => t.makeMove,
+      .playGame => t.playGame,
+      .openTournament => t.openTournament,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: GoldButton(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        onPressed: _onPressed,
+        child: Text(label, style: AppText.badge.copyWith(fontSize: 12)),
       ),
     );
   }

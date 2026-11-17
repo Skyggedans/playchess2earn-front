@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_cta.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -30,5 +31,17 @@ abstract class Notification with _$Notification {
 
     /// The client route tapping the tile opens, composed server-side.
     String? link,
+
+    /// The row's second line — what is at stake, under the headline (mockup
+    /// `.nf-meta`). Composed server-side; null from an older server and for a
+    /// type with nothing to add.
+    String? meta,
+
+    /// When the thing the row offers runs out — a tournament's start. The
+    /// tile counts down to it while it is ahead. Null when nothing expires.
+    DateTime? deadline,
+
+    /// The button the row offers, which follows [link]. Null for none.
+    NotificationCta? cta,
   }) = _Notification;
 }

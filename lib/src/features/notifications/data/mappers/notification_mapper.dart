@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/integration/game_adapter.dart';
 import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_cta.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
@@ -32,7 +33,26 @@ const _notificationConverters = [
   TypeConverter<NotificationModelPriority?, NotificationPriority>(
     notificationModelPriorityToNotificationPriority,
   ),
+  TypeConverter<NotificationModelCta?, NotificationCta?>(
+    notificationModelCtaToNotificationCta,
+  ),
+  TypeConverter<int?, DateTime?>(epochMillisToDateTime),
 ];
+
+/// No kind and an unrecognised kind both mean no button: a guessed one would
+/// be a promise the tap might not keep.
+NotificationCta? notificationModelCtaToNotificationCta(
+  NotificationModelCta? source,
+) => switch (source) {
+  .MAKE_MOVE => .makeMove,
+  .PLAY_GAME => .playGame,
+  .OPEN_TOURNAMENT => .openTournament,
+  .UNKNOWN || null => null,
+};
+
+/// The deadline rides the wire as epoch milliseconds.
+DateTime? epochMillisToDateTime(int? source) =>
+    source == null ? null : DateTime.fromMillisecondsSinceEpoch(source);
 
 NotificationType notificationModelTypeToNotificationType(
   NotificationModelType source,

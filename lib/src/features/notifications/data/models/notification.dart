@@ -26,6 +26,13 @@ UnreadCountModel deserializeUnreadCountModel(Map<String, dynamic> json) =>
 /// throw inside the STOMP `map()`.
 enum NotificationModelPriority { ACT_NOW, MONEY, FYI, UNKNOWN }
 
+/// Mirrors the backend `NotificationCta`.
+///
+/// [UNKNOWN] is client-only, for the reason [NotificationModelType.UNKNOWN] is:
+/// a button the server grows after this build shipped must decode — to no
+/// button — rather than throw inside the STOMP `map()`.
+enum NotificationModelCta { MAKE_MOVE, PLAY_GAME, OPEN_TOURNAMENT, UNKNOWN }
+
 /// Mirrors the backend `NotificationType`.
 ///
 /// [UNKNOWN] is client-only: the backend enum grows independently of app
@@ -82,6 +89,12 @@ abstract class StompNotificationModel with _$StompNotificationModel {
     @JsonKey(name: 'p', unknownEnumValue: NotificationModelPriority.UNKNOWN)
     NotificationModelPriority? priority,
     @JsonKey(name: 'u') String? link,
+    @JsonKey(name: 'mt') String? meta,
+
+    /// Epoch milliseconds.
+    @JsonKey(name: 'dl') int? deadline,
+    @JsonKey(name: 'c', unknownEnumValue: NotificationModelCta.UNKNOWN)
+    NotificationModelCta? cta,
   }) = _StompNotificationModel;
 
   factory StompNotificationModel.fromJson(Map<String, dynamic> json) =>

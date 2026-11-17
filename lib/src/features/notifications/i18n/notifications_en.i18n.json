@@ -63,6 +63,15 @@
     "lobbyGameOutbid": "Your game slipped down the lobby",
     "unknown": "New notification"
   },
+  "row": {
+    "startsIn": "Starts in {time}",
+    "timeLeft": "{time} left",
+    "cta": {
+      "makeMove": "Make your move →",
+      "playGame": "Play →",
+      "openTournament": "Go to lobby →"
+    }
+  },
   "settingsPanel": {
     "title": "Notification settings",
     "back": "Back to notifications",
