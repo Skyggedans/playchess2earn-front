@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -10,6 +11,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/notifications/application/providers.dart';
 import 'package:playchess2earn/src/features/notifications/domain/entities/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_cta.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 import 'package:playchess2earn/src/features/notifications/domain/repositories/notifications_repository.dart';
@@ -135,6 +137,9 @@ Notification _notification({
   bool read = false,
   NotificationPriority priority = .fyi,
   DateTime? createdAt,
+  String? meta,
+  DateTime? deadline,
+  NotificationCta? cta,
 }) => Notification(
   id: 7,
   type: type,
@@ -144,7 +149,15 @@ Notification _notification({
   link: link,
   read: read,
   priority: priority,
+  meta: meta,
+  deadline: deadline,
+  cta: cta,
 );
+
+/// A deadline [seconds] from the test binding's clock, which is the one the
+/// countdown reads — negative for one already passed.
+DateTime _in(double seconds) =>
+    clock.now().add(Duration(milliseconds: (seconds * 1000).round()));
 
 /// A stamp [ago] before the real clock.
 ///
@@ -435,5 +448,123 @@ void main() {
     await _pump(tester, _notification());
 
     expect(find.textContaining('opens ·'), findsNothing);
+  });
+
+  // ---- meta line, countdown and call to action (EG-761) -----------------
+
+  testWidgets('a row must show the meta line its server composed', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(type: .tournamentStarting, meta: r'$250 prize fund'),
+    );
+
+    expect(find.text(r'$250 prize fund'), findsOneWidget);
+  });
+
+  testWidgets('a tournament reminder must count down to its start, live', (
+    tester,
+  ) async {
+    // 9:41.5 left reads 9:42 — the last second shows until it has gone, as on
+    // the game clocks.
+    await _pump(
+      tester,
+      _notification(
+        type: .tournamentStarting,
+        link: '/tournament/t9',
+        deadline: _in(9 * 60 + 41.5),
+      ),
+    );
+
+    expect(find.text('Starts in 9:42'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Starts in 9:41'), findsOneWidget);
+  });
+
+  testWidgets('a deadline past an hour must count the hours too', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(type: .yourMove, fromUser: _sender, deadline: _in(3725)),
+    );
+
+    expect(find.text('1:02:05 left'), findsOneWidget);
+  });
+
+  testWidgets('a deadline already gone must not count at all', (tester) async {
+    await _pump(
+      tester,
+      _notification(type: .tournamentStarting, deadline: _in(-5)),
+    );
+
+    expect(find.textContaining('Starts in'), findsNothing);
+  });
+
+  testWidgets('a your-move row must offer the move, and the button must open '
+      'the board and mark the row read', (tester) async {
+    final notification = _notification(
+      type: .yourMove,
+      fromUser: _sender,
+      link: '/g42',
+      cta: .makeMove,
+    );
+
+    final repository = _RecordingRepository(page: [notification]);
+    final visited = <String>[];
+
+    await _pump(tester, notification, repository: repository, visited: visited);
+
+    await tester.tap(find.text('Make your move →'));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/g42']);
+    expect(repository.markedRead, [7]);
+  });
+
+  testWidgets('a tournament reminder must offer its lobby', (tester) async {
+    await _pump(
+      tester,
+      _notification(
+        type: .tournamentStarting,
+        link: '/tournament/t9',
+        cta: .openTournament,
+      ),
+    );
+
+    expect(find.text('Go to lobby →'), findsOneWidget);
+  });
+
+  testWidgets('an arena board that is ready must offer to play it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _notification(type: .tournamentGameReady, link: '/g7', cta: .playGame),
+    );
+
+    expect(find.text('Play →'), findsOneWidget);
+  });
+
+  testWidgets('a row from an older server, with none of the three, must draw '
+      'none of them and still render', (tester) async {
+    await _pump(
+      tester,
+      _notification(type: .tournamentStarting, link: '/tournament/t9'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Tournament starting'), findsOneWidget);
+    expect(find.textContaining('Starts in'), findsNothing);
+    expect(find.textContaining('→'), findsNothing);
+  });
+
+  testWidgets('a button with nowhere to go must not be drawn', (tester) async {
+    await _pump(tester, _notification(type: .yourMove, cta: .makeMove));
+
+    expect(find.text('Make your move →'), findsNothing);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/notifications/data/mappers/notification_mapper.dart';
 import 'package:playchess2earn/src/features/notifications/data/models/notification.dart';
+import 'package:playchess2earn/src/features/notifications/domain/enums/notification_cta.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_priority.dart';
 import 'package:playchess2earn/src/features/notifications/domain/enums/notification_type.dart';
 
@@ -279,5 +280,73 @@ void main() {
     });
 
     expect(stompNotificationModelToNotification(model).read, isFalse);
+  });
+
+  test('the meta line, the deadline and the call to action ride the wire onto '
+      'the entity', () {
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'TOURNAMENT_STARTING',
+      'ca': '2026-08-18T12:00:00Z',
+      'u': '/tournament/t9',
+      'mt': r'$250 prize fund',
+      'dl': 1763748000000,
+      'c': 'OPEN_TOURNAMENT',
+    });
+
+    final notification = stompNotificationModelToNotification(model);
+
+    expect(notification.meta, r'$250 prize fund');
+    expect(
+      notification.deadline,
+      DateTime.fromMillisecondsSinceEpoch(1763748000000),
+    );
+    expect(notification.cta, NotificationCta.openTournament);
+  });
+
+  test('each call to action the server sends decodes to its own kind', () {
+    const wireToDomain = {
+      'MAKE_MOVE': NotificationCta.makeMove,
+      'PLAY_GAME': NotificationCta.playGame,
+      'OPEN_TOURNAMENT': NotificationCta.openTournament,
+    };
+
+    for (final entry in wireToDomain.entries) {
+      final model = StompNotificationModel.fromJson({
+        'id': 1,
+        't': 'YOUR_MOVE',
+        'ca': '2026-08-18T12:00:00Z',
+        'c': entry.key,
+      });
+
+      expect(stompNotificationModelToNotification(model).cta, entry.value);
+    }
+  });
+
+  test('a call to action this build has never heard of draws no button '
+      'instead of throwing', () {
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'YOUR_MOVE',
+      'ca': '2026-08-18T12:00:00Z',
+      'c': 'SOME_FUTURE_BUTTON',
+    });
+
+    expect(stompNotificationModelToNotification(model).cta, isNull);
+  });
+
+  test('a payload from a server that sends none of the three maps with all '
+      'three absent', () {
+    final model = StompNotificationModel.fromJson(const {
+      'id': 1,
+      't': 'TOURNAMENT_STARTING',
+      'ca': '2026-08-18T12:00:00Z',
+    });
+
+    final notification = stompNotificationModelToNotification(model);
+
+    expect(notification.meta, isNull);
+    expect(notification.deadline, isNull);
+    expect(notification.cta, isNull);
   });
 }
