@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/medal.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/overview_rail.dart';
 
@@ -21,6 +22,14 @@ const _nordwing = BrandSummary(
   status: .verified,
   myRole: .owner,
   canSpend: true,
+);
+
+const _wingedSponsor = UserSponsor(
+  id: 9,
+  slug: 'winged',
+  name: 'Winged',
+  accent: '#c9d645',
+  isVerified: true,
 );
 
 /// A rail card at its real 320 px, behind a router so its links are
@@ -181,10 +190,58 @@ void main() {
       expect(visited, ['/sponsors']);
     });
 
-    /// Nothing on the wire says which brands somebody else acts for, and the
-    /// mockup draws no card for a profile with no active sponsorship — so a
-    /// visitor is shown nothing at all rather than an empty or guessed card.
-    testWidgets('a visitor is shown nothing at all', (tester) async {
+    /// A visitor reads the brand off the profile's own payload (EG-756): the
+    /// viewer's brands say nothing about whom the profile's player acts for.
+    testWidgets('a visitor to a sponsor\'s profile is shown the brand they act '
+        'for, verified, leading to its page', (tester) async {
+      final visited = <String>[];
+
+      await _pump(
+        tester,
+        const SponsorCard(isOwn: false, sponsor: _wingedSponsor),
+        scope: (child) => ProviderScope(
+          overrides: [
+            myBrandsProvider.overrideWith((ref) async => const [_nordwing]),
+          ],
+          child: child,
+        ),
+        visited: visited,
+      );
+
+      expect(find.text(t.overview.sponsorTitle), findsOneWidget);
+      expect(find.text('Winged'), findsOneWidget);
+      expect(find.text(t.overview.sponsorVerified), findsOneWidget);
+      expect(find.text('Nordwing'), findsNothing);
+      expect(find.text(t.overview.becomeSponsorTitle), findsNothing);
+
+      await tester.tap(find.text(t.overview.sponsorPage));
+      await tester.pumpAndSettle();
+
+      expect(visited, ['/sponsor/winged']);
+    });
+
+    testWidgets('a restricted brand is named without the verified mark', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SponsorCard(
+          isOwn: false,
+          sponsor: _wingedSponsor.copyWith(isVerified: false),
+        ),
+        scope: (child) => ProviderScope(child: child),
+      );
+
+      expect(find.text('Winged'), findsOneWidget);
+      expect(find.text(t.overview.sponsorVerified), findsNothing);
+    });
+
+    /// The mockup draws no card for a profile with no active sponsorship, and
+    /// a server from before EG-756 sends no sponsor at all — so a visitor is
+    /// shown nothing rather than an empty, guessed or "become a sponsor" card.
+    testWidgets('a visitor to an unsponsored profile is shown nothing at all', (
+      tester,
+    ) async {
       await _pump(
         tester,
         const SponsorCard(isOwn: false),
@@ -196,6 +253,7 @@ void main() {
         ),
       );
 
+      expect(find.text(t.overview.sponsorTitle), findsNothing);
       expect(find.text('Nordwing'), findsNothing);
       expect(find.text(t.overview.becomeSponsorTitle), findsNothing);
     });
