@@ -54,28 +54,28 @@ MatchmakingUpdatesRepository matchmakingUpdatesRepository(Ref ref) =>
 @riverpod
 GetMatchmakingStateUseCase getMatchmakingStateUseCase(Ref ref) =>
     GetMatchmakingStateUseCase(
-      repository: ref.read(matchmakingRepositoryProvider),
+      repository: ref.watch(matchmakingRepositoryProvider),
     );
 
 @riverpod
 StartMatchmakingUseCase startMatchmakingUseCase(Ref ref) =>
     StartMatchmakingUseCase(
-      repository: ref.read(matchmakingRepositoryProvider),
+      repository: ref.watch(matchmakingRepositoryProvider),
     );
 
 @riverpod
 CancelMatchmakingUseCase cancelMatchmakingUseCase(Ref ref) =>
     CancelMatchmakingUseCase(
-      repository: ref.read(matchmakingRepositoryProvider),
+      repository: ref.watch(matchmakingRepositoryProvider),
     );
 
 @riverpod
 AcceptMatchUseCase acceptMatchUseCase(Ref ref) =>
-    AcceptMatchUseCase(repository: ref.read(matchmakingRepositoryProvider));
+    AcceptMatchUseCase(repository: ref.watch(matchmakingRepositoryProvider));
 
 @riverpod
 DeclineMatchUseCase declineMatchUseCase(Ref ref) =>
-    DeclineMatchUseCase(repository: ref.read(matchmakingRepositoryProvider));
+    DeclineMatchUseCase(repository: ref.watch(matchmakingRepositoryProvider));
 
 @riverpod
 WatchMatchmakingUseCase watchMatchmakingUseCase(Ref ref) =>
@@ -93,6 +93,15 @@ WatchMatchmakingUseCase watchMatchmakingUseCase(Ref ref) =>
 /// Actions still write their own REST response straight into the state: the
 /// player who pressed the button should not watch a spinner until the push
 /// catches up.
+///
+/// Both halves are watched for as long as the controller lives. Read, each was
+/// an autoDispose provider nobody listened to, torn down a frame later: the
+/// REST repository's dispose cancelled the in-flight `GET /matchmaking`, which
+/// was retried and cancelled again, leaving the page on its spinner; and the
+/// push half's closed the player's channel, so an offer the other player's
+/// arrival made never reached the searcher (EG-764). Watching the push half
+/// also rebuilds the controller onto a fresh channel when the socket is
+/// rebuilt, and the rebuild asks the server where the player stands again.
 @riverpod
 class MatchmakingController extends _$MatchmakingController {
   /// Enters the queue on the terms of [draft].
@@ -173,8 +182,11 @@ class MatchmakingController extends _$MatchmakingController {
       return;
     }
 
-    yield await ref.read(getMatchmakingStateUseCaseProvider).call();
+    final current = ref.watch(getMatchmakingStateUseCaseProvider);
+    final updates = ref.watch(watchMatchmakingUseCaseProvider);
 
-    yield* ref.read(watchMatchmakingUseCaseProvider).call(userId: userId);
+    yield await current.call();
+
+    yield* updates.call(userId: userId);
   }
 }
