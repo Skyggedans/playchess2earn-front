@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,21 +52,38 @@ Future<void> _pump(
   PuzzleModeInfo mode = _rush,
   double? initialStake,
 }) async {
+  await _pumpWith(
+    tester,
+    (ref) async => _balance(availableUsd),
+    mode: mode,
+    initialStake: initialStake,
+  );
+
+  await tester.pumpAndSettle();
+}
+
+WalletBalance _balance(double availableUsd) =>
+    WalletBalance(availableUsd: availableUsd, pendingUsd: 0, currency: 'USD');
+
+/// Pumps the dialog over whatever [balance] answers, without settling: a
+/// balance that is still on its way keeps a spinner turning for ever.
+Future<void> _pumpWith(
+  WidgetTester tester,
+  Future<WalletBalance> Function(Ref ref) balance, {
+  PuzzleModeInfo mode = _rush,
+  double? initialStake,
+}) async {
   tester.view.physicalSize = const Size(900, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        walletBalanceProvider.overrideWith(
-          (ref) => WalletBalance(
-            availableUsd: availableUsd,
-            pendingUsd: 0,
-            currency: 'USD',
-          ),
-        ),
-      ],
+      key: UniqueKey(),
+      // A failed read is answered by the dialog, not by a retry timer that
+      // would outlive the test.
+      retry: (_, _) => null,
+      overrides: [walletBalanceProvider.overrideWith(balance)],
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
@@ -78,8 +97,21 @@ Future<void> _pump(
     ),
   );
 
-  await tester.pumpAndSettle();
+  await tester.pump();
 }
+
+/// What a tap on the dialog's call to action — the gold button, whatever it
+/// says — would do; null while it takes no taps.
+GestureTapCallback? _goldButtonTap(WidgetTester tester) => tester
+    .widget<GestureDetector>(
+      find
+          .descendant(
+            of: find.byType(GoldButton),
+            matching: find.byType(GestureDetector),
+          )
+          .first,
+    )
+    .onTap;
 
 /// The colour a stake chip paints its label in — the kit's primary when it is
 /// the selected one, its dim ink otherwise.
@@ -224,5 +256,101 @@ void main() {
     await _pump(tester, 100, mode: _tournament);
 
     expect(find.text('Enter tournament · 10'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a balance still on its way is neither enough nor too little: the call to '
+    'action waits on a small spinner and nobody is sent to add funds',
+    (tester) async {
+      final pending = Completer<WalletBalance>();
+
+      await _pumpWith(tester, (ref) => pending.future);
+
+      expect(find.textContaining('Not enough balance'), findsNothing);
+      expect(find.text('Add funds'), findsNothing);
+      expect(find.text('Start run · 10'), findsOneWidget);
+
+      final spinner = find.descendant(
+        of: find.byType(GoldButton),
+        matching: find.byType(CircularProgressIndicator),
+      );
+
+      expect(spinner, findsOneWidget);
+
+      final size = tester.getSize(spinner);
+
+      expect(size.width, size.height);
+      expect(size.width, lessThanOrEqualTo(24));
+      expect(_goldButtonTap(tester), isNull);
+
+      pending.complete(_balance(100));
+      await tester.pump();
+      await tester.pump();
+
+      expect(spinner, findsNothing);
+      expect(_goldButtonTap(tester), isNotNull);
+      expect(find.text('Start run · 10'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a slow balance that turns out short still sends the player to add funds',
+    (tester) async {
+      final pending = Completer<WalletBalance>();
+
+      await _pumpWith(tester, (ref) => pending.future);
+
+      expect(find.text('Add funds'), findsNothing);
+
+      pending.complete(_balance(2));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Not enough balance'), findsOneWidget);
+      expect(find.text('Add funds'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a balance that could not be read says so with a retry, and judges no '
+    'shortfall',
+    (tester) async {
+      await _pumpWith(tester, (ref) async => throw Exception('offline'));
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(find.text('Could not load your balance.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.textContaining('Not enough balance'), findsNothing);
+      expect(find.text('Add funds'), findsNothing);
+      expect(_goldButtonTap(tester), isNull);
+    },
+  );
+
+  testWidgets('retry reads the balance again and lets the player in', (
+    tester,
+  ) async {
+    var calls = 0;
+    var isOffline = true;
+
+    await _pumpWith(tester, (ref) async {
+      calls++;
+
+      if (isOffline) throw Exception('offline');
+
+      return _balance(100);
+    });
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(calls, 1);
+
+    isOffline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump();
+
+    expect(calls, 2);
+    expect(find.text('Could not load your balance.'), findsNothing);
+    expect(_goldButtonTap(tester), isNotNull);
+    expect(find.text('Start run · 10'), findsOneWidget);
   });
 }
