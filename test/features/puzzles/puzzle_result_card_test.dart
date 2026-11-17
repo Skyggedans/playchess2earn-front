@@ -187,6 +187,20 @@ void main() {
     expect(find.text('Free puzzle'), findsOneWidget);
   });
 
+  testWidgets('the card has no in-app Back to lobby link, only Play again', (
+    tester,
+  ) async {
+    // Back is the browser button and the AppBar arrow, never a link in the
+    // page — even though the mockup's `result.jsx` draws one.
+    await _pump(
+      tester,
+      _session(mode: .rush, stake: 10, outcome: .lost, payout: 0),
+    );
+
+    expect(find.text('Back to lobby'), findsNothing);
+    expect(find.text('Play again'), findsOneWidget);
+  });
+
   group('a refunded session', () {
     testWidgets(
       'tells the player the stake came back, never that it was lost',
