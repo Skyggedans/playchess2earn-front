@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/core/widgets/ring.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/report_player_dialog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_rules.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
@@ -27,11 +28,16 @@ class ReputationTab extends ConsumerWidget {
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
+    this.nickname,
   });
 
   final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
+
+  /// Whose profile it is — what a report from the Reputation card names. The
+  /// card offers no report without it, and never on one's own profile.
+  final String? nickname;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,6 +49,7 @@ class ReputationTab extends ConsumerWidget {
             userId: userId,
             isOwn: isOwn,
             onSelectTab: onSelectTab,
+            reportedNickname: isOwn ? null : nickname,
           ),
           loading: () => const _Status(child: PfSpinner()),
           error: (_, _) => _Status(
@@ -62,12 +69,14 @@ class _ReputationView extends StatelessWidget {
     required this.userId,
     required this.isOwn,
     required this.onSelectTab,
+    required this.reportedNickname,
   });
 
   final Reputation reputation;
   final int userId;
   final bool isOwn;
   final ValueChanged<String> onSelectTab;
+  final String? reportedNickname;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +98,10 @@ class _ReputationView extends StatelessWidget {
               ),
               false => null,
             },
-            _ReputationCard(reputation: reputation),
+            _ReputationCard(
+              reputation: reputation,
+              reportedNickname: reportedNickname,
+            ),
             const SizedBox(height: 18),
             _HistoryCard(userId: userId, isOwn: isOwn),
             const SizedBox(height: 18),
@@ -146,19 +158,53 @@ class _ReputationView extends StatelessWidget {
 
 // ---- reputation card (dial + explainer + trend) -----------------------------
 
+/// "⚑ Report player", in red — the header menu's report, one tap nearer.
+class _ReportLink extends StatelessWidget {
+  const _ReportLink({required this.nickname});
+
+  final String nickname;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => showReportPlayerDialog(context, nickname: nickname),
+      style: TextButton.styleFrom(
+        tapTargetSize: .shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        minimumSize: Size.zero,
+        foregroundColor: Palette.red,
+      ),
+      icon: const Icon(Icons.flag_outlined, size: 14),
+      label: Text(
+        context.t.user.profile.actions.report,
+        style: AppText.captionStrong.copyWith(color: Palette.red),
+      ),
+    );
+  }
+}
+
 class _ReputationCard extends StatelessWidget {
-  const _ReputationCard({required this.reputation});
+  const _ReputationCard({
+    required this.reputation,
+    required this.reportedNickname,
+  });
 
   final Reputation reputation;
+
+  /// Somebody else's nickname, on their profile: the header then offers the
+  /// report the ⋯ menu files (design/profile-rep.jsx:37).
+  final String? reportedNickname;
 
   @override
   Widget build(BuildContext context) {
     final rep = context.t.user.profile.reputation;
     final band = reputation.band;
+    final nickname = reportedNickname;
 
     return PfCard(
       isPadded: false,
       title: rep.title,
+      action: nickname == null ? null : _ReportLink(nickname: nickname),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [

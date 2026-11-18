@@ -382,6 +382,7 @@ class _TabBody extends StatelessWidget {
         userId: userId,
         isOwn: isOwn,
         onSelectTab: onSelectTab,
+        nickname: user.name,
       );
     }
 
