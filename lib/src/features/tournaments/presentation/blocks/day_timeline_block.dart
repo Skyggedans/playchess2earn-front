@@ -325,7 +325,7 @@ class _SponsorFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        SponsorTag(accent: accent, slug: slug),
+        SponsorTag(accent: accent, slug: slug, isCounted: true),
       ],
     );
   }

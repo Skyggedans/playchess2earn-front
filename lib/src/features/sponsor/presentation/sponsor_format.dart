@@ -30,6 +30,11 @@ String formatSponsorMoney(double amount) => formatCoinAmountGrouped(amount);
 SponsorPackage? packageById(List<SponsorPackage>? packages, String? id) =>
     id == null ? null : packages?.where((tier) => tier.id == id).firstOrNull;
 
+/// A click-through rate, given as a fraction, the way the design writes it:
+/// `3.1%` for 0.031.
+String formatSponsorRate(double fraction) =>
+    '${(fraction * 100).toStringAsFixed(1)}%';
+
 /// A count grouped the way [formatSponsorMoney] groups money: `8,420`.
 String formatSponsorCount(int count) =>
     NumberFormat.decimalPattern().format(count);

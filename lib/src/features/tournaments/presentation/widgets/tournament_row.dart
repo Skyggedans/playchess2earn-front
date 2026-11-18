@@ -98,7 +98,11 @@ class TournamentRow extends StatelessWidget {
                       ],
                       if (accent != null) ...[
                         const SizedBox(width: 8),
-                        SponsorTag(accent: accent, slug: _card.sponsorSlug),
+                        SponsorTag(
+                          accent: accent,
+                          slug: _card.sponsorSlug,
+                          isCounted: true,
+                        ),
                       ],
                     ],
                   ),
@@ -283,7 +287,7 @@ class _CompactBody extends StatelessWidget {
         ),
         if (accent != null) ...[
           const SizedBox(height: 6),
-          SponsorTag(accent: accent, slug: card.sponsorSlug),
+          SponsorTag(accent: accent, slug: card.sponsorSlug, isCounted: true),
         ],
         // The mockup's fourth line: the call to action across the whole card.
         // It used to be a label in the corner of the meta row, which on a phone

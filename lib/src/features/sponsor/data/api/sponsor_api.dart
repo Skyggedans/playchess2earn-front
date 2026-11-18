@@ -59,4 +59,8 @@ abstract class SponsorApi {
   /// 204 whatever the slug, like [recordPageOpen].
   @POST('/sponsors/{slug}/perk/copy')
   Future<void> recordPerkCopy({@Path() required String slug});
+
+  /// A batch of impressions and clicks (EG-785). 204 whatever is in it.
+  @POST('/sponsors/beacon')
+  Future<void> recordBeacons({@Body() required SponsorBeaconRequest request});
 }

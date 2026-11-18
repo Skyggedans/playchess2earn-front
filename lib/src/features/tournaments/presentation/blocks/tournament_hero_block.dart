@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/sponsor_beacon_adapter.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -293,7 +294,17 @@ class _BrandBand extends StatelessWidget {
     // than no link.
     if (slug == null) return band;
 
-    return InkWell(onTap: () => SponsorRoute(slug).go(context), child: band);
+    return SponsorImpression(
+      brand: slug,
+      placement: .tournamentHero,
+      child: InkWell(
+        onTap: () {
+          reportSponsorClick(context, slug, .tournamentHero);
+          SponsorRoute(slug).go(context);
+        },
+        child: band,
+      ),
+    );
   }
 }
 

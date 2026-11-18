@@ -39,6 +39,10 @@ List<SponsorAvailableEventModel> deserializeSponsorAvailableEventModelList(
   List<Map<String, dynamic>> json,
 ) => json.map(SponsorAvailableEventModel.fromJson).toList();
 
+Map<String, dynamic> serializeSponsorBeaconRequest(
+  SponsorBeaconRequest value,
+) => value.toJson();
+
 Map<String, dynamic> serializeSponsorEventsAttachRequest(
   SponsorEventsAttachRequest value,
 ) => value.toJson();
@@ -503,10 +507,9 @@ abstract class BrandBudgetModel with _$BrandBudgetModel {
 
 /// The brand's private dashboard.
 ///
-/// No impressions field and no click-through rate: the server does not count a
-/// render, so the denominator for a rate does not exist. [reasonNoRate] carries
-/// that sentence across so the absence is explained on the card where a brand
-/// notices it rather than in a changelog.
+/// [impressions], [clicks] and [clickThroughRate] arrive with EG-785 and are
+/// null from an older server. [reasonNoRate] is null once there is a rate, and
+/// otherwise says why there is none.
 @Freezed(copyWith: false, equal: false, toJson: false)
 abstract class BrandDashboardModel with _$BrandDashboardModel {
   const factory BrandDashboardModel({
@@ -519,6 +522,9 @@ abstract class BrandDashboardModel with _$BrandDashboardModel {
     double? costPerPlayer,
     @Default(<int>[]) List<int> dailyOpens,
     @Default('') String reasonNoRate,
+    int? impressions,
+    int? clicks,
+    double? clickThroughRate,
   }) = _BrandDashboardModel;
 
   factory BrandDashboardModel.fromJson(Map<String, dynamic> json) =>
@@ -602,6 +608,32 @@ abstract class SponsorAvailableEventModel with _$SponsorAvailableEventModel {
 
   factory SponsorAvailableEventModel.fromJson(Map<String, dynamic> json) =>
       _$SponsorAvailableEventModelFromJson(json);
+}
+
+/// One batch for the sponsor beacon (EG-785): `POST /sponsors/beacon`.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorBeaconRequest with _$SponsorBeaconRequest {
+  @JsonSerializable(explicitToJson: true)
+  const factory SponsorBeaconRequest({
+    required List<SponsorBeaconEventRequest> events,
+  }) = _SponsorBeaconRequest;
+
+  factory SponsorBeaconRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorBeaconRequestFromJson(json);
+}
+
+/// One impression or click: the brand's slug and the placement's and kind's
+/// wire words.
+@Freezed(copyWith: false, equal: false)
+abstract class SponsorBeaconEventRequest with _$SponsorBeaconEventRequest {
+  const factory SponsorBeaconEventRequest({
+    required String brand,
+    required String placement,
+    required String kind,
+  }) = _SponsorBeaconEventRequest;
+
+  factory SponsorBeaconEventRequest.fromJson(Map<String, dynamic> json) =>
+      _$SponsorBeaconEventRequestFromJson(json);
 }
 
 /// Putting events into a campaign. The server refuses a property it does not

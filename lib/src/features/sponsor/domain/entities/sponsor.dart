@@ -314,10 +314,10 @@ abstract class BrandBudget with _$BrandBudget {
 
 /// What a brand actually got, counted rather than estimated.
 ///
-/// Every figure is a count of a discrete event that happened. There is no
-/// impressions cell and no click-through rate — nothing counts a render, so a
-/// rate would have no denominator — and [reasonNoRate] is the server's own
-/// sentence saying so, printed where the gap is noticed.
+/// Every figure is a count of a discrete event that happened. Impressions and
+/// clicks are the sponsor beacon's (EG-785), one per viewer per placement per
+/// repeat window; until the first impression there is no rate, and
+/// [reasonNoRate] is the server's own sentence saying so.
 @Freezed(toJson: false, fromJson: false)
 abstract class BrandDashboard with _$BrandDashboard {
   const factory BrandDashboard({
@@ -342,6 +342,17 @@ abstract class BrandDashboard with _$BrandDashboard {
     /// Page opens per day for the last seven days, oldest first.
     @Default(<int>[]) List<int> dailyOpens,
     @Default('') String reasonNoRate,
+
+    /// Times one of the brand's placements was drawn. Null from a server that
+    /// does not count them.
+    int? impressions,
+
+    /// Times a viewer followed one of those placements to the brand.
+    int? clicks,
+
+    /// [clicks] over [impressions] as a fraction — 0.031 is 3.1%. Null before
+    /// the first impression, or from a server that does not count them.
+    double? clickThroughRate,
   }) = _BrandDashboard;
 }
 
@@ -762,4 +773,19 @@ abstract class BrandStatementCsv with _$BrandStatementCsv {
     @Default('') String text,
     @Default(false) bool isTruncated,
   }) = _BrandStatementCsv;
+}
+
+/// One impression or click of one brand's placement (EG-785).
+///
+/// Value-equal on purpose: the beacon's repeat filter is keyed on the whole of
+/// it, so two impressions of the same placement are one and an impression and
+/// a click are two.
+@Freezed(toJson: false, fromJson: false)
+abstract class SponsorBeaconEvent with _$SponsorBeaconEvent {
+  const factory SponsorBeaconEvent({
+    /// The brand's slug.
+    required String brand,
+    required SponsorBeaconPlacement placement,
+    required SponsorBeaconKind kind,
+  }) = _SponsorBeaconEvent;
 }

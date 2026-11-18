@@ -57,6 +57,7 @@ class SponsorPage extends HookConsumerWidget {
       if (!hasLoaded) return null;
 
       unawaited(ref.read(recordSponsorPageOpenUseCaseProvider)(slug));
+      ref.read(sponsorBeaconProvider).impression(slug, .sponsorPage);
 
       return null;
     }, [slug, hasLoaded]);
@@ -129,7 +130,11 @@ class _Body extends ConsumerWidget {
     final entryPrice = ref.watch(sponsorEntryPriceProvider).value;
 
     final side = [
-      BrandCompanyBlock(company: page.company),
+      BrandCompanyBlock(
+        company: page.company,
+        onWebsite: () =>
+            ref.read(sponsorBeaconProvider).click(page.slug, .sponsorPage),
+      ),
       if (person != null)
         _PersonBlock(
           person: person,

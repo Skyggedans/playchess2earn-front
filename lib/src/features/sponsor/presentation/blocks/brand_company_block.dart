@@ -11,9 +11,13 @@ import 'package:url_launcher/url_launcher.dart';
 /// the application and said yes; there is no KYB provider behind it, and
 /// borrowing that word would claim an assurance nobody performed.
 class BrandCompanyBlock extends StatelessWidget {
-  const BrandCompanyBlock({super.key, required this.company});
+  const BrandCompanyBlock({super.key, required this.company, this.onWebsite});
 
   final SponsorCompany company;
+
+  /// Called as the viewer leaves for the brand's site — the sponsor page's
+  /// click (EG-785).
+  final VoidCallback? onWebsite;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,10 @@ class BrandCompanyBlock extends StatelessWidget {
             _Row(
               label: t.website,
               value: InkWell(
-                onTap: () => launchUrl(Uri.parse(website)),
+                onTap: () {
+                  onWebsite?.call();
+                  launchUrl(Uri.parse(website));
+                },
                 child: Text(
                   '${_host(website)} ↗',
                   style: AppText.captionStrong.copyWith(

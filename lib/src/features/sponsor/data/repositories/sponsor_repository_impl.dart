@@ -39,6 +39,22 @@ class SponsorRepositoryImpl implements SponsorRepository {
   Future<void> recordPerkCopy(String slug) => _api.recordPerkCopy(slug: slug);
 
   @override
+  Future<void> recordBeacons(List<SponsorBeaconEvent> events) =>
+      _api.recordBeacons(
+        request: SponsorBeaconRequest(
+          events: events
+              .map(
+                (event) => SponsorBeaconEventRequest(
+                  brand: event.brand,
+                  placement: event.placement.name,
+                  kind: event.kind.name,
+                ),
+              )
+              .toList(),
+        ),
+      );
+
+  @override
   Future<List<SponsorListing>> directory({int page = 0}) async =>
       (await _api.directory(
         page: page,

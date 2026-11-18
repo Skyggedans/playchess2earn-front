@@ -12,6 +12,10 @@ abstract interface class SponsorRepository {
   /// happens at the merchant.
   Future<void> recordPerkCopy(String slug);
 
+  /// Sends one batch of impressions and clicks. The server drops a viewer's
+  /// repeats inside its own window too, so a resend counts nothing twice.
+  Future<void> recordBeacons(List<SponsorBeaconEvent> events);
+
   /// The public brand directory.
   Future<List<SponsorListing>> directory({int page});
 

@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/players/integration/players_adapter.
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/application/mission_claims_merge.dart';
+import 'package:playchess2earn/src/features/sponsor/application/sponsor_beacon.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/brand_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/mission_api.dart';
 import 'package:playchess2earn/src/features/sponsor/data/api/sponsor_api.dart';
@@ -46,6 +47,7 @@ import 'package:playchess2earn/src/features/sponsor/domain/usecases/get_sponsor_
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_consent_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/grant_media_consent_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/launch_campaign_use_case.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_beacons_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_page_open_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/record_sponsor_perk_copy_use_case.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/usecases/register_brand_use_case.dart';
@@ -97,6 +99,29 @@ RecordSponsorPerkCopyUseCase recordSponsorPerkCopyUseCase(Ref ref) =>
     RecordSponsorPerkCopyUseCase(
       repository: ref.read(sponsorRepositoryProvider),
     );
+
+@riverpod
+RecordSponsorBeaconsUseCase recordSponsorBeaconsUseCase(Ref ref) =>
+    RecordSponsorBeaconsUseCase(
+      repository: ref.watch(sponsorRepositoryProvider),
+    );
+
+/// The one sponsor beacon of the app (EG-785).
+///
+/// Kept alive: it holds the repeat filter and the queued batch, and both have
+/// to outlive the placement that reported into them. The use case is read at
+/// send time rather than watched, so the beacon does not hold it alive between
+/// batches.
+@Riverpod(keepAlive: true)
+SponsorBeacon sponsorBeacon(Ref ref) {
+  final beacon = SponsorBeacon(
+    send: (events) => ref.read(recordSponsorBeaconsUseCaseProvider)(events),
+  );
+
+  ref.onDispose(beacon.dispose);
+
+  return beacon;
+}
 
 @riverpod
 GetSponsorDirectoryUseCase getSponsorDirectoryUseCase(Ref ref) =>

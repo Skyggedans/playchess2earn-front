@@ -334,3 +334,26 @@ enum CampaignCheckCode {
     _ => unknown,
   };
 }
+
+/// Where on the platform a brand was shown, as the sponsor beacon names it
+/// (EG-785). The wire word is the value's own name; the server keeps the same
+/// closed set and drops a placement it does not know.
+enum SponsorBeaconPlacement {
+  /// The brand band that opens a sponsored event's header.
+  tournamentHero,
+
+  /// The brand's own card in the tournament rail, beside the boards.
+  tournamentCard,
+
+  /// The brand's band over its sponsored rows in the lobby.
+  lobbyRow,
+
+  /// A sponsor's winner badge on a champion's profile.
+  winnerBadge,
+
+  /// The brand's public page.
+  sponsorPage,
+}
+
+/// What happened to a placement: it was drawn, or the viewer followed it.
+enum SponsorBeaconKind { impression, click }

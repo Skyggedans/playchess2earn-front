@@ -12,3 +12,5 @@ export 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_l
     show BrandLogo;
 export 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo_box.dart'
     show BrandLogoBox;
+export 'package:playchess2earn/src/features/sponsor/presentation/widgets/sponsor_impression.dart'
+    show SponsorImpression;

@@ -210,6 +210,7 @@ class _SponsoredGroup extends StatelessWidget {
               caption: cards.length == 1
                   ? cards.first.name
                   : t.events(n: cards.length),
+              isCounted: true,
             ),
             const SizedBox(height: 6),
             ...cards.map(

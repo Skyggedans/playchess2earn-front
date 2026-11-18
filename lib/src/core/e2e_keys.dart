@@ -333,6 +333,16 @@ abstract final class E2eKeys {
     'e2e-brand-reach-perk-copies',
   );
 
+  /// The brand dashboard's "Impressions" figure (a `Text`).
+  static const brandReachImpressions = ValueKey<String>(
+    'e2e-brand-reach-impressions',
+  );
+
+  /// The brand dashboard's "CTR to brand" figure (a `Text`).
+  static const brandReachClickThroughRate = ValueKey<String>(
+    'e2e-brand-reach-click-through-rate',
+  );
+
   /// "Add member" on a brand page's team card, shown to an Owner only.
   static const brandTeamAdd = ValueKey<String>('e2e-brand-team-add');
 

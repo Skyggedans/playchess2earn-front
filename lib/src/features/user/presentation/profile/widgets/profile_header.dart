@@ -11,6 +11,8 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/messages/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/sponsor_beacon_adapter.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/user/application/block_provider.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
@@ -208,7 +210,7 @@ class _Identity extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: winnerBadges
-                .map((badge) => WinnerBadge(badge: badge))
+                .map((badge) => WinnerBadge(badge: badge, isCounted: true))
                 .toList(),
           ),
         ],
@@ -282,10 +284,16 @@ class TitleBadge extends StatelessWidget {
 /// trophy — drawn as an icon, since an emoji glyph falls back to a colour font
 /// on Chrome and Android. A place below the first names the place. Like every
 /// brand placement it links back to the brand's page.
+///
+/// [isCounted] marks the profile's badges as the brand's winner-badge
+/// placement (EG-785); the brand's own preview of one leaves it off.
 class WinnerBadge extends StatelessWidget {
-  const WinnerBadge({super.key, required this.badge});
+  const WinnerBadge({super.key, required this.badge, this.isCounted = false});
 
   final UserWinnerBadge badge;
+
+  /// Whether drawing and following this badge count for the brand.
+  final bool isCounted;
 
   @override
   Widget build(BuildContext context) {
@@ -300,10 +308,16 @@ class WinnerBadge extends StatelessWidget {
             year: year,
           );
 
-    return MouseRegion(
+    final pill = MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => context.go('/sponsor/${badge.sponsorSlug}'),
+        onTap: () {
+          if (isCounted) {
+            reportSponsorClick(context, badge.sponsorSlug, .winnerBadge);
+          }
+
+          context.go('/sponsor/${badge.sponsorSlug}');
+        },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: const BoxDecoration(
@@ -334,6 +348,14 @@ class WinnerBadge extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    if (!isCounted) return pill;
+
+    return SponsorImpression(
+      brand: badge.sponsorSlug,
+      placement: .winnerBadge,
+      child: pill,
     );
   }
 }

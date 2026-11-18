@@ -15,11 +15,11 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/reach_f
 /// private endpoint answers for a brand still in review, which has no public
 /// page to read at all.
 ///
-/// The design's dashboard has an impressions cell and a click-through rate.
-/// Neither is here, and the card says why in as many words — the sentence
-/// comes from the server, so the reason and the missing number can never drift
-/// apart. Printing a figure we cannot measure onto a surface a brand pays for
-/// is the one thing this card must not do, so it prints the absence instead.
+/// Impressions and the click-through rate sit beside the other figures, as in
+/// the design's dashboard (EG-785). Both are a dash until there is something
+/// to show — from an older server that does not count them, or before the
+/// first impression — and then the card says why in the server's own words, so
+/// the reason and the missing number can never drift apart.
 class BrandReachBlock extends StatelessWidget {
   const BrandReachBlock({super.key, required this._dashboard});
 
@@ -28,6 +28,8 @@ class BrandReachBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.brand.reach;
+    final impressions = _dashboard.impressions;
+    final rate = _dashboard.clickThroughRate;
 
     final figures = <(String, String, Key?)>[
       ('${_dashboard.playersReached}', t.playersReached, null),
@@ -35,6 +37,16 @@ class BrandReachBlock extends StatelessWidget {
       ('${_dashboard.tournamentJoins}', t.joins, null),
       ('${_dashboard.pageOpens}', t.pageOpens, E2eKeys.brandReachPageOpens),
       ('${_dashboard.perkCopies}', t.perkCopies, E2eKeys.brandReachPerkCopies),
+      (
+        impressions == null ? t.noFigureYet : '$impressions',
+        t.impressions,
+        E2eKeys.brandReachImpressions,
+      ),
+      (
+        rate == null ? t.noFigureYet : formatSponsorRate(rate),
+        t.clickThroughRate,
+        E2eKeys.brandReachClickThroughRate,
+      ),
       (formatSponsorMoney(_dashboard.spent), t.spent, null),
       // Null, not zero, until there is something to divide: a cost per player
       // of 0 reads as "free" where a dash reads as "not yet".
@@ -74,13 +86,15 @@ class BrandReachBlock extends StatelessWidget {
             const SizedBox(height: 8),
             OpensWeekChart(opens: _dashboard.dailyOpens),
           ],
-          const SizedBox(height: 14),
-          Text(
-            _dashboard.reasonNoRate.isEmpty
-                ? t.noImpressions
-                : _dashboard.reasonNoRate,
-            style: AppText.captionFaint,
-          ),
+          if (rate == null) ...[
+            const SizedBox(height: 14),
+            Text(
+              _dashboard.reasonNoRate.isEmpty
+                  ? t.noImpressions
+                  : _dashboard.reasonNoRate,
+              style: AppText.captionFaint,
+            ),
+          ],
         ],
       ),
     );

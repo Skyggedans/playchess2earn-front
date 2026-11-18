@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
+import 'package:playchess2earn/src/features/sponsor/integration/sponsor_beacon_adapter.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
@@ -97,10 +98,17 @@ class TournamentSponsorBlock extends ConsumerWidget {
 
     if (slug == null) return card;
 
-    return InkWell(
-      borderRadius: AppRadii.brLg,
-      onTap: () => SponsorRoute(slug).go(context),
-      child: card,
+    return SponsorImpression(
+      brand: slug,
+      placement: .tournamentCard,
+      child: InkWell(
+        borderRadius: AppRadii.brLg,
+        onTap: () {
+          reportSponsorClick(context, slug, .tournamentCard);
+          SponsorRoute(slug).go(context);
+        },
+        child: card,
+      ),
     );
   }
 }
