@@ -37,6 +37,10 @@ abstract class MoveAnalysis with _$MoveAnalysis {
     int? cp,
     int? mate,
     String? bestMove,
+
+    /// The engine's best line in the position before this ply, UCI, starting
+    /// with [bestMove] — null when the server sent none.
+    List<String>? pv,
     @Default(0) int cpLoss,
     MoveQuality? quality,
 

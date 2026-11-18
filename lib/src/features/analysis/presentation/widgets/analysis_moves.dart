@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/engine_line.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
@@ -31,6 +32,13 @@ class AnalysisMoves extends StatelessWidget {
 
     // Pair plies into full-move rows: white = 2r, black = 2r + 1.
     final rowCount = (moves.length + 1) ~/ 2;
+
+    // The engine's moves are found in the position before a ply, which is the
+    // position after the one before it.
+    final fenAfter = {
+      for (final move in moves)
+        if (move.fen != null) move.ply: move.fen!,
+    };
 
     return AnalysisCard(
       child: Column(
@@ -88,6 +96,7 @@ class AnalysisMoves extends StatelessWidget {
                     black: row * 2 + 1 < moves.length
                         ? moves[row * 2 + 1]
                         : null,
+                    fenAfter: fenAfter,
                     currentPly: navigation.currentPly,
                     onSeek: navigation.onSeek,
                   ),
@@ -106,6 +115,7 @@ class _MoveRow extends StatelessWidget {
     required this.number,
     required this.white,
     required this.black,
+    required this.fenAfter,
     required this.currentPly,
     required this.onSeek,
   });
@@ -113,6 +123,9 @@ class _MoveRow extends StatelessWidget {
   final int number;
   final MoveAnalysis white;
   final MoveAnalysis? black;
+
+  /// The position after each ply, by ply.
+  final Map<int, String> fenAfter;
   final int? currentPly;
   final ValueChanged<int> onSeek;
 
@@ -156,7 +169,8 @@ class _MoveRow extends StatelessWidget {
             ],
           ),
         ),
-        if (noted != null) _MoveNote(move: noted),
+        if (noted != null)
+          _MoveNote(move: noted, fenBefore: fenAfter[noted.ply - 1]),
       ],
     );
   }
@@ -246,9 +260,13 @@ class _MoveCell extends StatelessWidget {
 }
 
 class _MoveNote extends StatelessWidget {
-  const _MoveNote({required this.move});
+  const _MoveNote({required this.move, required this.fenBefore});
 
   final MoveAnalysis move;
+
+  /// The position the move was played from, where the engine's best move and
+  /// line were found — null when the analysis did not carry it.
+  final String? fenBefore;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +280,18 @@ class _MoveNote extends StatelessWidget {
       MoveQuality.blunder => l10n.quality.blunder,
     };
 
+    // SAN where the position reads; the raw UCI is still better than nothing.
+    final best = switch ((move.bestMove, fenBefore)) {
+      (final uci?, final fen?) => sanOf(fen, uci) ?? uci,
+      (final uci?, null) => uci,
+      (null, _) => null,
+    };
+
+    final line = switch ((move.pv, fenBefore)) {
+      (final pv?, final fen?) => numberedLineOf(fen, pv),
+      _ => null,
+    };
+
     return Container(
       margin: const EdgeInsets.fromLTRB(34, 2, 8, 6),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -270,18 +300,32 @@ class _MoveNote extends StatelessWidget {
         borderRadius: AppRadii.brSm,
         border: Border(left: BorderSide(color: color, width: 2)),
       ),
-      child: RichText(
-        text: TextSpan(
-          style: AppText.captionFaint,
-          children: [
-            TextSpan(
-              text: '$word. ',
-              style: AppText.captionStrong.copyWith(color: color),
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: 3,
+        children: [
+          RichText(
+            text: TextSpan(
+              style: AppText.captionFaint,
+              children: [
+                TextSpan(
+                  text: '$word. ',
+                  style: AppText.captionStrong.copyWith(color: color),
+                ),
+                if (best != null) TextSpan(text: l10n.bestWas(move: best)),
+              ],
             ),
-            if (move.bestMove != null)
-              TextSpan(text: l10n.bestWas(move: move.bestMove!)),
-          ],
-        ),
+          ),
+          if (line != null)
+            Text(
+              line,
+              key: const ValueKey('analysis-best-line'),
+              style: context.appText.algebraic.copyWith(
+                fontSize: 11.5,
+                color: Palette.inkFaint,
+              ),
+            ),
+        ],
       ),
     );
   }

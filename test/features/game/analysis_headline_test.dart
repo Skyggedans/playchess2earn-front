@@ -61,10 +61,10 @@ Future<void> _pump(
           _gameId,
         ).overrideWith(() => _StubGameStateFeed(gameState)),
         gameRoundsProvider(_gameId).overrideWith((ref) async => rounds),
-        for (final round in rounds)
+        for (final round in [1, 2])
           gameAnalysisFeedProvider(
             _gameId,
-            round.number,
+            round,
           ).overrideWith(_NoAnalysisYet.new),
       ],
       child: TranslationProvider(
@@ -146,7 +146,8 @@ void main() {
       ),
     ]);
 
-    expect(find.text(_game.draw), findsOneWidget);
+    // The ending line under it may say "Draw" too.
+    expect(find.text(_game.draw), findsWidgets);
     expect(find.textContaining('wins'), findsNothing);
   });
 }

@@ -44,6 +44,10 @@ abstract class MoveAnalysisModel with _$MoveAnalysisModel {
     int? cp,
     int? mate,
     String? bestMove,
+
+    /// The engine's line in the position before this ply, UCI, starting with
+    /// [bestMove]; absent from a server or an analysis that has none.
+    List<String>? pv,
     @Default(0) int cpLoss,
     @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     MoveAnalysisModelJudgment? judgment,

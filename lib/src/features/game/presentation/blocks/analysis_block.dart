@@ -97,12 +97,6 @@ class AnalysisBlock extends ConsumerWidget {
         ? AnalysisOutcome.blackWon
         : AnalysisOutcome.draw;
 
-    final headline = isDraw
-        ? l10n.draw
-        : winner != null
-        ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
-        : l10n.result.gameOver;
-
     // Reuse the game-level ending label by projecting the round onto the state
     // — with the round's own ending, or every earlier round of a series read
     // as ended the way the last one did, and with its own seats, since every
@@ -113,6 +107,23 @@ class AnalysisBlock extends ConsumerWidget {
       context,
       played.copyWith(checkmate: isCheckmate, stalemate: isStalemate),
     );
+
+    // The winner by name, as the mockup's scoreboard has it — from the round's
+    // own seats, so an earlier round of a series names who won that one. The
+    // colour stands in only for a seat with no name on it.
+    final winnerNickname = switch (winner) {
+      .white => played.whitePlayerNickname,
+      .black => played.blackPlayerNickname,
+      null => null,
+    };
+
+    final headline = isDraw
+        ? l10n.draw
+        : winnerNickname != null && winnerNickname.isNotEmpty
+        ? l10n.playerWins(nickname: winnerNickname)
+        : winner != null
+        ? l10n.sideIsVictorious(context: SideContext.values.byName(winner.name))
+        : l10n.result.gameOver;
 
     final (whiteScore, blackScore) = switch (outcome) {
       AnalysisOutcome.whiteWon => ('1', '0'),

@@ -32,7 +32,8 @@ class AnalysisResultInfo {
   final String blackScore;
   final AnalysisOutcome outcome;
 
-  /// Localized "White/Black is victorious" / "Draw" line.
+  /// Localized headline: the winner by name ("qwerty56 wins"), "Draw", or the
+  /// winning colour when the seat has no name.
   final String headline;
 
   /// Localized description of how the game ended (checkmate, resignation, …).

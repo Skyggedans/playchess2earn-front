@@ -525,6 +525,14 @@ class _ResultActions extends ConsumerWidget {
       );
     }
 
+    // A staked rematch puts the same stake up again, so the button says how
+    // much (GR-SCORE-08); a free one is just a rematch.
+    final stake = gameState.lobbyGame?.bet;
+
+    final rematchLabel = stake == null || stake.isZero
+        ? l10n.rematch
+        : l10n.rematchWithStake(stake: formatMoneyNoTrailingZeroes(stake));
+
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: Row(
@@ -533,7 +541,7 @@ class _ResultActions extends ConsumerWidget {
           secondary,
           GameActionButton(
             key: E2eKeys.gameRematch,
-            label: l10n.rematch,
+            label: rematchLabel,
             icon: Icons.refresh,
             isPrimary: true,
             onPressed: () => gameState.rematchOffered

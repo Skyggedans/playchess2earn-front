@@ -103,6 +103,7 @@
   "rematchOfferSent": "Rematch offer sent",
   "rematchOffered": "Your opponent wants to play a new game with you",
   "rematchWithdraw": "Withdraw offer",
+  "rematchWithStake": "Rematch · ${stake}",
   "result": {
     "gameOver": "Game over",
     "youLost": "You lost",
@@ -123,6 +124,7 @@
     "pgnEmpty": "This game has no moves to export",
     "pgnFailed": "The game could not be downloaded"
   },
+  "playerWins": "{nickname} wins",
   "sideIsVictorious(context = SideContext)": {
     "white": "White is victorious",
     "black": "Black is victorious"
