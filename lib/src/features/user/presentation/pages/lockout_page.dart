@@ -222,7 +222,7 @@ class _KindNotice extends StatelessWidget {
           if (isBan) ...[
             const SizedBox(height: 10),
             Text(
-              t.banContact(email: accountInfoEmail),
+              t.banContact(email: supportEmail),
               style: AppText.caption.copyWith(fontSize: 13, height: 1.55),
             ),
           ],
@@ -236,14 +236,14 @@ class _KindNotice extends StatelessWidget {
                       launchUrl(
                         Uri(
                           scheme: 'mailto',
-                          path: accountInfoEmail,
+                          path: supportEmail,
                           queryParameters: {'subject': t.contactSubject},
                         ),
                         mode: .externalApplication,
                       ),
                     ),
                     child: Text(
-                      t.contactCta(email: accountInfoEmail),
+                      t.contactCta(email: supportEmail),
                       style: AppText.actionStrong,
                     ),
                   )
