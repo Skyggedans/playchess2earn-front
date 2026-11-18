@@ -1,4 +1,10 @@
 {
+  "boardClosed": {
+    "awayTitle": "Your game was closed",
+    "awaySubtitle": "You were away, so it left the lobby and nobody can join it. Any stake is back on your balance.",
+    "title": "This game is closed",
+    "subtitle": "It is no longer open to join."
+  },
   "boardWaiting": {
     "title": "Waiting for opponent to join…",
     "subtitle": "The board unlocks and clocks start when both players are ready."
