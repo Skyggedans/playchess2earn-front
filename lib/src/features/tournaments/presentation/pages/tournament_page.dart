@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/widgets.dart';
+import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
@@ -141,7 +144,11 @@ class TournamentPage extends HookConsumerWidget {
             // gets. Only a genuine failure keeps the retry-shaped message.
             error: (error, _) => isNotFoundError(error)
                 ? const NotFoundPage()
-                : _PageError(message: t.errors.loadTournament),
+                : _PageError(
+                    message: t.errors.loadTournament,
+                    onRetry: () =>
+                        ref.invalidate(tournamentProvider(tournamentId)),
+                  ),
             data: (tournament) => _Body(
               tournament: tournament,
               anchors: anchors,
@@ -667,28 +674,53 @@ class _Breadcrumb extends StatelessWidget {
   }
 }
 
+/// The page before its tournament arrives, in the page's own shape: the
+/// header's block and the standings' rows (EG-733), so what lands lands where
+/// the eye already is instead of a centred spinner giving way to a page.
 class _PageLoading extends StatelessWidget {
   const _PageLoading();
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 96),
-      child: Center(child: CircularProgressIndicator()),
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        Container(
+          height: 180,
+          decoration: BoxDecoration(
+            color: Palette.navy3,
+            borderRadius: AppRadii.brMd,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const SurfaceCard(
+          padding: EdgeInsets.all(20),
+          child: SkeletonRows(rowCount: 6, rowHeight: 48),
+        ),
+      ],
     );
   }
 }
 
+/// A tournament that failed to load, with the way out — the only one used to
+/// be the browser's reload.
 class _PageError extends StatelessWidget {
-  const _PageError({required this.message});
+  const _PageError({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return EmptyState(
+      title: message,
+      icon: Icons.cloud_off_rounded,
+      action: GhostButton(
+        onPressed: onRetry,
+        child: Text(context.t.tournaments.errors.retry),
+      ),
       padding: const EdgeInsets.symmetric(vertical: 88),
-      child: Center(child: Text(message, style: AppText.bodyDim)),
     );
   }
 }

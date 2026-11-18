@@ -55,7 +55,12 @@ class TournamentsPage extends ConsumerWidget {
                     ? MonthCalendarBlock(from: state.from, to: state.to)
                     : schedule.when(
                         loading: () => const _ScheduleLoading(),
-                        error: (_, _) => _ScheduleError(message: t.errors.load),
+                        error: (_, _) => _ScheduleError(
+                          message: t.errors.load,
+                          onRetry: () => ref.invalidate(
+                            tournamentScheduleProvider(state.toFilter()),
+                          ),
+                        ),
                         data: (page) => page.items.isEmpty
                             ? _ScheduleEmpty(after: state.to)
                             : Column(
@@ -229,15 +234,21 @@ class _ScheduleLoading extends StatelessWidget {
 }
 
 class _ScheduleError extends StatelessWidget {
-  const _ScheduleError({required this.message});
+  const _ScheduleError({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return EmptyState(
+      title: message,
+      icon: Icons.cloud_off_rounded,
+      action: GhostButton(
+        onPressed: onRetry,
+        child: Text(context.t.tournaments.errors.retry),
+      ),
       padding: const EdgeInsets.symmetric(vertical: 56),
-      child: Center(child: Text(message, style: AppText.bodyDim)),
     );
   }
 }

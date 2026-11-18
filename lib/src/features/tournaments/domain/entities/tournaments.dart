@@ -521,6 +521,14 @@ abstract class TournamentBoardPlayer with _$TournamentBoardPlayer {
 
     /// Where they stand in this tournament, which is why anyone is watching.
     int? rank,
+
+    /// GM / IM / FM … from a proven lichess or chess.com link; null for an
+    /// untitled player.
+    String? title,
+
+    /// The public 0–100 trust score the standings draw as a pill. Null from a
+    /// server older than EG-776, which never sent it.
+    int? reputation,
   }) = _TournamentBoardPlayer;
 }
 

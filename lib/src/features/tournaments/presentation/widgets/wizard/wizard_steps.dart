@@ -30,6 +30,7 @@ import 'package:playchess2earn/src/features/tournaments/presentation/widgets/pri
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/speed_glyph.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_brand_register.dart';
+import 'package:url_launcher/link.dart';
 
 export 'package:playchess2earn/src/features/tournaments/presentation/widgets/wizard/wizard_atoms.dart';
 
@@ -670,6 +671,14 @@ class WizardSponsorStep extends HookConsumerWidget {
                 description: t.note(brand: draft.sponsorName ?? ''),
               ),
             ),
+            // The brand's public page exists already; a new tab, so the
+            // draft half-way through the wizard is still here to come back
+            // to.
+            if (brand case final picked?)
+              WizardField(
+                label: '',
+                child: _SponsorPageLink(slug: picked.slug),
+              ),
           ],
         ],
       ],
@@ -688,6 +697,31 @@ class WizardSponsorStep extends HookConsumerWidget {
     logoUrl: brand.logoUrl,
     accent: brand.accent,
   );
+}
+
+/// "Preview the sponsor page →", opening the brand's public page.
+class _SponsorPageLink extends StatelessWidget {
+  const _SponsorPageLink({required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: .centerLeft,
+      child: Link(
+        uri: Uri.parse(SponsorRoute(slug).location),
+        target: LinkTarget.blank,
+        builder: (context, followLink) => InkWell(
+          onTap: followLink,
+          child: Text(
+            context.t.tournaments.wizard.sponsor.previewPage,
+            style: AppText.captionStrong.copyWith(color: Palette.yellow),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _BrandPicker extends StatelessWidget {
@@ -1715,11 +1749,19 @@ class WizardReviewStep extends ConsumerWidget {
             ?formatRatingWindow(context, draft.ratingMin, draft.ratingMax),
             if (draft.minReputation > 0) 'rep ${draft.minReputation}+',
             if (draft.minGamesPlayed > 0) '${draft.minGamesPlayed}+ games',
+            if (draft.isClubOnly) t.clubOnly,
           ].join(' · '),
         ),
         WizardReviewRow(
           label: t.duringGames,
-          value: draft.allowsVoice ? t.callsOn : t.callsOff,
+          value: [
+            draft.allowsVoice ? t.callsOn : t.callsOff,
+            switch (draft.recordingMode) {
+              .full => t.recFull,
+              .optional => t.recOptional,
+              .off || .unknown => t.recOff,
+            },
+          ].join(' · '),
         ),
         WizardReviewRow(label: t.youth, value: draft.isYouth ? t.yes : t.no),
         WizardReviewRow(
@@ -1743,8 +1785,10 @@ class WizardReviewStep extends ConsumerWidget {
           label: t.prizeModel,
           value: switch (draft.prizeModel) {
             .funded => '${t.guaranteed} · ${formatMoney(draft.deposit)}',
-            .paidEntry =>
-              '${t.paidEntry} ${formatMoney(draft.projectedPool(rakeBps))}',
+            .paidEntry => t.paidEntry(
+              fee: formatMoney(draft.entryFee),
+              pool: formatMoney(draft.projectedPool(rakeBps)),
+            ),
             .free || .unknown => t.freeRated,
           },
           isEmphasised: true,

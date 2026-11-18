@@ -564,6 +564,12 @@ class _PrizeStat extends StatelessWidget {
     final t = context.t.tournaments;
     final prize = tournament.prize;
 
+    // The pool already includes the brand's money; what it would have been
+    // without it is the difference. A pool that is all boost has no smaller
+    // pool to strike — a struck zero says nothing.
+    final basePool = prize.pool - prize.sponsorBoost;
+    final isBoosted = prize.sponsorBoost > 0 && basePool > 0;
+
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,
@@ -571,10 +577,28 @@ class _PrizeStat extends StatelessWidget {
         Text(t.hero.prizePool.toUpperCase(), style: AppText.captionFaint),
         const SizedBox(height: 4),
         if (prize.pool > 0)
-          CoinAmount(
-            amount: formatMoney(prize.pool),
-            size: 20,
-            style: AppText.display.copyWith(fontSize: 26),
+          Row(
+            mainAxisSize: .min,
+            children: [
+              if (isBoosted) ...[
+                Text(
+                  formatMoney(basePool),
+                  style: AppText.h3.copyWith(
+                    color: Palette.inkFaint,
+                    decoration: .lineThrough,
+                    decorationColor: Palette.inkFaint,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: CoinAmount(
+                  amount: formatMoney(prize.pool),
+                  size: 20,
+                  style: AppText.display.copyWith(fontSize: 26),
+                ),
+              ),
+            ],
           )
         else
           Text(t.prizeModel.freeShort, style: AppText.h2),

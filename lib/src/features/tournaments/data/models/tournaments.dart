@@ -469,6 +469,8 @@ abstract class TournamentBoardPlayerModel with _$TournamentBoardPlayerModel {
     required int points,
     String? avatarUrl,
     int? rank,
+    String? title,
+    int? reputation,
   }) = _TournamentBoardPlayerModel;
 
   factory TournamentBoardPlayerModel.fromJson(Map<String, dynamic> json) =>

@@ -13,6 +13,8 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/arena_reactions.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// What the arena is playing right now.
 ///
@@ -85,6 +87,7 @@ class BoardsBlock extends ConsumerWidget {
               children: boards
                   .map(
                     (board) => _BoardCard(
+                      tournamentId: _tournamentId,
                       board: board,
                       isRecorded: isRecorded,
                       onTap: () => GameRoute(board.gameId).go(context),
@@ -100,11 +103,13 @@ class BoardsBlock extends ConsumerWidget {
 
 class _BoardCard extends StatelessWidget {
   const _BoardCard({
+    required this.tournamentId,
     required this.board,
     required this.isRecorded,
     required this.onTap,
   });
 
+  final String tournamentId;
   final TournamentBoard board;
   final bool isRecorded;
   final VoidCallback onTap;
@@ -127,9 +132,8 @@ class _BoardCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                // Flexible because the card is a fixed 232 wide and the
-                // header now carries three things: the label gives way before
-                // the count or the affordance does.
+                // Flexible because the card is a fixed 232 wide: the label
+                // gives way before the REC pill does.
                 Flexible(
                   child: Text(
                     t.boardNumber(number: board.boardNumber),
@@ -137,26 +141,8 @@ class _BoardCard extends StatelessWidget {
                     overflow: .ellipsis,
                   ),
                 ),
-                const SizedBox(width: 8),
-                // Already on the wire and drawn in the chat's board tabs; the
-                // card simply never read it.
-                if (board.watchers > 0) ...[
-                  const Icon(
-                    Icons.person_outline,
-                    size: 12,
-                    color: Palette.inkFaint,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    formatCompactCount(board.watchers),
-                    style: AppText.captionStrong.copyWith(
-                      color: Palette.inkDim,
-                    ),
-                  ),
-                ],
                 const Spacer(),
-                if (isRecorded) ...[const _RecPill(), const SizedBox(width: 8)],
-                Text(t.watch, style: AppText.captionFaint),
+                if (isRecorded) const _RecPill(),
               ],
             ),
             const SizedBox(height: 8),
@@ -194,9 +180,76 @@ class _BoardCard extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             _PlayerLine(player: board.white, board: board, side: .white),
+            // A game that is over has nothing left to react to or to watch
+            // live; the poll drops it on its next pass.
+            if (!board.isFinished) ...[
+              const SizedBox(height: 10),
+              // The same reactions as the featured board, on the arena's one
+              // topic: the server counts reactions per arena, not per board.
+              ArenaReactionBar(
+                tournamentId: tournamentId,
+                onSignIn: () => const SignInRoute().go(context),
+              ),
+              const SizedBox(height: 10),
+              _WatchCall(watchers: board.watchers, onWatch: onTap),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// How many are already on the board, and the way onto it.
+class _WatchCall extends StatelessWidget {
+  const _WatchCall({required this.watchers, required this.onWatch});
+
+  final int watchers;
+  final VoidCallback onWatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.tournaments.boards;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        // Nobody yet reads better as nothing than as "0 watching".
+        if (watchers > 0) ...[
+          Row(
+            children: [
+              const Icon(
+                Icons.person_outline,
+                size: 13,
+                color: Palette.inkFaint,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  t.watching(count: formatCompactCount(watchers)),
+                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+                  overflow: .ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
+        GhostButton(
+          onPressed: onWatch,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          expand: true,
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.bolt_rounded, size: 14),
+              const SizedBox(width: 4),
+              Flexible(child: Text(t.watchBoard, overflow: .ellipsis)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -251,6 +304,17 @@ class _PlayerLine extends StatelessWidget {
     // of boards, and a timer per card would rebuild the whole thing every
     // second to move numbers nobody is reading closely.
     final remaining = board.remainingFor(side, DateTime.now());
+    final title = player.title;
+    final reputation = player.reputation;
+
+    // Two lines, because a 232-wide card cannot hold a name, a title, a rank,
+    // a rating, a reputation pill and a clock on one: who and how long on the
+    // first, what they bring on the second.
+    final figures = [
+      if (player.rank != null) '#${player.rank}',
+      '${player.rating}',
+      context.t.tournaments.race.points(points: player.points),
+    ].join(' · ');
 
     return Row(
       children: [
@@ -261,17 +325,46 @@ class _PlayerLine extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            player.nickname,
-            style: AppText.captionStrong,
-            overflow: .ellipsis,
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      player.nickname,
+                      style: AppText.captionStrong,
+                      overflow: .ellipsis,
+                    ),
+                  ),
+                  if (title != null) ...[
+                    const SizedBox(width: 6),
+                    TitleBadge(title),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  // Only when the server sent one: a dash in every card of an
+                  // older server's grid would say nothing nine times.
+                  if (reputation != null) ...[
+                    ReputationPill(reputation: reputation, isDense: true),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: Text(
+                      figures,
+                      style: AppText.captionFaint,
+                      overflow: .ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        if (player.rank != null) ...[
-          Text('#${player.rank}', style: AppText.captionFaint),
-          const SizedBox(width: 8),
-        ],
-        Text('${player.points}', style: AppText.captionMedium),
         if (board.turn != null) ...[
           const SizedBox(width: 8),
           Text(

@@ -146,7 +146,8 @@
     "leave": "Could not leave this tournament",
     "create": "Could not create the tournament",
     "createWithReason": "Could not create the tournament: {reason}",
-    "notFound": "This tournament no longer exists"
+    "notFound": "This tournament no longer exists",
+    "retry": "Try again"
   },
   "createRefused": {
     "sponsorNotAllowed": "You can't spend on behalf of that brand — pick one you act for.",
@@ -371,7 +372,8 @@
       "creditOnly": "Credit a brand instead",
       "creditOnlyNote": "The header and the badge still appear, but the contribution is zero: prize money needs a registered brand to charge.",
       "creditOnlyBrand": "Brand name",
-      "addsToPool": "{amount} to pool"
+      "addsToPool": "{amount} to pool",
+      "previewPage": "Preview the sponsor page →"
     },
     "rules": {
       "title": "Rules & access",
@@ -426,12 +428,16 @@
       "sponsorAdds": "{brand} · adds {amount} to the prize pool",
       "callsOn": "Calls on",
       "callsOff": "Calls off",
+    "recOff": "Rec off",
+    "recOptional": "Rec optional",
+    "recFull": "Rec full",
+    "clubOnly": "club only",
       "youth": "Youth event",
       "yes": "Yes",
       "no": "No",
       "upTo": "up to {count}",
       "guaranteed": "Guaranteed prize fund",
-      "paidEntry": "Paid entry · projected pool",
+      "paidEntry": "Paid entry {fee} · projected pool {pool}",
       "freeRated": "Free & rated — no money",
       "youWillDeposit": "You'll deposit",
       "brandAdds": "{brand} adds",
@@ -506,7 +512,8 @@
     "title": "Boards in play",
     "inPlay": "{count} live",
     "boardNumber": "Board {number}",
-    "watch": "Watch →",
+    "watchBoard": "Watch board",
+    "watching": "{count} watching",
     "rec": "REC",
     "recTooltip": "Recorded — screen, microphone and camera are captured this game",
     "emptyUpcoming": "No games yet — boards open when the tournament starts",
