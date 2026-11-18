@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -15,11 +18,13 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 import 'package:playchess2earn/src/features/user/presentation/dialogs/fair_play_rules_dialog.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/case_game_row.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// What a locked player sees instead of the app (the mockup's `FpbLockout`):
 /// why the account is locked, for how long, where their money stands, and the
@@ -27,7 +32,13 @@ import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 ///
 /// Mounted by the router's `LockGate` in place of every non-auth route, so it
 /// brings its own chrome (brand bar + Log out). It links to exactly what the
-/// gate lets through: the appeal, the case's game, and the withdrawal form.
+/// gate lets through: the appeal, the case's game, and — unless the lock is a
+/// BAN — the withdrawal form and the wallet history.
+///
+/// The lock's kind (EG-782) decides the wallet: a FREEZE says it stays open
+/// and links to the history, a BAN says it is closed, drops the money card's
+/// withdrawal and names the address to write to. A lock without a kind (a
+/// server that predates it, which lets every lock withdraw) reads as before.
 class LockoutPage extends ConsumerWidget {
   const LockoutPage({super.key});
 
@@ -40,17 +51,25 @@ class LockoutPage extends ConsumerWidget {
     // out anyway.
     if (lock == null) return const LockoutShell(children: []);
 
+    final kind = lock.kind;
+
     return LockoutShell(
       key: E2eKeys.lockout,
       children: [
         _Hero(lock: lock),
         const SizedBox(height: 14),
+        if (kind != null) ...[
+          _KindNotice(kind: kind),
+          const SizedBox(height: 14),
+        ],
         if (lock.caseId != null) ...[
           _VerdictSection(caseId: lock.caseId!),
           const SizedBox(height: 14),
         ],
-        _MoneyCard(caseId: lock.caseId),
-        const SizedBox(height: 14),
+        if (kind != .ban) ...[
+          _MoneyCard(caseId: lock.caseId),
+          const SizedBox(height: 14),
+        ],
         _ActionsCard(caseId: lock.caseId),
       ],
     );
@@ -162,6 +181,84 @@ class _TermRow extends StatelessWidget {
   /// Rounded, so an hour of daylight saving cannot shave a day off.
   int _termDays(DateTime until) =>
       (until.difference(lock.lockedAt).inHours / 24).round();
+}
+
+/// What the lock leaves of the wallet, in plain words (EG-782).
+///
+/// A FREEZE: the wallet history and the withdrawal stay open, and the history
+/// is one tap away (the withdrawal is the money card's, beside its figure). A
+/// BAN: both are closed, and the one thing left is to write to the platform.
+class _KindNotice extends StatelessWidget {
+  const _KindNotice({required this.kind});
+
+  final AccountLockKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.lockout.kind;
+    final isBan = kind == .ban;
+    final color = isBan ? Palette.red : Palette.green;
+
+    return PfCard(
+      title: isBan ? t.banTitle : t.freezeTitle,
+      action: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+        decoration: BoxDecoration(
+          color: isBan ? Palette.redFill16 : Palette.greenFill16,
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+        ),
+        child: Text(
+          (isBan ? t.banState : t.freezeState).toUpperCase(),
+          style: AppText.statusLabel.copyWith(color: color),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Text(
+            isBan ? t.banBody : t.freezeBody,
+            style: AppText.bodyDim.copyWith(fontSize: 14, height: 1.6),
+          ),
+          if (isBan) ...[
+            const SizedBox(height: 10),
+            Text(
+              t.banContact(email: accountInfoEmail),
+              style: AppText.caption.copyWith(fontSize: 13, height: 1.55),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Align(
+            alignment: .centerLeft,
+            child: isBan
+                ? GhostButton(
+                    key: E2eKeys.lockoutContact,
+                    onPressed: () => unawaited(
+                      launchUrl(
+                        Uri(
+                          scheme: 'mailto',
+                          path: accountInfoEmail,
+                          queryParameters: {'subject': t.contactSubject},
+                        ),
+                        mode: .externalApplication,
+                      ),
+                    ),
+                    child: Text(
+                      t.contactCta(email: accountInfoEmail),
+                      style: AppText.actionStrong,
+                    ),
+                  )
+                // `go`, not `push`, as the withdrawal: the gate draws the
+                // history over the lockout.
+                : GhostButton(
+                    key: E2eKeys.lockoutHistory,
+                    onPressed: () => const WalletHistoryRoute().go(context),
+                    child: Text(t.historyCta, style: AppText.actionStrong),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// "What happened" — the verdict, in plain words, with the full panel one click

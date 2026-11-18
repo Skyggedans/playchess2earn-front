@@ -13,6 +13,7 @@ enum Role { ANONYMOUS, USER, MODERATOR, ADMIN, SERVICE }
 /// `AccountLockDto`. Present only on `GET /user/@me`; the backend never sends it
 /// for another player's profile, so a visitor's client cannot render a lockout
 /// even in error. Timestamps are epoch ms; `lockedUntil` null means permanent.
+/// `kind` is `FREEZE` or `BAN` (EG-782), absent from a server that predates it.
 @Freezed(copyWith: false, equal: false)
 abstract class AccountLockModel with _$AccountLockModel {
   const factory AccountLockModel({
@@ -20,6 +21,7 @@ abstract class AccountLockModel with _$AccountLockModel {
     required int lockedAt,
     int? lockedUntil,
     int? caseId,
+    String? kind,
   }) = _AccountLockModel;
 
   factory AccountLockModel.fromJson(Map<String, dynamic> json) =>

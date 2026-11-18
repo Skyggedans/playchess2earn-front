@@ -392,6 +392,14 @@ abstract final class E2eKeys {
   /// dialog over the lockout.
   static const lockoutWithdraw = ValueKey<String>('e2e-lockout-withdraw');
 
+  /// "Wallet history →" on a frozen account's lockout (EG-782): the wallet
+  /// history, as a dialog over the lockout.
+  static const lockoutHistory = ValueKey<String>('e2e-lockout-history');
+
+  /// The e-mail button on a banned account's lockout (EG-782): a ban closes
+  /// the wallet, and writing to the platform is what is left.
+  static const lockoutContact = ValueKey<String>('e2e-lockout-contact');
+
   /// The lockout's way into the appeal: "Submit an appeal →", or "Appeal
   /// status →" once one is filed. Both open `/appeal`.
   static const appealEntry = ValueKey<String>('e2e-appeal-entry');

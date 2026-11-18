@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/user_presence.d
 import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_winner_badge.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 import 'package:playchess2earn/src/features/user/domain/enums/challenge_policy.dart';
 
 import 'user_mapper.auto_mappr.dart';
@@ -56,6 +57,7 @@ import 'user_mapper.auto_mappr.dart';
   converters: [
     TypeConverter<String?, ChallengePolicy>(decodeChallengePolicy),
     TypeConverter<String?, ReputationBand?>(decodeReputationBand),
+    TypeConverter<String?, AccountLockKind?>(decodeAccountLockKind),
   ],
 )
 class UserMapper extends $UserMapper {

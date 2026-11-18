@@ -652,6 +652,18 @@
     "lockedPermanently": "Locked permanently",
     "termCaptionTimed": "{days} days from the verdict — unlocks automatically.",
     "termCaptionPermanent": "Can only be lifted by a successful appeal.",
+    "kind": {
+      "freezeTitle": "Your wallet stays open",
+      "freezeState": "Under review",
+      "freezeBody": "This lock is a review, not a ban. While it stands you can’t play, deposit, stake or enter tournaments — but your wallet history stays readable, and you can withdraw what’s left whenever you like.",
+      "historyCta": "Wallet history →",
+      "banTitle": "Your wallet is closed",
+      "banState": "Banned",
+      "banBody": "This account was banned for fraud. Wallet history and withdrawals are closed, as are play, deposits, stakes and tournaments.",
+      "banContact": "To dispute the ban or ask about your balance, write to {email}.",
+      "contactCta": "Write to {email}",
+      "contactSubject": "My banned account"
+    },
     "happened": {
       "title": "What happened",
       "caseRef": "case #{id}",

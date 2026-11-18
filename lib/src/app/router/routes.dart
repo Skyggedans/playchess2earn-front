@@ -387,8 +387,9 @@ bool _isGeoExempt(String location) =>
 /// at a locked player's profile is unaffected and sees the ordinary page.
 ///
 /// Three routes pass under a lock, each for what the lockout itself offers. The
-/// withdrawal form (and a request's progress) opens as a dialog OVER the
-/// lockout — "a lock never traps what's yours" has to be a button, not a
+/// withdrawal form (and a request's progress), and the wallet history, open as
+/// dialogs OVER the lockout — unless the lock is a BAN, which closes both
+/// (EG-782) — "a lock never traps what's yours" has to be a button, not a
 /// sentence. A game's own page renders in the ordinary shell, so the case's
 /// "Replay →" has somewhere to go: it shows a board and seats nobody. And the
 /// identity check (`/settings/verification`) renders in the shell too: a locked
@@ -416,7 +417,8 @@ class LockGate extends ConsumerWidget {
     // redirect makes (`if (auth.isLoading) return null`). Gating on isLoading
     // instead would spinner-block every route on every cold start for every
     // user, including anonymous visitors and SEO crawls.
-    final isLocked = ref.watch(currentUserProvider).value?.lock != null;
+    final lock = ref.watch(currentUserProvider).value?.lock;
+    final isLocked = lock != null;
 
     if (!isLocked ||
         RootShellRouteData._isFullBleed(_location) ||
@@ -429,7 +431,10 @@ class LockGate extends ConsumerWidget {
       );
     }
 
-    if (_isWithdrawal(_location)) {
+    // A BAN closes the wallet (EG-782): the server refuses the history and
+    // the withdrawal alike, so neither is drawn over the lockout.
+    if (lock.kind != .ban &&
+        (_isWithdrawal(_location) || _isHistory(_location))) {
       // The navigator holds only the dialog — the lockout's Withdraw goes
       // there rather than pushing it over a page the player may not see — so
       // the lockout shows through the barrier.
@@ -456,6 +461,8 @@ class LockGate extends ConsumerWidget {
   static bool _isWithdrawal(String location) =>
       location == '/wallet/withdraw' ||
       location.startsWith('/wallet/withdraw/');
+
+  static bool _isHistory(String location) => location == '/wallet/history';
 }
 
 class EligibleJurisdictionsRoute extends GoRouteData

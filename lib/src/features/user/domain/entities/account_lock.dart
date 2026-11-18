@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 
 part 'account_lock.freezed.dart';
 
@@ -8,6 +9,8 @@ part 'account_lock.freezed.dart';
 /// locked player's public profile renders like anyone else's.
 ///
 /// [lockedUntil] null means permanent — only a successful appeal lifts it.
+/// [kind] says whether the wallet stays open (EG-782); null from a server that
+/// predates it.
 @Freezed(fromJson: false, toJson: false)
 abstract class AccountLock with _$AccountLock {
   const factory AccountLock({
@@ -15,5 +18,6 @@ abstract class AccountLock with _$AccountLock {
     required DateTime lockedAt,
     DateTime? lockedUntil,
     int? caseId,
+    AccountLockKind? kind,
   }) = _AccountLock;
 }
