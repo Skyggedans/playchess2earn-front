@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/pages/dialog_page.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
+import 'package:playchess2earn/src/features/content/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
@@ -126,6 +127,13 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The public brand directory. A literal single segment, so it must precede
     // the catch-all `/:id` for the same reason [AppealRoute] does.
     TypedGoRoute<SponsorsRoute>(path: '/sponsors'),
+    // The footers' reading pages. Literal single segments, so they must
+    // precede the catch-all `/:id`; the post route is two segments and could
+    // sit anywhere, but is kept beside the list so the pair reads together.
+    TypedGoRoute<VariantsGuideRoute>(path: '/variants'),
+    TypedGoRoute<CareersRoute>(path: '/careers'),
+    TypedGoRoute<BlogRoute>(path: '/blog'),
+    TypedGoRoute<BlogPostRoute>(path: '/blog/:slug'),
     // The brand's own workspace. Also a literal single segment, so it must
     // precede the catch-all below.
     TypedGoRoute<BrandsRoute>(path: '/brand'),
@@ -832,6 +840,63 @@ class FairPlayRoute extends GoRouteData with $FairPlayRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const FairPlayPage();
+  }
+}
+
+/// The variants guide (`/variants`): every variant the app plays, with its
+/// starting position, its rules and the time controls. Public — it is read
+/// before the first game, so it asks for no account.
+class VariantsGuideRoute extends GoRouteData with $VariantsGuideRoute {
+  const VariantsGuideRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const VariantsGuidePage();
+  }
+}
+
+/// The careers page (`/careers`).
+class CareersRoute extends GoRouteData with $CareersRoute {
+  const CareersRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const CareersPage();
+  }
+}
+
+/// The blog's list of posts (`/blog`).
+class BlogRoute extends GoRouteData with $BlogRoute {
+  const BlogRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const BlogPage();
+  }
+}
+
+/// One blog post (`/blog/{slug}`). An unknown slug renders the not-found page
+/// in place, so the address a reader followed stays the one they see.
+class BlogPostRoute extends GoRouteData with $BlogPostRoute {
+  const BlogPostRoute(this.slug);
+
+  final String slug;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlogPostPage(slug: slug);
   }
 }
 

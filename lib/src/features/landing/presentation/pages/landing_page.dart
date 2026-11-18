@@ -61,6 +61,12 @@ class LandingPage extends HookConsumerWidget {
           const TournamentsRoute().go(context);
         case 'Puzzles':
           const PuzzlesRoute().go(context);
+        case 'Variants guide':
+          const VariantsGuideRoute().go(context);
+        case 'Careers':
+          const CareersRoute().go(context);
+        case 'Blog':
+          const BlogRoute().go(context);
         case 'Watch live':
           onWatch();
         case 'How it works':

@@ -209,8 +209,7 @@ class _FooterColumns extends StatelessWidget {
 /// lobby's footer leads to. The rest stay plain text, because a pointer cursor
 /// over a word that does nothing is worse than no cursor at all.
 ///
-/// Still dead: Over-the-board and Variants guide have no page, Careers and Blog
-/// no site.
+/// Still dead: Over-the-board has no page.
 const Set<String> footerDestinations = {
   'Lobby',
   'Create a game',
@@ -219,8 +218,11 @@ const Set<String> footerDestinations = {
   'How it works',
   'Fair play & anti-cheat',
   'Puzzles',
+  'Variants guide',
   'FAQ',
   'About & mission',
+  'Careers',
+  'Blog',
   'Contact',
   'Responsible play',
   'AML / KYC',

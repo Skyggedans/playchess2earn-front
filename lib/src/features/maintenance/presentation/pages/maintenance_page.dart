@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/maintenance/application/maintenance_provider.dart';
 import 'package:playchess2earn/src/features/maintenance/domain/entities/maintenance_status.dart';
@@ -227,8 +228,8 @@ class _Footer extends StatelessWidget {
           style: AppText.captionFaint.copyWith(fontSize: 12),
         ),
         _FooterLink(
-          label: t.support,
-          uri: Uri(scheme: 'mailto', path: t.support),
+          label: supportEmail,
+          uri: Uri(scheme: 'mailto', path: supportEmail),
         ),
       ],
     );

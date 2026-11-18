@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "title": "Variants guide",
+    "lede": "Nine ways to play, on the same board and the same clocks. Here is how each variant starts, what changes in its rules and how it is won.",
+    "timeControls": {
+      "title": "Time controls",
+      "note": "Every variant is offered at every time control. Pick one of these presets when you create a game, set your own base time in minutes and increment in seconds, or play with no clock at all.",
+      "playedAt": "Played at every speed"
+    },
+    "diagramCaption": "Starting position",
+    "diagramCaption960": "One of the 960 starting positions",
+    "rulesLabel": "Rules",
+    "winLabel": "How to win",
+    "classic": {
+      "rules": "Standard chess under FIDE rules — castling, en passant and promotion exactly as you know them.",
+      "win": "Checkmate the opposing king. A game can also end on the clock, by resignation or in a draw."
+    },
+    "crazyHouse": {
+      "rules": "Standard chess with one addition: a piece you capture changes colour and goes into your hand. On any turn, instead of moving, you may drop a piece from your hand onto an empty square. Pawns cannot be dropped on the first or the last rank.",
+      "win": "Checkmate, as in classic chess."
+    },
+    "chess960": {
+      "rules": "The back rank is shuffled before the game — the bishops on opposite colours and the king somewhere between the rooks — and Black mirrors White. The pawns stand where they always do, and castling still puts king and rook on their usual castled squares.",
+      "win": "Checkmate, as in classic chess."
+    },
+    "kingOfTheHill": {
+      "rules": "Standard chess with a second way to win: march your king to one of the four centre squares — d4, e4, d5 or e5.",
+      "win": "Checkmate, or bring your king safely to a centre square."
+    },
+    "threeCheck": {
+      "rules": "Standard chess, but every check counts. The board keeps a tally of the checks each side has given.",
+      "win": "Give check three times, or checkmate."
+    },
+    "atomic": {
+      "rules": "Every capture is an explosion: the capturing piece, the captured piece and every piece other than a pawn on the eight squares around them are removed. A king cannot capture, and kings standing side by side cannot check each other.",
+      "win": "Blow up the opposing king, or checkmate it."
+    },
+    "antiChess": {
+      "rules": "Losing chess. Captures are compulsory — when you can take, you must, choosing among them if there are several. The king is an ordinary piece: there is no check, no castling, and a pawn may promote to a king.",
+      "win": "Lose all your pieces, or be left with no legal move."
+    },
+    "horde": {
+      "rules": "White has no army, only thirty-six pawns; Black has the usual set. White's pawns on the first rank may also advance two squares.",
+      "win": "White wins by checkmate. Black wins by capturing every white pawn and piece."
+    },
+    "racingKings": {
+      "rules": "Both sides start side by side on the first two ranks, with no pawns. Nobody may give check — a move that puts either king in check is illegal.",
+      "win": "Be the first to bring your king to the eighth rank. If White gets there and Black can reach it on the very next move, the game is drawn."
+    }
+  },
+  "careers": {
+    "title": "Careers",
+    "lede": "The people behind PlayInChess, how we build it, and how to reach us.",
+    "who": {
+      "title": "Who we are",
+      "body": "PlayInChess is a small team building a place where chess skill is played for real stakes — fairly, with every staked game recorded and every fair-play case decided by a review panel. We work on the game, the money behind it and the tools that keep it honest."
+    },
+    "how": {
+      "title": "How we work",
+      "points": [
+        "Remote, and in writing: every change starts as a ticket and lands as a reviewed commit.",
+        "Tests first — a failing test lands before the change that makes it pass.",
+        "One trunk, small steps and a suite that stays green before anything is pushed.",
+        "Honest product copy: a screen says only what the system really does."
+      ]
+    },
+    "openings": {
+      "title": "No open positions right now",
+      "body": "We are not hiring at the moment. If you would like to work with us when we are, tell us who you are and what you would like to build."
+    },
+    "write": "Write to"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "News and notes from the team building PlayInChess.",
+    "read": "Read the post",
+    "published": "Published {date}"
+  }
+}

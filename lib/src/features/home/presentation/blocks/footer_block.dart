@@ -15,7 +15,10 @@ enum HomeFooterDestination {
   watchLive,
   puzzles,
   fairPlay,
+  variantsGuide,
   aboutMission,
+  careers,
+  blog,
   contact,
   responsiblePlay,
   amlKyc,
@@ -35,15 +38,14 @@ typedef _FooterCol = ({String title, List<_FooterLink> links});
 /// The columns are deliberately part-live, the same call the landing footer
 /// made: the mockup renders all twenty as anchors, but every one of its hrefs
 /// is `#` with `preventDefault`, so imitating a link would be inventing a
-/// destination. Thirteen of them lead somewhere real; the other seven stay
+/// destination. Sixteen of them lead somewhere real; the other four stay
 /// plain text, because a pointer cursor over a word that does nothing is worse
 /// than no cursor at all.
 ///
-/// Deliberately dead, and why: Over-the-board, How it works, Variants guide and
-/// FAQ have no page in this app (the landing's versions are anchors inside the
-/// landing, which no route can land on); Careers, Blog and Press kit have
-/// no site. When any of them gets one, it gets a [HomeFooterDestination] and
-/// this comment gets shorter.
+/// Deliberately dead, and why: Over-the-board, How it works and FAQ have no
+/// page in this app (the landing's versions are anchors inside the landing,
+/// which no route can land on); Press kit has no site. When any of them gets
+/// one, it gets a [HomeFooterDestination] and this comment gets shorter.
 /// `.foot-bottom` goes to a column at 680; see [_Bottom].
 ///
 /// Over [uiZoom], like every rung: 680 is the mockup's own real pixels and
@@ -79,7 +81,7 @@ class FooterBlock extends StatelessWidget {
         links: [
           (label: l10n.home.footer.howItWorks, destination: null),
           (label: l10n.home.footer.fairPlay, destination: .fairPlay),
-          (label: l10n.home.footer.variantsGuide, destination: null),
+          (label: l10n.home.footer.variantsGuide, destination: .variantsGuide),
           (label: l10n.home.footer.puzzles, destination: .puzzles),
           (label: l10n.home.footer.faq, destination: null),
         ],
@@ -88,8 +90,8 @@ class FooterBlock extends StatelessWidget {
         title: l10n.home.footer.colCompany,
         links: [
           (label: l10n.home.footer.aboutMission, destination: .aboutMission),
-          (label: l10n.home.footer.careers, destination: null),
-          (label: l10n.home.footer.blog, destination: null),
+          (label: l10n.home.footer.careers, destination: .careers),
+          (label: l10n.home.footer.blog, destination: .blog),
           (label: l10n.home.footer.pressKit, destination: null),
           (label: l10n.home.footer.contact, destination: .contact),
         ],

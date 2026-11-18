@@ -44,6 +44,9 @@ const _reservedTopLevel = {
   'players',
   'tournaments',
   'sponsors',
+  'variants',
+  'careers',
+  'blog',
   'reset-password',
   'emailconfirm',
   'tournament',
@@ -141,6 +144,53 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
           'pools, results and the brand behind them.',
       canonicalUrl: canonical,
       ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/variants') {
+    return SeoMeta(
+      title: 'Chess variants guide — $_siteName',
+      description:
+          'Every chess variant on $_siteName — Classic, Crazyhouse, Chess960, '
+          'King of the Hill, Three-check, Atomic, Antichess, Horde and Racing '
+          'Kings — with its starting position, its rules and its time '
+          'controls.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/careers') {
+    return SeoMeta(
+      title: 'Careers — $_siteName',
+      description:
+          'Who builds $_siteName, how we work, and how to get in touch about '
+          'working with us.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/blog') {
+    return SeoMeta(
+      title: 'Blog — $_siteName',
+      description:
+          'News and notes from the team building $_siteName, the chess '
+          'platform played for real stakes.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (segments.length == 2 && segments.first == 'blog') {
+    // The slug is all a pure resolver has; the page itself carries the
+    // post's real title.
+    return SeoMeta(
+      title: '${_titleise(segments[1])} — Blog — $_siteName',
+      description: 'A post from the $_siteName blog.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+      ogType: 'article',
     );
   }
 

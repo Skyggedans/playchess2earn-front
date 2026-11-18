@@ -103,6 +103,12 @@ class HomePage extends HookConsumerWidget {
           const WatchRoute().go(context);
         case .puzzles:
           const PuzzlesRoute().go(context);
+        case .variantsGuide:
+          const VariantsGuideRoute().go(context);
+        case .careers:
+          const CareersRoute().go(context);
+        case .blog:
+          const BlogRoute().go(context);
         case .responsiblePlay:
           // A section of the settings shell rather than a route of its own —
           // the same path create_game and the deposit step already use.
