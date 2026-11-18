@@ -101,6 +101,12 @@ class _PlacementTile extends StatelessWidget {
   /// The mockup's sample brand accent, a lime the house gold is not.
   static const String _sampleAccent = '#c9d645';
 
+  /// The mockup's sample brand's page, which the sample badge would lead to.
+  static const String _sampleSlug = 'nordwing';
+
+  /// The mockup's "Champion '26" — a fixed date, so the sample does not age.
+  static final DateTime _sampleWonAt = DateTime(2026, 4);
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.sponsor.placements;
@@ -136,7 +142,11 @@ class _PlacementTile extends StatelessWidget {
       .sponsorPage => BrandHub(name: brand, accent: _sampleAccent),
       .promoCodes => const PromoCodePreview(accent: _sampleAccent),
       .boardWatermark => BoardWatermarkPreview(name: brand),
-      .winnerBadge => const WinnerBadgePreview(),
+      .winnerBadge => WinnerBadgePreview(
+        name: brand,
+        slug: _sampleSlug,
+        wonAt: _sampleWonAt,
+      ),
       .puzzle => PuzzlePreview(name: brand, accent: _sampleAccent),
       .broadcast => BroadcastPreview(name: brand, accent: _sampleAccent),
       .dashboard => const DashboardPreview(),

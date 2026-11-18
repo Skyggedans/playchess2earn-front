@@ -10,9 +10,12 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/sponsor_format.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user_winner_badge.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// The lobby's row, as the badge makes it look.
 ///
@@ -405,6 +408,61 @@ class _HubEventRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A winner's profile line with the champion pill under the nickname.
+///
+/// The pill is the profile's own [WinnerBadge] (EG-763), not a drawing of it,
+/// so what a brand is shown here is what its winners will carry. A preview is
+/// art: the badge's tap, which leads to the brand's page, is held off.
+class WinnerBadgePreview extends StatelessWidget {
+  const WinnerBadgePreview({
+    super.key,
+    required this.name,
+    required this.slug,
+    required this.wonAt,
+  });
+
+  /// The brand the badge names.
+  final String name;
+  final String slug;
+
+  /// When the win is dated: the badge prints its year.
+  final DateTime wonAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final nickname = context.t.sponsor.placements.sample.nickname;
+
+    return Row(
+      crossAxisAlignment: .center,
+      children: [
+        TileAvatar(name: nickname, size: 36),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Text(nickname, style: AppText.captionStrong),
+              const SizedBox(height: 4),
+              IgnorePointer(
+                child: WinnerBadge(
+                  badge: UserWinnerBadge(
+                    sponsorId: 0,
+                    sponsorSlug: slug,
+                    sponsorName: name,
+                    place: 1,
+                    wonAt: wonAt,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

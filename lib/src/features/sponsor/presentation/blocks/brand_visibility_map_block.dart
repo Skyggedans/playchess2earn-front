@@ -14,11 +14,11 @@ import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_p
 /// The mockup calls it a visibility map, and it maps **placements**, not
 /// impressions: nothing on the platform counts a render, so a reach figure here
 /// would be invented. What it can say truthfully is where the mark lands, in
-/// the brand's own accent, and which of those surfaces exist today. The five
-/// live ones — four players meet, and the wizard step where the organizer
-/// attaches the brand — are drawn as small previews rather than described,
-/// because a brand deciding what it is buying should see it rather than read
-/// about it.
+/// the brand's own accent, and which of those surfaces exist today. The six
+/// live ones — five players meet, the winner badge among them since EG-763,
+/// and the wizard step where the organizer attaches the brand — are drawn as
+/// small previews rather than described, because a brand deciding what it is
+/// buying should see it rather than read about it.
 ///
 /// Before the event exists this is a preview; afterwards [tournamentId] turns
 /// the three event placements into links to the thing itself.
@@ -94,11 +94,21 @@ class BrandVisibilityMap extends ConsumerWidget {
         ),
         onOpen: () => SponsorRoute(_brand.slug).go(context),
       ),
-      // Drawn, but not built. They ship as a stated roadmap rather than being
+      // The profile's own badge in this brand's name, dated this year: what a
+      // winner of the next event will carry (EG-779).
+      _Placement(
+        title: t.winnerBadge,
+        body: t.winnerBadgeBody,
+        preview: WinnerBadgePreview(
+          name: _brand.name,
+          slug: _brand.slug,
+          wonAt: DateTime.now(),
+        ),
+      ),
+      // Drawn, but not built. It ships as a stated roadmap rather than being
       // dropped: a brand deciding what to fund deserves to see what is coming
       // and must not mistake it for what it is getting.
       _Placement(title: t.watermark, body: t.watermarkBody, isLive: false),
-      _Placement(title: t.winnerBadge, body: t.winnerBadgeBody, isLive: false),
     ];
 
     return Column(

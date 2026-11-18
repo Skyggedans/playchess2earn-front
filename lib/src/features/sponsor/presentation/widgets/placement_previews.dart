@@ -123,69 +123,6 @@ class BoardWatermarkPreview extends StatelessWidget {
   }
 }
 
-/// A winner's profile line with the champion pill under the nickname.
-class WinnerBadgePreview extends StatelessWidget {
-  const WinnerBadgePreview({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.t.sponsor.placements.sample;
-
-    return Row(
-      crossAxisAlignment: .center,
-      children: [
-        TileAvatar(name: s.nickname, size: 36),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            mainAxisSize: .min,
-            children: [
-              Text(s.nickname, style: AppText.captionStrong),
-              const SizedBox(height: 4),
-              _ChampionPill(label: s.champion),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The gold champion pill. A trophy icon rather than the mockup's 🏆: the
-/// goldens have no emoji font, and neither do some of the hosts.
-class _ChampionPill extends StatelessWidget {
-  const _ChampionPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: const BoxDecoration(
-        gradient: primaryGradient,
-        borderRadius: BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          const Icon(Icons.emoji_events, size: 12, color: Palette.onPrimary),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              label,
-              style: AppText.badge.copyWith(fontSize: 11),
-              maxLines: 1,
-              overflow: .ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The daily puzzle's card with the brand's name under the title.
 class PuzzlePreview extends StatelessWidget {
   const PuzzlePreview({super.key, required this.name, this.accent});

@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/breadcrumbs.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
@@ -83,10 +84,7 @@ class SponsorPage extends HookConsumerWidget {
             // screen. Only a first load with nothing to show reaches `error`.
             child: page.when(
               skipError: true,
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 96),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () => const _PageSkeleton(),
               // The server answers 404 for a missing slug and for a brand that
               // is not public alike, so either is a dead link. Anything else
               // is a load that failed, and saying "no such sponsor" about a
@@ -239,6 +237,109 @@ class _Body extends ConsumerWidget {
                 onPressed: () => context.go('/sponsors'),
                 variant: isPhone ? .column : .wide,
               ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The page before its first read: the trail, the hero band, the numbers and
+/// the event list as still shapes, the way the other pages wait (EG-751) — so
+/// the page opens where it will be, instead of a spinner in the middle of a
+/// screen the hero then fills from the top.
+class _PageSkeleton extends StatelessWidget {
+  const _PageSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final isPhone = width <= Breakpoints.phone;
+    final gutter = AppLayout.sidePaddingFor(width);
+    final logo = isPhone ? 64.0 : 88.0;
+
+    return Column(
+      key: const ValueKey('sponsor-page-skeleton'),
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, 22, gutter, 20),
+          child: const Align(
+            alignment: .centerLeft,
+            child: SkeletonBone(width: 220, height: 11),
+          ),
+        ),
+        // The hero band, in its own padding and the logo's size.
+        ColoredBox(
+          color: Palette.navy2,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 26),
+            child: Row(
+              crossAxisAlignment: .start,
+              children: [
+                SkeletonBone(width: logo, height: logo, isRound: true),
+                SizedBox(width: isPhone ? 16 : 26),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    spacing: 12,
+                    children: [
+                      FractionallySizedBox(
+                        widthFactor: 0.3,
+                        child: SkeletonBone(height: 9),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: 0.6,
+                        child: SkeletonBone(height: 28),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: 0.9,
+                        child: SkeletonBone(height: 11),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: 0.7,
+                        child: SkeletonBone(height: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            gutter,
+            22,
+            gutter,
+            AppLayout.contentBottomPadding,
+          ),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            spacing: 20,
+            children: [
+              // The four totals, two to a row on a phone as the block lays
+              // them out.
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 14.0;
+                  final columns = isPhone ? 2 : 4;
+
+                  final cell =
+                      (constraints.maxWidth - gap * (columns - 1)) / columns;
+
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: List.generate(
+                      4,
+                      (_) => SkeletonBone(width: cell, height: 96),
+                    ),
+                  );
+                },
+              ),
+              const SkeletonRows(rowCount: 5, rowHeight: 64, hasAvatar: false),
             ],
           ),
         ),
