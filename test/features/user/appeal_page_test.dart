@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,7 +17,9 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/appeal_evidence.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
@@ -91,7 +94,17 @@ AppealState _decided(Verdict outcome) => AppealState(
 /// its own provider, so anything else touching the wire is a miswiring and
 /// [noSuchMethod] says so rather than quietly returning null.
 class _AppealingRepository implements TribunalRepository {
+  _AppealingRepository({this.gate, this.failing = const {}});
+
+  /// Holds every upload half-sent until completed, so a test can look at the
+  /// form mid-way.
+  final Completer<void>? gate;
+
+  /// Names of files the server refuses.
+  final Set<String> failing;
+
   final filed = <({int caseId, String statement})>[];
+  final uploaded = <({int appealCaseId, String name, String contentType})>[];
 
   @override
   Future<AppealState> submitAppeal({
@@ -101,6 +114,33 @@ class _AppealingRepository implements TribunalRepository {
     filed.add((caseId: caseId, statement: statement));
 
     return _inReview();
+  }
+
+  @override
+  Future<AppealAttachment> uploadAppealAttachment({
+    required int appealCaseId,
+    required AppealEvidenceFile file,
+    void Function(double sent)? onProgress,
+  }) async {
+    onProgress?.call(0.5);
+
+    await gate?.future;
+
+    if (failing.contains(file.name)) throw StateError('refused');
+
+    uploaded.add((
+      appealCaseId: appealCaseId,
+      name: file.name,
+      contentType: file.contentType,
+    ));
+    onProgress?.call(1);
+
+    return AppealAttachment(
+      id: uploaded.length,
+      fileName: file.name,
+      contentType: file.contentType,
+      sizeBytes: file.sizeBytes,
+    );
   }
 
   @override
@@ -177,6 +217,35 @@ class _RecordingSaver {
   }
 }
 
+/// The file dialog, answering with whatever the test chose.
+class _Picker implements AppealEvidencePicker {
+  _Picker(this.picks);
+
+  /// One answer per opening of the dialog, in order.
+  final List<List<PickedEvidence>> picks;
+
+  @override
+  Future<List<PickedEvidence>> pick() async =>
+      picks.isEmpty ? const [] : picks.removeAt(0);
+}
+
+PickedEvidence _picked(String name, {int size = 2048}) =>
+    PickedEvidence(name: name, bytes: Uint8List(size));
+
+AppealAttachments _attachments([List<AppealAttachment> files = const []]) =>
+    AppealAttachments(
+      attachments: files,
+      maxFiles: 5,
+      maxFileBytes: appealMaxFileBytes,
+      acceptedContentTypes: const [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'application/pdf',
+        'text/plain',
+      ],
+    );
+
 /// The case being appealed, as the archive has it.
 TribunalResolvedCase _original() => TribunalResolvedCase(
   id: _caseId,
@@ -227,6 +296,8 @@ Future<void> _pump(
   ProfileGamesRepository? games,
   _RecordingSaver? saver,
   void Function()? onSessionRead,
+  AppealEvidencePicker? picker,
+  AppealAttachments? attachments,
 }) async {
   final router = GoRouter(
     initialLocation: '/appeal',
@@ -264,6 +335,14 @@ Future<void> _pump(
         // The fallback the page falls back to when no lock names a case — which
         // is exactly the state a WON appeal leaves the player in.
         myAppealProvider.overrideWith((ref) => Future.value(mine)),
+        // The filed appeal's files; every filed state here is appeal 1600.
+        appealAttachmentsProvider(
+          1600,
+        ).overrideWith((ref) => Future.value(attachments ?? _attachments())),
+        ?switch (picker) {
+          final fake? => appealEvidencePickerProvider.overrideWithValue(fake),
+          null => null,
+        },
         archivedCaseProvider(
           _caseId,
         ).overrideWith((ref) => Future.value(_original())),
@@ -336,12 +415,8 @@ Future<void> _writeStatement(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _tickConfirm(WidgetTester tester) async {
-  await tester.tap(
-    find.textContaining('this is the one appeal this case gets'),
-  );
-  await tester.pumpAndSettle();
-}
+Future<void> _tickConfirm(WidgetTester tester) =>
+    _tap(tester, find.textContaining('this is the one appeal this case gets'));
 
 void main() {
   const submit = 'Send to a fresh panel →';
@@ -430,8 +505,7 @@ void main() {
 
       await tester.enterText(find.byKey(E2eKeys.appealStatement), longEnough);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(E2eKeys.appealConfirm));
-      await tester.pumpAndSettle();
+      await _tap(tester, find.byKey(E2eKeys.appealConfirm));
       await tester.ensureVisible(find.byKey(E2eKeys.appealSubmit));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(E2eKeys.appealSubmit));
@@ -439,15 +513,193 @@ void main() {
 
       expect(repository.filed, [(caseId: _caseId, statement: longEnough)]);
     });
+  });
 
-    /// The mockup offers a dropzone for PGN, video and PDF. None of it has a
-    /// store, a size limit or a scanner behind it, so the affordance is dropped
-    /// and the copy says so instead of implying otherwise.
-    testWidgets('offers no attachments and says why', (tester) async {
+  /// Evidence files (EG-783): checked here by the server's rules, removable
+  /// until the appeal goes, and sent one by one onto the filed appeal.
+  group('the evidence files', () {
+    Future<void> addFiles(WidgetTester tester) =>
+        _tap(tester, find.byKey(E2eKeys.appealAttachFiles));
+
+    testWidgets('are offered, with what may be attached and who sees them', (
+      tester,
+    ) async {
       await _pump(tester, user: _lockedUser());
 
-      expect(find.textContaining('Text only'), findsOneWidget);
-      expect(find.textContaining('Drop files'), findsNothing);
+      expect(find.text('Evidence — optional, but it helps'), findsOneWidget);
+      expect(find.textContaining('Up to 5 files'), findsOneWidget);
+      expect(find.textContaining('10 MB each at most'), findsOneWidget);
+      expect(find.byKey(E2eKeys.appealAttachFiles), findsOneWidget);
+      expect(find.textContaining('Text only'), findsNothing);
+    });
+
+    testWidgets('a picked file is listed with its size', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        picker: _Picker([
+          [_picked('prep.pgn', size: 3 * 1024), _picked('board.png')],
+        ]),
+      );
+
+      await addFiles(tester);
+
+      expect(find.text('prep.pgn'), findsOneWidget);
+      expect(find.text('3 KB'), findsOneWidget);
+      expect(find.text('board.png'), findsOneWidget);
+    });
+
+    testWidgets('a file can be removed before the appeal is sent', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        picker: _Picker([
+          [_picked('prep.pgn'), _picked('board.png')],
+        ]),
+      );
+
+      await addFiles(tester);
+      await _tap(tester, find.byTooltip('Remove prep.pgn'));
+
+      expect(find.text('prep.pgn'), findsNothing);
+      expect(find.text('board.png'), findsOneWidget);
+    });
+
+    testWidgets('a file over 10 MB is refused here and not listed', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        picker: _Picker([
+          [_picked('stream.pdf', size: appealMaxFileBytes + 1)],
+        ]),
+      );
+
+      await addFiles(tester);
+
+      expect(
+        find.text('“stream.pdf” is over 10 MB, so it was left out.'),
+        findsOneWidget,
+      );
+      expect(find.text('stream.pdf'), findsNothing);
+    });
+
+    testWidgets('a kind the server refuses is refused here', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        picker: _Picker([
+          [_picked('clip.mp4')],
+        ]),
+      );
+
+      await addFiles(tester);
+
+      expect(
+        find.text(
+          '“clip.mp4” isn’t an image, a PDF or a text file, so it was left out.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a sixth file is refused', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        picker: _Picker([
+          [
+            for (final n in [1, 2, 3, 4, 5, 6]) _picked('game$n.pgn'),
+          ],
+        ]),
+      );
+
+      await addFiles(tester);
+
+      expect(find.text('game5.pgn'), findsOneWidget);
+      expect(find.text('game6.pgn'), findsNothing);
+      expect(
+        find.text(
+          'An appeal carries at most 5 files — “game6.pgn” was left out.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('go up onto the filed appeal, each with its own bar', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final repository = _AppealingRepository(gate: gate);
+
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        repository: repository,
+        picker: _Picker([
+          [_picked('prep.pgn'), _picked('board.png')],
+        ]),
+      );
+
+      await addFiles(tester);
+      await _writeStatement(tester, longEnough);
+      await _tickConfirm(tester);
+      await tester.ensureVisible(find.byKey(E2eKeys.appealSubmit));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(E2eKeys.appealSubmit));
+      await tester.pump();
+      await tester.pump();
+
+      // Mid-way through the first file: the form is still up, saying so.
+      expect(find.text('Sending file 1 of 2…'), findsOneWidget);
+
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator).first,
+      );
+
+      expect(bar.value, 0.5);
+      expect(find.byTooltip('Remove prep.pgn'), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(repository.filed, [(caseId: _caseId, statement: longEnough)]);
+      expect(repository.uploaded, [
+        (appealCaseId: 1600, name: 'prep.pgn', contentType: 'text/plain'),
+        (appealCaseId: 1600, name: 'board.png', contentType: 'image/png'),
+      ]);
+    });
+
+    testWidgets('a file that did not go up does not stop the others', (
+      tester,
+    ) async {
+      final repository = _AppealingRepository(failing: {'board.png'});
+
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        repository: repository,
+        picker: _Picker([
+          [_picked('board.png'), _picked('prep.pgn')],
+        ]),
+      );
+
+      await addFiles(tester);
+      await _writeStatement(tester, longEnough);
+      await _tickConfirm(tester);
+      await _tap(tester, find.byKey(E2eKeys.appealSubmit));
+
+      expect(repository.uploaded.map((file) => file.name), ['prep.pgn']);
+
+      // Kept for the review screen, which replaces this form, to name.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppealPage)),
+      );
+
+      expect(container.read(appealUploadFailuresProvider(1600)), ['board.png']);
     });
   });
 
@@ -459,6 +711,86 @@ void main() {
       expect(find.text('3 of 5 votes sealed'), findsOneWidget);
       // Blind: the counts, never who voted which way.
       expect(find.textContaining('NOT GUILTY'), findsNothing);
+    });
+
+    testWidgets('lists the files the appeal carries', (tester) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview(),
+        attachments: _attachments([
+          const AppealAttachment(
+            id: 1,
+            fileName: 'kings-gambit-prep.pgn',
+            contentType: 'text/plain',
+            sizeBytes: 4096,
+          ),
+          const AppealAttachment(
+            id: 2,
+            fileName: 'otb-result.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 3 * 1024 * 1024,
+          ),
+        ]),
+      );
+
+      expect(find.text('Your files'), findsOneWidget);
+      expect(find.text('kings-gambit-prep.pgn'), findsOneWidget);
+      expect(find.text('4 KB'), findsOneWidget);
+      expect(find.text('otb-result.pdf'), findsOneWidget);
+      expect(find.text('3.0 MB'), findsOneWidget);
+      // Listed, never removable: what the panel has been given stays given.
+      expect(find.byTooltip('Remove otb-result.pdf'), findsNothing);
+    });
+
+    testWidgets('names a file that did not go up with the appeal', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser(), state: _inReview());
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(AppealPage)),
+      ).read(appealUploadFailuresProvider(1600).notifier).record(['board.png']);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'These didn’t upload: board.png. Add them again while the appeal is open.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an open appeal with room takes more files', (tester) async {
+      final repository = _AppealingRepository();
+
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview(),
+        repository: repository,
+        picker: _Picker([
+          [_picked('late-find.png')],
+        ]),
+      );
+
+      await _tap(tester, find.byKey(E2eKeys.appealAttachFiles));
+
+      expect(repository.uploaded.single.name, 'late-find.png');
+      expect(repository.uploaded.single.appealCaseId, 1600);
+    });
+
+    testWidgets('an escalated appeal offers no way to add files', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _lockedUser(),
+        state: _inReview().copyWith(appealStatus: TribunalCaseStatus.escalated),
+      );
+
+      expect(find.text('Your files'), findsOneWidget);
+      expect(find.byKey(E2eKeys.appealAttachFiles), findsNothing);
     });
 
     /// The statement comes back from the server, so it survives a reload —

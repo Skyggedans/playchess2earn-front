@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
@@ -65,6 +66,17 @@ class _AppealRepository implements TribunalRepository {
 
     return reads == 1 ? _inReview() : _upheld();
   }
+
+  /// The review screen lists the appeal's files (EG-783); this one has none.
+  @override
+  Future<AppealAttachments> getAppealAttachments({
+    required int appealCaseId,
+  }) async => const AppealAttachments(
+    attachments: [],
+    maxFiles: 5,
+    maxFileBytes: 10 * 1024 * 1024,
+    acceptedContentTypes: [],
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnsupportedError(
