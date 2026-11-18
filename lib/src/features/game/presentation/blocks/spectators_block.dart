@@ -229,12 +229,22 @@ class _SpectatorRow extends StatelessWidget {
             nickname: _spectator.nickname,
             size: 26,
           ),
+          // `design/game.jsx:163`: the badge rides right after the name, so
+          // the name takes what is left and the badge never ellipsizes.
           Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: AppText.captionStrong.copyWith(color: Palette.ink),
+            child: Row(
+              spacing: 6,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: AppText.captionStrong.copyWith(color: Palette.ink),
+                  ),
+                ),
+                if (_spectator.title case final title?) TitleBadge(title),
+              ],
             ),
           ),
           Container(

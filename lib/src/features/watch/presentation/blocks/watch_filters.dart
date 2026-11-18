@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/watch/domain/watch_filter.dart';
 
 /// Variant filter chips; `null` is the leading "All" chip. Mirrors the home
@@ -29,6 +30,7 @@ class WatchFilterBar extends StatelessWidget {
     required this._onVariant,
     required this._onPool,
     required this._onRating,
+    this._accent = Palette.yellow,
   });
 
   final WatchFilters _filters;
@@ -37,6 +39,9 @@ class WatchFilterBar extends StatelessWidget {
   final ValueChanged<GameVariant?> _onVariant;
   final ValueChanged<WatchPool> _onPool;
   final ValueChanged<WatchRating> _onRating;
+
+  /// The hub's chosen accent, worn by the selected segment option.
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +57,10 @@ class WatchFilterBar extends StatelessWidget {
           runSpacing: 6,
           children: [
             for (final v in _variantFilters)
-              AppFilterChip(
-                label: v?.label(context) ?? t.all,
-                selected: _filters.variant == v,
+              _VariantFilterChip(
+                variant: v,
+                allLabel: t.all,
+                isSelected: _filters.variant == v,
                 onTap: () => _onVariant(v),
               ),
           ],
@@ -69,6 +75,7 @@ class WatchFilterBar extends StatelessWidget {
             (WatchPool.large, t.poolLarge),
           ],
           onChange: _onPool,
+          accent: _accent,
         ),
         _Segment<WatchRating>(
           label: t.ratingLabel,
@@ -79,6 +86,7 @@ class WatchFilterBar extends StatelessWidget {
             (WatchRating.r1450, t.rating1450),
           ],
           onChange: _onRating,
+          accent: _accent,
         ),
         Text(
           t.showing(shown: _shownCount, total: _totalCount),
@@ -89,18 +97,52 @@ class WatchFilterBar extends StatelessWidget {
   }
 }
 
+/// `.lf-chip` with its mode mark (`design/watch-app.jsx:88`), drawn the way the
+/// lobby's chip row draws it: the variant's own glyph, or the grid for "All",
+/// tinted like the label beside it.
+class _VariantFilterChip extends StatelessWidget {
+  const _VariantFilterChip({
+    required this._variant,
+    required this._allLabel,
+    required this._isSelected,
+    required this._onTap,
+  });
+
+  final GameVariant? _variant;
+  final String _allLabel;
+  final bool _isSelected;
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _isSelected ? Palette.yellow : Palette.inkDim;
+    final variant = _variant;
+
+    return AppFilterChip(
+      label: variant?.label(context) ?? _allLabel,
+      selected: _isSelected,
+      icon: variant == null
+          ? Icon(Icons.grid_view_rounded, size: 15, color: color)
+          : GameVariantIcon(variant: variant, size: 15, color: color),
+      onTap: _onTap,
+    );
+  }
+}
+
 class _Segment<T> extends StatelessWidget {
   const _Segment({
     required this._label,
     required this._value,
     required this._options,
     required this._onChange,
+    required this._accent,
   });
 
   final String _label;
   final T _value;
   final List<(T, String)> _options;
   final ValueChanged<T> _onChange;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +163,8 @@ class _Segment<T> extends StatelessWidget {
               for (final (value, label) in _options)
                 _SegmentButton(
                   label: label,
-                  selected: value == _value,
+                  isSelected: value == _value,
+                  accent: _accent,
                   onTap: () => _onChange(value),
                 ),
             ],
@@ -135,12 +178,14 @@ class _Segment<T> extends StatelessWidget {
 class _SegmentButton extends StatelessWidget {
   const _SegmentButton({
     required this._label,
-    required this._selected,
+    required this._isSelected,
+    required this._accent,
     required this._onTap,
   });
 
   final String _label;
-  final bool _selected;
+  final bool _isSelected;
+  final Color _accent;
   final VoidCallback _onTap;
 
   @override
@@ -151,15 +196,18 @@ class _SegmentButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
-          color: _selected ? Palette.yellowFill12 : Colors.transparent,
+          // `.wt-seg button.on` (`design/watch.css:26`): the accent at 16%.
+          color: _isSelected
+              ? _accent.withValues(alpha: 0.16)
+              : Colors.transparent,
           borderRadius: AppRadii.brSm,
         ),
         child: Text(
           _label,
-          style: TextStyle(
+          style: AppText.captionStrong.copyWith(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: _selected ? Palette.yellow : Palette.inkDim,
+            color: _isSelected ? _accent : Palette.inkDim,
           ),
         ),
       ),

@@ -294,10 +294,10 @@ class _PlayerRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          // Not on the dense grid card: at 300px the reputation pill already
-          // pushes the clock off this row, and a title is the more common of
-          // the two on a tournament board.
-          if (_title case final title? when !_isDense) ...[
+          // On both densities: the dense card makes its room by dropping the
+          // reputation pill below, and the name ellipsizes before the badge
+          // or the clock would leave the row (EG-775).
+          if (_title case final title?) ...[
             TitleBadge(title),
             const SizedBox(width: 6),
           ],

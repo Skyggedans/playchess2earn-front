@@ -10,5 +10,9 @@ abstract class Spectator with _$Spectator {
     required String nickname,
     required int rating,
     String? avatarUrl,
+
+    /// GM/IM/FM/CM, or another verified title — the same badge every other
+    /// row carries. Null below CM, and from a server older than EG-775.
+    String? title,
   }) = _Spectator;
 }

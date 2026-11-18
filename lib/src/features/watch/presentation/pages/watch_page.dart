@@ -105,6 +105,7 @@ class WatchPage extends HookConsumerWidget {
               const SizedBox(height: 22),
               WatchFilterBar(
                 filters: filters.value,
+                accent: tweaks.accent.color,
                 shownCount: shown.length,
                 // Of everything live, not of the thirty the snapshot
                 // happens to carry — the filters now search past them.
@@ -137,6 +138,7 @@ class WatchPage extends HookConsumerWidget {
                 featured: isLedByFeatured ? featured : null,
                 gridGames: gridGames,
                 tweaks: tweaks,
+                hasActiveFilters: filters.value != watchFiltersNone,
                 onResetFilters: () => filters.value = watchFiltersNone,
               ),
             ],
@@ -159,6 +161,7 @@ class _WatchBody extends StatelessWidget {
     required this._featured,
     required this._gridGames,
     required this._tweaks,
+    required this._hasActiveFilters,
     required this._onResetFilters,
   });
 
@@ -176,6 +179,7 @@ class _WatchBody extends StatelessWidget {
   final GameState? _featured;
   final List<GameState> _gridGames;
   final WatchTweaks _tweaks;
+  final bool _hasActiveFilters;
   final VoidCallback _onResetFilters;
 
   @override
@@ -194,6 +198,7 @@ class _WatchBody extends StatelessWidget {
       featured: _featured,
       gridGames: _gridGames,
       tweaks: _tweaks,
+      hasActiveFilters: _hasActiveFilters,
       onResetFilters: _onResetFilters,
     );
 
@@ -231,6 +236,7 @@ class _MainColumn extends StatelessWidget {
     required this._featured,
     required this._gridGames,
     required this._tweaks,
+    required this._hasActiveFilters,
     required this._onResetFilters,
   });
 
@@ -239,6 +245,7 @@ class _MainColumn extends StatelessWidget {
   final GameState? _featured;
   final List<GameState> _gridGames;
   final WatchTweaks _tweaks;
+  final bool _hasActiveFilters;
   final VoidCallback _onResetFilters;
 
   @override
@@ -258,7 +265,11 @@ class _MainColumn extends StatelessWidget {
           ),
         if (_mode == .quiet || _featured != null) const SizedBox(height: 22),
         if (_gridGames.isEmpty)
-          _GridEmpty(accent: _tweaks.accent.color, onReset: _onResetFilters)
+          _GridEmpty(
+            accent: _tweaks.accent.color,
+            // `design/watch-app.jsx:112`: the reset only while a filter is on.
+            onReset: _hasActiveFilters ? _onResetFilters : null,
+          )
         else
           AdaptiveColumns(
             // `.wt-grid.wide` (`design/watch.css:39`): the feed card is the
@@ -282,15 +293,21 @@ class _MainColumn extends StatelessWidget {
   }
 }
 
+/// No boards under the filter row. Blamed on the filters, with the way out,
+/// only when one is on: with none, there is nothing to reset and the filters
+/// are not why the grid is empty.
 class _GridEmpty extends StatelessWidget {
   const _GridEmpty({required this._accent, required this._onReset});
 
   final Color _accent;
-  final VoidCallback _onReset;
+
+  /// Null when no filter is on.
+  final VoidCallback? _onReset;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.watch.grid;
+    final onReset = _onReset;
 
     return Container(
       width: double.infinity,
@@ -301,17 +318,19 @@ class _GridEmpty extends StatelessWidget {
         border: Border.all(color: Palette.line),
       ),
       child: EmptyState(
-        title: t.empty,
+        title: onReset == null ? t.idle : t.empty,
         // The container above already supplies the padding.
         padding: EdgeInsets.zero,
-        action: TextButton(
-          style: TextButton.styleFrom(
-            foregroundColor: _accent,
-            textStyle: AppText.captionStrong,
-          ),
-          onPressed: _onReset,
-          child: Text(t.reset),
-        ),
+        action: onReset == null
+            ? null
+            : TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: _accent,
+                  textStyle: AppText.captionStrong,
+                ),
+                onPressed: onReset,
+                child: Text(t.reset),
+              ),
       ),
     );
   }

@@ -34,13 +34,21 @@
   },
   "grid": {
     "empty": "No live boards match these filters right now.",
+    "idle": "No live boards right now — they fill back up as players come online.",
     "reset": "Reset filters"
   },
   "quiet": {
-    "title": "Quiet hours — only {count} money boards live",
+    "title(param=count)": {
+      "one": "Quiet hours — only {count} money board live",
+      "other": "Quiet hours — only {count} money boards live"
+    },
     "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Meanwhile, here's what's scheduled next — set a reminder and we'll ping you.",
     "utc": "UTC",
     "buyIn": "buy-in",
+    "entryOpen": "open",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "up to {max}",
     "remind": "Remind me",
     "reminded": "Set",
     "reminderSet": "Reminder set — we'll ping you 10 minutes before {name}",

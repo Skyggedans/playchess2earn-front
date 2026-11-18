@@ -6,6 +6,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/controllers.dart';
 import 'package:playchess2earn/src/features/tournaments/integration/providers.dart';
@@ -221,6 +222,8 @@ class _StartTime extends StatelessWidget {
   }
 }
 
+/// `wq-mode` (`design/watch-rail.jsx:71`): "Blitz 3+2 · open · buy-in 5" —
+/// the speed and clock, who may enter, then the buy-in.
 class _Format extends StatelessWidget {
   const _Format({required this._tournament, required this._buyInLabel});
 
@@ -231,13 +234,15 @@ class _Format extends StatelessWidget {
   Widget build(BuildContext context) {
     final minutes = (_tournament.timeBaseMs / 60000).round();
     final increment = (_tournament.timeIncrementMs / 1000).round();
+    final speed = _tournament.speed.label(context);
+    final entry = _entry(context);
 
     return Row(
       mainAxisSize: .min,
       children: [
         Flexible(
           child: Text(
-            '$minutes+$increment · $_buyInLabel ',
+            '$speed $minutes+$increment · $entry · $_buyInLabel ',
             overflow: TextOverflow.ellipsis,
             style: AppText.captionFaint,
           ),
@@ -247,6 +252,18 @@ class _Format extends StatelessWidget {
         Text('${_tournament.entryFee.round()}', style: AppText.captionFaint),
       ],
     );
+  }
+
+  /// Who may enter: "open" unless the event is held to a rating band.
+  String _entry(BuildContext context) {
+    final t = context.t.watch.quiet;
+
+    return switch ((_tournament.ratingMin, _tournament.ratingMax)) {
+      (final min?, final max?) => t.entryBand(min: min, max: max),
+      (final min?, null) => t.entryFrom(min: min),
+      (null, final max?) => t.entryUpTo(max: max),
+      (null, null) => t.entryOpen,
+    };
   }
 }
 

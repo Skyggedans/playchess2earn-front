@@ -18,6 +18,7 @@ abstract class SpectatorModel with _$SpectatorModel {
     @JsonKey(name: 'n') required String nickname,
     @JsonKey(name: 'ra') required int rating,
     @JsonKey(name: 'a') String? avatarUrl,
+    @JsonKey(name: 't') String? title,
   }) = _SpectatorModel;
 
   factory SpectatorModel.fromJson(Map<String, dynamic> json) =>
