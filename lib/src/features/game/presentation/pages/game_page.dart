@@ -925,6 +925,10 @@ class _BoardOverlay extends ConsumerWidget {
     final gameState = ref.watch(gameStateFeedProvider(_gameId)).value;
     final status = gameState?.status;
 
+    if (gameState != null && gameState.isClosedTable) {
+      return _ClosedTableOverlay(isOwnTable: !gameState.isSpectator);
+    }
+
     if (status == GameStatus.waitingForOpponent) {
       return const _WaitingOverlay();
     }
@@ -1009,6 +1013,63 @@ class _ResultOverlay extends ConsumerWidget {
 /// The pre-game board scrim: a dimmed, blurred cover over the locked board with
 /// a spinner and a short note that play begins once both players are ready.
 /// Mirrors the "Waiting for opponent to join…" overlay in the mockup.
+/// The cover of a table the server closed before anybody joined (EG-780), in
+/// place of the waiting cover it would otherwise keep: the snapshot still says
+/// the game waits for an opponent who can no longer come.
+///
+/// Its creator is told why — they were away, which is the one thing that
+/// closes a table they did not cancel themselves; a visitor only that it is
+/// closed.
+class _ClosedTableOverlay extends StatelessWidget {
+  const _ClosedTableOverlay({required this.isOwnTable});
+
+  final bool isOwnTable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.game.boardClosed;
+
+    return ClipRRect(
+      borderRadius: AppRadii.brLg,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(24),
+          color: Palette.overlayScrim,
+          child: Column(
+            mainAxisSize: .min,
+            spacing: 12,
+            children: [
+              const Icon(
+                Icons.event_busy_outlined,
+                size: 34,
+                color: Palette.inkDim,
+              ),
+              Text(
+                isOwnTable ? l10n.awayTitle : l10n.title,
+                textAlign: .center,
+                style: AppText.display.copyWith(fontSize: 22),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: Text(
+                  isOwnTable ? l10n.awaySubtitle : l10n.subtitle,
+                  textAlign: .center,
+                  style: AppText.caption.copyWith(
+                    color: Palette.inkDim,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _WaitingOverlay extends StatelessWidget {
   const _WaitingOverlay();
 

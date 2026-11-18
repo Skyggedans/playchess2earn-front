@@ -447,7 +447,10 @@ class _CompactRows extends StatelessWidget {
             ),
           ),
         ],
-        if (isWaiting && !_gameState.isSpectator) ...[
+        // A closed table has nothing left to cancel: the server refuses it.
+        if (isWaiting &&
+            !_gameState.isSpectator &&
+            !_gameState.isClosedTable) ...[
           const Divider(height: 1, color: Palette.line),
           Padding(
             padding: const EdgeInsets.fromLTRB(11, 8, 11, 9),
@@ -1909,6 +1912,7 @@ class _Controls extends HookConsumerWidget {
         children: [
           switch (_phase) {
             .finished => _RematchControl(gameId: _gameId, gameState: gameState),
+            .waiting when gameState.isClosedTable => const SizedBox.shrink(),
             .waiting => _CancelTableButton(gameId: _gameId),
             // The one set of controls a game has (EG-731): the phase button,
             // the "…" menu and their confirmations, as the phone tiers show

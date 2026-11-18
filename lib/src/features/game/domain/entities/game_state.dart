@@ -110,3 +110,13 @@ abstract class GameState with _$GameState {
     GameSide? ownSide,
   }) = _GameState;
 }
+
+extension GameStateTable on GameState {
+  /// Whether this is a table the server closed before anybody joined it.
+  ///
+  /// The board's own status still reads "waiting for opponent": only the
+  /// lobby record says the table is gone — closed because its creator was
+  /// away for a minute (EG-780), or because it waited past the lobby's limit.
+  bool get isClosedTable =>
+      status == .waitingForOpponent && lobbyGame?.status == .canceled;
+}
