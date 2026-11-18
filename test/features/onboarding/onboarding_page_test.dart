@@ -22,12 +22,21 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 class _FakeOnboardingRepository implements OnboardingRepository {
   bool isCompleted = false;
 
+  /// How many completion calls fail before one goes through.
+  int failuresLeft = 0;
+
   @override
   Future<OnboardingState> complete({StrengthLevel? level}) async {
     // A real round trip, not an already-completed future: the controller must
     // still be usable when it lands. An auto-disposed one is gone by then, and
     // its post-call current-user refresh throws into the void.
     await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    if (failuresLeft > 0) {
+      failuresLeft -= 1;
+
+      throw Exception('server unavailable');
+    }
 
     isCompleted = true;
 
@@ -229,5 +238,29 @@ void main() {
 
     expect(wizard.onboarding.isCompleted, isTrue);
     expect(wizard.settings.saved, isEmpty);
+  });
+
+  testWidgets('a failed finish must say so in the app\'s words and offer Try '
+      'again, which finishes the wizard', (tester) async {
+    final wizard = await _pumpLastStep(tester);
+
+    wizard.onboarding.failuresLeft = 1;
+
+    await tester.tap(find.textContaining('explore on my own'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Something went wrong. Please retry.'), findsNothing);
+    expect(
+      find.text("We couldn't finish setting up your account."),
+      findsOneWidget,
+    );
+    expect(find.text('lobby'), findsNothing);
+    expect(wizard.onboarding.isCompleted, isFalse);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(wizard.onboarding.isCompleted, isTrue);
+    expect(find.text('lobby'), findsOneWidget);
   });
 }

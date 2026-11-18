@@ -121,4 +121,41 @@ void main() {
     expect(find.byType(AuthBanner), findsOneWidget);
     expect(find.text('That e-mail is already registered.'), findsNothing);
   });
+
+  testWidgets('a taken e-mail must outline its field red until it is edited, '
+      'and the line under it goes with it', (tester) async {
+    await _submit(tester, const EmailAlreadyInUseException());
+
+    expect(_isOutlinedRed(tester, E2eKeys.signUpEmail), isTrue);
+    expect(_isOutlinedRed(tester, E2eKeys.signUpNickname), isFalse);
+
+    await tester.enterText(find.byType(EditableText).at(0), 'alex2@x.com');
+    await tester.pump();
+
+    expect(_isOutlinedRed(tester, E2eKeys.signUpEmail), isFalse);
+    expect(find.text('That e-mail is already registered.'), findsNothing);
+  });
+
+  testWidgets('a taken nickname must outline the nickname field red until it '
+      'is edited', (tester) async {
+    await _submit(tester, const NicknameAlreadyInUseException());
+
+    expect(_isOutlinedRed(tester, E2eKeys.signUpNickname), isTrue);
+    expect(_isOutlinedRed(tester, E2eKeys.signUpEmail), isFalse);
+
+    await tester.enterText(find.byType(EditableText).at(1), 'alexander2');
+    await tester.pump();
+
+    expect(_isOutlinedRed(tester, E2eKeys.signUpNickname), isFalse);
+  });
+}
+
+/// Whether the box under [key] is drawn with the theme's error outline.
+bool _isOutlinedRed(WidgetTester tester, Key key) {
+  final decorator = tester.widget<InputDecorator>(
+    find.descendant(of: find.byKey(key), matching: find.byType(InputDecorator)),
+  );
+
+  return decorator.decoration.enabledBorder ==
+      darkTheme.inputDecorationTheme.errorBorder;
 }

@@ -250,4 +250,43 @@ void main() {
     );
     expect($('Send the link again'), findsNothing);
   });
+
+  testWidgets('a rejected password must outline both fields red until either '
+      'is edited', (tester) async {
+    final $ = await _pump(tester, error: const InvalidCredentialsException());
+
+    expect(_isOutlinedRed(tester, E2eKeys.signInEmail), isFalse);
+    expect(_isOutlinedRed(tester, E2eKeys.signInPassword), isFalse);
+
+    await _submit($);
+
+    expect(_isOutlinedRed(tester, E2eKeys.signInEmail), isTrue);
+    expect(_isOutlinedRed(tester, E2eKeys.signInPassword), isTrue);
+
+    await $(E2eKeys.signInPassword).enterText('Str0ngPass2');
+
+    expect(_isOutlinedRed(tester, E2eKeys.signInEmail), isFalse);
+    expect(_isOutlinedRed(tester, E2eKeys.signInPassword), isFalse);
+  });
+
+  testWidgets('a refusal that is not about the fields outlines neither', (
+    tester,
+  ) async {
+    final $ = await _pump(tester, error: const NetworkException());
+
+    await _submit($);
+
+    expect(_isOutlinedRed(tester, E2eKeys.signInEmail), isFalse);
+    expect(_isOutlinedRed(tester, E2eKeys.signInPassword), isFalse);
+  });
+}
+
+/// Whether the box under [key] is drawn with the theme's error outline.
+bool _isOutlinedRed(WidgetTester tester, Key key) {
+  final decorator = tester.widget<InputDecorator>(
+    find.descendant(of: find.byKey(key), matching: find.byType(InputDecorator)),
+  );
+
+  return decorator.decoration.enabledBorder ==
+      darkTheme.inputDecorationTheme.errorBorder;
 }
