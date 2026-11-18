@@ -70,6 +70,8 @@ class _FakeRepository implements PuzzlesRepository {
 
   bool isFinished;
   int finishCalls = 0;
+  int leaveCalls = 0;
+  int cashOutCalls = 0;
   int submitCalls = 0;
 
   @override
@@ -82,6 +84,20 @@ class _FakeRepository implements PuzzlesRepository {
     isFinished = true;
 
     return _tournament(isFinished: true);
+  }
+
+  @override
+  Future<PuzzleSession> leave(String sessionId) async {
+    leaveCalls++;
+
+    throw StateError('leaving a running tournament abandons the whole field');
+  }
+
+  @override
+  Future<PuzzleSession> cashOut(String sessionId) async {
+    cashOutCalls++;
+
+    throw StateError('a tournament cannot be cashed out');
   }
 
   @override
@@ -187,6 +203,45 @@ void main() {
     // not been settled yet.
     expect(find.byType(cg.Chessboard), findsOneWidget);
     expect(find.text('Play again'), findsNothing);
+  });
+
+  testWidgets('leaving a running tournament finishes only the viewer\'s run '
+      'and waits for the field', (tester) async {
+    final repository = _FakeRepository();
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Leave'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Finish now?'), findsOneWidget);
+
+    await tester.tap(find.text('Finish'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.finishCalls, 1);
+    expect(repository.leaveCalls, 0);
+    expect(repository.cashOutCalls, 0);
+    expect(find.text('Finished — waiting for the others'), findsOneWidget);
+    expect(find.byType(cg.Chessboard), findsOneWidget);
+    expect(find.text('Play again'), findsNothing);
+  });
+
+  testWidgets('keeping on solving from Leave in a tournament changes nothing', (
+    tester,
+  ) async {
+    final repository = _FakeRepository();
+
+    await _pump(tester, repository);
+
+    await tester.tap(find.text('Leave'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Keep solving'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.finishCalls, 0);
+    expect(repository.leaveCalls, 0);
+    expect(find.text('Finish early'), findsOneWidget);
   });
 
   testWidgets('the board of a finished player takes no moves', (tester) async {

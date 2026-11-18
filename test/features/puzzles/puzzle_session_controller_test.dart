@@ -116,6 +116,8 @@ class _FakeRepository implements PuzzlesRepository {
   final Future<PuzzleHint> Function()? onHint;
 
   int getCalls = 0;
+  int finishCalls = 0;
+  int leaveCalls = 0;
 
   @override
   Future<PuzzleSession> getSession(String sessionId) async {
@@ -124,6 +126,20 @@ class _FakeRepository implements PuzzlesRepository {
     getCalls++;
 
     return sessions[index];
+  }
+
+  @override
+  Future<PuzzleSession> finish(String sessionId) async {
+    finishCalls++;
+
+    return sessions.last;
+  }
+
+  @override
+  Future<PuzzleSession> leave(String sessionId) async {
+    leaveCalls++;
+
+    return sessions.last;
   }
 
   @override
@@ -345,6 +361,37 @@ void main() {
       await _settle(const Duration(milliseconds: 1800));
 
       expect(_state(h).session.status, PuzzleSessionStatus.settled);
+    });
+  });
+
+  group('leaving', () {
+    test('a running tournament finishes the viewer\'s run instead of '
+        'abandoning the field', () async {
+      final h = await _start(
+        _FakeRepository(
+          sessions: [_session(mode: .tournament, current: _serve())],
+        ),
+      );
+
+      await h.container
+          .read(puzzleSessionControllerProvider(_id).notifier)
+          .leave();
+
+      expect(h.repository.finishCalls, 1);
+      expect(h.repository.leaveCalls, 0);
+    });
+
+    test('a duel still leaves the session', () async {
+      final h = await _start(
+        _FakeRepository(sessions: [_session(current: _serve())]),
+      );
+
+      await h.container
+          .read(puzzleSessionControllerProvider(_id).notifier)
+          .leave();
+
+      expect(h.repository.leaveCalls, 1);
+      expect(h.repository.finishCalls, 0);
     });
   });
 
