@@ -213,6 +213,11 @@ class _SolveBody extends ConsumerWidget {
         PuzzleSolveHead(
           session: session,
           onLeave: () async {
+            // Leaving a running tournament is the viewer's own finish
+            // (EG-781): the field plays on, so the viewer stays to wait for
+            // the standings rather than ending the session for everybody.
+            if (session.isFinishable) return finishEarly();
+
             await controller().leave();
 
             if (context.mounted) backToLobby();

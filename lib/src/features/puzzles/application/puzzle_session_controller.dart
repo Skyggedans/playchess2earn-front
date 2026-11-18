@@ -318,10 +318,15 @@ class PuzzleSessionController extends _$PuzzleSessionController {
     _schedule(session);
   }
 
+  /// Leaves the session. In a running tournament that is the viewer's own
+  /// finish (EG-781): the server's whole-session leave would end the run for
+  /// the rest of the field, so the score freezes and the field plays on.
   Future<void> leave() async {
     final current = state.value;
 
     if (current == null) return;
+
+    if (current.session.isFinishable) return finishEarly();
 
     final session = await ref
         .read(leavePuzzleSessionUseCaseProvider)

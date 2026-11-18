@@ -145,6 +145,11 @@ abstract class PuzzleSession with _$PuzzleSession {
 
   PuzzlePlayer? get you => players.where((p) => p.isYou).firstOrNull;
 
+  /// Whether the viewer stops through their own finish rather than by ending
+  /// the session: a running tournament they are still playing (EG-781).
+  bool get isFinishable =>
+      mode == .tournament && status == .running && !(you?.isFinished ?? false);
+
   /// Whether the countdown is still running, measured against the server's own
   /// clock rather than the device's.
   bool get isCountingDown {
