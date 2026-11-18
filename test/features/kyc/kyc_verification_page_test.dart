@@ -528,7 +528,7 @@ void main() {
     final mail = kycSupportUri('Identity check');
 
     expect(mail.scheme, 'mailto');
-    expect(mail.path, 'support@playchess2earn.com');
+    expect(mail.path, 'info@playinchess.com');
     expect(mail.queryParameters['subject'], 'Identity check');
   });
 

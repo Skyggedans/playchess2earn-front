@@ -224,4 +224,14 @@ void main() {
       greaterThanOrEqualTo(board.bottom),
     );
   });
+
+  testWidgets('the footer writes to info@ and links no status page', (
+    tester,
+  ) async {
+    await _pump(tester, kind: .unreachable);
+
+    expect(find.text('info@playinchess.com'), findsOneWidget);
+    expect(find.textContaining('support@'), findsNothing);
+    expect(find.textContaining('status.'), findsNothing);
+  });
 }

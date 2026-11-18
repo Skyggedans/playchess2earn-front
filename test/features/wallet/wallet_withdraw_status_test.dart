@@ -564,7 +564,7 @@ void main() {
     final mail = withdrawalSupportUri(t.talkSubject(id: 12));
 
     expect(mail.scheme, 'mailto');
-    expect(mail.path, 'support@playchess2earn.com');
+    expect(mail.path, 'info@playinchess.com');
     expect(mail.queryParameters['subject'], 'Withdrawal #12');
   });
 

@@ -18,7 +18,10 @@ const _live = <String>[
   'Watch live',
   'Puzzles',
   'Fair-play & anti-cheat',
+  'Variants guide',
   'About & mission',
+  'Careers',
+  'Blog',
   'Contact',
   'Responsible play',
   'AML / KYC',
@@ -27,15 +30,7 @@ const _live = <String>[
   'Privacy policy',
 ];
 
-const _dead = <String>[
-  'Over-the-board',
-  'How it works',
-  'Variants guide',
-  'FAQ',
-  'Careers',
-  'Blog',
-  'Press kit',
-];
+const _dead = <String>['Over-the-board', 'How it works', 'FAQ', 'Press kit'];
 
 Future<List<HomeFooterDestination>> _pump(
   WidgetTester tester, {
@@ -86,6 +81,22 @@ void main() {
     expect(followed, [
       HomeFooterDestination.terms,
       HomeFooterDestination.privacy,
+    ]);
+  });
+
+  testWidgets('the variants guide, careers and the blog have pages now', (
+    tester,
+  ) async {
+    final followed = await _pump(tester);
+
+    await tester.tap(find.text('Variants guide'));
+    await tester.tap(find.text('Careers'));
+    await tester.tap(find.text('Blog'));
+
+    expect(followed, [
+      HomeFooterDestination.variantsGuide,
+      HomeFooterDestination.careers,
+      HomeFooterDestination.blog,
     ]);
   });
 

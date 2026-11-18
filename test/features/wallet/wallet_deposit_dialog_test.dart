@@ -432,7 +432,7 @@ void main() {
       final mail = depositSupportUri(t.supportSubject(id: 7));
 
       expect(mail.scheme, 'mailto');
-      expect(mail.path, 'support@playchess2earn.com');
+      expect(mail.path, 'info@playinchess.com');
       expect(mail.queryParameters['subject'], 'Rejected deposit #7');
     },
   );

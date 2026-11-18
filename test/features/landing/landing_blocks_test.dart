@@ -296,6 +296,9 @@ void main() {
       'Watch live',
       'Tournaments',
       'Puzzles',
+      'Variants guide',
+      'Careers',
+      'Blog',
       'Contact',
       'Responsible play',
       'AML / KYC',
@@ -312,10 +315,10 @@ void main() {
 
     expect(followed, live);
 
-    // "Blog" has no site behind it, and the mockup's own link for it is a
-    // preventDefault placeholder. Tapping it must do nothing rather than
+    // "Over-the-board" has no page behind it, and the mockup's own link for it
+    // is a preventDefault placeholder. Tapping it must do nothing rather than
     // pretend.
-    await tester.tap(find.text('Blog'));
+    await tester.tap(find.text('Over-the-board'));
     await tester.pump();
 
     expect(followed, live);

@@ -86,11 +86,11 @@ void main() {
   test('the two documents name the support address the footers write to', () {
     expect(
       t.legal.terms.sections.last.body.join(),
-      contains('support@playchess2earn.com'),
+      contains('info@playinchess.com'),
     );
     expect(
       t.legal.privacy.sections.last.body.join(),
-      contains('support@playchess2earn.com'),
+      contains('info@playinchess.com'),
     );
   });
 }
