@@ -10,6 +10,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
@@ -210,6 +211,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sessionAccessTokenProvider.overrideWithValue(null),
             tournamentBoardsProvider(
               id,
             ).overrideWith((ref) async => [_board(watchers: 214)]),
@@ -225,7 +227,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('214'), findsOneWidget);
+      expect(find.text('214 watching'), findsOneWidget);
     });
 
     testWidgets('a crazyhouse board shows each hand at its own edge', (
@@ -236,6 +238,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sessionAccessTokenProvider.overrideWithValue(null),
             tournamentBoardsProvider(id).overrideWith(
               (ref) async => [
                 _board(
@@ -276,6 +279,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sessionAccessTokenProvider.overrideWithValue(null),
             tournamentBoardsProvider(id).overrideWith(
               (ref) async => [
                 _board(

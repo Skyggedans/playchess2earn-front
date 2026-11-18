@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
@@ -65,6 +66,7 @@ Future<void> _pump(WidgetTester tester, {required bool isRecorded}) async {
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        sessionAccessTokenProvider.overrideWithValue(null),
         tournamentBoardsProvider.overrideWith((ref, id) async => [_board]),
         tournamentProvider.overrideWith2(
           (_) => _FakeTournament(

@@ -77,4 +77,64 @@ void main() {
     expect(tester.getSize(schedule).height, greaterThan(100));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a schedule that failed to load offers Try again, which reads '
+      'it again', (tester) async {
+    var reads = 0;
+
+    await pumpAtWidth(
+      tester,
+      1400,
+      const TournamentsPage(),
+      height: 2400,
+      scope: (shell) => ProviderScope(
+        // A failed load is answered by the page, not by Riverpod's retry
+        // timer.
+        retry: (_, _) => null,
+        overrides: [
+          currentUserProvider.overrideWith((ref) async => null),
+          // Fails every time, so the second read fails too.
+          tournamentScheduleProvider.overrideWith((ref, filter) async {
+            reads++;
+
+            throw Exception('down');
+          }),
+          tournamentRecordProvider.overrideWith(
+            (ref) async => const TournamentRecord(
+              nickname: 'winged004',
+              tournaments: 0,
+              points: 0,
+              wins: 0,
+              earned: 0,
+              bySpeed: [],
+            ),
+          ),
+          tournamentLeaderboardProvider.overrideWith(
+            (ref, speed) async => const <TournamentLeaderRow>[],
+          ),
+          liveGamesProvider.overrideWith(
+            (ref) => Stream.value(const IListConst<GameState>([])),
+          ),
+          watchPulseProvider.overrideWith(
+            (ref) => Stream.value(const WatchPulse()),
+          ),
+        ],
+        child: shell,
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final retry = find.text('Try again');
+
+    expect(retry, findsOneWidget);
+
+    final before = reads;
+
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(reads, greaterThan(before));
+  });
 }
