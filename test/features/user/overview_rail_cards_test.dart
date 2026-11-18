@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/user/application/trophies_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_sponsor.dart';
@@ -30,6 +33,79 @@ const _wingedSponsor = UserSponsor(
   name: 'Winged',
   accent: '#c9d645',
   isVerified: true,
+);
+
+/// The brand page's read, never answering — what a card is drawn over while
+/// the page is on its way.
+Future<SponsorProfile> _pending(Ref ref) => Completer<SponsorProfile>().future;
+
+final _wingedPage = SponsorProfile(
+  slug: 'winged',
+  name: 'Winged',
+  isVerified: true,
+  categoryLabel: 'Aviation · travel',
+  company: const SponsorCompany(industry: 'Aviation', isVerified: true),
+  stats: const SponsorStats(
+    addedToPrizePools: 3400,
+    tournamentsSponsored: 7,
+    playersReached: 1920,
+    biggestPrizePool: 1000,
+  ),
+  live: [
+    SponsorEvent(
+      id: '41',
+      name: 'Winged Blitz Arena #4',
+      slug: 'winged-blitz-arena-4',
+      speed: .blitz,
+      timeBaseMs: 180000,
+      timeIncrementMs: 2000,
+      startsAt: DateTime.utc(2026, 6, 10, 18),
+      status: .running,
+      players: 142,
+      pool: 500,
+    ),
+  ],
+  past: [
+    SponsorEvent(
+      id: '38',
+      name: 'Winged Blitz Arena #3',
+      slug: 'winged-blitz-arena-3',
+      speed: .blitz,
+      timeBaseMs: 180000,
+      timeIncrementMs: 2000,
+      startsAt: DateTime.utc(2026, 5, 28, 18),
+      status: .completed,
+      players: 210,
+      pool: 500,
+      winnerNickname: 'kingslayer_x',
+    ),
+    SponsorEvent(
+      id: '35',
+      name: 'Kings Gambit Thematic',
+      slug: 'kings-gambit-thematic',
+      speed: .blitz,
+      timeBaseMs: 300000,
+      timeIncrementMs: 0,
+      startsAt: DateTime.utc(2026, 5, 14, 18),
+      status: .completed,
+      players: 96,
+      pool: 400,
+      winnerNickname: 'silentrook88',
+    ),
+    SponsorEvent(
+      id: '31',
+      name: 'Winged Spring Open',
+      slug: 'winged-spring-open',
+      speed: .rapid,
+      timeBaseMs: 600000,
+      timeIncrementMs: 0,
+      startsAt: DateTime.utc(2026, 4, 2, 18),
+      status: .completed,
+      players: 80,
+      pool: 300,
+      winnerNickname: 'endgame_andy',
+    ),
+  ],
 );
 
 /// A rail card at its real 320 px, behind a router so its links are
@@ -153,6 +229,7 @@ void main() {
         scope: (child) => ProviderScope(
           overrides: [
             myBrandsProvider.overrideWith((ref) async => const [_nordwing]),
+            sponsorPageProvider('nordwing').overrideWith(_pending),
           ],
           child: child,
         ),
@@ -202,6 +279,7 @@ void main() {
         scope: (child) => ProviderScope(
           overrides: [
             myBrandsProvider.overrideWith((ref) async => const [_nordwing]),
+            sponsorPageProvider('winged').overrideWith(_pending),
           ],
           child: child,
         ),
@@ -229,11 +307,108 @@ void main() {
           isOwn: false,
           sponsor: _wingedSponsor.copyWith(isVerified: false),
         ),
-        scope: (child) => ProviderScope(child: child),
+        scope: (child) => ProviderScope(
+          overrides: [sponsorPageProvider('winged').overrideWith(_pending)],
+          child: child,
+        ),
       );
 
       expect(find.text('Winged'), findsOneWidget);
       expect(find.text(t.overview.sponsorVerified), findsNothing);
+    });
+
+    /// The mockup's card is the brand at work — its numbers, the event running
+    /// now and the latest finished ones — not just its name (EG-774).
+    testWidgets('a visitor is shown the brand\'s numbers, its live event and '
+        'its two latest finished ones, without the organiser\'s action', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const SponsorCard(isOwn: false, sponsor: _wingedSponsor),
+        scope: (child) => ProviderScope(
+          overrides: [
+            sponsorPageProvider(
+              'winged',
+            ).overrideWith((ref) async => _wingedPage),
+          ],
+          child: child,
+        ),
+      );
+
+      expect(find.text(r'$3,400'), findsOneWidget);
+      expect(find.text(t.overview.sponsorStatAdded), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+      expect(find.text(t.overview.sponsorStatTournaments), findsOneWidget);
+      expect(find.text('1,920'), findsOneWidget);
+      expect(find.text(t.overview.sponsorStatPlayers), findsOneWidget);
+      expect(find.text(r'$1,000'), findsOneWidget);
+      expect(find.text(t.overview.sponsorStatBiggest), findsOneWidget);
+
+      expect(find.text(t.overview.sponsorLiveNow), findsOneWidget);
+      expect(find.text('Winged Blitz Arena #4'), findsOneWidget);
+      expect(find.text('3+2 · Blitz'), findsOneWidget);
+      expect(find.text('142'), findsOneWidget);
+      expect(find.text(t.overview.sponsorPool(amount: r'$500')), findsWidgets);
+
+      expect(find.text(t.overview.sponsorRecent), findsOneWidget);
+      expect(find.text('Winged Blitz Arena #3'), findsOneWidget);
+      expect(find.text('🏆 kingslayer_x'), findsOneWidget);
+      expect(find.text('Kings Gambit Thematic'), findsOneWidget);
+      expect(find.text('🏆 silentrook88'), findsOneWidget);
+      expect(find.text(r'$400'), findsOneWidget);
+      expect(find.text('Winged Spring Open'), findsNothing);
+
+      expect(find.text(t.overview.sponsorCreateTournament), findsNothing);
+    });
+
+    testWidgets('one\'s own card offers to create a tournament', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const SponsorCard(isOwn: true),
+        scope: (child) => ProviderScope(
+          overrides: [
+            myBrandsProvider.overrideWith(
+              (ref) async => [_nordwing.copyWith(slug: 'winged')],
+            ),
+            sponsorPageProvider(
+              'winged',
+            ).overrideWith((ref) async => _wingedPage),
+          ],
+          child: child,
+        ),
+      );
+
+      expect(find.text(t.overview.sponsorStatAdded), findsOneWidget);
+      expect(find.text(t.overview.sponsorCreateTournament), findsOneWidget);
+    });
+
+    /// A brand still in draft has no public page to read; its name and the way
+    /// to its page are still the card.
+    testWidgets('a brand page that cannot be read leaves the brand named, '
+        'with nothing invented under it', (tester) async {
+      await _pump(
+        tester,
+        const SponsorCard(isOwn: true),
+        scope: (child) => ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            myBrandsProvider.overrideWith((ref) async => const [_nordwing]),
+            sponsorPageProvider(
+              'nordwing',
+            ).overrideWith((ref) async => throw Exception('not public')),
+          ],
+          child: child,
+        ),
+      );
+
+      expect(find.text('Nordwing'), findsOneWidget);
+      expect(find.text(t.overview.sponsorStatAdded), findsNothing);
+      expect(find.text(t.overview.sponsorLiveNow), findsNothing);
+      expect(find.text(t.overview.sponsorRecent), findsNothing);
+      expect(find.text(t.overview.sponsorCreateTournament), findsOneWidget);
     });
 
     /// The mockup draws no card for a profile with no active sponsorship, and
