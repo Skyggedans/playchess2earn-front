@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/reputation_tab.dart';
@@ -23,6 +24,7 @@ Future<void> _pump(
               const Reputation(score: 92, band: .excellent, trend: []),
         ),
         reputationEventsProvider(_userId).overrideWith((ref) async => const []),
+        currentUserProvider.overrideWith((ref) async => null),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -39,6 +41,7 @@ Future<void> _pump(
                 child: ReputationTab(
                   userId: _userId,
                   isOwn: isOwn,
+                  nickname: 'vasilisa_andrevna',
                   onSelectTab: onSelectTab ?? (_) {},
                 ),
               ),
@@ -64,20 +67,30 @@ void main() {
     expect(find.text('Engine assistance'), findsOneWidget);
   });
 
-  /// There is no endpoint to report a player to. The button used to say
-  /// "Report submitted — our team will review it." having sent nothing at all,
-  /// which is worse than no button: the reader believes it is handled.
-  testWidgets('offers no report it cannot send, to anyone', (tester) async {
-    await _pump(tester, isOwn: true);
-
-    expect(find.text('Report player'), findsNothing);
-    expect(find.text('Public reputation record'), findsNothing);
-
+  /// The mockup's Reputation card carries "Report player" on somebody else's
+  /// profile (EG-774). It files the same game report the header's ⋯ menu
+  /// does — there is no second, unsendable report behind it.
+  testWidgets('a visitor can report the player from the Reputation card, '
+      'through the same dialog as the header menu', (tester) async {
     await _pump(tester, isOwn: false);
 
     expect(find.text('Public reputation record'), findsOneWidget);
+    expect(find.text('Report player'), findsOneWidget);
+
+    await tester.tap(find.text('Report player'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report vasilisa_andrevna'), findsOneWidget);
+    expect(
+      find.textContaining('You have not played vasilisa_andrevna'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('one\'s own Reputation card offers no report', (tester) async {
+    await _pump(tester, isOwn: true);
+
     expect(find.text('Report player'), findsNothing);
-    expect(find.textContaining('Report submitted'), findsNothing);
   });
 
   testWidgets('Open the Tribunal switches to the tribunal tab', (tester) async {
