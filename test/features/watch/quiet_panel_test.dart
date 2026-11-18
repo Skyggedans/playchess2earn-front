@@ -20,6 +20,8 @@ TournamentCard _card({
   double entryFee = 5,
   double prizePool = 1200,
   int playerCount = 64,
+  int? ratingMin,
+  int? ratingMax,
 }) => TournamentCard(
   id: id,
   name: name,
@@ -45,6 +47,8 @@ TournamentCard _card({
   isRated: true,
   isJoined: false,
   isReminded: isReminded,
+  ratingMin: ratingMin,
+  ratingMax: ratingMax,
   serverNow: _serverNow,
 );
 
@@ -53,6 +57,7 @@ Future<void> _pump(
   List<TournamentCard>? schedule,
   Object? error,
   User? user,
+  int liveCount = 2,
 }) async {
   tester.view.physicalSize = const Size(1200, 1400);
   tester.view.devicePixelRatio = 1;
@@ -76,8 +81,10 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(
-            body: SingleChildScrollView(child: QuietPanel(liveCount: 2)),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: QuietPanel(liveCount: liveCount),
+            ),
           ),
         ),
       ),
@@ -179,5 +186,42 @@ void main() {
 
     expect(find.text('The schedule is catching up.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a single live board is one board, not one boards', (
+    tester,
+  ) async {
+    await _pump(tester, liveCount: 1);
+
+    expect(find.text('Quiet hours — only 1 money board live'), findsOneWidget);
+  });
+
+  testWidgets('each scheduled row names its speed, clock and who may enter', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      schedule: [
+        _card(
+          id: 't1',
+          name: 'Dawn Blitz Arena',
+          startsAt: DateTime.utc(2026, 8, 23, 6),
+        ),
+        _card(
+          id: 't2',
+          name: 'Club Night',
+          startsAt: DateTime.utc(2026, 8, 23, 9),
+          ratingMin: 1200,
+          ratingMax: 1600,
+        ),
+      ],
+    );
+
+    // `design/watch-data.jsx:81`: "Blitz 3+2 · open", then the buy-in.
+    expect(find.textContaining('Blitz 3+2 · open · buy-in'), findsOneWidget);
+    expect(
+      find.textContaining('Blitz 3+2 · 1200–1600 · buy-in'),
+      findsOneWidget,
+    );
   });
 }

@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/enums/live_card_density.dart';
 import 'package:playchess2earn/src/features/running_games/presentation/widgets/live_game_card.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
@@ -39,6 +40,7 @@ Future<void> _pump(
   LiveCardDensity density, {
   int? viewers,
   GameState? live,
+  double width = 320,
 }) async {
   final snapshot = _snapshot.copyWith(viewers: viewers);
 
@@ -60,7 +62,7 @@ Future<void> _pump(
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: Scaffold(
             body: SizedBox(
-              width: 320,
+              width: width,
               child: LiveGameCard(snapshot: snapshot, density: density),
             ),
           ),
@@ -168,4 +170,34 @@ void main() {
       );
     },
   );
+
+  testWidgets("the compact grid card keeps both players' titles, even at its "
+      'narrowest', (tester) async {
+    final titled = _snapshot.copyWith(
+      lobbyGame: _snapshot.lobbyGame!.copyWith(
+        whitePlayer: _snapshot.lobbyGame!.whitePlayer!.copyWith(
+          title: 'GM',
+          rating: 2611,
+        ),
+        blackPlayer: _snapshot.lobbyGame!.blackPlayer!.copyWith(
+          title: 'IM',
+          rating: 2402,
+        ),
+      ),
+    );
+
+    await _pump(tester, .grid, live: titled, width: 300);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TitleBadge), findsNWidgets(2));
+
+    for (final title in ['GM', 'IM']) {
+      final badge = find.ancestor(
+        of: find.text(title),
+        matching: find.byType(TitleBadge),
+      );
+
+      expect(tester.getSize(badge).width, greaterThan(10));
+    }
+  });
 }

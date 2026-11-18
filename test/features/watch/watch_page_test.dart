@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
+import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/chat/application/providers.dart';
@@ -11,6 +12,7 @@ import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.da
 import 'package:playchess2earn/src/features/chat/domain/entities/chat_room.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/running_games/application/providers.dart';
 import 'package:playchess2earn/src/features/running_games/domain/entities/watch_pulse.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
@@ -373,6 +375,121 @@ void main() {
       expect(attempts, 2);
       expect(find.text(t.watch.error.title), findsNothing);
       expect(find.text('Live →'), findsNWidgets(2));
+    });
+  });
+
+  group('the filter row', () {
+    final boards = [
+      _board('g1', stake: 100),
+      _board('g2', stake: 50),
+      _board('g3', stake: 10),
+    ];
+
+    testWidgets('every variant chip carries its mark, the way the lobby row '
+        'does', (tester) async {
+      await _pump(tester, live: Stream.value(IList(boards)), seeded: boards);
+
+      final variants = t.game.gameVariant;
+
+      for (final label in [
+        variants.classic,
+        variants.crazyHouse,
+        variants.chess960,
+        variants.kingOfTheHill,
+        variants.atomic,
+      ]) {
+        final chip = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(AppFilterChip),
+        );
+
+        final icon = find.descendant(
+          of: chip,
+          matching: find.byType(GameVariantIcon),
+        );
+
+        expect(icon, findsOneWidget, reason: label);
+        expect(tester.getSize(icon).width, greaterThan(10), reason: label);
+      }
+
+      // "All" is not a variant, and wears the grid glyph instead.
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('All'),
+            matching: find.byType(AppFilterChip),
+          ),
+          matching: find.byIcon(Icons.grid_view_rounded),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the chosen pool and rating segments wear the chosen accent', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        live: Stream.value(IList(boards)),
+        seeded: boards,
+        tweaks: const WatchTweaks(accent: .pink),
+      );
+
+      // "Any" is selected on both segments by default.
+      final selected = tester.widgetList<Text>(find.text('Any'));
+
+      expect(selected, hasLength(2));
+
+      for (final label in selected) {
+        expect(label.style?.color, WatchAccent.pink.color);
+      }
+
+      // An unselected option stays dim, whatever the accent.
+      expect(
+        tester.widget<Text>(find.text('1300+')).style?.color,
+        isNot(WatchAccent.pink.color),
+      );
+    });
+  });
+
+  group('an empty grid', () {
+    testWidgets('with no filter on, says nothing about filters and offers no '
+        'reset', (tester) async {
+      await _pump(tester, live: Stream.value(const IListConst<GameState>([])));
+
+      expect(find.text(t.watch.grid.empty), findsNothing);
+      expect(find.text(t.watch.grid.reset), findsNothing);
+      expect(find.text(t.watch.grid.idle), findsOneWidget);
+    });
+
+    testWidgets('with a filter on, blames the filters and resets them', (
+      tester,
+    ) async {
+      final boards = [
+        _board('g1', stake: 100),
+        _board('g2', stake: 50),
+        _board('g3', stake: 10),
+      ];
+
+      await _pump(
+        tester,
+        live: Stream.value(IList(boards)),
+        seeded: boards,
+        serverFiltered: const [],
+        tweaks: const WatchTweaks(hasFeatured: false),
+      );
+
+      await tester.tap(find.text('Atomic'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.watch.grid.empty), findsOneWidget);
+      expect(find.text(t.watch.grid.idle), findsNothing);
+
+      await tester.tap(find.text(t.watch.grid.reset));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.watch.grid.empty), findsNothing);
+      expect(find.text('Live →'), findsNWidgets(3));
     });
   });
 }

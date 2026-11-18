@@ -96,6 +96,21 @@ void main() {
       expect(audience.viewers, 7);
       expect(audience.spectators.single.nickname, 'qwerty56');
     });
+
+    test('each spectator carries his title across the mapper, and an older '
+        'server that sends none leaves it empty', () {
+      final audience = gameAudienceModelToEntity(
+        GameAudienceModel.fromAny({
+          'vw': 2,
+          'sp': [
+            {'id': 2, 'n': 'qwerty56', 'ra': 2350, 't': 'IM'},
+            {'id': 3, 'n': 'winged004', 'ra': 1486},
+          ],
+        }),
+      );
+
+      expect(audience.spectators.map((s) => s.title), ['IM', null]);
+    });
   });
 
   group('the spectators panel', () {
@@ -139,6 +154,38 @@ void main() {
 
       expect(avatar.width, greaterThanOrEqualTo(20));
       expect(avatar.height, greaterThanOrEqualTo(20));
+    });
+
+    testWidgets('a titled spectator wears the same badge as everywhere else, '
+        'and an untitled one wears none', (tester) async {
+      await _pumpPanel(
+        tester,
+        const GameAudience(
+          viewers: 2,
+          spectators: IListConst([
+            Spectator(
+              userId: 2,
+              nickname: 'qwerty56',
+              rating: 2350,
+              title: 'IM',
+            ),
+            Spectator(userId: 3, nickname: 'kingslayer_x', rating: 1510),
+          ]),
+        ),
+      );
+
+      final badge = find.byType(TitleBadge);
+
+      expect(badge, findsOneWidget);
+      expect(
+        find.descendant(of: badge, matching: find.text('IM')),
+        findsOneWidget,
+      );
+
+      final size = tester.getSize(badge);
+
+      expect(size.width, greaterThan(10));
+      expect(size.height, greaterThan(8));
     });
   });
 }
