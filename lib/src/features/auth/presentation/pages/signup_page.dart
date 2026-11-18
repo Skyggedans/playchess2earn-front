@@ -44,6 +44,9 @@ class SignUpPage extends HookConsumerWidget {
     // A duplicate address is the one sign-up failure with an obvious next step,
     // so it gets a link straight to sign-in (mockup `#signup/taken`).
     final isEmailTaken = useState(false);
+    // A taken nickname keeps its banner, and outlines the field it is about.
+    // Both flags clear the moment their field is edited.
+    final isNicknameTaken = useState(false);
     final isBusy = useState(false);
     final hasWallet = ref.watch(isWalletAvailableProvider);
 
@@ -73,6 +76,7 @@ class SignUpPage extends HookConsumerWidget {
       pendingAction.value = .password;
       errorMessage.value = null;
       isEmailTaken.value = false;
+      isNicknameTaken.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -90,6 +94,7 @@ class SignUpPage extends HookConsumerWidget {
       if (result.hasError) {
         errorMessage.value = _errorMessage(context, result.error);
         isEmailTaken.value = result.error is EmailAlreadyInUseException;
+        isNicknameTaken.value = result.error is NicknameAlreadyInUseException;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) ShakeNotification().dispatch(context);
@@ -141,6 +146,7 @@ class SignUpPage extends HookConsumerWidget {
       pendingAction.value = .google;
       errorMessage.value = null;
       isEmailTaken.value = false;
+      isNicknameTaken.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -178,6 +184,7 @@ class SignUpPage extends HookConsumerWidget {
       if (!hasAgreedTerms.value || !hasConfirmedAdult.value) {
         errorMessage.value = t.signUp.consentRequired;
         isEmailTaken.value = false;
+        isNicknameTaken.value = false;
         ShakeNotification().dispatch(context);
 
         return;
@@ -186,6 +193,7 @@ class SignUpPage extends HookConsumerWidget {
       pendingAction.value = .wallet;
       errorMessage.value = null;
       isEmailTaken.value = false;
+      isNicknameTaken.value = false;
       isBusy.value = true;
 
       final result = await ref
@@ -293,6 +301,15 @@ class SignUpPage extends HookConsumerWidget {
                 hint: 'you@example.com',
                 keyboardType: .emailAddress,
                 autofillHints: const [AutofillHints.email],
+                hasError: isEmailTaken.value,
+                onChanged: (_) {
+                  if (!isEmailTaken.value) return;
+
+                  // The refusal was about the old address; left set, its words
+                  // would only move up into the banner.
+                  isEmailTaken.value = false;
+                  errorMessage.value = null;
+                },
                 message: isEmailTaken.value
                     ? _EmailTakenLine(onSignIn: () => context.go('/signin'))
                     : null,
@@ -311,6 +328,13 @@ class SignUpPage extends HookConsumerWidget {
                 controller: userNameController,
                 keyboardType: .name,
                 autofillHints: const [AutofillHints.newUsername],
+                hasError: isNicknameTaken.value,
+                onChanged: (_) {
+                  if (!isNicknameTaken.value) return;
+
+                  isNicknameTaken.value = false;
+                  errorMessage.value = null;
+                },
                 validator: (text) {
                   if (text == null || text.length < 5 || text.length > 16) {
                     return t.signUp.invalidUserNameLength;

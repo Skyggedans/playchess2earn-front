@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -87,9 +88,22 @@ class OnboardingPage extends HookConsumerWidget {
       if (!context.mounted) return;
 
       if (result.hasError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Something went wrong. Please retry.')),
-        );
+        final t = context.t.onboarding.finish;
+
+        // Kept up until it is answered (a snackbar with an action persists):
+        // Try again sends the same completion and, once it lands, goes where
+        // the card that failed was going.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(t.error),
+              action: SnackBarAction(
+                label: t.retry,
+                onPressed: () => finish(navigate),
+              ),
+            ),
+          );
 
         return;
       }

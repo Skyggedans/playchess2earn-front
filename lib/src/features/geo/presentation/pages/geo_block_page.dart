@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -24,8 +26,6 @@ class GeoBlockPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.geo.block;
-
     return Scaffold(
       backgroundColor: Palette.navy1,
       body: Container(
@@ -73,11 +73,7 @@ class GeoBlockPage extends ConsumerWidget {
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 26),
-                    child: Text(
-                      t.legal,
-                      textAlign: .center,
-                      style: AppText.captionFaint.copyWith(fontSize: 11.5),
-                    ),
+                    child: const _LegalLine(),
                   ),
                 ],
               );
@@ -181,6 +177,54 @@ class _Body extends ConsumerWidget {
         ),
         TextSpan(text: body.substring(index + country.length)),
       ],
+    );
+  }
+}
+
+/// The footer (mockup `.geo-legal`): 18+ and play responsibly, then Terms and
+/// Privacy as links — both documents stay readable behind the wall, as the
+/// auth footnote's do (EG-754).
+///
+/// A [HookWidget] because a [TextSpan.recognizer] has to be disposed.
+class _LegalLine extends HookWidget {
+  const _LegalLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.geo.block;
+    final terms = useMemoized(TapGestureRecognizer.new);
+    final privacy = useMemoized(TapGestureRecognizer.new);
+
+    useEffect(() {
+      return () {
+        terms.dispose();
+        privacy.dispose();
+      };
+    }, const []);
+
+    terms.onTap = () => context.go('/terms');
+    privacy.onTap = () => context.go('/privacy');
+
+    final baseStyle = AppText.captionFaint.copyWith(fontSize: 11.5);
+
+    final linkStyle = baseStyle.copyWith(
+      color: Palette.inkDim,
+      decoration: .underline,
+      decorationColor: Palette.line,
+    );
+
+    return Text.rich(
+      TextSpan(
+        style: baseStyle,
+        children: [
+          TextSpan(text: t.legal),
+          const TextSpan(text: ' · '),
+          TextSpan(text: t.terms, style: linkStyle, recognizer: terms),
+          const TextSpan(text: ' · '),
+          TextSpan(text: t.privacy, style: linkStyle, recognizer: privacy),
+        ],
+      ),
+      textAlign: .center,
     );
   }
 }

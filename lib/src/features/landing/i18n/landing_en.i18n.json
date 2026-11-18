@@ -15,7 +15,10 @@
     "trustPayouts": "USDT / USDC payouts",
     "trustAge": "18+ · play responsibly",
     "chip": "Fair-play monitored",
-    "findingBoard": "Finding a live board…"
+    "findingBoard": "Finding a live board…",
+    "replayTitle": "Italian Game · replay",
+    "replayStart": "Start",
+    "replayNote": "No game is live right now — a classic opening on loop."
   },
   "antiCheat": {
     "eyebrow": "How we fight cheating",

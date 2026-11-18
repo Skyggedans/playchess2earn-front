@@ -8,6 +8,10 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "finish": {
+    "error": "We couldn't finish setting up your account.",
+    "retry": "Try again"
+  },
   "strength": {
     "title": "How strong is your game?",
     "subtitle": "This sets your starting rating. It calibrates quickly — after a few games it reflects you, not this guess.",

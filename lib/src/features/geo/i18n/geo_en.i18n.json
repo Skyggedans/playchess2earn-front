@@ -10,7 +10,9 @@
     "notifyHint": "One email when we launch in your region. Nothing else.",
     "notifyDone": "You're on the list. We'll email you once.",
     "invalidEmail": "Enter a valid e-mail",
-    "legal": "18+ · Play responsibly"
+    "legal": "18+ · Play responsibly",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "free": {
     "pill": "Open for a limited time",

@@ -122,10 +122,17 @@ class ResetPasswordPage extends HookConsumerWidget {
                 controller: confirmController,
                 hint: t.confirmHint,
                 textInputAction: .go,
+                // Checked as it is typed once touched: the CTA stays disabled
+                // until the two match, so a submit-only check could never say
+                // why (mockup `ResetPw`).
+                autovalidateMode: .onUserInteraction,
                 onFieldSubmitted: (_) {
                   if (canSubmit) submit();
                 },
                 validator: (text) {
+                  // An emptied field is not yet a mismatch, as in the mockup.
+                  if (text == null || text.isEmpty) return null;
+
                   if (text != passwordController.text) {
                     return t.mismatch;
                   }

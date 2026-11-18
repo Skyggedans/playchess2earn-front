@@ -1,19 +1,28 @@
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'dart:async';
+
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 import 'package:playchess2earn/src/features/running_games/integration/providers.dart';
 import 'package:playchess2earn/src/features/running_games/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// The hero: the value proposition on the left, and a real ongoing money game
-/// on the right — pulled from the public live-games snapshot, not a scripted
-/// animation.
+/// on the right — pulled from the public live-games snapshot.
+///
+/// Only once the feed has answered with no board, or failed, does the right
+/// side fall back to a replayed opening, labelled as a replay: a spinner that
+/// never resolves reads as a broken page, and a scripted game with names and a
+/// LIVE chip would be a lie.
 class HeroBlock extends ConsumerWidget {
   const HeroBlock({super.key, required this._onStart, required this._onWatch});
 
@@ -22,14 +31,16 @@ class HeroBlock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final live =
-        ref.watch(liveGamesProvider).value ?? const IListConst<GameState>([]);
+    final feed = ref.watch(liveGamesProvider);
 
-    final featured = live
-        .where((g) => g.id != null && g.fen != null)
+    final featured = feed.value
+        ?.where((g) => g.id != null && g.fen != null)
         .firstOrNull;
 
-    final visual = _HeroBoard(game: featured);
+    final visual = _HeroBoard(
+      game: featured,
+      hasFeedAnswered: feed.hasValue || feed.hasError,
+    );
 
     return LandingSection(
       maxWidth: 1280,
@@ -167,19 +178,26 @@ class _TrustStrip extends StatelessWidget {
 }
 
 class _HeroBoard extends StatelessWidget {
-  const _HeroBoard({required this.game});
+  const _HeroBoard({required this._game, required this._hasFeedAnswered});
 
-  final GameState? game;
+  final GameState? _game;
+
+  /// The feed has said something — boards, none, or a failure — so a missing
+  /// board is the answer rather than the wait for one.
+  final bool _hasFeedAnswered;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.landing.hero;
+    final game = _game;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         if (game != null)
-          LiveGameCard(key: ValueKey(game!.id), snapshot: game!)
+          LiveGameCard(key: ValueKey(game.id), snapshot: game)
+        else if (_hasFeedAnswered)
+          const _ReplayBoard()
         else
           const _HeroBoardPlaceholder(),
         Positioned(left: -10, bottom: -14, child: _FairPlayChip(label: t.chip)),
@@ -217,6 +235,119 @@ class _HeroBoardPlaceholder extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One frame of the replay: the position, the move that made it and how that
+/// move is written. The first frame is the starting position, with no move.
+typedef _ReplayFrame = ({String fen, Move? move, String? notation});
+
+/// The mockup's hero line (`landing-demos.jsx` `LIVE_MOVES`): a quiet Italian
+/// Game, twelve plies deep.
+const List<String> _italianGame = [
+  'e2e4',
+  'e7e5',
+  'g1f3',
+  'b8c6',
+  'f1c4',
+  'f8c5',
+  'b1c3',
+  'g8f6',
+  'd2d3',
+  'd7d6',
+  'c1g5',
+  'c8g4',
+];
+
+/// How long each position of the replay stays up (the mockup's 1600 ms).
+const Duration _replayStep = Duration(milliseconds: 1600);
+
+/// Played out once by the rules engine, so every position is a legal one and
+/// every move is written the way a chess reader expects.
+final List<_ReplayFrame> _replayFrames = _playOut(_italianGame);
+
+List<_ReplayFrame> _playOut(List<String> line) {
+  dc.Position position = dc.Chess.initial;
+  final frames = <_ReplayFrame>[
+    (fen: position.fen, move: null, notation: null),
+  ];
+
+  // Each ply is played on the position the one before it left, so this is a
+  // chain rather than a map over the line.
+  for (final (index, uci) in line.indexed) {
+    final move = dc.NormalMove.fromUci(uci);
+    final (next, san) = position.makeSan(move);
+    final number = index ~/ 2 + 1;
+
+    position = next;
+    frames.add((
+      fen: position.fen,
+      move: Move(from: move.from.name, to: move.to.name, uci: uci, san: san),
+      notation: index.isEven ? '$number. $san' : '$number… $san',
+    ));
+  }
+
+  return frames;
+}
+
+/// The fallback board: the Italian Game replayed on a loop, the move just
+/// played over the board and a line under it saying no game is live.
+///
+/// Deliberately not dressed as a game — no players, clocks, pot or LIVE chip —
+/// so it cannot be taken for one.
+class _ReplayBoard extends HookWidget {
+  const _ReplayBoard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.landing.hero;
+    final frameIndex = useState(0);
+
+    // Cancelled with the widget, so a live board arriving — or a test ending —
+    // leaves no timer behind.
+    useEffect(() {
+      final timer = Timer.periodic(_replayStep, (_) {
+        frameIndex.value = (frameIndex.value + 1) % _replayFrames.length;
+      });
+
+      return timer.cancel;
+    }, const []);
+
+    final frame = _replayFrames[frameIndex.value];
+
+    return SurfaceCard(
+      radius: const BorderRadius.all(Radius.circular(16)),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(t.replayTitle, style: AppText.bodyStrong)),
+              Text(
+                frame.notation ?? t.replayStart,
+                style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AspectRatio(
+            aspectRatio: 1,
+            child: RawBoard(
+              gameState: GameState(
+                receivedAt: DateTime.fromMillisecondsSinceEpoch(0),
+                fen: frame.fen,
+                lastMove: frame.move,
+              ),
+              isPreview: true,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(t.replayNote, style: AppText.caption),
+        ],
       ),
     );
   }

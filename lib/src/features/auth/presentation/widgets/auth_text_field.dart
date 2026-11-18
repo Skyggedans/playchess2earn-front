@@ -22,7 +22,10 @@ class AuthTextField extends StatelessWidget {
     this.autofillHints,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.onChanged,
+    this.autovalidateMode,
     this.message,
+    this.hasError = false,
   });
 
   final String label;
@@ -37,12 +40,25 @@ class AuthTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final void Function(String)? onFieldSubmitted;
 
+  /// Called on every edit — how a page clears a server error about the value
+  /// the moment the user starts changing it.
+  final void Function(String)? onChanged;
+
+  final AutovalidateMode? autovalidateMode;
+
   /// A line under the box about this field's value (mockup `.fld-msg`) — the
   /// server's answer about it, which a validator cannot give.
   final Widget? message;
 
+  /// The server refused this value (a wrong password, a taken e-mail): the box
+  /// is outlined red (mockup `.fld.error`), with the words left to the banner or
+  /// [message]. A validator's own error still shows its line as before.
+  final bool hasError;
+
   @override
   Widget build(BuildContext context) {
+    final inputTheme = Theme.of(context).inputDecorationTheme;
+
     return Column(
       crossAxisAlignment: .start,
       children: [
@@ -68,11 +84,18 @@ class AuthTextField extends StatelessWidget {
           autofillHints: autofillHints,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          onChanged: onChanged,
+          autovalidateMode: autovalidateMode,
           style: AppText.body.copyWith(fontSize: 15, color: Palette.ink),
           decoration: InputDecoration(
             hintText: hint,
             suffixIcon: suffix,
             suffixIconConstraints: const BoxConstraints(minWidth: 44),
+            // The theme's error outline on the ordinary borders, not an
+            // errorText: that would add an empty line under the box and clash
+            // with the validator's own message.
+            enabledBorder: hasError ? inputTheme.errorBorder : null,
+            focusedBorder: hasError ? inputTheme.focusedErrorBorder : null,
           ),
         ),
         if (message != null) ...[const SizedBox(height: 7), message!],
@@ -94,7 +117,10 @@ class AuthPasswordField extends HookWidget {
     this.showMeter = false,
     this.textInputAction,
     this.onFieldSubmitted,
+    this.onChanged,
+    this.autovalidateMode,
     this.autofillHints,
+    this.hasError = false,
   });
 
   final String label;
@@ -105,7 +131,12 @@ class AuthPasswordField extends HookWidget {
   final bool showMeter;
   final TextInputAction? textInputAction;
   final void Function(String)? onFieldSubmitted;
+  final void Function(String)? onChanged;
+  final AutovalidateMode? autovalidateMode;
   final Iterable<String>? autofillHints;
+
+  /// See [AuthTextField.hasError].
+  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +157,10 @@ class AuthPasswordField extends HookWidget {
           obscureText: isObscured.value,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          onChanged: onChanged,
+          autovalidateMode: autovalidateMode,
           autofillHints: autofillHints,
+          hasError: hasError,
           suffix: IconButton(
             onPressed: () => isObscured.value = !isObscured.value,
             icon: Icon(

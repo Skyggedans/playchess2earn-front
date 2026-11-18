@@ -36,8 +36,14 @@ class SignInPage extends HookConsumerWidget {
     // link rather than a retyped password.
     final canResendConfirmation = useState(false);
     final isResendSent = useState(false);
+    // A rejected e-mail/password pair outlines both boxes — the server does not
+    // say which of the two was wrong — until either is edited.
+    final hasRejectedCredentials = useState(false);
     final isBusy = useState(false);
     final hasWallet = ref.watch(isWalletAvailableProvider);
+
+    void clearRejectedCredentials(String _) =>
+        hasRejectedCredentials.value = false;
 
     Future<void> resendConfirmation() async {
       isResendSent.value = true;
@@ -62,6 +68,8 @@ class SignInPage extends HookConsumerWidget {
         errorMessage.value = _errorMessage(context, result.error);
         canResendConfirmation.value =
             result.error is EmailNotConfirmedException;
+        hasRejectedCredentials.value =
+            result.error is InvalidCredentialsException;
         isResendSent.value = false;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -180,6 +188,8 @@ class SignInPage extends HookConsumerWidget {
                 hint: 'you@example.com',
                 keyboardType: .emailAddress,
                 autofillHints: const [AutofillHints.username],
+                hasError: hasRejectedCredentials.value,
+                onChanged: clearRejectedCredentials,
                 validator: (text) {
                   final value = text?.trim() ?? '';
 
@@ -196,6 +206,8 @@ class SignInPage extends HookConsumerWidget {
                 label: t.signIn.password,
                 controller: passwordController,
                 autofillHints: const [AutofillHints.password],
+                hasError: hasRejectedCredentials.value,
+                onChanged: clearRejectedCredentials,
                 textInputAction: .go,
                 onFieldSubmitted: (_) => submitPassword(),
                 trailingLink: AuthTextLink(
