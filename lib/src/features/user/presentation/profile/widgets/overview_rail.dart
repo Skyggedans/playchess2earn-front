@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/recording/integration/providers.dart
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/providers.dart';
 import 'package:playchess2earn/src/features/sponsor/integration/widgets.dart';
+import 'package:playchess2earn/src/features/tournaments/integration/dialogs.dart';
 import 'package:playchess2earn/src/features/user/application/friends_provider.dart';
 import 'package:playchess2earn/src/features/user/application/profile_activity_provider.dart';
 import 'package:playchess2earn/src/features/user/application/referral_provider.dart';
@@ -33,6 +34,7 @@ import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/identity_links.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/referral_format.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/trophy_state.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trophy_cabinet.dart';
@@ -1013,10 +1015,13 @@ class _Showcase extends StatelessWidget {
 /// included. A visitor's reads [sponsor], the brand the profile's payload names
 /// (EG-756) — only ever one whose page is public — and the mockup draws no
 /// card at all for a profile with no active sponsorship, so a null [sponsor]
-/// (an unsponsored player, or a server from before the field) is nothing. The
-/// brand's figures and its event list are on the brand's own page, which the
-/// "Page →" link reaches; re-aggregating them here would cost a second request
-/// on every profile view for numbers that page already presents.
+/// (an unsponsored player, or a server from before the field) is nothing.
+///
+/// Under the brand's name the card shows the brand at work, read off its public
+/// page (`GET /sponsors/{slug}`, EG-774): the headline numbers, the event live
+/// now and the two latest finished ones. A brand whose page cannot be read — a
+/// draft has none yet — keeps its name and its "Page →" link, and nothing is
+/// invented under them.
 class SponsorCard extends ConsumerWidget {
   const SponsorCard({super.key, required this.isOwn, this.sponsor});
 
@@ -1032,12 +1037,13 @@ class SponsorCard extends ConsumerWidget {
 
       if (sponsor == null) return const SizedBox.shrink();
 
-      return _BrandRow(
+      return _BrandCard(
         slug: sponsor.slug,
         name: sponsor.name,
         logoUrl: sponsor.logoUrl,
         accent: sponsor.accent,
         isVerified: sponsor.isVerified,
+        isOwn: false,
       );
     }
 
@@ -1059,12 +1065,13 @@ class SponsorCard extends ConsumerWidget {
 
     final brand = mine.first;
 
-    return _BrandRow(
+    return _BrandCard(
       slug: brand.slug,
       name: brand.name,
       logoUrl: brand.logoUrl,
       accent: brand.accent,
       isVerified: brand.status == .verified,
+      isOwn: true,
     );
   }
 }
@@ -1101,14 +1108,15 @@ class _BecomeSponsor extends StatelessWidget {
 }
 
 /// One brand on the card, from either source: one's own brand summary or the
-/// sponsor a visited profile names.
-class _BrandRow extends StatelessWidget {
-  const _BrandRow({
+/// sponsor a visited profile names — with what its public page says under it.
+class _BrandCard extends ConsumerWidget {
+  const _BrandCard({
     required this.slug,
     required this.name,
     required this.logoUrl,
     required this.accent,
     required this.isVerified,
+    required this.isOwn,
   });
 
   final String slug;
@@ -1116,12 +1124,20 @@ class _BrandRow extends StatelessWidget {
   final String? logoUrl;
   final String? accent;
   final bool isVerified;
+  final bool isOwn;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.user.profile.overview;
 
+    // Only a page that answered: one on its way or refused draws the brand's
+    // name alone rather than zeros.
+    final page = ref.watch(sponsorPageProvider(slug)).value;
+    final live = page?.live.firstOrNull;
+    final past = page?.past.take(2).toList() ?? const <SponsorEvent>[];
+
     return PfCard(
+      isPadded: false,
       titleWidget: Row(
         children: [
           Flexible(
@@ -1142,17 +1158,310 @@ class _BrandRow extends StatelessWidget {
         label: t.sponsorPage,
         onTap: () => context.go('/sponsor/$slug'),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: .stretch,
         children: [
-          BrandLogo(name: name, logoUrl: logoUrl, accent: accent, size: 40),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              name,
-              style: AppText.bodyStrong,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                BrandLogo(
+                  name: name,
+                  logoUrl: logoUrl,
+                  accent: accent,
+                  size: 40,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    name,
+                    style: AppText.bodyStrong,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (page != null) _SponsorStatsGrid(stats: page.stats),
+          if (live != null) _SponsorLiveEvent(event: live),
+          if (past.isNotEmpty) _SponsorRecentEvents(events: past),
+          // The lobby's wizard, the same one the header's Create tournament
+          // opens, so a brand's organiser lands where they would from there.
+          if (isOwn)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: GhostButton(
+                onPressed: () => showTournamentCreateDialog(context),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Text(
+                  t.sponsorCreateTournament,
+                  style: AppText.captionStrong,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `$3,400` — sponsor money as the card writes it.
+String _sponsorMoney(double amount) => '\$${formatSponsorMoney(amount)}';
+
+/// The brand's four headline numbers, two by two, split by hairlines.
+class _SponsorStatsGrid extends StatelessWidget {
+  const _SponsorStatsGrid({required this.stats});
+
+  final SponsorStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.overview;
+
+    return Container(
+      color: Palette.line,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Column(
+        spacing: 1,
+        children: [
+          _SponsorStatRow(
+            first: _SponsorStat(
+              value: _sponsorMoney(stats.addedToPrizePools),
+              label: t.sponsorStatAdded,
+            ),
+            second: _SponsorStat(
+              value: formatSponsorCount(stats.tournamentsSponsored),
+              label: t.sponsorStatTournaments,
+            ),
+          ),
+          _SponsorStatRow(
+            first: _SponsorStat(
+              value: formatSponsorCount(stats.playersReached),
+              label: t.sponsorStatPlayers,
+            ),
+            second: _SponsorStat(
+              value: _sponsorMoney(stats.biggestPrizePool),
+              label: t.sponsorStatBiggest,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SponsorStatRow extends StatelessWidget {
+  const _SponsorStatRow({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    // Both cells as tall as the taller: a label that wraps in one must not
+    // leave the hairline grid ragged.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: .stretch,
+        spacing: 1,
+        children: [
+          Expanded(child: first),
+          Expanded(child: second),
+        ],
+      ),
+    );
+  }
+}
+
+class _SponsorStat extends StatelessWidget {
+  const _SponsorStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Palette.navy2,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              value,
+              style: AppText.h3.copyWith(fontSize: 19, color: Palette.yellow),
               maxLines: 1,
               overflow: .ellipsis,
             ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: AppText.label.copyWith(
+                fontSize: 10.5,
+                letterSpacing: 0.4,
+                color: Palette.inkDim,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The brand's event running now: its clock, how long it has left, who is in
+/// it and what it pays.
+class _SponsorLiveEvent extends StatelessWidget {
+  const _SponsorLiveEvent({required this.event});
+
+  final SponsorEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.overview;
+    final endsAt = event.endsAt;
+    final left = endsAt == null ? null : formatTimeLeft(endsAt, DateTime.now());
+    final speedKey = speedModeKey(event.speed);
+
+    final clock =
+        '${timeControlLabel(event.timeBaseMs, event.timeIncrementMs)} · '
+        '${context.t.user.profile.modes[speedKey] ?? speedKey}';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: Palette.green,
+                  shape: .circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                t.sponsorLiveNow,
+                style: AppText.label.copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 0.4,
+                  color: Palette.green,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            event.name,
+            style: AppText.bodyStrong.copyWith(fontSize: 14.5),
+            maxLines: 2,
+            overflow: .ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(clock, style: AppText.caption),
+          if (left != null)
+            Text(t.sponsorLiveLeft(time: left), style: AppText.caption),
+          const SizedBox(height: 9),
+          Row(
+            children: [
+              const Icon(
+                Icons.person_outline_rounded,
+                size: 13,
+                color: Palette.inkDim,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                formatSponsorCount(event.players),
+                style: AppText.captionStrong,
+              ),
+              const Spacer(),
+              Text(
+                t.sponsorPool(amount: _sponsorMoney(event.pool)),
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The brand's latest finished events: name, winner and the pool they paid.
+class _SponsorRecentEvents extends StatelessWidget {
+  const _SponsorRecentEvents({required this.events});
+
+  final List<SponsorEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.user.profile.overview;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              t.sponsorRecent,
+              style: AppText.label.copyWith(
+                fontSize: 10.5,
+                letterSpacing: 0.4,
+                color: Palette.inkDim,
+              ),
+            ),
+          ),
+          for (final event in events) _SponsorPastRow(event: event),
+        ],
+      ),
+    );
+  }
+}
+
+class _SponsorPastRow extends StatelessWidget {
+  const _SponsorPastRow({required this.event});
+
+  final SponsorEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final winner = event.winnerNickname;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Text(
+              event.name,
+              style: AppText.captionStrong.copyWith(color: Palette.ink),
+              maxLines: 1,
+              overflow: .ellipsis,
+            ),
+          ),
+          if (winner != null)
+            Flexible(
+              child: Text(
+                '🏆 $winner',
+                style: AppText.caption.copyWith(fontSize: 12),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+          Text(
+            _sponsorMoney(event.pool),
+            style: AppText.captionStrong.copyWith(color: Palette.yellow),
           ),
         ],
       ),
