@@ -19,15 +19,21 @@ class LobbyBlock extends StatelessWidget {
     required this._balance,
     required this._stacked,
     required this._onAddFunds,
+    this._onRetryBalance,
     required this._onHowItWorks,
     required this._onCreateGame,
   });
 
   final GlobalKey _railKey;
   final GlobalKey _lobbyKey;
-  final double _balance;
+
+  /// Null until the wallet has answered.
+  final double? _balance;
   final bool _stacked;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Reads the balance again; non-null only when the last read failed.
+  final VoidCallback? _onRetryBalance;
   final VoidCallback _onHowItWorks;
 
   /// Brings the form into view — the empty lobby's way to post the first game.
@@ -40,6 +46,7 @@ class LobbyBlock extends StatelessWidget {
       child: CreateGameForm(
         balance: _balance,
         onAddFunds: _onAddFunds,
+        onRetryBalance: _onRetryBalance,
         onHowItWorks: _onHowItWorks,
       ),
     );
@@ -49,6 +56,7 @@ class LobbyBlock extends StatelessWidget {
       child: LobbyBoard(
         balance: _balance,
         onAddFunds: _onAddFunds,
+        onRetryBalance: _onRetryBalance,
         onCreateGame: _onCreateGame,
       ),
     );

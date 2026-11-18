@@ -8,6 +8,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/application/providers.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
@@ -22,6 +23,12 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 /// Bet summary and the primary action: when the stake exceeds the balance it
 /// shows the shortfall and an add-funds prompt, otherwise the start button
 /// which creates the game from the draft.
+///
+/// A balance still on its way is not a zero (EG-772): judged as one, every
+/// staked game read "Need ◎10 more" until the wallet answered. While it loads
+/// a staked Start waits on a small spinner and nothing is judged; a read that
+/// failed says so with Try again. A free game has nothing to cover and never
+/// waits on the balance.
 ///
 /// Posting a game leaves the player where they are (`design/home.jsx:33-37`):
 /// the confirmation names the place the row took, and that is a sentence about
@@ -45,14 +52,21 @@ class StartGameSection extends HookConsumerWidget {
     required this._game,
     required this._balance,
     required this._onAddFunds,
+    this._onRetryBalance,
     this._stakeCapUsd,
     this._isStakeCapPlatform = false,
     this._onReviewLimits,
   });
 
   final Game _game;
-  final double _balance;
+
+  /// Null until the wallet has answered.
+  final double? _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Reads the balance again. Non-null only when the last read failed, which
+  /// is how a null [_balance] tells a failure from a balance still loading.
+  final VoidCallback? _onRetryBalance;
 
   /// The per-game cap in force, or null when there is none. The preset chips
   /// already lock above it; this is the same cap applied to the action, which
@@ -79,7 +93,18 @@ class StartGameSection extends HookConsumerWidget {
     final isBusy = creating.value || isAsking.value;
     final amount = _game.betAmount;
     final isSignedIn = ref.watch(currentUserProvider).value != null;
-    final isInsufficient = isSignedIn && amount > _balance;
+    final balance = _balance;
+
+    // Only a signed-in player's stake is judged against the balance: a free
+    // game has nothing to cover, and a guest's press goes to sign-in.
+    final isBalanceUnknown = isSignedIn && amount > 0 && balance == null;
+    final isBalanceFailed = isBalanceUnknown && _onRetryBalance != null;
+    final isBalancePending = isBalanceUnknown && !isBalanceFailed;
+
+    // What the stake needs beyond a known balance; null when it is covered.
+    final shortfall = isSignedIn && balance != null && amount > balance
+        ? (amount - balance).toDouble()
+        : null;
 
     final cap = _stakeCapUsd;
     final isOverCap = cap != null && amount > cap;
@@ -94,7 +119,7 @@ class StartGameSection extends HookConsumerWidget {
         pausedUntil != null &&
         pausedUntil.isAfter(DateTime.now());
 
-    final isRefused = isOverCap || isPaused;
+    final isRefused = isOverCap || isPaused || isBalanceUnknown;
 
     void signIn() => SignInRoute(from: const HomeRoute().location).go(context);
 
@@ -272,13 +297,16 @@ class StartGameSection extends HookConsumerWidget {
           ],
         ),
         const SizedBox(height: 11),
-        if (isInsufficient)
-          _InsufficientNotice(
-            shortfall: amount - _balance,
-            onAddFunds: _onAddFunds,
-          )
+        if (shortfall != null)
+          _InsufficientNotice(shortfall: shortfall, onAddFunds: _onAddFunds)
         else ...[
-          if (isOverCap)
+          if (_onRetryBalance case final onRetry? when isBalanceFailed)
+            _RefusalNotice(
+              message: context.t.home.cg.balanceFailed,
+              actionLabel: context.t.home.cg.balanceRetry,
+              onAction: onRetry,
+            )
+          else if (isOverCap)
             _RefusalNotice(
               message: _isStakeCapPlatform
                   ? context.t.responsible.createGame.aboveCapPlatform(
@@ -304,6 +332,9 @@ class StartGameSection extends HookConsumerWidget {
           GoldButton(
             onPressed: isBusy || isRefused ? null : submit,
             expand: true,
+            // While the balance loads the label waits on a spinner; on a
+            // failed read the notice above offers the retry.
+            isBusy: isBalancePending,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
               creating.value
@@ -393,6 +424,8 @@ class _InsufficientNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     const accent = Color(0xFFFFB3A2);
 
+    final amount = formatCoinAmount(_shortfall);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
@@ -419,7 +452,7 @@ class _InsufficientNotice extends StatelessWidget {
                   ),
                   TextSpan(
                     text:
-                        ' ${_shortfall.toStringAsFixed(0)} '
+                        ' $amount '
                         '${context.t.home.cg.needSuffix}',
                   ),
                 ],
@@ -428,9 +461,26 @@ class _InsufficientNotice extends StatelessWidget {
               style: AppText.captionMedium.copyWith(color: accent),
             ),
           ),
+          const SizedBox(width: 10),
+          // Names the amount it adds (`design/home-form.jsx:240`), which is
+          // also what the deposit opens pre-filled with: "Add funds" left the
+          // player to work out how much would let them play.
           BlueButton(
             onPressed: () => _onAddFunds(_shortfall),
-            child: Text(context.t.lobby.balanceCard.addFunds),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${context.t.home.cg.addAndPlayPrefix} '),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Coin(size: 12, color: Palette.ink),
+                  ),
+                  TextSpan(
+                    text: ' $amount ${context.t.home.cg.addAndPlaySuffix}',
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

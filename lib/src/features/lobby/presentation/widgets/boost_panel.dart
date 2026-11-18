@@ -29,6 +29,11 @@ String _tierBenefit(BuildContext context, BoostQuote quote) =>
 /// takes to outbid #1. Tiers that cannot be priced honestly — the game is
 /// already that high, or the row holding the target place is not on this page —
 /// are not offered at all.
+///
+/// A balance still on its way is not a zero (EG-772): judged as one, every
+/// tier read "Not enough funds" until the wallet answered. While it loads the
+/// boost waits on a small spinner and nothing is judged; a read that failed
+/// says so with Try again.
 class BoostPanel extends HookWidget {
   const BoostPanel({
     super.key,
@@ -40,6 +45,7 @@ class BoostPanel extends HookWidget {
     required this._onClose,
     required this._onConfirm,
     required this._onAddFunds,
+    this._onRetryBalance,
   });
 
   final List<BoostQuote> _quotes;
@@ -52,10 +58,16 @@ class BoostPanel extends HookWidget {
   /// The ordering actually in effect, named rather than assumed: the mockup's
   /// copy says "sorted by newest first", which is not how this lobby ranks.
   final String _sortLabel;
-  final double _balance;
+
+  /// Null until the wallet has answered.
+  final double? _balance;
   final VoidCallback _onClose;
   final ValueChanged<double> _onConfirm;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Reads the balance again. Non-null only when the last read failed, which
+  /// is how a null [_balance] tells a failure from a balance still loading.
+  final VoidCallback? _onRetryBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +84,17 @@ class BoostPanel extends HookWidget {
             ),
           );
 
-    final isInsufficient = quote != null && quote.cost > _balance;
+    final balance = _balance;
+    final onRetryBalance = _onRetryBalance;
+    final isBalancePending = balance == null && onRetryBalance == null;
+
+    // What the chosen tier needs beyond the balance; null when it is covered,
+    // and while the balance is not known.
+    final shortfall = switch ((quote, balance)) {
+      (final quote?, final balance?) when quote.cost > balance =>
+        quote.cost - balance,
+      _ => null,
+    };
     final l10n = context.t.lobby.boost;
 
     // `.boost-opt` tightens twice on the way down (`design/homepage.css:687`
@@ -169,13 +191,15 @@ class BoostPanel extends HookWidget {
           if (quote != null) ...[
             const _BoostNote(),
             const SizedBox(height: 12),
-            if (isInsufficient)
+            if (balance == null && onRetryBalance != null)
+              _BalanceFailed(onRetry: onRetryBalance)
+            else if (shortfall != null)
               _Insufficient(
-                shortfall: quote.cost - _balance,
+                shortfall: shortfall,
                 targetPosition: quote.targetPosition,
               )
             else
-              _PayLine(cost: quote.cost, balance: _balance),
+              _PayLine(cost: quote.cost, balance: balance),
             const SizedBox(height: 12),
           ] else
             const SizedBox(height: 4),
@@ -204,17 +228,20 @@ class BoostPanel extends HookWidget {
                 ),
               );
 
-              final action = isInsufficient
+              final action = shortfall != null
                   ? BlueButton(
-                      onPressed: () => _onAddFunds(quote.cost - _balance),
+                      onPressed: () => _onAddFunds(shortfall),
                       expand: isStacked,
                       child: Text(context.t.lobby.balanceCard.addFunds),
                     )
                   : quote == null
                   ? null
                   : GoldButton(
-                      onPressed: () => _onConfirm(quote.cost),
+                      onPressed: balance == null
+                          ? null
+                          : () => _onConfirm(quote.cost),
                       expand: isStacked,
+                      isBusy: isBalancePending,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -331,7 +358,10 @@ class _PayLine extends StatelessWidget {
   const _PayLine({required this._cost, required this._balance});
 
   final double _cost;
-  final double _balance;
+
+  /// Null while the wallet has not answered: what is left of it is not said
+  /// until it is known.
+  final double? _balance;
 
   @override
   Widget build(BuildContext context) {
@@ -343,9 +373,38 @@ class _PayLine extends StatelessWidget {
       children: [
         Text(l10n.payLine, style: AppText.caption),
         _Amount(amount: _cost),
-        Text('·', style: AppText.captionFaint),
-        Text(l10n.balanceAfter, style: AppText.caption),
-        _Amount(amount: (_balance - _cost).clamp(0, double.infinity)),
+        if (_balance case final balance?) ...[
+          Text('·', style: AppText.captionFaint),
+          Text(l10n.balanceAfter, style: AppText.caption),
+          _Amount(amount: (balance - _cost).clamp(0, double.infinity)),
+        ],
+      ],
+    );
+  }
+}
+
+/// The balance could not be read, with the one way forward beside it.
+class _BalanceFailed extends StatelessWidget {
+  const _BalanceFailed({required this._onRetry});
+
+  final VoidCallback _onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            context.t.lobby.boost.balanceFailed,
+            style: AppText.caption.copyWith(color: Palette.red),
+          ),
+        ),
+        const SizedBox(width: 10),
+        GhostButton(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          onPressed: _onRetry,
+          child: Text(context.t.lobby.board.retry),
+        ),
       ],
     );
   }

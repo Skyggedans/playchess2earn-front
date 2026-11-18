@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -51,6 +52,9 @@ const _maxCards = 6;
 class LiveBlock extends HookConsumerWidget {
   const LiveBlock({super.key});
 
+  /// On each card-shaped placeholder the block waits in, for a test to count.
+  static const skeletonCardKey = ValueKey<String>('live-skeleton-card');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = useState<GameVariant?>(null);
@@ -67,7 +71,10 @@ class LiveBlock extends HookConsumerWidget {
     // No frame has arrived yet, so an empty list means "not known", not "none".
     // Saying "no live games" here — and counting zero of them — reported the
     // feed as empty before it had been asked.
-    final isResolving = !liveAsync.hasValue && !liveAsync.hasError;
+    //
+    // A failure being read again after Try again is resolving too, not failed.
+    final isFailed = liveAsync.hasError && !liveAsync.isLoading;
+    final isResolving = !liveAsync.hasValue && !isFailed;
 
     final shown = games
         .where((g) => g.id != null && g.fen != null)
@@ -147,12 +154,30 @@ class LiveBlock extends HookConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          if (liveAsync.hasError)
-            Text(context.t.home.live.loadError, style: AppText.caption)
+          // A failed feed was a sentence and nothing to press (EG-772).
+          if (isFailed)
+            EmptyState(
+              title: context.t.home.live.loadError,
+              icon: Icons.cloud_off_rounded,
+              action: GhostButton(
+                onPressed: () => ref.invalidate(liveGamesProvider),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                child: Text(context.t.home.live.retry),
+              ),
+            )
+          // The cards' own shape holds the place, so the boards land where the
+          // eye already is and the stats below do not jump when they do — a
+          // spinner in a gap did both (EG-772).
           else if (isResolving)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
+            const _LiveGrid(
+              children: [
+                _LiveCardSkeleton(key: LiveBlock.skeletonCardKey),
+                _LiveCardSkeleton(key: LiveBlock.skeletonCardKey),
+                _LiveCardSkeleton(key: LiveBlock.skeletonCardKey),
+              ],
             )
           else if (shown.isEmpty)
             // Naming the filter, as `design/home-live.jsx:86` does: with a chip
@@ -166,22 +191,71 @@ class LiveBlock extends HookConsumerWidget {
                     ),
             )
           else
-            // 3-up, 2-up, then one — the mockup's ladder, which no single
-            // minimum item width can reproduce.
-            SteppedColumns(
-              columns: 3,
-              narrower: {Breakpoints.tablet: 1, Breakpoints.wide: 2},
-              measure: .window,
-              spacing: 16,
-              runSpacing: 16,
-              // `display: grid` (`design/homepage.css:442`) — equal tracks of
-              // equal height, whatever each board's own copy measures.
-              isStretched: true,
+            _LiveGrid(
               children: [
                 for (final g in shown)
                   LiveGameCard(key: ValueKey(g.id), snapshot: g),
               ],
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The cards' grid, shared by the boards and the placeholders that wait for
+/// them, so both stand on the same tracks.
+class _LiveGrid extends StatelessWidget {
+  const _LiveGrid({required this._children});
+
+  final List<Widget> _children;
+
+  @override
+  Widget build(BuildContext context) {
+    // 3-up, 2-up, then one — the mockup's ladder, which no single minimum item
+    // width can reproduce.
+    return SteppedColumns(
+      columns: 3,
+      narrower: {Breakpoints.tablet: 1, Breakpoints.wide: 2},
+      measure: .window,
+      spacing: 16,
+      runSpacing: 16,
+      // `display: grid` (`design/homepage.css:442`) — equal tracks of equal
+      // height, whatever each board's own copy measures.
+      isStretched: true,
+      children: _children,
+    );
+  }
+}
+
+/// A live card before the feed has answered: a board and two lines, with
+/// nothing in them.
+class _LiveCardSkeleton extends StatelessWidget {
+  const _LiveCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SurfaceCard(
+      padding: EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        spacing: 10,
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: SkeletonBone(height: double.infinity),
+          ),
+          FractionallySizedBox(
+            alignment: .centerLeft,
+            widthFactor: 0.7,
+            child: SkeletonBone(height: 11),
+          ),
+          FractionallySizedBox(
+            alignment: .centerLeft,
+            widthFactor: 0.4,
+            child: SkeletonBone(height: 9),
+          ),
         ],
       ),
     );

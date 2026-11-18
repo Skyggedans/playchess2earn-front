@@ -148,11 +148,16 @@ class LobbyBoard extends HookConsumerWidget {
     super.key,
     required this._balance,
     required this._onAddFunds,
+    this._onRetryBalance,
     this._onCreateGame,
   });
 
-  final double _balance;
+  /// Null until the wallet has answered.
+  final double? _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Reads the balance again; non-null only when the last read failed.
+  final VoidCallback? _onRetryBalance;
 
   /// Takes the viewer to the create-game form beside the board. Offered by the
   /// empty waiting list, whose whole message is "post one".
@@ -432,6 +437,7 @@ class LobbyBoard extends HookConsumerWidget {
                     ref.watch(lobbySortingSelectionProvider),
                   ),
                   balance: _balance,
+                  onRetryBalance: _onRetryBalance,
                   onClose: () => boostingId.value = null,
                   onConfirm: (amount) =>
                       confirmBoost(boosted.id, amount, lobbyTotal),

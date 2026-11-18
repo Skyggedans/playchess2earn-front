@@ -110,7 +110,8 @@
     "loading": "Looking for live games…",
     "empty": "No live games right now — check back in a moment.",
     "emptyFiltered": "No live {mode} games right now.",
-    "loadError": "Couldn’t load live games."
+    "loadError": "Couldn’t load live games.",
+    "retry": "Try again"
   },
   "cg": {
     "title": "Create a game",
@@ -143,6 +144,10 @@
     "yourBet": "Your bet on this game",
     "needPrefix": "Need",
     "needSuffix": "more",
+    "addAndPlayPrefix": "Add",
+    "addAndPlaySuffix": "and play",
+    "balanceFailed": "Could not load your balance.",
+    "balanceRetry": "Try again",
     "start": "Start the battle & win",
     "startFree": "Start a free game",
     "creating": "Creating…",

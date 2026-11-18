@@ -45,8 +45,8 @@
     "openBoard": "Open board",
     "noMatch": "No open games match this filter.",
     "noMatchHint": "Widen the filter, or clear it to see the whole lobby.",
-    "noGames": "No one is waiting right now.",
-    "noGamesHint": "Create a game above and yours will be the first in line.",
+    "noGames": "Ready to make your move and win money?",
+    "noGamesHint": "No open games yet. Create one and challenge opponents — your game lands here the moment it’s live.",
     "playersOnline(param=n)": {
       "one": "{count} player online right now",
       "other": "{count} players online right now"
@@ -99,6 +99,7 @@
     "balanceAfter": "balance after",
     "insufficient": "Not enough funds — add",
     "insufficientSuffix": "to boost to #{pos}",
+    "balanceFailed": "Could not load your balance.",
     "recommended": "Recommended",
     "oneOff": "one-off",
     "fromPosition": "from #{pos}",

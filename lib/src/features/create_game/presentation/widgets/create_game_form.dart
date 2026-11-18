@@ -28,11 +28,16 @@ class CreateGameForm extends ConsumerWidget {
     super.key,
     required this._balance,
     required this._onAddFunds,
+    this._onRetryBalance,
     this._onHowItWorks,
   });
 
-  final double _balance;
+  /// Null until the wallet has answered.
+  final double? _balance;
   final ValueChanged<double?> _onAddFunds;
+
+  /// Reads the balance again; non-null only when the last read failed.
+  final VoidCallback? _onRetryBalance;
 
   /// Where the fair-play note's "How it works" leads. Null wherever the form is
   /// embedded away from a page that has somewhere to send it — the challenge
@@ -134,6 +139,7 @@ class CreateGameForm extends ConsumerWidget {
                     game: game,
                     balance: _balance,
                     onAddFunds: _onAddFunds,
+                    onRetryBalance: _onRetryBalance,
                     // The stake cap reached the preset chips and stopped there:
                     // a custom amount, or a preset chosen before the cap was
                     // lowered, walked straight past a live CTA into a refusal.

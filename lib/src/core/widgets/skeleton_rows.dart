@@ -67,7 +67,7 @@ class _SkeletonRow extends StatelessWidget {
         spacing: 14,
         children: [
           if (_hasAvatar)
-            _Bone(
+            SkeletonBone(
               key: SkeletonRows.avatarKey,
               width: avatar,
               height: avatar,
@@ -82,23 +82,27 @@ class _SkeletonRow extends StatelessWidget {
               children: [
                 FractionallySizedBox(
                   widthFactor: 0.7,
-                  child: _Bone(height: 11),
+                  child: SkeletonBone(height: 11),
                 ),
-                FractionallySizedBox(widthFactor: 0.4, child: _Bone(height: 9)),
+                FractionallySizedBox(
+                  widthFactor: 0.4,
+                  child: SkeletonBone(height: 9),
+                ),
               ],
             ),
           ),
-          const Expanded(flex: 2, child: _Bone(height: 11)),
-          const Expanded(child: _Bone(height: 11)),
+          const Expanded(flex: 2, child: SkeletonBone(height: 11)),
+          const Expanded(child: SkeletonBone(height: 11)),
         ],
       ),
     );
   }
 }
 
-/// One placeholder bar.
-class _Bone extends StatelessWidget {
-  const _Bone({
+/// One placeholder bar — the bone every skeleton here is built from, so a list,
+/// a card and a tile all wait in the same tone and radius.
+class SkeletonBone extends StatelessWidget {
+  const SkeletonBone({
     super.key,
     this._width,
     required this._height,

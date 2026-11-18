@@ -27,19 +27,26 @@ class HomePage extends HookConsumerWidget {
     // name rather than borrowing the mockup's.
     final nickname = ref.watch(currentUserProvider).value?.nickname;
 
-    final balance =
-        ref.watch(walletBalanceProvider).asData?.value.availableUsd ?? 0;
+    final balanceAsync = ref.watch(walletBalanceProvider);
 
-    final available = ref
-        .watch(walletBalanceProvider)
-        .asData
-        ?.value
-        .availableUsd;
+    // Null until the wallet has answered. A balance on its way is not a zero:
+    // judged as one, every staked game and every boost read as short until it
+    // arrived (EG-772).
+    final available = balanceAsync.value?.availableUsd;
+
+    final isBalanceFailed =
+        available == null && balanceAsync.hasError && !balanceAsync.isLoading;
+
+    // Offered only for a read that failed, which is how the form and the boost
+    // tell a failure from a balance still loading.
+    final retryBalance = isBalanceFailed
+        ? () => ref.invalidate(walletBalanceProvider)
+        : null;
 
     // Once the wallet has answered: a form still on its default stake opens
-    // free for a signed-in player who cannot cover it. Not while it loads, when
-    // the zero above is a placeholder, and not for a guest, who has no wallet.
-    // After the frame, since a provider may not be written while this builds.
+    // free for a signed-in player who cannot cover it. Not while it loads, and
+    // not for a guest, who has no wallet. After the frame, since a provider
+    // may not be written while this builds.
     useEffect(() {
       if (available == null || nickname == null) return null;
 
@@ -63,7 +70,6 @@ class HomePage extends HookConsumerWidget {
     // footer cannot scroll to a section it does not hold a handle on.
     final railKey = useMemoized(GlobalKey.new);
     final lobbyKey = useMemoized(GlobalKey.new);
-    final performanceKey = useMemoized(GlobalKey.new);
 
     void scrollTo(GlobalKey key) {
       final target = key.currentContext;
@@ -84,7 +90,9 @@ class HomePage extends HookConsumerWidget {
         case .createGame:
           scrollTo(railKey);
         case .fairPlay:
-          scrollTo(performanceKey);
+          // The explainer, not the player's own stats further down, which say
+          // nothing about fair play (EG-772).
+          const FairPlayRoute().go(context);
         case .aboutMission:
           // The landing is the "about the project" page, and tells the story
           // the mission band here only opens.
@@ -144,30 +152,30 @@ class HomePage extends HookConsumerWidget {
               child: AdaptiveWindow(
                 at: Breakpoints.laptop,
                 narrow: (_) => _HomeContent(
-                  onHowItWorks: () => scrollTo(performanceKey),
+                  onHowItWorks: () => const FairPlayRoute().go(context),
                   onCreateGame: () => scrollTo(railKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
-                  performanceKey: performanceKey,
                   nickname: nickname,
                   isStacked: true,
-                  balance: balance,
+                  balance: available,
                   onAddFunds: addFunds,
+                  onRetryBalance: retryBalance,
                   isMarketingExpanded: isMarketingExpanded,
                   onToggleMarketing: ref
                       .read(marketingSectionsExpandedProvider.notifier)
                       .toggle,
                 ),
                 wide: (_) => _HomeContent(
-                  onHowItWorks: () => scrollTo(performanceKey),
+                  onHowItWorks: () => const FairPlayRoute().go(context),
                   onCreateGame: () => scrollTo(railKey),
                   railKey: railKey,
                   lobbyKey: lobbyKey,
-                  performanceKey: performanceKey,
                   nickname: nickname,
                   isStacked: false,
-                  balance: balance,
+                  balance: available,
                   onAddFunds: addFunds,
+                  onRetryBalance: retryBalance,
                   isMarketingExpanded: isMarketingExpanded,
                   onToggleMarketing: ref
                       .read(marketingSectionsExpandedProvider.notifier)
@@ -198,11 +206,11 @@ class _HomeContent extends StatelessWidget {
     required this._onCreateGame,
     required this._railKey,
     required this._lobbyKey,
-    required this._performanceKey,
     required this._nickname,
     required this._isStacked,
     required this._balance,
     required this._onAddFunds,
+    required this._onRetryBalance,
     required this._isMarketingExpanded,
     required this._onToggleMarketing,
   });
@@ -211,11 +219,11 @@ class _HomeContent extends StatelessWidget {
   final VoidCallback _onCreateGame;
   final GlobalKey _railKey;
   final GlobalKey _lobbyKey;
-  final GlobalKey _performanceKey;
   final String? _nickname;
   final bool _isStacked;
-  final double _balance;
+  final double? _balance;
   final ValueChanged<double?> _onAddFunds;
+  final VoidCallback? _onRetryBalance;
   final bool _isMarketingExpanded;
   final VoidCallback _onToggleMarketing;
 
@@ -231,6 +239,7 @@ class _HomeContent extends StatelessWidget {
           balance: _balance,
           stacked: _isStacked,
           onAddFunds: _onAddFunds,
+          onRetryBalance: _onRetryBalance,
           onHowItWorks: _onHowItWorks,
           onCreateGame: _onCreateGame,
         ),
@@ -240,7 +249,7 @@ class _HomeContent extends StatelessWidget {
         ),
         if (_isMarketingExpanded) const WhyPlayBlock(),
         const LiveBlock(),
-        StatsBlock(key: _performanceKey),
+        const StatsBlock(),
       ],
     );
   }
