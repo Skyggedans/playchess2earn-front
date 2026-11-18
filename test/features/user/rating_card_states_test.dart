@@ -74,6 +74,7 @@ Future<void> _pump(
   WidgetTester tester,
   Future<List<UserRatingSeries>> Function(Ref ref) answer, {
   bool isSettled = true,
+  int rating = 1620,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1200, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -94,9 +95,9 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(
+          home: Scaffold(
             body: SingleChildScrollView(
-              child: RatingCard(rating: 1620, userId: _userId),
+              child: RatingCard(rating: rating, userId: _userId),
             ),
           ),
         ),
@@ -193,5 +194,81 @@ void main() {
     // The fixture's own invention: a speed bucket the backend has no value for.
     expect(find.textContaining('Ultrabullet'), findsNothing);
     expect(find.textContaining('ultra'), findsNothing);
+  });
+
+  /// The mockup's header reads "Rating 1847 ↑12": the headline rating and how
+  /// far it has moved over the window the chart shows (EG-774).
+  group('the header trend', () {
+    UserRatingSeries blitz({required int current, required List<int> past}) {
+      final now = DateTime.now();
+
+      return UserRatingSeries(
+        rating: UserRating(
+          variant: GameVariant.classic,
+          speed: GameSpeedClass.blitz,
+          rating: current,
+          rd: 60,
+          gamesCount: 40,
+          peak: current + 10,
+          lowest: current - 60,
+          lastPlayedAt: now,
+        ),
+        history: [
+          RatingHistoryPoint(
+            rating: past[0],
+            at: now.subtract(const Duration(days: 80)),
+          ),
+          RatingHistoryPoint(
+            rating: past[1],
+            at: now.subtract(const Duration(days: 40)),
+          ),
+        ],
+      );
+    }
+
+    testWidgets('states the rise over the selected range, and follows it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        (ref) async => [
+          blitz(current: 1847, past: [1835, 1841]),
+        ],
+        rating: 1847,
+      );
+
+      expect(find.text('↑12'), findsOneWidget);
+
+      await tester.tap(find.text('30 days'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('↑6'), findsOneWidget);
+      expect(find.text('↑12'), findsNothing);
+    });
+
+    testWidgets('a fall is stated as one', (tester) async {
+      await _pump(
+        tester,
+        (ref) async => [
+          blitz(current: 1820, past: [1835, 1841]),
+        ],
+        rating: 1820,
+      );
+
+      expect(find.text('↓15'), findsOneWidget);
+    });
+
+    testWidgets('no move is no arrow', (tester) async {
+      await _pump(
+        tester,
+        (ref) async => [
+          blitz(current: 1841, past: [1841, 1841]),
+        ],
+        rating: 1841,
+      );
+
+      expect(find.textContaining('↑'), findsNothing);
+      expect(find.textContaining('↓'), findsNothing);
+    });
   });
 }
