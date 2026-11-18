@@ -113,6 +113,65 @@ void main() {
     expect(find.text('Nothing here counts a render.'), findsOneWidget);
   });
 
+  testWidgets('impressions and the click-through rate sit beside the counts', (
+    tester,
+  ) async {
+    // The design's dashboard: "412k Impressions", "3.1% CTR to brand"
+    // (design/sponsor-promo.jsx). Counted by the sponsor beacon (EG-785).
+    final repository = FakeSponsorRepository()
+      ..nextBudget = const BrandBudget(
+        heldBy: 'm.lindqvist',
+        isMoneyEnabled: true,
+      )
+      ..nextDashboard = const BrandDashboard(
+        pageOpens: 940,
+        impressions: 412000,
+        clicks: 12772,
+        clickThroughRate: 0.031,
+      );
+
+    await _pump(tester, repository);
+
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachImpressions)).data,
+      '412000',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachClickThroughRate)).data,
+      '3.1%',
+    );
+    expect(find.text('IMPRESSIONS'), findsOneWidget);
+    expect(find.text('CTR TO BRAND'), findsOneWidget);
+    // With a rate on the card there is nothing to explain.
+    expect(find.text(t.sponsor.brand.reach.noImpressions), findsNothing);
+  });
+
+  testWidgets('before the first impression the rate is a dash and the card '
+      'says why', (tester) async {
+    final repository = FakeSponsorRepository()
+      ..nextBudget = const BrandBudget(
+        heldBy: 'm.lindqvist',
+        isMoneyEnabled: true,
+      )
+      ..nextDashboard = const BrandDashboard(
+        impressions: 0,
+        clicks: 0,
+        reasonNoRate: 'Nothing of yours has been shown yet.',
+      );
+
+    await _pump(tester, repository);
+
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachImpressions)).data,
+      '0',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachClickThroughRate)).data,
+      '—',
+    );
+    expect(find.text('Nothing of yours has been shown yet.'), findsOneWidget);
+  });
+
   testWidgets('a cost per player nobody can compute is a dash, not a zero', (
     tester,
   ) async {
@@ -127,7 +186,9 @@ void main() {
 
     await _pump(tester, repository);
 
-    expect(find.text('—'), findsOneWidget);
+    // Cost per player, and the impressions and rate an older server never
+    // sends (EG-785).
+    expect(find.text('—'), findsNWidgets(3));
   });
 
   testWidgets('the budget names the human whose balance is carrying it', (
@@ -171,8 +232,13 @@ void main() {
   ) async {
     await _pump(tester, FakeSponsorRepository());
 
-    expect(find.textContaining('no impressions figure'), findsOneWidget);
-    expect(find.textContaining('CTR'), findsNothing);
+    // A dashboard with no rate on it — an older server, or nothing shown yet
+    // — says why in the client's own words when the server sends none.
+    expect(find.text(t.sponsor.brand.reach.noImpressions), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(E2eKeys.brandReachClickThroughRate)).data,
+      '—',
+    );
   });
 
   testWidgets('a draft brand is offered review, a verified one its page', (

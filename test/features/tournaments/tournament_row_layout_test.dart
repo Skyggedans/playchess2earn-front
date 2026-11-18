@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -108,18 +109,22 @@ Future<void> _pumpAt(
 
   addTearDown(tester.view.reset);
 
+  // A ProviderScope since EG-785: a registered brand's tag reports to the
+  // sponsor beacon.
   await tester.pumpWidget(
-    TranslationProvider(
-      child: MaterialApp(
-        theme: darkTheme,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        home: Scaffold(
-          body: Align(
-            alignment: .topLeft,
-            child: SizedBox(
-              width: area,
-              child: TournamentRow(card: card ?? _card, onTap: () {}),
+    ProviderScope(
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: darkTheme,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: .topLeft,
+              child: SizedBox(
+                width: area,
+                child: TournamentRow(card: card ?? _card, onTap: () {}),
+              ),
             ),
           ),
         ),

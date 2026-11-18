@@ -91,6 +91,16 @@ class FakeSponsorRepository implements SponsorRepository {
     _maybeFail();
   }
 
+  /// Every batch the sponsor beacon sent, in order.
+  final List<List<SponsorBeaconEvent>> beaconBatches = [];
+
+  @override
+  Future<void> recordBeacons(List<SponsorBeaconEvent> events) async {
+    beaconBatches.add(events);
+
+    _maybeFail();
+  }
+
   @override
   Future<List<SponsorListing>> directory({int page = 0}) async {
     directoryCalls++;
