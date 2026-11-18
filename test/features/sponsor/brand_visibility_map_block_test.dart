@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/brand_visibility_map_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/widgets/brand_logo.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 import '../../support/pump_at.dart';
 import 'sponsor_fakes.dart';
@@ -146,5 +147,62 @@ void main() {
     // The rest of the map is still there.
     expect(find.text('CREATE WIZARD — STEP 4'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'the winner badge is live and previewed with the profile badge in the '
+    "brand's name",
+    (tester) async {
+      await pump(tester);
+
+      final node = find.ancestor(
+        of: find.text('WINNER BADGE'),
+        matching: find.byType(SurfaceCard),
+      );
+
+      final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
+
+      expect(
+        find.descendant(of: node, matching: find.text('live')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: node, matching: find.byType(WinnerBadge)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: node,
+          matching: find.text("NORDWING Champion '$year"),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSize(
+              find.descendant(of: node, matching: find.byType(WinnerBadge)),
+            )
+            .height,
+        greaterThan(16),
+      );
+    },
+  );
+
+  testWidgets('the board watermark is the one placement still planned', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text('planned'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('BOARD WATERMARK'),
+          matching: find.byType(SurfaceCard),
+        ),
+        matching: find.text('planned'),
+      ),
+      findsOneWidget,
+    );
   });
 }

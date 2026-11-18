@@ -60,9 +60,14 @@ class FakeSponsorRepository implements SponsorRepository {
   Completer<void>? holdCampaigns;
   Completer<void>? holdBudget;
 
+  /// Holds the public page's read open, for its first-load skeleton.
+  Completer<void>? holdPage;
+
   @override
   Future<SponsorProfile> page(String slug) async {
     pageCalls.add(slug);
+
+    await holdPage?.future;
 
     _maybeFail();
 
@@ -1061,8 +1066,8 @@ List<SponsorPlacement> sponsorPlacementsFixture() => const [
   SponsorPlacement(id: 'tournamentSidebar', isLive: true),
   SponsorPlacement(id: 'sponsorPage', isLive: true),
   SponsorPlacement(id: 'promoCodes', isLive: true),
+  SponsorPlacement(id: 'winnerBadge', isLive: true),
   SponsorPlacement(id: 'boardWatermark'),
-  SponsorPlacement(id: 'winnerBadge'),
   SponsorPlacement(id: 'puzzle'),
   SponsorPlacement(id: 'broadcast'),
   SponsorPlacement(id: 'dashboard', isLive: true),

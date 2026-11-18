@@ -655,8 +655,8 @@ void main() {
   testWidgets('the pre-flight maps where the brand will show up', (
     tester,
   ) async {
-    // The map is placements, not reach: it claims four surfaces that exist and
-    // labels the two that do not, and it names none of the impressions the
+    // The map is placements, not reach: it claims the surfaces that exist and
+    // labels the one that does not, and it names none of the impressions the
     // design's dashboard drew.
     final repository = FakeSponsorRepository()..nextBudget = _spendable();
 
@@ -667,8 +667,8 @@ void main() {
     expect(find.text('LOBBY ROW'), findsOneWidget);
     expect(find.text('CARD IN THE RAIL'), findsOneWidget);
     expect(find.text('BOARD WATERMARK'), findsOneWidget);
-    expect(find.text('planned'), findsNWidgets(2));
-    expect(find.text('live'), findsNWidgets(5));
+    expect(find.text('planned'), findsOneWidget);
+    expect(find.text('live'), findsNWidgets(6));
     expect(find.text('CREATE WIZARD — STEP 4'), findsOneWidget);
   });
 

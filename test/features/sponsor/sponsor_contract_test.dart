@@ -146,8 +146,8 @@ void main() {
         'tournamentSidebar',
         'sponsorPage',
         'promoCodes',
-        'boardWatermark',
         'winnerBadge',
+        'boardWatermark',
         'puzzle',
         'broadcast',
         'dashboard',
@@ -161,6 +161,8 @@ void main() {
           'tournamentSidebar',
           'sponsorPage',
           'promoCodes',
+          // Built with EG-763, live since EG-779.
+          'winnerBadge',
           'dashboard',
         ],
       );
@@ -237,5 +239,5 @@ const String _seededPayload = r'''
 /// SponsorServiceTest (backend) asserts the app's ObjectMapper emits. Do not
 /// hand-edit — re-capture.
 const String _placementsPayload = r'''
-[{"id":"tournamentBranding","live":true},{"id":"tournamentSidebar","live":true},{"id":"sponsorPage","live":true},{"id":"promoCodes","live":true},{"id":"boardWatermark","live":false},{"id":"winnerBadge","live":false},{"id":"puzzle","live":false},{"id":"broadcast","live":false},{"id":"dashboard","live":true}]
+[{"id":"tournamentBranding","live":true},{"id":"tournamentSidebar","live":true},{"id":"sponsorPage","live":true},{"id":"promoCodes","live":true},{"id":"winnerBadge","live":true},{"id":"boardWatermark","live":false},{"id":"puzzle","live":false},{"id":"broadcast","live":false},{"id":"dashboard","live":true}]
 ''';

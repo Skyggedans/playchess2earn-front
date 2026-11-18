@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider.dart';
@@ -30,6 +33,7 @@ Future<void> _pump(
   FakeSponsorRepository repository, {
   Size surface = const Size(1400, 3400),
   FakeTournamentsRepository? tournaments,
+  bool isSettled = true,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -38,7 +42,10 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       // The repository is the only thing stubbed: the real use cases, the real
-      // providers and the real page all still run.
+      // providers and the real page all still run. No retry: the first-load
+      // skeleton is still, so `pumpAndSettle` would return while a failed read
+      // waits on its retry timer, before the error state is on screen.
+      retry: (_, _) => null,
       overrides: [
         sponsorRepositoryProvider.overrideWith((ref) => repository),
         currentUserProvider.overrideWith((ref) async => null),
@@ -63,6 +70,8 @@ Future<void> _pump(
       ),
     ),
   );
+
+  if (!isSettled) return;
 
   await tester.pumpAndSettle();
 }
@@ -486,6 +495,62 @@ void main() {
 
     expect(find.text('From ◎500 per event'), findsOneWidget);
     expect(find.textContaining('from ◎500 per event'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a first load waits in a skeleton of the page, not a centred spinner',
+    (tester) async {
+      final hold = Completer<void>();
+      final repository = FakeSponsorRepository()..holdPage = hold;
+
+      await _pump(tester, repository, isSettled: false);
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(SkeletonRows), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(SkeletonRows)).height,
+        greaterThan(150),
+      );
+      expect(find.byType(BrandHeroBlock), findsNothing);
+
+      // The skeleton holds the hero's place above the list, so the page does
+      // not open as a bare list that the hero then pushes down.
+      final skeleton = find.byKey(const ValueKey('sponsor-page-skeleton'));
+
+      expect(skeleton, findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(SkeletonRows)).dy -
+            tester.getTopLeft(skeleton).dy,
+        greaterThan(200),
+      );
+      expect(tester.takeException(), isNull);
+
+      hold.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SkeletonRows), findsNothing);
+      expect(find.byType(BrandHeroBlock), findsOneWidget);
+    },
+  );
+
+  testWidgets('the first-load skeleton lays out on a phone', (tester) async {
+    final hold = Completer<void>();
+    final repository = FakeSponsorRepository()..holdPage = hold;
+
+    await _pump(
+      tester,
+      repository,
+      surface: const Size(360, 1600),
+      isSettled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(find.byKey(const ValueKey('sponsor-page-skeleton')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    hold.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the page still lays out on a phone', (tester) async {

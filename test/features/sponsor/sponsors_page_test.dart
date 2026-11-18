@@ -13,6 +13,7 @@ import 'package:playchess2earn/src/features/sponsor/application/sponsor_provider
 import 'package:playchess2earn/src/features/sponsor/domain/entities/sponsor.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/blocks/placements_block.dart';
 import 'package:playchess2earn/src/features/sponsor/presentation/pages/sponsors_page.dart';
+import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 import '../../support/pump_at.dart';
 import 'sponsor_fakes.dart';
@@ -23,8 +24,8 @@ const _placementIds = [
   'tournamentSidebar',
   'sponsorPage',
   'promoCodes',
-  'boardWatermark',
   'winnerBadge',
+  'boardWatermark',
   'puzzle',
   'broadcast',
   'dashboard',
@@ -157,11 +158,41 @@ void main() {
   ) async {
     await _pump(tester, _repository());
 
-    expect(find.text('live'), findsNWidgets(3));
-    expect(find.text('planned'), findsNWidgets(4));
+    expect(find.text('live'), findsNWidgets(4));
+    expect(find.text('planned'), findsNWidgets(3));
     expect(find.text('trackable'), findsOneWidget);
     expect(find.text('self-serve'), findsOneWidget);
   });
+
+  testWidgets(
+    'the winner badge is a live placement drawn with the profile badge itself',
+    (tester) async {
+      await _pump(tester, _repository());
+
+      final tile = _tile('winnerBadge');
+
+      expect(
+        find.descendant(of: tile, matching: find.text('live')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tile, matching: find.byType(WinnerBadge)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tile, matching: find.text("Nordwing Champion '26")),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSize(
+              find.descendant(of: tile, matching: find.byType(WinnerBadge)),
+            )
+            .height,
+        greaterThan(16),
+      );
+    },
+  );
 
   testWidgets('a placement id this build has no picture for is skipped', (
     tester,
@@ -180,7 +211,7 @@ void main() {
       expect(_tile(id), findsOneWidget, reason: id);
     }
 
-    expect(find.text('live'), findsNWidgets(3));
+    expect(find.text('live'), findsNWidgets(4));
   });
 
   testWidgets(
