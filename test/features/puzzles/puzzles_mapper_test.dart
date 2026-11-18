@@ -269,6 +269,109 @@ void main() {
       PuzzlePlayerOutcome.refunded,
     );
   });
+
+  group('a player who finished a tournament early', () {
+    Map<String, dynamic> row(String nickname, {bool? finished}) => {
+      'nickname': nickname,
+      'score': 30,
+      'solved': 3,
+      'misses': 0,
+      'combo': 0,
+      'outcome': 'PENDING',
+      'payout': 0,
+      'isYou': nickname == 'you',
+      'finished': ?finished,
+    };
+
+    PuzzleSession session(List<Map<String, dynamic>> players) =>
+        puzzleSessionModelToEntity(
+          PuzzleSessionModel.fromJson({
+            'id': 't1',
+            'mode': 'TOURNAMENT',
+            'status': 'RUNNING',
+            'stake': 5.0,
+            'pot': 15.0,
+            'seats': 3,
+            'serverNow': 1735689600000,
+            'players': players,
+          }),
+        );
+
+    test('is read off the REST session as finished', () {
+      final entity = session([
+        row('you', finished: true),
+        row('rival', finished: false),
+      ]);
+
+      expect(entity.you?.isFinished, isTrue);
+      expect(entity.players.last.isFinished, isFalse);
+    });
+
+    test('is not finished when an older server names no flag', () {
+      expect(session([row('you')]).you?.isFinished, isFalse);
+    });
+
+    test('is folded in from the scoreboard broadcast', () {
+      final current = session([row('you'), row('rival')]);
+      final update = PuzzleSessionStompModel.fromJson(const {
+        'id': 't1',
+        'mode': 'TOURNAMENT',
+        'status': 'RUNNING',
+        'seats': 3,
+        'seatsTaken': 2,
+        'serverNow': 1735689601000,
+        'players': [
+          {
+            'nickname': 'you',
+            'score': 30,
+            'solved': 3,
+            'misses': 0,
+            'isDone': true,
+            'finished': true,
+          },
+          {
+            'nickname': 'rival',
+            'score': 40,
+            'solved': 4,
+            'misses': 0,
+            'isDone': false,
+            'finished': false,
+          },
+        ],
+      });
+
+      final live = puzzleStompModelToSession(update, current);
+
+      expect(live.you?.isFinished, isTrue);
+      expect(live.players.last.isFinished, isFalse);
+    });
+
+    test('keeps what the REST session said when a frame has no flag', () {
+      final current = session([row('you', finished: true)]);
+      final update = PuzzleSessionStompModel.fromJson(const {
+        'id': 't1',
+        'mode': 'TOURNAMENT',
+        'status': 'RUNNING',
+        'seats': 3,
+        'seatsTaken': 1,
+        'serverNow': 1735689601000,
+        'players': [
+          {
+            'nickname': 'you',
+            'score': 30,
+            'solved': 3,
+            'misses': 0,
+            'isDone': true,
+          },
+        ],
+      });
+
+      expect(
+        puzzleStompModelToSession(update, current).you?.isFinished,
+        isTrue,
+      );
+    });
+  });
 }
 
 /// The smallest `GET /puzzles/hub` body that decodes, with the parts under

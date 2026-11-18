@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/rush_rail.dart';
 
 PuzzleSession _session({
@@ -141,5 +142,30 @@ void main() {
     await _pump(tester, _session());
 
     expect(find.text('1:35'), findsOneWidget);
+  });
+
+  testWidgets('the goal line names the multiple the target pays', (
+    tester,
+  ) async {
+    await _pump(tester, _session(solved: 4));
+
+    expect(find.text('(2.4×)'), findsOneWidget);
+  });
+
+  testWidgets('the score and the goal bar wear the mode accent, not gold', (
+    tester,
+  ) async {
+    await _pump(tester, _session(score: 17, solved: 4));
+
+    final score = tester.widget<Text>(find.text('17'));
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+
+    expect(score.style?.color, PuzzleMode.rush.accent);
+    expect(
+      (bar.valueColor! as AlwaysStoppedAnimation<Color?>).value,
+      PuzzleMode.rush.accent,
+    );
   });
 }

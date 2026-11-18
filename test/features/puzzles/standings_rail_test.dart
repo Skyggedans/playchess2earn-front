@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 PuzzlePlayer _player(String nickname, int score) => PuzzlePlayer(
   nickname: nickname,
@@ -42,7 +43,25 @@ PuzzleSession _tournament({List<int>? splitBps}) {
   );
 }
 
-Future<void> _pump(WidgetTester tester, PuzzleSession session) async {
+/// The field with the viewer in third place, finished or still solving.
+PuzzleSession _withYou({bool isFinished = false}) {
+  final session = _tournament();
+
+  return session.copyWith(
+    players: [
+      for (final (index, player) in session.players.indexed)
+        index == 2
+            ? player.copyWith(isYou: true, isFinished: isFinished)
+            : player,
+    ],
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  PuzzleSession session, {
+  VoidCallback? onFinishEarly,
+}) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -60,7 +79,10 @@ Future<void> _pump(WidgetTester tester, PuzzleSession session) async {
               child: SizedBox(
                 width: 320,
                 child: SingleChildScrollView(
-                  child: StandingsRail(session: session),
+                  child: StandingsRail(
+                    session: session,
+                    onFinishEarly: onFinishEarly,
+                  ),
                 ),
               ),
             ),
@@ -134,5 +156,56 @@ void main() {
     expect(_rankColor(tester, 'p5', 5), Palette.yellow);
     expect(_rankColor(tester, 'p6', 6), Palette.inkFaint);
     expect(find.textContaining('%'), findsNothing);
+  });
+
+  testWidgets('a titled player wears the title badge in their row', (
+    tester,
+  ) async {
+    final session = _tournament();
+
+    await _pump(
+      tester,
+      session.copyWith(
+        players: [
+          session.players.first.copyWith(title: 'GM'),
+          ...session.players.skip(1),
+        ],
+      ),
+    );
+
+    final badge = find.descendant(
+      of: find.byKey(const ValueKey('p1')),
+      matching: find.byType(TitleBadge),
+    );
+
+    expect(badge, findsOneWidget);
+    expect(tester.getSize(badge).width, greaterThan(10));
+    expect(find.byType(TitleBadge), findsOneWidget);
+  });
+
+  testWidgets('a player still in it can finish early', (tester) async {
+    var taps = 0;
+
+    await _pump(tester, _withYou(), onFinishEarly: () => taps++);
+
+    expect(find.text('Finish early'), findsOneWidget);
+    expect(find.textContaining('waiting for the others'), findsNothing);
+
+    await tester.tap(find.text('Finish early'));
+    await tester.pump();
+
+    expect(taps, 1);
+  });
+
+  testWidgets('a player who has finished waits for the others instead', (
+    tester,
+  ) async {
+    await _pump(tester, _withYou(isFinished: true), onFinishEarly: () {});
+
+    final waiting = find.text('Finished — waiting for the others');
+
+    expect(waiting, findsOneWidget);
+    expect(tester.getSize(waiting).height, greaterThan(8));
+    expect(find.text('Finish early'), findsNothing);
   });
 }

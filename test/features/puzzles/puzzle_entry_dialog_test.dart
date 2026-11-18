@@ -353,4 +353,17 @@ void main() {
     expect(_goldButtonTap(tester), isNotNull);
     expect(find.text('Start run · 10'), findsOneWidget);
   });
+
+  testWidgets('a tournament names its prize fund, not a pot', (tester) async {
+    await _pump(tester, 100, mode: _tournament);
+
+    expect(find.text('Prize fund (20 players)'), findsOneWidget);
+    expect(find.textContaining('Prize pot'), findsNothing);
+  });
+
+  testWidgets('a race still names its prize pot', (tester) async {
+    await _pump(tester, 100, mode: _race);
+
+    expect(find.text('Prize pot (6 players)'), findsOneWidget);
+  });
 }

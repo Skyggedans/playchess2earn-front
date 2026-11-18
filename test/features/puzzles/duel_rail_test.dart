@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/duel_rail.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -279,5 +281,23 @@ void main() {
         expect(folded.you?.rating, 1480);
       },
     );
+  });
+
+  testWidgets('VS and the opponent bar wear the duel accent, not gold', (
+    tester,
+  ) async {
+    await _pump(tester, _duel(_player('kingslayer_x', solved: 1)));
+
+    final vs = tester.widget<Text>(find.text('VS'));
+    final fill = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byKey(DuelRail.opponentProgressFillKey),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+
+    expect(PuzzleMode.duel.accent, Palette.bet1);
+    expect(vs.style?.color, PuzzleMode.duel.accent);
+    expect(fill.color, PuzzleMode.duel.accent);
   });
 }

@@ -3,10 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/theme/palette.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_result_card.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/piece_role.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 PuzzleSession _session({
   required PuzzleMode mode,
@@ -271,5 +273,74 @@ void main() {
         expect(find.text(title), findsOneWidget);
       });
     }
+  });
+
+  testWidgets('a win is crowned with a green queen, not an icon', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _session(mode: .duel, stake: 10, outcome: .won, payout: 18),
+    );
+
+    final mark = tester.widget<PieceMark>(find.byType(PieceMark).first);
+
+    expect(mark.role, PieceRole.queen);
+    expect(mark.color, Palette.green);
+    expect(tester.getSize(find.byType(PieceMark).first).width, greaterThan(40));
+    expect(find.byIcon(Icons.emoji_events_outlined), findsNothing);
+  });
+
+  testWidgets('a loss shows a red bishop, not an icon', (tester) async {
+    await _pump(
+      tester,
+      _session(mode: .duel, stake: 10, outcome: .lost, payout: 0),
+    );
+
+    final mark = tester.widget<PieceMark>(find.byType(PieceMark).first);
+
+    expect(mark.role, PieceRole.bishop);
+    expect(mark.color, Palette.red);
+    expect(find.byIcon(Icons.shield_moon_outlined), findsNothing);
+  });
+
+  testWidgets('the card is never wider than the mockup’s 460', (tester) async {
+    await _pump(
+      tester,
+      _session(mode: .duel, stake: 10, outcome: .won, payout: 18),
+    );
+
+    expect(tester.getSize(find.byKey(PuzzleResultCard.cardKey)).width, 460);
+  });
+
+  testWidgets('a win draws the card’s border in green, a loss does not', (
+    tester,
+  ) async {
+    Color? border() {
+      final box = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(PuzzleResultCard.cardKey),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+
+      return ((box.decoration! as BoxDecoration).border! as Border).top.color;
+    }
+
+    await _pump(
+      tester,
+      _session(mode: .duel, stake: 10, outcome: .won, payout: 18),
+    );
+
+    expect(border(), PuzzleResultCard.winBorder);
+
+    await _pump(
+      tester,
+      _session(mode: .duel, stake: 10, outcome: .lost, payout: 0),
+    );
+
+    expect(border(), isNot(PuzzleResultCard.winBorder));
   });
 }
