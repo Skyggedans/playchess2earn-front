@@ -6,12 +6,15 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/csv.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/user/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/refunded_stakes.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/csv_export_button.dart';
 
 /// The Balance tab: the money ledger — available balance and escrow, a
 /// winnings/losses breakdown, a 30-day curve, and the full transaction list.
@@ -62,6 +65,7 @@ class _BalanceView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(walletTransactionsProvider);
     final transactions = history.asData?.value ?? const [];
+    final curve = _thirtyDayCurve(transactions, DateTime.now());
 
     // A load that failed is not an empty ledger: sums over nothing are not
     // zeros, so neither the totals nor the chart are drawn (EG-712).
@@ -90,12 +94,15 @@ class _BalanceView extends ConsumerWidget {
           _BalanceHero(balance: balance),
           const SizedBox(height: 18),
           _BreakdownGrid(transactions: transactions),
-          if (transactions.length >= 2) ...[
+          if (curve.length >= 2) ...[
             const SizedBox(height: 18),
-            _BalanceChartCard(transactions: transactions),
+            _BalanceChartCard(series: curve),
           ],
           const SizedBox(height: 18),
-          _TransactionsCard(transactions: transactions),
+          _TransactionsCard(
+            transactions: transactions,
+            isLoaded: history.hasValue,
+          ),
           const SizedBox(height: 18),
           const _Disclaimer(),
         ],
@@ -182,7 +189,13 @@ class _BalanceHero extends StatelessWidget {
   }
 }
 
-class _BreakdownGrid extends StatelessWidget {
+/// Winnings, losses, refunds and the referral balance — the mockup's four
+/// cells, in its order (design/profile-balance.jsx:58-63).
+///
+/// The referral balance is the referral summary's credited rewards, the figure
+/// the Referrals tab leads with. A summary still on its way or refused is a
+/// dash: a zero there would assert the player has earned nothing.
+class _BreakdownGrid extends ConsumerWidget {
   const _BreakdownGrid({required this.transactions});
 
   final List<WalletTransaction> transactions;
@@ -192,24 +205,30 @@ class _BreakdownGrid extends StatelessWidget {
       .fold(0, (total, tx) => total + tx.amount);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
+
+    final referral = ref.watch(referralSummaryProvider).value;
 
     final cells = [
       (
         label: t.balanceTab.winnings,
-        value: _sum(.gameWin),
+        value: walletSignedAmount(_sum(.gameWin)),
         color: Palette.green,
       ),
-      (label: t.balanceTab.losses, value: _sum(.gameLoss), color: Palette.red),
+      (
+        label: t.balanceTab.losses,
+        value: walletSignedAmount(_sum(.gameLoss)),
+        color: Palette.red,
+      ),
       (
         label: t.balanceTab.refunded,
-        value: refundedStakes(transactions),
+        value: walletSignedAmount(refundedStakes(transactions)),
         color: Palette.ink,
       ),
       (
-        label: t.balanceTab.deposited,
-        value: _sum(.cryptoDeposit),
+        label: t.balanceTab.referral,
+        value: referral == null ? '—' : walletAmount(referral.available),
         color: Palette.yellow,
       ),
     ];
@@ -247,7 +266,7 @@ class _BreakdownCell extends StatelessWidget {
   });
 
   final String label;
-  final double value;
+  final String value;
   final Color color;
 
   @override
@@ -271,28 +290,55 @@ class _BreakdownCell extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            walletSignedAmount(value),
-            style: AppText.h3.copyWith(color: color, fontSize: 20),
-          ),
+          Text(value, style: AppText.h3.copyWith(color: color, fontSize: 20)),
         ],
       ),
     );
   }
 }
 
-class _BalanceChartCard extends StatelessWidget {
-  const _BalanceChartCard({required this.transactions});
+/// The balance over the last 30 days, oldest first, so the curve reads left to
+/// right: the balance the window opened on — what the newest movement before
+/// it left — and then the balance after each movement inside it.
+///
+/// The card's title promises 30 days, and its net is read off this same list,
+/// so the line and the figure over it can never describe different spans.
+List<double> _thirtyDayCurve(
+  List<WalletTransaction> transactions,
+  DateTime now,
+) {
+  final since = now.subtract(const Duration(days: 30));
+  final oldestFirst = transactions.reversed.where((tx) => tx.createdAt != null);
 
-  final List<WalletTransaction> transactions;
+  final opening = oldestFirst
+      .where((tx) => tx.createdAt!.isBefore(since))
+      .lastOrNull;
+
+  return [
+    ?opening?.balanceAfter,
+    ...oldestFirst
+        .where((tx) => !tx.createdAt!.isBefore(since))
+        .map((tx) => tx.balanceAfter),
+  ];
+}
+
+class _BalanceChartCard extends StatelessWidget {
+  const _BalanceChartCard({required this.series});
+
+  /// Oldest first; at least two points.
+  final List<double> series;
 
   @override
   Widget build(BuildContext context) {
-    // Oldest → newest, so the curve reads left to right.
-    final series = transactions.reversed.map((tx) => tx.balanceAfter).toList();
+    final t = context.t.wallet.balanceTab;
+    final net = series.last - series.first;
 
     return PfCard(
-      title: context.t.wallet.balanceTab.chartTitle,
+      title: t.chartTitle,
+      action: Text(
+        t.chartNet(amount: walletSignedAmount(net)),
+        style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+      ),
       isPadded: false,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -357,10 +403,17 @@ class _SparklinePainter extends CustomPainter {
       oldDelegate.series != series;
 }
 
+/// The file the transactions export is saved under.
+const _csvFilename = 'balance-transactions.csv';
+
 class _TransactionsCard extends HookWidget {
-  const _TransactionsCard({required this.transactions});
+  const _TransactionsCard({required this.transactions, required this.isLoaded});
 
   final List<WalletTransaction> transactions;
+
+  /// Whether the ledger has answered — an export of a ledger on its way would
+  /// be an empty file passed off as the history.
+  final bool isLoaded;
 
   @override
   Widget build(BuildContext context) {
@@ -373,6 +426,16 @@ class _TransactionsCard extends HookWidget {
 
     return PfCard(
       title: t.balanceTab.transactionsTitle,
+      // The whole ledger is one response (`GET /wallet/transactions` is not
+      // paged), so the rows the card holds — its filter applied — are every
+      // row there is to export.
+      action: CsvExportButton(
+        label: t.balanceTab.exportCsv,
+        failedLabel: t.balanceTab.exportFailed,
+        filename: _csvFilename,
+        csv: () => _transactionsCsv(context, rows),
+        isEnabled: isLoaded && rows.isNotEmpty,
+      ),
       isPadded: false,
       child: Column(
         crossAxisAlignment: .stretch,
@@ -502,6 +565,21 @@ class _Disclaimer extends StatelessWidget {
     );
   }
 }
+
+/// The rows as a CSV file: when, what, how much, the balance it left and the
+/// record it belongs to.
+String _transactionsCsv(BuildContext context, List<WalletTransaction> rows) =>
+    csvOf([
+      ['Date', 'Type', 'Amount (USD)', 'Balance after (USD)', 'Reference'],
+      for (final tx in rows)
+        [
+          tx.createdAt?.toUtc().toIso8601String() ?? '',
+          _txLabel(context, tx.type),
+          tx.amount.toStringAsFixed(2),
+          tx.balanceAfter.toStringAsFixed(2),
+          [tx.referenceType, tx.referenceId].nonNulls.join(' '),
+        ],
+    ]);
 
 enum _TxFilter { all, games, movements, bonuses }
 
