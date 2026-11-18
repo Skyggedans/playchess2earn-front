@@ -3,12 +3,16 @@ import 'package:playchess2earn/src/features/auth/integration/auth_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/data/api/tribunal_api.dart';
+import 'package:playchess2earn/src/features/user/data/pickers/platform_appeal_evidence_picker.dart';
 import 'package:playchess2earn/src/features/user/data/repositories/tribunal_repository_impl.dart';
+import 'package:playchess2earn/src/features/user/domain/appeal_evidence.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/repositories/tribunal_repository.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/become_moderator_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/cast_vote_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/get_appeal_attachments_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_appeal_state_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_archived_case_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/get_calibration_state_use_case.dart';
@@ -23,6 +27,7 @@ import 'package:playchess2earn/src/features/user/domain/usecases/retire_as_moder
 import 'package:playchess2earn/src/features/user/domain/usecases/start_calibration_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/submit_appeal_use_case.dart';
 import 'package:playchess2earn/src/features/user/domain/usecases/submit_calibration_use_case.dart';
+import 'package:playchess2earn/src/features/user/domain/usecases/upload_appeal_attachment_use_case.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tribunal_provider.g.dart';
@@ -74,6 +79,23 @@ GetMyAppealUseCase getMyAppealUseCase(Ref ref) =>
 @riverpod
 SubmitAppealUseCase submitAppealUseCase(Ref ref) =>
     SubmitAppealUseCase(repository: ref.read(tribunalRepositoryProvider));
+
+@riverpod
+GetAppealAttachmentsUseCase getAppealAttachmentsUseCase(Ref ref) =>
+    GetAppealAttachmentsUseCase(
+      repository: ref.watch(tribunalRepositoryProvider),
+    );
+
+@riverpod
+UploadAppealAttachmentUseCase uploadAppealAttachmentUseCase(Ref ref) =>
+    UploadAppealAttachmentUseCase(
+      repository: ref.watch(tribunalRepositoryProvider),
+    );
+
+/// The file dialog the appeal form opens; a test hands it a fake.
+@riverpod
+AppealEvidencePicker appealEvidencePicker(Ref ref) =>
+    const PlatformAppealEvidencePicker();
 
 @riverpod
 GetCaseDossierUseCase getCaseDossierUseCase(Ref ref) =>
@@ -184,6 +206,31 @@ Future<AppealState> appealState(Ref ref, int caseId) =>
 Future<AppealState?> myAppeal(Ref ref) =>
     ref.read(getMyAppealUseCaseProvider).call();
 
+/// The files attached to one appeal, keyed by the APPEAL's own case id.
+///
+/// The appellant's own: the server 403s anybody else, and this is only ever
+/// watched from the appellant's appeal screen.
+@riverpod
+Future<AppealAttachments> appealAttachments(Ref ref, int appealCaseId) => ref
+    .watch(getAppealAttachmentsUseCaseProvider)
+    .call(appealCaseId: appealCaseId);
+
+/// The names of the files that did not make it up with the appeal they were
+/// filed with, per appeal.
+///
+/// Kept apart from the form, because the form is gone by the time anybody
+/// could read it: filing the appeal swaps it for the review screen, and that
+/// screen is where the player is told and can add the files again.
+@Riverpod(keepAlive: true)
+class AppealUploadFailures extends _$AppealUploadFailures {
+  @override
+  List<String> build(int appealCaseId) => const [];
+
+  void record(List<String> names) => state = names;
+
+  void clear() => state = const [];
+}
+
 /// Tribunal mutations (cast vote / become moderator / file an appeal); each
 /// refreshes the affected reads. keepAlive so the notifier outlives the
 /// fire-and-forget call (see FriendActions).
@@ -248,15 +295,66 @@ class TribunalActions extends _$TribunalActions {
   /// `AppealNoReviewersException`, which the screen must tell apart from a
   /// rejection. The refreshed state carries the statement back, so the
   /// in-review view that replaces the form quotes what the server holds.
+  ///
+  /// Then sends [evidence] onto the filed appeal one file at a time, telling
+  /// [onProgress] which file it is on and how much of it has gone. The appeal
+  /// is read again only after the last file, so the form — and its progress —
+  /// stays on screen until everything has been sent. A file that fails does
+  /// not stop the others; its name is kept in [appealUploadFailuresProvider]
+  /// for the review screen to say so.
   Future<void> submitAppeal({
     required int caseId,
     required String statement,
+    List<AppealEvidenceFile> evidence = const [],
+    void Function(int index, double sent)? onProgress,
   }) async {
-    await ref
+    final filed = await ref
         .read(submitAppealUseCaseProvider)
         .call(caseId: caseId, statement: statement);
 
+    final appealCaseId = filed.appealCaseId;
+
+    if (appealCaseId != null && evidence.isNotEmpty) {
+      final failed = <String>[];
+
+      for (final (index, file) in evidence.indexed) {
+        // In order, one at a time: a sixth parallel upload would race the
+        // server's five-file count, and the progress reads file by file.
+        try {
+          await ref
+              .read(uploadAppealAttachmentUseCaseProvider)
+              .call(
+                appealCaseId: appealCaseId,
+                file: file,
+                onProgress: (sent) => onProgress?.call(index, sent),
+              );
+        } on Object {
+          failed.add(file.name);
+        }
+      }
+
+      ref
+          .read(appealUploadFailuresProvider(appealCaseId).notifier)
+          .record(failed);
+      ref.invalidate(appealAttachmentsProvider(appealCaseId));
+    }
+
     ref.invalidate(appealStateProvider(caseId));
+  }
+
+  /// Adds one more file to an appeal already filed and still open, then
+  /// re-reads its list. Rethrows, so the review screen can mark the file.
+  Future<void> addAppealEvidence({
+    required int appealCaseId,
+    required AppealEvidenceFile file,
+    void Function(double sent)? onProgress,
+  }) async {
+    await ref
+        .read(uploadAppealAttachmentUseCaseProvider)
+        .call(appealCaseId: appealCaseId, file: file, onProgress: onProgress);
+
+    ref.read(appealUploadFailuresProvider(appealCaseId).notifier).clear();
+    ref.invalidate(appealAttachmentsProvider(appealCaseId));
   }
 
   /// Re-reads the signed-in user once an appeal overturned the verdict, and

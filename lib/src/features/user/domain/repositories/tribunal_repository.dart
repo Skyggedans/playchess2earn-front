@@ -1,3 +1,5 @@
+import 'package:playchess2earn/src/features/user/domain/appeal_evidence.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
@@ -43,6 +45,19 @@ abstract interface class TribunalRepository {
 
   /// The viewer's own most recent appeal, or null if they have never filed one.
   Future<AppealState?> getMyAppeal();
+
+  /// The files attached to the appeal [appealCaseId] — the APPEAL's own case
+  /// id, [AppealState.appealCaseId]. The appellant's own, or 403.
+  Future<AppealAttachments> getAppealAttachments({required int appealCaseId});
+
+  /// Attaches one file to the caller's open appeal [appealCaseId].
+  ///
+  /// [onProgress] is told the share of the file sent so far, 0 to 1.
+  Future<AppealAttachment> uploadAppealAttachment({
+    required int appealCaseId,
+    required AppealEvidenceFile file,
+    void Function(double sent)? onProgress,
+  });
 
   /// The detector's working behind [caseId].
   ///

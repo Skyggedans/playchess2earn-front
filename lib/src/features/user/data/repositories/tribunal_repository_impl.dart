@@ -1,8 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:playchess2earn/src/features/user/data/api/tribunal_api.dart';
+import 'package:playchess2earn/src/features/user/data/mappers/appeal_attachment_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/mappers/fair_play_dossier_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/mappers/tribunal_mapper.dart';
 import 'package:playchess2earn/src/features/user/data/models/tribunal.dart';
+import 'package:playchess2earn/src/features/user/domain/appeal_evidence.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
@@ -107,6 +111,39 @@ class TribunalRepositoryImpl implements TribunalRepository {
     final model = await _api.getMyAppeal();
 
     return model == null ? null : appealStateModelToEntity(model);
+  }
+
+  @override
+  Future<AppealAttachments> getAppealAttachments({
+    required int appealCaseId,
+  }) async => appealAttachmentsModelToEntity(
+    await _api.getAppealAttachments(appealCaseId: appealCaseId),
+  );
+
+  @override
+  Future<AppealAttachment> uploadAppealAttachment({
+    required int appealCaseId,
+    required AppealEvidenceFile file,
+    void Function(double sent)? onProgress,
+  }) async {
+    final model = await _api.uploadAppealAttachment(
+      appealCaseId: appealCaseId,
+      file: MultipartFile.fromBytes(
+        file.bytes,
+        filename: file.name,
+        // Stated rather than left to the extension: the server checks the
+        // declared type against the bytes, and a wrong claim is refused.
+        contentType: MediaType.parse(file.contentType),
+      ),
+      onSendProgress: switch (onProgress) {
+        final report? => (sent, total) {
+          if (total > 0) report((sent / total).clamp(0, 1).toDouble());
+        },
+        null => null,
+      },
+    );
+
+    return appealAttachmentModelToEntity(model);
   }
 
   @override

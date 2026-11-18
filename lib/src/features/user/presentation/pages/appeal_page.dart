@@ -19,11 +19,13 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/application/reputation_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/appeal_evidence.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/domain/errors/appeal_exception.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/panelist_row.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/appeal_evidence.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/lockout_shell.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -334,13 +336,13 @@ class _WhileYouWaitCard extends StatelessWidget {
 
 // ---- (a) the form -----------------------------------------------------------
 
-/// The appeal form: a statement, a confirmation, and nothing else.
+/// The appeal form: a statement, optional evidence files, and a confirmation.
 ///
-/// **There is no file upload.** The mockup draws a dropzone and a file list;
-/// the wire carries a single `statement` string and the backend stores no
-/// attachments, so a dropzone here would accept evidence that goes nowhere —
-/// the worst possible lie to tell somebody assembling a defence. The copy says
-/// text-only instead, so the statement carries the whole case.
+/// The files (EG-783) are checked here against the server's rules — at most
+/// five, 10 MB each, images, PDF or plain text — so a refusal costs no upload,
+/// and can be removed until the appeal is sent. They go up one at a time onto
+/// the filed appeal, each with its own bar, and the form stays on screen until
+/// the last has gone.
 ///
 /// The mockup's "← Back to the case" link is also dropped: back is the browser
 /// button and the app bar arrow, never a second in-page navigation model.
@@ -358,14 +360,52 @@ class _AppealForm extends HookConsumerWidget {
     final isConfirmed = useState(false);
     final isSending = useState(false);
     final error = useState<String?>(null);
+    final files = useState<List<AppealEvidenceFile>>(const []);
+    final rejections = useState<List<AppealEvidenceRejection>>(const []);
+    final progress = useState<List<double>?>(null);
+    final uploading = useState<int?>(null);
 
     final length = field.text.trim().length;
     final isLongEnough = length >= state.minStatementChars;
     final isReady = isLongEnough && isConfirmed.value;
 
+    Future<void> addFiles() async {
+      final picked = await ref.read(appealEvidencePickerProvider).pick();
+
+      if (picked.isEmpty || !context.mounted) return;
+
+      final selection = checkAppealEvidence(
+        picked,
+        alreadyChosen: files.value.length,
+      );
+
+      files.value = [...files.value, ...selection.accepted];
+      rejections.value = selection.rejected;
+    }
+
+    void removeFile(int index) {
+      files.value = [
+        for (final (i, file) in files.value.indexed)
+          if (i != index) file,
+      ];
+      rejections.value = const [];
+    }
+
+    void onProgress(int index, double sent) {
+      if (!context.mounted) return;
+
+      uploading.value = index;
+      progress.value = [
+        for (final (i, share) in (progress.value ?? const <double>[]).indexed)
+          i == index ? sent : share,
+      ];
+    }
+
     Future<void> submit() async {
       isSending.value = true;
       error.value = null;
+
+      final evidence = files.value;
 
       try {
         await ref
@@ -373,6 +413,16 @@ class _AppealForm extends HookConsumerWidget {
             .submitAppeal(
               caseId: state.originalCaseId,
               statement: controller.text.trim(),
+              evidence: evidence,
+              onProgress: (index, sent) {
+                // The appeal itself is filed: the bars start once the
+                // first file begins, never for a filing that failed.
+                if (progress.value == null && context.mounted) {
+                  progress.value = List.filled(evidence.length, 0);
+                }
+
+                onProgress(index, sent);
+              },
             );
       } on AppealNoReviewersException {
         // NOT a rejection: the window is untouched and the appeal was never
@@ -385,8 +435,20 @@ class _AppealForm extends HookConsumerWidget {
 
       // On success this widget is already being replaced by the review view, so
       // its hooks are gone — only a still-mounted form needs its button back.
-      if (context.mounted) isSending.value = false;
+      if (context.mounted) {
+        isSending.value = false;
+        progress.value = null;
+        uploading.value = null;
+      }
     }
+
+    final sendingLabel = switch ((uploading.value, files.value.length)) {
+      (final index?, final count) => t.form.uploading(
+        index: index + 1,
+        count: count,
+      ),
+      _ => t.form.sending,
+    };
 
     return _MainAndRail(
       main: [
@@ -436,13 +498,13 @@ class _AppealForm extends HookConsumerWidget {
                   color: isLongEnough ? Palette.green : Palette.inkFaint,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                t.form.textOnlyNote,
-                style: AppText.captionFaint.copyWith(
-                  fontSize: 12.5,
-                  height: 1.5,
-                ),
+              const SizedBox(height: 20),
+              AppealEvidenceField(
+                files: files.value,
+                rejections: rejections.value,
+                progress: progress.value,
+                onAdd: isSending.value ? null : addFiles,
+                onRemove: removeFile,
               ),
               ?switch (state.appealDeadline) {
                 final deadline? => Padding(
@@ -471,7 +533,7 @@ class _AppealForm extends HookConsumerWidget {
                     key: E2eKeys.appealSubmit,
                     onPressed: isReady && !isSending.value ? submit : null,
                     child: Text(
-                      isSending.value ? t.form.sending : t.form.submit,
+                      isSending.value ? sendingLabel : t.form.submit,
                       style: AppText.actionStrong,
                     ),
                   ),
@@ -739,6 +801,13 @@ class _InReview extends StatelessWidget {
                   '“$statement”',
                   style: AppText.body.copyWith(fontSize: 13.5, height: 1.6),
                 ),
+              ),
+              null => null,
+            },
+            ?switch (state.appealCaseId) {
+              final appealCaseId? => AppealFilesCard(
+                appealCaseId: appealCaseId,
+                isOpen: state.isInReview,
               ),
               null => null,
             },

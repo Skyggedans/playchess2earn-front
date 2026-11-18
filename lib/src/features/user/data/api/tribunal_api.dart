@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:playchess2earn/src/features/user/data/models/appeal_attachment.dart';
 import 'package:playchess2earn/src/features/user/data/models/fair_play_dossier.dart';
 import 'package:playchess2earn/src/features/user/data/models/tribunal.dart';
 import 'package:retrofit/retrofit.dart';
@@ -85,6 +86,25 @@ abstract class TribunalApi {
   /// took effect — and that is when the e-mail announcing it arrives.
   @GET('/tribunal/appeal/me')
   Future<AppealStateModel?> getMyAppeal({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// The files attached to an appeal, keyed by the APPEAL's own case id.
+  /// The appellant (or an admin) only — the server 403s everyone else.
+  @GET('/tribunal/appeals/{appealCaseId}/attachments')
+  Future<AppealAttachmentsModel> getAppealAttachments({
+    @Path() required int appealCaseId,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// One file onto the caller's open appeal. One per request, so each fits
+  /// under the API's body cap and reports its own progress.
+  @POST('/tribunal/appeals/{appealCaseId}/attachments')
+  @MultiPart()
+  Future<AppealAttachmentModel> uploadAppealAttachment({
+    @Path() required int appealCaseId,
+    @Part(name: 'file') required MultipartFile file,
+    @SendProgress() ProgressCallback? onSendProgress,
     @CancelRequest() CancelToken? cancelToken,
   });
 
