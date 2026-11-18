@@ -212,9 +212,11 @@ class _RatingView extends HookConsumerWidget {
             ),
           ];
 
+    final trend = _headlineTrend(modes, rating, points);
+
     return PfCard(
       isPadded: false,
-      title: context.t.user.profile.rating.title,
+      titleWidget: _RatingTitle(rating: rating, trend: trend),
       action: _RangeChips(
         selected: range.value,
         onSelect: (r) => range.value = r,
@@ -317,6 +319,64 @@ List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
       speed: representative.rating.speed,
     );
   }).toList();
+}
+
+/// How far the headline [rating] has moved over the last [points] weekly
+/// points — the window the chart is showing — or null when there is nothing
+/// to say.
+///
+/// The headline is one category's rating, so the trend is read off that
+/// category's line: the most-played tab whose current point is the headline.
+/// A headline no tab carries (none played, or a server that derives it some
+/// other way) has no line to read a move from, and is shown without one.
+int? _headlineTrend(List<_ModeLine> modes, int? rating, int points) {
+  if (rating == null) return null;
+
+  final carriers = modes.where((m) => m.isPlayed && m.series.last == rating);
+
+  if (carriers.isEmpty) return null;
+
+  final line = carriers.reduce((a, b) => a.games >= b.games ? a : b);
+  final window = line.series.sublist(line.series.length - points);
+  final start = window.nonNulls.firstOrNull;
+
+  return start == null ? null : rating - start;
+}
+
+/// "Rating 1847 ↑12": the card's title, the headline rating in gold and its
+/// move over the chart's window — green up, red down, nothing when flat.
+class _RatingTitle extends StatelessWidget {
+  const _RatingTitle({required this.rating, required this.trend});
+
+  final int? rating;
+  final int? trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = this.rating;
+    final trend = this.trend;
+    final figure = AppText.bodyStrong.copyWith(fontSize: 15, fontWeight: .w800);
+
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: .center,
+      children: [
+        Text(
+          context.t.user.profile.rating.title,
+          style: AppText.h3.copyWith(fontSize: 17),
+        ),
+        if (rating != null)
+          Text('$rating', style: figure.copyWith(color: Palette.yellow)),
+        if (trend != null && trend != 0)
+          Text(
+            trend > 0 ? '↑$trend' : '↓${-trend}',
+            style: figure.copyWith(
+              color: trend > 0 ? Palette.green : Palette.red,
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Buckets a category's history into 52 weekly points ending today, carrying
