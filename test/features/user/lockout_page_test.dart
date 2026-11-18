@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/user/application/tribunal_provider.d
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/tribunal.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/lockout_page.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
@@ -20,6 +21,7 @@ User _lockedUser({
   DateTime? lockedAt,
   DateTime? lockedUntil,
   int? caseId = _caseId,
+  AccountLockKind? kind,
 }) => User(
   id: 7,
   email: 'a@example.com',
@@ -29,6 +31,7 @@ User _lockedUser({
     lockedAt: lockedAt ?? DateTime(2026, 6, 12, 21, 40),
     lockedUntil: lockedUntil,
     caseId: caseId,
+    kind: kind,
   ),
 );
 
@@ -96,6 +99,10 @@ Future<void> _pump(
       GoRoute(
         path: '/wallet/withdraw',
         builder: (_, _) => const Text('withdrawal form'),
+      ),
+      GoRoute(
+        path: '/wallet/history',
+        builder: (_, _) => const Text('wallet history'),
       ),
       GoRoute(
         path: '/:id',
@@ -398,6 +405,58 @@ void main() {
         findsNothing,
       );
       expect(find.textContaining('when the verdict was given'), findsOneWidget);
+    });
+  });
+
+  /// What the lock leaves of the wallet, by its kind (EG-782).
+  group('the lock kind', () {
+    testWidgets(
+      'a freeze says the wallet stays open and links to the history and the '
+      'withdrawal',
+      (tester) async {
+        await _pump(tester, user: _lockedUser(kind: .freeze));
+
+        expect(find.text('Your wallet stays open'), findsOneWidget);
+        expect(find.byKey(E2eKeys.lockoutHistory), findsOneWidget);
+        expect(find.byKey(E2eKeys.lockoutWithdraw), findsOneWidget);
+        expect(find.textContaining('info@playinchess.com'), findsNothing);
+      },
+    );
+
+    testWidgets('the freeze notice opens the wallet history', (tester) async {
+      await _pump(tester, user: _lockedUser(kind: .freeze));
+
+      await _tap(tester, find.byKey(E2eKeys.lockoutHistory));
+
+      expect(find.text('wallet history'), findsOneWidget);
+    });
+
+    testWidgets(
+      'a ban says the wallet is closed, offers no withdrawal or history, and '
+      'names the address to write to',
+      (tester) async {
+        await _pump(tester, user: _lockedUser(kind: .ban));
+
+        expect(find.text('Your wallet is closed'), findsOneWidget);
+        expect(find.textContaining('info@playinchess.com'), findsWidgets);
+        expect(find.byKey(E2eKeys.lockoutContact), findsOneWidget);
+        expect(find.byKey(E2eKeys.lockoutWithdraw), findsNothing);
+        expect(find.byKey(E2eKeys.lockoutHistory), findsNothing);
+        expect(find.text('Where your money is'), findsNothing);
+      },
+    );
+
+    // A server that predates the kind still lets every lock withdraw, so the
+    // screen stays as it was: the money card, and no notice either way.
+    testWidgets('a lock without a kind keeps the money card and no notice', (
+      tester,
+    ) async {
+      await _pump(tester, user: _lockedUser());
+
+      expect(find.text('Where your money is'), findsOneWidget);
+      expect(find.byKey(E2eKeys.lockoutWithdraw), findsOneWidget);
+      expect(find.text('Your wallet stays open'), findsNothing);
+      expect(find.text('Your wallet is closed'), findsNothing);
     });
   });
 

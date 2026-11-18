@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/account_lock.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 import 'package:playchess2earn/src/features/user/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 
@@ -30,6 +31,17 @@ final _lockedUser = User(
   lock: AccountLock(
     reason: 'Engine assistance confirmed by Tribunal',
     lockedAt: DateTime(2026, 6, 12),
+  ),
+);
+
+User _lockedAs(AccountLockKind kind) => User(
+  id: 7,
+  email: 'a@example.com',
+  nickname: 'winged004',
+  lock: AccountLock(
+    reason: 'Engine assistance confirmed by Tribunal',
+    lockedAt: DateTime(2026, 6, 12),
+    kind: kind,
   ),
 );
 
@@ -160,6 +172,49 @@ void main() {
       expect(find.byType(LockoutPage), findsOneWidget);
       expect(find.text('page body'), findsOneWidget);
       expect(find.byType(MainScaffold), findsNothing);
+    });
+  }
+
+  /// A FREEZE keeps the wallet's way out (EG-782): the history and the
+  /// withdrawal both open as dialogs over the lockout.
+  for (final (location, fullPath) in const [
+    ('/wallet/history', '/wallet/history'),
+    ('/wallet/withdraw', '/wallet/withdraw'),
+  ]) {
+    testWidgets('$location opens over the lockout under a freeze', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        location: location,
+        fullPath: fullPath,
+        auth: AsyncData<User?>(_lockedAs(.freeze)),
+      );
+
+      expect(find.byType(LockoutPage), findsOneWidget);
+      expect(find.text('page body'), findsOneWidget);
+    });
+  }
+
+  /// A BAN closes both (EG-782): the server refuses them with 403, so the
+  /// client offers no dialog that could only fail.
+  for (final (location, fullPath) in const [
+    ('/wallet/history', '/wallet/history'),
+    ('/wallet/withdraw', '/wallet/withdraw'),
+    ('/wallet/withdraw/12', '/wallet/withdraw/:id'),
+  ]) {
+    testWidgets('$location stays behind the lockout under a ban', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        location: location,
+        fullPath: fullPath,
+        auth: AsyncData<User?>(_lockedAs(.ban)),
+      );
+
+      expect(find.byType(LockoutPage), findsOneWidget);
+      expect(find.text('page body'), findsNothing);
     });
   }
 

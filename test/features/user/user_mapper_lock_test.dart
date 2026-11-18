@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/user_model.dart';
 import 'package:playchess2earn/src/features/user/data/mappers/user_mapper.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/account_lock_kind.dart';
 
 void main() {
   test('the account lock maps across, decoding its timestamps', () {
@@ -46,6 +47,35 @@ void main() {
 
     expect(entity.lock, isNotNull);
     expect(entity.lock?.lockedUntil, isNull);
+  });
+
+  // What the lockout screen branches on (EG-782): history and withdrawal open
+  // under a freeze, closed under a ban.
+  test('the lock kind decodes, and an unknown or absent one is null', () {
+    UserModel withKind(String? kind) => UserModel(
+      id: 7,
+      email: 'a@example.com',
+      nickname: 'winged004',
+      lock: AccountLockModel(reason: 'r', lockedAt: 1700000000000, kind: kind),
+    );
+
+    expect(
+      userModelToUser(withKind('FREEZE')).lock?.kind,
+      AccountLockKind.freeze,
+    );
+    expect(userModelToUser(withKind('BAN')).lock?.kind, AccountLockKind.ban);
+    expect(userModelToUser(withKind('MUTE')).lock?.kind, isNull);
+    expect(userModelToUser(withKind(null)).lock?.kind, isNull);
+  });
+
+  test('the lock kind is read off the wire', () {
+    final model = AccountLockModel.fromJson(const {
+      'reason': 'r',
+      'lockedAt': 1700000000000,
+      'kind': 'FREEZE',
+    });
+
+    expect(model.kind, 'FREEZE');
   });
 
   test('an unlocked user maps to a null lock', () {
