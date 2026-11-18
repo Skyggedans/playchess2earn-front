@@ -134,4 +134,24 @@ void main() {
       expect(find.textContaining('ONLINE'), findsNothing);
     });
   });
+
+  // EG-772: `design/home-lobby.jsx:216-217`. The mockup's hint points "on the
+  // left", ours pointed "above"; the form is beside the lobby on a desktop and
+  // over it on a phone, so neither is true at every width and the sentence
+  // points nowhere.
+  testWidgets('the empty waiting list speaks the mockup and points nowhere', (
+    tester,
+  ) async {
+    await _pump(tester, onClear: null);
+
+    expect(board.noGames, 'Ready to make your move and win money?');
+    expect(board.noGamesHint, startsWith('No open games yet.'));
+    expect(board.noGamesHint, contains('the moment it’s live'));
+    expect(find.text(board.noGames), findsOneWidget);
+    expect(find.text(board.noGamesHint), findsOneWidget);
+
+    for (final direction in ['above', 'below', 'left', 'right', 'beside']) {
+      expect(board.noGamesHint, isNot(contains(direction)), reason: direction);
+    }
+  });
 }

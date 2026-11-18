@@ -97,6 +97,10 @@ void main() {
     expect(find.text(cg.start), findsOneWidget);
     expect(find.text(t.matchmaking.entry.quickPair), findsOneWidget);
     expect(find.text(t.lobby.balanceCard.addFunds), findsNothing);
+    expect(
+      find.textContaining(cg.addAndPlaySuffix, findRichText: true),
+      findsNothing,
+    );
   });
 
   testWidgets('a guest starting a game is sent to sign-in and back', (
@@ -156,6 +160,9 @@ void main() {
   ) async {
     await _pump(tester, user: const User(id: 7, nickname: 'winged004'));
 
-    expect(find.text(t.lobby.balanceCard.addFunds), findsOneWidget);
+    expect(
+      find.textContaining(cg.addAndPlaySuffix, findRichText: true),
+      findsOneWidget,
+    );
   });
 }

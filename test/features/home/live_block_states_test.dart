@@ -15,6 +15,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required Stream<IList<GameState>> live,
   WatchPulse? pulse,
+  VoidCallback? onRead,
 }) async {
   tester.view.physicalSize = const Size(1100, 1400);
   tester.view.devicePixelRatio = 1;
@@ -22,8 +23,15 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     ProviderScope(
+      // A failed feed is answered by the block's Try again, not by a retry
+      // timer that would outlive the test.
+      retry: (_, _) => null,
       overrides: [
-        liveGamesProvider.overrideWith((ref) => live),
+        liveGamesProvider.overrideWith((ref) {
+          onRead?.call();
+
+          return live;
+        }),
         watchPulseProvider.overrideWith(
           (ref) => pulse == null
               ? const Stream<WatchPulse>.empty()
@@ -67,7 +75,18 @@ void main() {
     expect(find.text(live.inProgress(count: 0)), findsNothing);
 
     expect(find.text(live.loading), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    // EG-772: the cards' own shape holds the place, not a spinner in a gap
+    // the grid then pushes the stats down from.
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(LiveBlock.skeletonCardKey), findsNWidgets(3));
+
+    for (final card in find.byKey(LiveBlock.skeletonCardKey).evaluate()) {
+      final size = card.size!;
+
+      expect(size.width, greaterThan(100));
+      expect(size.height, greaterThan(100));
+    }
   });
 
   testWidgets('an answered but empty feed still says there are none', (
@@ -92,6 +111,32 @@ void main() {
     expect(find.text(live.loadError), findsOneWidget);
     expect(find.text(live.empty), findsNothing);
     expect(find.text(live.loading), findsNothing);
+    expect(find.byKey(LiveBlock.skeletonCardKey), findsNothing);
+  });
+
+  // EG-772: a failed feed was a dead end — a sentence and nothing to press.
+  testWidgets('a failed feed offers Try again, which asks the feed again', (
+    tester,
+  ) async {
+    var reads = 0;
+
+    await _pump(
+      tester,
+      // Broadcast, so the second read can listen again.
+      live: Stream<IList<GameState>>.error(
+        Exception('no socket'),
+      ).asBroadcastStream(),
+      onRead: () => reads++,
+    );
+
+    await tester.pump();
+
+    expect(reads, 1);
+
+    await tester.tap(find.text(live.retry));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(reads, 2);
   });
 
   testWidgets('the headline counts every live board, not the six on screen', (
