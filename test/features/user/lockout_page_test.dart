@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/application/tribunal_provider.dart';
@@ -419,7 +420,7 @@ void main() {
         expect(find.text('Your wallet stays open'), findsOneWidget);
         expect(find.byKey(E2eKeys.lockoutHistory), findsOneWidget);
         expect(find.byKey(E2eKeys.lockoutWithdraw), findsOneWidget);
-        expect(find.textContaining('info@playinchess.com'), findsNothing);
+        expect(find.textContaining(supportEmail), findsNothing);
       },
     );
 
@@ -433,12 +434,12 @@ void main() {
 
     testWidgets(
       'a ban says the wallet is closed, offers no withdrawal or history, and '
-      'names the address to write to',
+      'names the support address to write to',
       (tester) async {
         await _pump(tester, user: _lockedUser(kind: .ban));
 
         expect(find.text('Your wallet is closed'), findsOneWidget);
-        expect(find.textContaining('info@playinchess.com'), findsWidgets);
+        expect(find.textContaining(supportEmail), findsWidgets);
         expect(find.byKey(E2eKeys.lockoutContact), findsOneWidget);
         expect(find.byKey(E2eKeys.lockoutWithdraw), findsNothing);
         expect(find.byKey(E2eKeys.lockoutHistory), findsNothing);
