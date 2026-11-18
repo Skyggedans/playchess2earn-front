@@ -267,6 +267,7 @@ class PuzzleEntryDialog extends HookConsumerWidget {
     return switch (mode.key) {
       .rush => t.targetPayout,
       .duel => t.winnerTakes,
+      .tournament => t.prizeFund(count: mode.seats),
       _ => t.prizePot(count: mode.seats),
     };
   }

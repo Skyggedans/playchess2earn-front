@@ -19,7 +19,8 @@ extension PuzzleModeLook on PuzzleMode {
   Color get accent => switch (this) {
     .free => Palette.blueBright,
     .rush => Palette.red,
-    .duel => Palette.yellow,
+    // `--bet-1`, the duel's own pink (`data.jsx`), never the brand gold.
+    .duel => Palette.bet1,
     .race => Palette.green,
     .tournament => Palette.yellowBright,
     .unknown => Palette.inkDim,

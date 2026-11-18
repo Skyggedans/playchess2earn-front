@@ -10,10 +10,27 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// The live field for a tournament, ranked the way the server settles — score
 /// first, solves as the tie-break. A race draws its field as lanes instead, in
 /// `RaceRail`.
+///
+/// Under the standings sits Finish early (`rail.jsx:122`): a player who stops
+/// keeps the score they have and waits for the field, and the rail says so in
+/// place of the button.
 class StandingsRail extends StatelessWidget {
-  const StandingsRail({super.key, required this._session});
+  const StandingsRail({
+    super.key,
+    required this._session,
+    this._onFinishEarly,
+    this._isBusy = false,
+  });
+
+  static const finishEarlyKey = ValueKey('puzzleFinishEarly');
+  static const finishedKey = ValueKey('puzzleFinishedWaiting');
 
   final PuzzleSession _session;
+
+  /// Asks to finish early; null where finishing is not offered.
+  final VoidCallback? _onFinishEarly;
+
+  final bool _isBusy;
 
   /// How many rows are paid when the server names no split — the depth of the
   /// split a server that predates EG-766 settles by.
@@ -25,6 +42,11 @@ class StandingsRail extends StatelessWidget {
     final standings = _session.standings;
     final yourPlace = standings.indexWhere((p) => p.isYou) + 1;
     final split = _session.splitBps;
+    final you = _session.you;
+    final onFinishEarly = _onFinishEarly;
+    final isFinished = you?.isFinished ?? false;
+    final canFinish =
+        you != null && onFinishEarly != null && _session.stake > 0;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -85,6 +107,18 @@ class StandingsRail extends StatelessWidget {
             ],
           ),
         ),
+        if (isFinished) ...[
+          const SizedBox(height: 12),
+          const _FinishedCard(key: finishedKey),
+        ] else if (canFinish) ...[
+          const SizedBox(height: 12),
+          GhostButton(
+            key: finishEarlyKey,
+            expand: true,
+            onPressed: _isBusy ? null : onFinishEarly,
+            child: Text(t.tournament.finishEarly),
+          ),
+        ],
       ],
     );
   }
@@ -140,10 +174,20 @@ class _StandingRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              player.isYou ? t.duel.you : player.nickname,
-              style: player.isYou ? AppText.bodyBold : AppText.body,
-              overflow: .ellipsis,
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    player.isYou ? t.duel.you : player.nickname,
+                    style: player.isYou ? AppText.bodyBold : AppText.body,
+                    overflow: .ellipsis,
+                  ),
+                ),
+                if (player.title case final title?) ...[
+                  const SizedBox(width: 6),
+                  TitleBadge(title),
+                ],
+              ],
             ),
           ),
           if (share != null) ...[
@@ -157,6 +201,36 @@ class _StandingRow extends StatelessWidget {
             t.tournament.points(count: player.score),
             style: AppText.caption,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where Finish early was, once it has been pressed: the run is over and the
+/// field is still playing, so there is nothing to do but wait.
+class _FinishedCard extends StatelessWidget {
+  const _FinishedCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.puzzles.rails.tournament;
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: .start,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.check_circle, size: 18, color: Palette.green),
+              const SizedBox(width: 8),
+              Expanded(child: Text(t.finished, style: AppText.bodyBold)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(t.finishedHint, style: AppText.caption),
         ],
       ),
     );

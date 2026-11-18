@@ -107,6 +107,11 @@ abstract class PuzzlePlayer with _$PuzzlePlayer {
 
     /// The verified title (GM, IM, FM…), or null for none.
     String? title,
+
+    /// Whether this player's run is over while the session may still be on:
+    /// a tournament player who finished early has a frozen score and no more
+    /// moves (EG-778). False from a server that predates the flag.
+    @Default(false) bool isFinished,
   }) = _PuzzlePlayer;
 }
 

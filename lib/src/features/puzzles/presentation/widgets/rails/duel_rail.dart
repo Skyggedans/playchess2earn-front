@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -52,7 +53,7 @@ class DuelRail extends StatelessWidget {
                     t.vs,
                     style: AppText.display.copyWith(
                       fontSize: 18,
-                      color: Palette.yellow,
+                      color: _session.mode.accent,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -82,7 +83,7 @@ class DuelRail extends StatelessWidget {
               const SizedBox(height: 8),
               Text(t.body, style: AppText.bodyDim.copyWith(height: 1.5)),
               const SizedBox(height: 14),
-              _OpponentProgress(opponent),
+              _OpponentProgress(opponent, accent: _session.mode.accent),
               const SizedBox(height: 8),
               // A Wrap, not a Row: with the rating in front the line outgrows
               // a narrow rail, and the amount drops to the next line instead.
@@ -130,9 +131,10 @@ class DuelRail extends StatelessWidget {
 /// it or are out, empty while they are still at it. The scoreboard carries no
 /// ply, so there is no honest in-between to draw.
 class _OpponentProgress extends StatelessWidget {
-  const _OpponentProgress(this._opponent);
+  const _OpponentProgress(this._opponent, {required this._accent});
 
   final PuzzlePlayer? _opponent;
+  final Color _accent;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +153,7 @@ class _OpponentProgress extends StatelessWidget {
           key: DuelRail.opponentProgressFillKey,
           widthFactor: isSolved || isOut ? 1 : 0,
           heightFactor: 1,
-          child: ColoredBox(color: isOut ? Palette.red : Palette.yellow),
+          child: ColoredBox(color: isOut ? Palette.red : _accent),
         ),
       ),
     );

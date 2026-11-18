@@ -76,6 +76,13 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
   }
 
   @override
+  Future<PuzzleSession> finish(String sessionId) async {
+    final model = await _api.finish(sessionId);
+
+    return puzzleSessionModelToEntity(model);
+  }
+
+  @override
   Future<PuzzleSession> getSession(String sessionId) async {
     final model = await _api.getSession(sessionId);
 

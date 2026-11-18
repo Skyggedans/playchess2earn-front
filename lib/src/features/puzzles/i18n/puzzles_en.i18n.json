@@ -131,6 +131,7 @@
     "targetPayout": "Target payout",
     "winnerTakes": "Winner takes",
     "prizePot": "Prize pot ({count} players)",
+    "prizeFund": "Prize fund ({count} players)",
     "balance": "Your balance",
     "notEnough": "Not enough balance — add funds first.",
     "balanceFailed": "Could not load your balance.",
@@ -155,6 +156,7 @@
       "target": "Target {count} solves",
       "targetHit": "Target hit — cash out anytime",
       "targetPending": "Hit the target to win",
+      "multiplier": "({value}×)",
       "cashOut": "Cash out",
       "cashOutFailed": "Could not cash out. Try again."
     },
@@ -186,7 +188,15 @@
       "title": "Standings",
       "prize": "prize",
       "place": "#{place} of {field}",
-      "points": "{count} pts"
+      "points": "{count} pts",
+      "finishEarly": "Finish early",
+      "finished": "Finished — waiting for the others",
+      "finishedHint": "Your score is frozen. The prize fund is split when everyone has finished or time runs out.",
+      "finishTitle": "Finish now?",
+      "finishBody": "Your score is frozen at {score} points and you cannot make any more moves. The prize fund is split when everyone has finished or time runs out.",
+      "finishConfirm": "Finish",
+      "finishCancel": "Keep solving",
+      "finishFailed": "Could not finish. Try again."
     }
   },
   "live": {

@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/finish_early_dialog.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_board.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_countdown_veil.dart';
@@ -152,6 +153,38 @@ class _SolveBody extends ConsumerWidget {
       );
     }
 
+    // A tournament player who finished early (EG-778) keeps a frozen board
+    // and the standings until the field settles, rather than a result card
+    // for a session that has not paid anybody yet.
+    final isFinished = session.you?.isFinished ?? false;
+
+    /// Asks first, then freezes the run; the session plays on for the field.
+    Future<void> finishEarly() async {
+      final isConfirmed = await showFinishEarlyDialog(
+        context,
+        score: session.you?.score ?? 0,
+      );
+
+      if (!isConfirmed || !context.mounted) return;
+
+      try {
+        await controller().finishEarly();
+      } catch (_) {
+        if (context.mounted) {
+          report(context.t.puzzles.rails.tournament.finishFailed);
+        }
+      }
+    }
+
+    if (serve == null && isFinished && session.mode == .tournament) {
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: StandingsRail(session: session),
+        ),
+      );
+    }
+
     if (serve == null) {
       return PuzzleResultCard(session: session, onPlayAgain: playAgain);
     }
@@ -201,7 +234,12 @@ class _SolveBody extends ConsumerWidget {
                       hintSquare: state.hintSquare,
                       // Locked through the countdown too: the server refuses
                       // an early move, so offering one would only invite a 425.
-                      isLocked: state.isSubmitting || session.isCountingDown,
+                      // A finished player's board is frozen where they left
+                      // it; the server refuses their moves as well.
+                      isLocked:
+                          state.isSubmitting ||
+                          session.isCountingDown ||
+                          isFinished,
                       onMove: submitMove,
                     ),
                   ),
@@ -230,7 +268,8 @@ class _SolveBody extends ConsumerWidget {
           isWrong: state.isWrong,
           isSolved: state.isSolved,
           hintSquare: state.hintSquare,
-          canHint: state.hintSquare == null && !state.isSubmitting,
+          canHint:
+              state.hintSquare == null && !state.isSubmitting && !isFinished,
           onHint: requestHint,
         ),
       ],
@@ -244,7 +283,11 @@ class _SolveBody extends ConsumerWidget {
       ),
       PuzzleMode.duel => DuelRail(session: session),
       PuzzleMode.race => RaceRail(session: session),
-      PuzzleMode.tournament => StandingsRail(session: session),
+      PuzzleMode.tournament => StandingsRail(
+        session: session,
+        isBusy: state.isSubmitting,
+        onFinishEarly: finishEarly,
+      ),
       _ => null,
     };
 

@@ -108,6 +108,10 @@ abstract class PuzzlePlayerModel with _$PuzzlePlayerModel {
 
     /// The verified title only, never a tier derived from a chess rating.
     String? title,
+
+    /// Whether this player has finished while the session runs on (EG-778);
+    /// absent from a server that predates finishing early.
+    bool? finished,
   }) = _PuzzlePlayerModel;
 
   factory PuzzlePlayerModel.fromJson(Map<String, dynamic> json) =>
@@ -348,6 +352,9 @@ abstract class PuzzleStompPlayerModel with _$PuzzleStompPlayerModel {
     String? avatarUrl,
     int? rating,
     String? title,
+
+    /// As [PuzzlePlayerModel.finished].
+    bool? finished,
   }) = _PuzzleStompPlayerModel;
 
   factory PuzzleStompPlayerModel.fromJson(Map<String, dynamic> json) =>

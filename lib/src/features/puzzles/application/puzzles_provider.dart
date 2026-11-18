@@ -5,10 +5,11 @@ import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_sess
 import 'package:playchess2earn/src/features/puzzles/data/repositories/puzzles_repository_impl.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_repository.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/usecases/cash_out_puzzle_session_use_case.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/usecases/finish_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_hub_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_leaderboard_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_modes_use_case.dart';
-import 'package:playchess2earn/src/features/puzzles/domain/usecases/cash_out_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/get_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/leave_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/request_puzzle_hint_use_case.dart';
@@ -60,6 +61,14 @@ StartPuzzleSessionUseCase startPuzzleSessionUseCase(Ref ref) =>
 CashOutPuzzleSessionUseCase cashOutPuzzleSessionUseCase(Ref ref) =>
     CashOutPuzzleSessionUseCase(
       repository: ref.read(puzzlesRepositoryProvider),
+    );
+
+// Watched, not read: an autoDispose repository read once would lose its
+// listener and could be torn down under the request in flight.
+@riverpod
+FinishPuzzleSessionUseCase finishPuzzleSessionUseCase(Ref ref) =>
+    FinishPuzzleSessionUseCase(
+      repository: ref.watch(puzzlesRepositoryProvider),
     );
 
 @riverpod

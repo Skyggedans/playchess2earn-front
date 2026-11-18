@@ -11,7 +11,9 @@ import 'puzzles_mapper.auto_mappr.dart';
   MapType<PuzzleModeInfoModel, PuzzleModeInfo>(
     fields: [Field('isAvailable', from: 'available')],
   ),
-  MapType<PuzzlePlayerModel, PuzzlePlayer>(),
+  MapType<PuzzlePlayerModel, PuzzlePlayer>(
+    fields: [Field('isFinished', custom: PuzzlesMapper.isFinished)],
+  ),
   MapType<PuzzleSessionModel, PuzzleSession>(
     fields: [
       Field('serverNow', custom: PuzzlesMapper.serverNow),
@@ -55,6 +57,8 @@ class PuzzlesMapper extends $PuzzlesMapper {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deadline);
   }
+
+  static bool isFinished(PuzzlePlayerModel model) => model.finished ?? false;
 
   static DateTime openedAt(PuzzleOpenSeatModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.openedAt);
@@ -207,6 +211,7 @@ PuzzleSession puzzleStompModelToSession(
         // session said rather than blanking the badge on the first frame.
         rating: player.rating ?? known?.rating,
         title: player.title ?? known?.title,
+        isFinished: player.finished ?? known?.isFinished ?? false,
       );
     }).toList(),
   );

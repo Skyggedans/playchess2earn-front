@@ -295,6 +295,29 @@ class PuzzleSessionController extends _$PuzzleSessionController {
     );
   }
 
+  /// Finish early, in a tournament: the server freezes the viewer's score and
+  /// the session runs on for the others. The response is the session as it
+  /// now stands, with the viewer marked finished.
+  ///
+  /// A failure leaves the state as it was and rethrows for the screen.
+  Future<void> finishEarly() async {
+    final current = state.value;
+
+    if (current == null || current.isSubmitting) return;
+
+    final session = await ref
+        .read(finishPuzzleSessionUseCaseProvider)
+        .call(current.session.id);
+
+    if (!ref.mounted) return;
+
+    state = AsyncData(
+      (state.value ?? current).copyWith(session: session, clearHint: true),
+    );
+
+    _schedule(session);
+  }
+
   Future<void> leave() async {
     final current = state.value;
 

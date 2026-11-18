@@ -320,6 +320,7 @@ class SurfaceCard extends StatelessWidget {
     this._color,
     this._radius = _brXl,
     this._clip = false,
+    this._borderColor,
   });
 
   final Widget _child;
@@ -327,6 +328,9 @@ class SurfaceCard extends StatelessWidget {
   final Color? _color;
   final BorderRadius _radius;
   final bool _clip;
+
+  /// The hairline's colour; the theme's line when null.
+  final Color? _borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +342,7 @@ class SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: _color ?? ui.surface,
         borderRadius: _radius,
-        border: Border.all(color: ui.line),
+        border: Border.all(color: _borderColor ?? ui.line),
       ),
       child: _child,
     );

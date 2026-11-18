@@ -315,7 +315,8 @@ void main() {
                 .border!
             as Border;
 
-    expect(border.top.color, Color.lerp(Palette.line, Palette.yellow, .38));
+    // The duel's accent is the mockup's `--bet-1` pink (EG-778).
+    expect(border.top.color, Color.lerp(Palette.line, Palette.bet1, .38));
   });
 
   testWidgets('and stays dark on every mode the server did not', (

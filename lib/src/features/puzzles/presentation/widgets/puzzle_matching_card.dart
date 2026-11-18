@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 
 /// Waiting for the rest of the field.
 ///
@@ -33,10 +34,13 @@ class PuzzleMatchingCard extends StatelessWidget {
           child: Column(
             mainAxisSize: .min,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 42,
                 height: 42,
-                child: CircularProgressIndicator(strokeWidth: 3),
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: _session.mode.accent,
+                ),
               ),
               const SizedBox(height: 20),
               Text(

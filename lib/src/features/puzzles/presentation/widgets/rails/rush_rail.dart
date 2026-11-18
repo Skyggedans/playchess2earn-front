@@ -4,6 +4,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_hearts.dart';
 
@@ -33,6 +34,8 @@ class RushRail extends StatelessWidget {
     final combo = you?.combo ?? 0;
     final isTargetHit = target > 0 && solved >= target;
     final progress = target == 0 ? 0.0 : (solved / target).clamp(0.0, 1.0);
+    final accent = _session.mode.accent;
+    final stake = _session.stake;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -64,10 +67,7 @@ class RushRail extends StatelessWidget {
             children: [
               Text(
                 '${you?.score ?? 0}',
-                style: AppText.display.copyWith(
-                  fontSize: 34,
-                  color: Palette.yellow,
-                ),
+                style: AppText.display.copyWith(fontSize: 34, color: accent),
               ),
               const SizedBox(height: 2),
               Text(
@@ -97,7 +97,7 @@ class RushRail extends StatelessWidget {
                   minHeight: 8,
                   backgroundColor: Palette.navy1,
                   valueColor: AlwaysStoppedAnimation(
-                    isTargetHit ? Palette.green : Palette.yellow,
+                    isTargetHit ? Palette.green : accent,
                   ),
                 ),
               ),
@@ -108,8 +108,11 @@ class RushRail extends StatelessWidget {
                   style: AppText.caption.copyWith(color: Palette.green),
                 )
               else
-                Row(
-                  mainAxisSize: .min,
+                // A Wrap, so the multiple drops to the next line on a narrow
+                // rail rather than overflowing it.
+                Wrap(
+                  crossAxisAlignment: .center,
+                  runSpacing: 4,
                   children: [
                     Text('${t.targetPending} ', style: AppText.caption),
                     CoinAmount(
@@ -117,6 +120,16 @@ class RushRail extends StatelessWidget {
                       size: 12,
                       color: Palette.yellow,
                     ),
+                    // `(cfg.pot/stake).toFixed(1)+'×'` — the multiple is the bet.
+                    if (stake > 0) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        t.multiplier(
+                          value: (_session.pot / stake).toStringAsFixed(1),
+                        ),
+                        style: AppText.caption,
+                      ),
+                    ],
                   ],
                 ),
               const SizedBox(height: 14),

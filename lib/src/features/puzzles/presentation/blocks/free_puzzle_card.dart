@@ -3,6 +3,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
 /// The free daily puzzle: the streak it protects, and the button that starts it.
 ///
@@ -52,10 +53,11 @@ class FreePuzzleCard extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
+              // `.free-glyph` — the knight, drawn as the vector piece so it
+              // stays gold where the ♞ glyph would land in an emoji font.
               const GlyphBadge(
-                icon: Icons.extension_outlined,
+                glyph: Center(child: PieceMark(role: .knight, size: 30)),
                 boxSize: 44,
-                iconSize: 24,
               ),
               const SizedBox(width: 14),
               Expanded(

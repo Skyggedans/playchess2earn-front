@@ -31,6 +31,11 @@ abstract interface class PuzzlesRepository {
   /// Takes the money and stops, once the target is reached.
   Future<PuzzleSession> cashOut(String sessionId);
 
+  /// Ends the caller's own run in a tournament while the field plays on; the
+  /// session settles once everybody has finished or the clock runs out.
+  /// Idempotent on the server, so a retry is safe.
+  Future<PuzzleSession> finish(String sessionId);
+
   /// Re-reads a session — the reconnect path.
   Future<PuzzleSession> getSession(String sessionId);
 
