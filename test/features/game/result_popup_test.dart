@@ -369,7 +369,7 @@ void main() {
 
         expect(find.text('Back to lobby'), findsNothing);
         expect(find.text(_result.findNewGame), findsOneWidget);
-        expect(find.text(_game.rematch), findsNothing);
+        expect(find.byKey(E2eKeys.gameRematch), findsNothing);
       },
     );
 
@@ -422,7 +422,7 @@ void main() {
         await _pump(tester, _finished(status: .finished, winner: .white));
 
         expect(find.text(_result.analyze), findsOneWidget);
-        expect(find.text(_game.rematch), findsOneWidget);
+        expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
         expect(find.text('Back to lobby'), findsNothing);
       },
     );
@@ -442,7 +442,7 @@ void main() {
           meIsOfferer: true,
         );
 
-        expect(find.text(_game.rematch), findsOneWidget);
+        expect(find.byKey(E2eKeys.gameRematch), findsOneWidget);
       },
     );
 
@@ -459,7 +459,7 @@ void main() {
       );
 
       expect(find.text(_result.analyze), findsOneWidget);
-      expect(find.text(_game.rematch), findsNothing);
+      expect(find.byKey(E2eKeys.gameRematch), findsNothing);
     });
 
     testWidgets('the share link exports this game and no other', (
@@ -523,6 +523,44 @@ void main() {
 
       expect(find.text(shortBy6), findsOneWidget);
       expect(find.text(_result.analyze), findsOneWidget);
+    });
+
+    testWidgets('the rematch button says what it puts up again', (
+      tester,
+    ) async {
+      await _pump(tester, lost());
+
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameRematch),
+          matching: find.text('Rematch · \$10'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a stake with cents keeps them on the button', (tester) async {
+      await _pump(
+        tester,
+        _finished(status: .finished, winner: .white, stake: '2.50'),
+      );
+
+      expect(find.text('Rematch · \$2.50'), findsOneWidget);
+    });
+
+    testWidgets('a free rematch names no stake', (tester) async {
+      await _pump(
+        tester,
+        _finished(status: .resigned, winner: .black, stake: '0'),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.gameRematch),
+          matching: find.text(_game.rematch),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a balance that covers the stake offers the rematch', (
