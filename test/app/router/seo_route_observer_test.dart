@@ -26,7 +26,7 @@ void main() {
     final detach = attachSeoMetaUpdates(
       router,
       sink: captured.add,
-      originOf: () => 'https://playchess2earn.com',
+      originOf: () => 'https://playinchess.com',
     );
 
     addTearDown(detach);
@@ -35,13 +35,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(captured, isNotEmpty);
-    expect(captured.last.canonicalUrl, 'https://playchess2earn.com/');
+    expect(captured.last.canonicalUrl, 'https://playinchess.com/');
 
     router.go('/@magnus');
     await tester.pumpAndSettle();
 
     expect(captured.last.title, contains('magnus'));
-    expect(captured.last.canonicalUrl, 'https://playchess2earn.com/@magnus');
+    expect(captured.last.canonicalUrl, 'https://playinchess.com/@magnus');
     expect(captured.last.ogType, 'profile');
   });
 

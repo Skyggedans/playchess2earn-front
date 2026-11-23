@@ -32,7 +32,7 @@ void main() {
 
     test('a real base URL is no fault', () {
       expect(configurationFault(baseUrl: 'http://localhost:8080'), isNull);
-      expect(configurationFault(baseUrl: 'https://playchess2earn.com'), isNull);
+      expect(configurationFault(baseUrl: 'https://playinchess.com'), isNull);
     });
   });
 

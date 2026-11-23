@@ -73,17 +73,17 @@ void main() {
 
   group('splitScheme', () {
     test('separates the scheme so it can be dimmed', () {
-      final (scheme, rest) = splitScheme('https://playchess2earn.com/join/ABC');
+      final (scheme, rest) = splitScheme('https://playinchess.com/join/ABC');
 
       expect(scheme, 'https://');
-      expect(rest, 'playchess2earn.com/join/ABC');
+      expect(rest, 'playinchess.com/join/ABC');
     });
 
     test('leaves a schemeless string intact', () {
-      final (scheme, rest) = splitScheme('playchess2earn.com/join/ABC');
+      final (scheme, rest) = splitScheme('playinchess.com/join/ABC');
 
       expect(scheme, '');
-      expect(rest, 'playchess2earn.com/join/ABC');
+      expect(rest, 'playinchess.com/join/ABC');
     });
   });
 }

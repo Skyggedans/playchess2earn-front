@@ -26,7 +26,7 @@ void main() {
     test('reads a Chrome frame and drops the ?v= cache-buster', () {
       expect(
         parseJsFrame(
-          '    at A.n (https://playchess2earn.com/main.dart.js?v=81e8d0ee:1234:56)',
+          '    at A.n (https://playinchess.com/main.dart.js?v=81e8d0ee:1234:56)',
         ),
         (script: 'main.dart.js', line: 1234, column: 56),
       );
@@ -34,16 +34,14 @@ void main() {
 
     test('reads an anonymous Chrome frame', () {
       expect(
-        parseJsFrame(
-          '    at https://playchess2earn.com/main.dart.js?v=abc:7:9',
-        ),
+        parseJsFrame('    at https://playinchess.com/main.dart.js?v=abc:7:9'),
         (script: 'main.dart.js', line: 7, column: 9),
       );
     });
 
     test('reads a Firefox/Safari frame', () {
       expect(
-        parseJsFrame('A.n@https://playchess2earn.com/main.dart.js?v=abc:12:3'),
+        parseJsFrame('A.n@https://playinchess.com/main.dart.js?v=abc:12:3'),
         (script: 'main.dart.js', line: 12, column: 3),
       );
     });
@@ -95,16 +93,16 @@ void main() {
     test('rewrites the mapped frames in place and leaves the rest', () {
       const trace =
           'Bad state: boom\n'
-          '    at A.n (https://playchess2earn.com/main.dart.js?v=81e8d0ee:2:4)\n'
-          '    at A.x (https://playchess2earn.com/main.dart.js_2.part.js?v=81e8d0ee:2:4)\n'
-          '    at https://playchess2earn.com/main.dart.js?v=81e8d0ee:1:1';
+          '    at A.n (https://playinchess.com/main.dart.js?v=81e8d0ee:2:4)\n'
+          '    at A.x (https://playinchess.com/main.dart.js_2.part.js?v=81e8d0ee:2:4)\n'
+          '    at https://playinchess.com/main.dart.js?v=81e8d0ee:1:1';
 
       expect(
         symbolicate(trace, _tinyMap()),
         'Bad state: boom\n'
         '    at A.n (lib/foo.dart:10:3 Foo.bar)\n'
-        '    at A.x (https://playchess2earn.com/main.dart.js_2.part.js?v=81e8d0ee:2:4)\n'
-        '    at https://playchess2earn.com/main.dart.js?v=81e8d0ee:1:1',
+        '    at A.x (https://playinchess.com/main.dart.js_2.part.js?v=81e8d0ee:2:4)\n'
+        '    at https://playinchess.com/main.dart.js?v=81e8d0ee:1:1',
       );
     });
 

@@ -7,8 +7,8 @@ void main() {
     const meta = SeoMeta(
       title: 'PlayInChess',
       description: 'desc',
-      canonicalUrl: 'https://playchess2earn.com/@magnus',
-      ogImageUrl: 'https://playchess2earn.com/og-default.png',
+      canonicalUrl: 'https://playinchess.com/@magnus',
+      ogImageUrl: 'https://playinchess.com/og-default.png',
     );
 
     expect(() => applySeoMeta(meta), returnsNormally);

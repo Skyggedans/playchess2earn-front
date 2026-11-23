@@ -27,7 +27,7 @@ void main() {
     for (final bundle in bundles) {
       expect(
         bundle.readAsStringSync(),
-        isNot(contains('support@playchess2earn.com')),
+        isNot(contains('playchess2earn.com')),
         reason: bundle.path,
       );
     }
@@ -42,11 +42,11 @@ void main() {
 
     test('writes to info@', () {
       expect(html, contains('mailto:$address'));
-      expect(html, isNot(contains('support@playchess2earn.com')));
+      expect(html, isNot(contains('playchess2earn.com')));
     });
 
     test('links no status page, because none exists', () {
-      expect(html, isNot(contains('status.playchess2earn.com')));
+      expect(html, isNot(contains('status.playinchess.com')));
     });
   });
 }

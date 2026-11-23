@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/seo/seo_meta_resolver.dart';
 
 void main() {
-  const origin = 'https://playchess2earn.com';
+  const origin = 'https://playinchess.com';
 
   group('resolveSeoMeta', () {
     test('home carries the marketing title and root canonical', () {
@@ -10,7 +10,7 @@ void main() {
 
       expect(meta.title, contains('PlayInChess'));
       expect(meta.description, isNotEmpty);
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/');
+      expect(meta.canonicalUrl, 'https://playinchess.com/');
     });
 
     test('the promo landing carries the stakes marketing meta', () {
@@ -18,7 +18,7 @@ void main() {
 
       expect(meta.title, contains('real stakes'));
       expect(meta.description, isNotEmpty);
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/welcome');
+      expect(meta.canonicalUrl, 'https://playinchess.com/welcome');
     });
 
     test('the Watch hub resolves to a spectating title, not a game', () {
@@ -26,7 +26,7 @@ void main() {
 
       expect(meta.title.toLowerCase(), contains('watch'));
       expect(meta.title.toLowerCase(), isNot(contains('this live chess game')));
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/watch');
+      expect(meta.canonicalUrl, 'https://playinchess.com/watch');
     });
 
     test('the puzzle hub is not advertised, because it is behind sign-in', () {
@@ -43,14 +43,14 @@ void main() {
       final meta = resolveSeoMeta(Uri.parse('/players'), origin: origin);
 
       expect(meta.title.toLowerCase(), contains('leaderboard'));
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/players');
+      expect(meta.canonicalUrl, 'https://playinchess.com/players');
     });
 
     test('public profile carries the nickname and profile og:type', () {
       final meta = resolveSeoMeta(Uri.parse('/@magnus'), origin: origin);
 
       expect(meta.title, contains('magnus'));
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/@magnus');
+      expect(meta.canonicalUrl, 'https://playinchess.com/@magnus');
       expect(meta.ogType, 'profile');
     });
 
@@ -72,7 +72,7 @@ void main() {
       final meta = resolveSeoMeta(Uri.parse('/abc123'), origin: origin);
 
       expect(meta.title.toLowerCase(), contains('game'));
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/abc123');
+      expect(meta.canonicalUrl, 'https://playinchess.com/abc123');
     });
 
     test('a link to one round of a series is still the game page', () {
@@ -82,7 +82,7 @@ void main() {
 
       expect(meta.title.toLowerCase(), contains('game'));
       expect(meta.ogType, 'article');
-      expect(meta.canonicalUrl, 'https://playchess2earn.com/abc123');
+      expect(meta.canonicalUrl, 'https://playinchess.com/abc123');
     });
 
     test('a reserved screen is not treated as a game', () {
@@ -161,7 +161,7 @@ void main() {
     expect(meta.ogType, 'article');
     expect(
       meta.canonicalUrl,
-      'https://playchess2earn.com/blog/how-playinchess-was-built',
+      'https://playinchess.com/blog/how-playinchess-was-built',
     );
   });
 

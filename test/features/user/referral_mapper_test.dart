@@ -41,7 +41,7 @@ void main() {
       final entity = referralSummaryModelToEntity(
         const ReferralSummaryModel(
           code: 'WINGED004',
-          link: 'https://playchess2earn.com/join/WINGED004',
+          link: 'https://playinchess.com/join/WINGED004',
           referrerReward: 5,
           friendBonus: 3,
           invitedCount: 24,
@@ -55,7 +55,7 @@ void main() {
       );
 
       expect(entity.code, 'WINGED004');
-      expect(entity.link, 'https://playchess2earn.com/join/WINGED004');
+      expect(entity.link, 'https://playinchess.com/join/WINGED004');
       expect(entity.invitedCount, 24);
       expect(entity.activeCount, 7);
       expect(entity.available, 25);
@@ -185,7 +185,7 @@ void main() {
     test('reads a summary off the wire', () {
       final model = ReferralSummaryModel.fromJson(const {
         'code': 'WINGED004',
-        'link': 'https://playchess2earn.com/join/WINGED004',
+        'link': 'https://playinchess.com/join/WINGED004',
         'referrerReward': 5.0,
         'friendBonus': 3.0,
         'invitedCount': 24,

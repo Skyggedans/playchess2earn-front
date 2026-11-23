@@ -63,10 +63,7 @@ void main() {
     expect(find.text('WINGED004'), findsOneWidget);
     expect(find.text('Bring people you enjoy playing with.'), findsOneWidget);
     // The link is split into a dimmed scheme + the rest, so match the row.
-    expect(
-      find.textContaining('playchess2earn.com/join/WINGED004'),
-      findsWidgets,
-    );
+    expect(find.textContaining('playinchess.com/join/WINGED004'), findsWidgets);
   });
 
   testWidgets('renders the three how-it-works steps', (tester) async {
@@ -206,7 +203,7 @@ void main() {
         tester,
         const ReferralSummary(
           code: 'WINGED004',
-          link: 'https://playchess2earn.com/join/WINGED004',
+          link: 'https://playinchess.com/join/WINGED004',
           referrerReward: 5,
           friendBonus: 3,
           invitedCount: 0,

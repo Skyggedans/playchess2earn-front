@@ -1,7 +1,7 @@
 import 'package:playchess2earn/src/core/seo/seo_meta.dart';
 
 const _siteName = 'PlayInChess';
-const _defaultOgImage = 'https://playchess2earn.com/og-default.png';
+const _defaultOgImage = 'https://playinchess.com/og-default.png';
 
 const _homeTitle = 'PlayInChess — Play Live Chess for Stakes';
 const _homeDescription =
@@ -60,7 +60,7 @@ const _reservedTopLevel = {
 
 /// Maps a routed [uri] to the SEO metadata for that screen. Pure — the web head
 /// writer (`applySeoMeta`) consumes the result. [origin]
-/// (e.g. `https://playchess2earn.com`) builds the canonical URL when known;
+/// (e.g. `https://playinchess.com`) builds the canonical URL when known;
 /// without it the canonical is left null.
 SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
   final path = uri.path.isEmpty ? '/' : uri.path;

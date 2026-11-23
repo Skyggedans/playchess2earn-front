@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/referral.dart';
 
 const ReferralSummary referralSummaryFixture = ReferralSummary(
   code: 'WINGED004',
-  link: 'https://playchess2earn.com/join/WINGED004',
+  link: 'https://playinchess.com/join/WINGED004',
   referrerReward: 5,
   friendBonus: 3,
   invitedCount: 24,

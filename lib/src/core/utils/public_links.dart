@@ -22,4 +22,4 @@ Uri gameInviteUri(String gameId) => Uri.parse('${appOrigin()}/$gameId');
 /// The shareable URL of a tournament's private invite.
 Uri tournamentInviteUri(String slug) => Uri.parse('${appOrigin()}/t/$slug');
 
-const String _site = 'https://playchess2earn.com';
+const String _site = 'https://playinchess.com';

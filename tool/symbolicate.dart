@@ -1,7 +1,7 @@
 // Maps the minified frames of a stored client-error `stackTrace` back to
 // Dart. A release build's frames look like
 //
-//     at A.n (https://playchess2earn.com/main.dart.js?v=<sha>:1234:56)
+//     at A.n (https://playinchess.com/main.dart.js?v=<sha>:1234:56)
 //
 // and only the source map of that exact build can read them. The web image
 // keeps it out of the nginx root (it de-minifies the whole app), at

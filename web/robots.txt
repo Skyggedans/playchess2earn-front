@@ -11,4 +11,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /emailconfirm
 
-Sitemap: https://playchess2earn.com/sitemap.xml
+Sitemap: https://playinchess.com/sitemap.xml

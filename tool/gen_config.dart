@@ -5,17 +5,17 @@ import 'dart:io';
 const _dev = <String, String>{};
 
 const _prod = <String, String>{
-  'baseUrl': 'https://api.playchess2earn.com',
-  'webSocketUrl': 'https://api.playchess2earn.com/ws',
+  'baseUrl': 'https://api.playinchess.com',
+  'webSocketUrl': 'https://api.playinchess.com/ws',
   // Configure the externally reachable LiveKit websocket URL before enabling
   // production video rooms.
-  'liveKitUrl': 'wss://livekit.playchess2earn.com',
+  'liveKitUrl': 'wss://livekit.playinchess.com',
   'googleClientId':
       '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
   'googleClientIdWeb':
       '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com',
-  'googleAuthUrl': 'https://api.playchess2earn.com/oauth2/authorization/google',
-  'callbackUrlScheme': 'https://playchess2earn.com/auth',
+  'googleAuthUrl': 'https://api.playinchess.com/oauth2/authorization/google',
+  'callbackUrlScheme': 'https://playinchess.com/auth',
 };
 
 const _overrides = <String, Map<String, String>>{'dev': _dev, 'prod': _prod};

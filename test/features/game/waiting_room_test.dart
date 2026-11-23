@@ -207,7 +207,7 @@ void main() {
       // Off the web `Uri.base` is a file path, so the canonical site stands in;
       // what matters is that the id is the whole link — it is already an
       // eight-character code, so there is nothing to shorten.
-      expect(find.text('playchess2earn.com/$_gameId'), findsOneWidget);
+      expect(find.text('playinchess.com/$_gameId'), findsOneWidget);
     });
 
     testWidgets('copying flips to Copied and falls back on its own', (
