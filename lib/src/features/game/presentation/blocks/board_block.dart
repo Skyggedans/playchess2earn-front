@@ -100,7 +100,16 @@ class _AnalysisBoard extends ConsumerWidget {
         ? own.opposite
         : own;
 
-    final lastMove = boardMoveOf(uci: move?.uci);
+    // An engine line opened from the analysis (EG-796) draws its move on the
+    // board; before its first move, beside the one the game played instead.
+    final line = ref.watch(analysisBoardLineProvider(gameId));
+
+    final lastMove = line?.lastMove ?? boardMoveOf(uci: move?.uci);
+
+    final shapes = {
+      if (line?.played case final played?) _shapeOf(played, _playedArrow),
+      if (line?.shown case final shown?) _shapeOf(shown, _bestArrow),
+    };
 
     final evaluation = move == null
         ? null
@@ -128,6 +137,7 @@ class _AnalysisBoard extends ConsumerWidget {
                 fen: fen,
                 orientation: orientation,
                 lastMove: lastMove,
+                shapes: shapes,
               ),
             ],
           ),
@@ -145,6 +155,7 @@ class _BoardFrame extends ConsumerWidget {
     required this.fen,
     this.orientation = dc.Side.white,
     this.lastMove,
+    this.shapes = const {},
     this.child,
   });
 
@@ -152,6 +163,7 @@ class _BoardFrame extends ConsumerWidget {
   final String fen;
   final dc.Side orientation;
   final dc.Move? lastMove;
+  final Set<cg.Shape> shapes;
   final Widget? child;
 
   @override
@@ -184,6 +196,7 @@ class _BoardFrame extends ConsumerWidget {
                 orientation: orientation,
                 fen: fen,
                 lastMove: lastMove,
+                shapes: shapes,
                 settings: cg.StaticChessboardSettings(
                   borderRadius: innerRadius,
                   colorScheme: appearance.colorScheme,
@@ -198,3 +211,20 @@ class _BoardFrame extends ConsumerWidget {
     );
   }
 }
+
+/// The engine's move, drawn the way an analysis board draws a suggestion.
+final _bestArrow = Palette.green.withValues(alpha: 0.85);
+
+/// The move the game played instead of it: there, but in the background.
+final _playedArrow = Palette.ink.withValues(alpha: 0.35);
+
+/// A move as a shape on the board: an arrow from square to square, or — for a
+/// crazyhouse drop, which comes from no square — a ring on the one it lands.
+cg.Shape _shapeOf(dc.Move move, Color color) => switch (move) {
+  dc.NormalMove(:final from, :final to) => cg.Arrow(
+    color: color,
+    orig: from,
+    dest: to,
+  ),
+  dc.DropMove(:final to) => cg.Circle(color: color, orig: to),
+};

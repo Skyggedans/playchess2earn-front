@@ -21,6 +21,8 @@
   "unavailable": "Analysis unavailable",
   "unavailableSubtitle": "We couldn't analyze this game.",
   "bestWas": "{move} was best.",
+  "showBestMove": "Show {move} on the board",
+  "showLineMove": "Show the position after {move}",
   "aiAnalysisTooltip": "AI game recap",
   "aiAnalysisTitle": "AI game recap",
   "aiAnalysisLoading": "Writing the recap…",

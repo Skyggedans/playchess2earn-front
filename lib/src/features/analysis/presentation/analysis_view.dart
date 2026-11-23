@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/analysis/presentation/widgets/advant
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_moves.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_status_card.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/result_board.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 /// The finished-game analysis column: the result scoreboard (available the
 /// instant the game ends) followed by the engine-derived panels (advantage
@@ -23,6 +24,7 @@ class AnalysisView extends ConsumerWidget {
     required this.result,
     required this.navigation,
     this.resultActions,
+    this.variant,
   });
 
   final String gameId;
@@ -33,6 +35,9 @@ class AnalysisView extends ConsumerWidget {
   /// What the player can do about the result, under the score on its card —
   /// the game's rematch. Null draws the card without a footer.
   final Widget? resultActions;
+
+  /// The rules the engine's moves are read by — null reads them off the FEN.
+  final GameVariant? variant;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +70,12 @@ class AnalysisView extends ConsumerWidget {
         moves: analysis.moves,
         navigation: navigation,
       ),
-      AnalysisMoves(gameId: gameId, analysis: analysis, navigation: navigation),
+      AnalysisMoves(
+        gameId: gameId,
+        analysis: analysis,
+        navigation: navigation,
+        variant: variant,
+      ),
       AccuracyTable(
         result: result,
         white: analysis.white ?? const PlayerAccuracy(),

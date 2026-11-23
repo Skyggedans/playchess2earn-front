@@ -40,9 +40,52 @@ const analysisStartFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
       .map((r) => r.fen)
       .firstOrNull;
 
+  // On an engine line the position is the line's; the move stays the
+  // game's, at the ply the line starts from, so the bar keeps its reading.
+  final line = ref.watch(analysisBoardLineProvider(gameId));
+
   return (
-    fen: move?.fen ?? roundFen ?? gameState?.fen ?? analysisStartFen,
+    fen:
+        line?.fen ??
+        move?.fen ??
+        roundFen ??
+        gameState?.fen ??
+        analysisStartFen,
     move: move,
+  );
+}
+
+/// The engine line the post-game board shows in place of the game (EG-796):
+/// its position, the move to draw on it, and — before the line's first move —
+/// the move the game played instead. Null while the board shows the game, or
+/// when the line does not read in the game's rules.
+@riverpod
+VariationBoard? analysisBoardLine(Ref ref, String gameId) {
+  final cursor = ref.watch(analysisCursorProvider(gameId));
+  final variation = cursor.variation;
+
+  if (variation == null) return null;
+
+  final gameState = ref.watch(gameStateFeedProvider(gameId)).value;
+  final round = cursor.round ?? gameState?.currentRoundNumber ?? 1;
+  final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
+  final moves = analysis?.moves ?? const <MoveAnalysis>[];
+  final index = variation.ply - 1;
+
+  if (index < 1 || index >= moves.length) return null;
+
+  final move = moves[index];
+  final fenBefore = moves[index - 1].fen;
+  final line = move.pv ?? [?move.bestMove];
+
+  if (fenBefore == null) return null;
+
+  return variationBoardOf(
+    fenBefore: fenBefore,
+    line: line,
+    step: variation.step,
+    played: move.uci,
+    variant: gameState?.lobbyGame?.variant,
   );
 }
 

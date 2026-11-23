@@ -7,6 +7,8 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/analysis/integration/application.dart'
+    show AnalysisVariation;
 import 'package:playchess2earn/src/features/game/application/chess/anticipate_own_move_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
@@ -730,11 +732,17 @@ Future<HeadToHead> headToHead(Ref ref, String gameId) async {
 /// Which round + ply the post-game analysis is showing. `round`/`ply` are null
 /// until chosen — consumers resolve them to the current round and the last ply.
 /// Selecting a round resets the ply to that round's end.
+///
+/// [variation] is an engine line the board shows in place of the game, opened
+/// from a note of the analysis (EG-796). It lives on the cursor so that every
+/// move of the cursor along the game — a move, the graph, the pager, another
+/// round — leaves the line and puts the game back on the board.
 class AnalysisCursorState {
-  const AnalysisCursorState({this.round, this.ply});
+  const AnalysisCursorState({this.round, this.ply, this.variation});
 
   final int? round;
   final int? ply;
+  final AnalysisVariation? variation;
 }
 
 @riverpod
@@ -762,6 +770,15 @@ class AnalysisCursor extends _$AnalysisCursor {
   }
 
   void go(int ply) => state = AnalysisCursorState(round: state.round, ply: ply);
+
+  /// Puts [variation] on the board, with the cursor on the ply before the one
+  /// it is the alternative to: the position the line starts from, so the next
+  /// move of the game from there is the one that was played.
+  void explore(AnalysisVariation variation) => state = AnalysisCursorState(
+    round: state.round,
+    ply: variation.ply - 1,
+    variation: variation,
+  );
 }
 
 @riverpod

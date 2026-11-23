@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/features/analysis/domain/analysis_variation.dart';
+
+export 'package:playchess2earn/src/features/analysis/domain/analysis_variation.dart';
 
 /// Who came out on top — drives the result banner / score styling without the
 /// analysis feature needing the game feature's `GameSide`.
@@ -65,10 +68,20 @@ class AnalysisNavigation {
     required this.onPrevious,
     required this.onNext,
     required this.onLast,
+    this.variation,
+    this.onExplore,
   });
 
   /// The ply currently shown on the board (1-based), or null at the start.
   final int? currentPly;
+
+  /// The engine's line the board shows instead of the game, or null while it
+  /// shows the game. The callbacks above all return the board to the game.
+  final AnalysisVariation? variation;
+
+  /// Puts an engine line on the board — null where the caller's board cannot
+  /// show one, and the notes then stay plain text.
+  final ValueChanged<AnalysisVariation>? onExplore;
   final ValueChanged<int> onSeek;
   final VoidCallback onFirst;
   final VoidCallback onPrevious;

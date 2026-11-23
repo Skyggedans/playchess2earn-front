@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/analysis/presentation/analysis_input
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_format.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/nav_bar.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 /// The engine move list: an engine header + pager, then full-move rows with
 /// quality tags and inline "best was…" callouts. Mirrors `AnalysisMoves`.
@@ -19,11 +20,15 @@ class AnalysisMoves extends StatelessWidget {
     required this.gameId,
     required this.analysis,
     required this.navigation,
+    this.variant,
   });
 
   final String gameId;
   final GameAnalysis analysis;
   final AnalysisNavigation navigation;
+
+  /// The rules the engine's moves are read by — null reads them off the FEN.
+  final GameVariant? variant;
 
   @override
   Widget build(BuildContext context) {
@@ -97,8 +102,8 @@ class AnalysisMoves extends StatelessWidget {
                         ? moves[row * 2 + 1]
                         : null,
                     fenAfter: fenAfter,
-                    currentPly: navigation.currentPly,
-                    onSeek: navigation.onSeek,
+                    navigation: navigation,
+                    variant: variant,
                   ),
                 ),
               ),
@@ -116,8 +121,8 @@ class _MoveRow extends StatelessWidget {
     required this.white,
     required this.black,
     required this.fenAfter,
-    required this.currentPly,
-    required this.onSeek,
+    required this.navigation,
+    required this.variant,
   });
 
   final int number;
@@ -126,12 +131,19 @@ class _MoveRow extends StatelessWidget {
 
   /// The position after each ply, by ply.
   final Map<int, String> fenAfter;
-  final int? currentPly;
-  final ValueChanged<int> onSeek;
+  final AnalysisNavigation navigation;
+  final GameVariant? variant;
 
   @override
   Widget build(BuildContext context) {
     final noted = _noted();
+
+    // Off the game, on an engine line, no move of the game is the one shown.
+    final shownPly = navigation.variation == null
+        ? navigation.currentPly
+        : null;
+
+    final onSeek = navigation.onSeek;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -153,7 +165,7 @@ class _MoveRow extends StatelessWidget {
               Expanded(
                 child: _MoveCell(
                   move: white,
-                  isSelected: currentPly == white.ply,
+                  isSelected: shownPly == white.ply,
                   onTap: () => onSeek(white.ply),
                 ),
               ),
@@ -162,7 +174,7 @@ class _MoveRow extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : _MoveCell(
                         move: black!,
-                        isSelected: currentPly == black!.ply,
+                        isSelected: shownPly == black!.ply,
                         onTap: () => onSeek(black!.ply),
                       ),
               ),
@@ -170,7 +182,15 @@ class _MoveRow extends StatelessWidget {
           ),
         ),
         if (noted != null)
-          _MoveNote(move: noted, fenBefore: fenAfter[noted.ply - 1]),
+          _MoveNote(
+            move: noted,
+            fenBefore: fenAfter[noted.ply - 1],
+            variant: variant,
+            variation: navigation.variation?.ply == noted.ply
+                ? navigation.variation
+                : null,
+            onExplore: navigation.onExplore,
+          ),
       ],
     );
   }
@@ -259,14 +279,30 @@ class _MoveCell extends StatelessWidget {
   }
 }
 
+/// The inline note under a flagged move: what it was, what the engine wanted
+/// and the line it had in mind. Where the board can show it, the note puts
+/// the position before the move on the board with the engine's move drawn,
+/// and each move of the line steps the board through it (EG-796).
 class _MoveNote extends StatelessWidget {
-  const _MoveNote({required this.move, required this.fenBefore});
+  const _MoveNote({
+    required this.move,
+    required this.fenBefore,
+    required this.variant,
+    required this.variation,
+    required this.onExplore,
+  });
 
   final MoveAnalysis move;
 
   /// The position the move was played from, where the engine's best move and
   /// line were found — null when the analysis did not carry it.
   final String? fenBefore;
+  final GameVariant? variant;
+
+  /// The step of this move's line the board shows, or null when it shows
+  /// something else.
+  final AnalysisVariation? variation;
+  final ValueChanged<AnalysisVariation>? onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -282,50 +318,157 @@ class _MoveNote extends StatelessWidget {
 
     // SAN where the position reads; the raw UCI is still better than nothing.
     final best = switch ((move.bestMove, fenBefore)) {
-      (final uci?, final fen?) => sanOf(fen, uci) ?? uci,
+      (final uci?, final fen?) => sanOf(fen, uci, variant: variant) ?? uci,
       (final uci?, null) => uci,
       (null, _) => null,
     };
 
     final line = switch ((move.pv, fenBefore)) {
-      (final pv?, final fen?) => numberedLineOf(fen, pv),
-      _ => null,
+      (final pv?, final fen?) => lineMovesOf(fen, pv, variant: variant),
+      _ => const <String>[],
     };
+
+    // The board can show the line only from a position that reads, with a
+    // best move the rules there allow.
+    final explore = onExplore;
+    final bestMove = move.bestMove ?? move.pv?.firstOrNull;
+
+    final canExplore = switch ((explore, fenBefore, bestMove)) {
+      (_?, final fen?, final uci?) =>
+        variationBoardOf(
+              fenBefore: fen,
+              line: [uci],
+              step: 0,
+              variant: variant,
+            )?.shown !=
+            null,
+      _ => false,
+    };
+
+    final headline = RichText(
+      text: TextSpan(
+        style: AppText.captionFaint,
+        children: [
+          TextSpan(
+            text: '$word. ',
+            style: AppText.captionStrong.copyWith(color: color),
+          ),
+          if (best != null) TextSpan(text: l10n.bestWas(move: best)),
+        ],
+      ),
+    );
+
+    void show(int step) =>
+        explore?.call(AnalysisVariation(ply: move.ply, step: step));
 
     return Container(
       margin: const EdgeInsets.fromLTRB(34, 2, 8, 6),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: variation?.step == 0 ? 0.22 : 0.1),
         borderRadius: AppRadii.brSm,
         border: Border(left: BorderSide(color: color, width: 2)),
       ),
       child: Column(
-        crossAxisAlignment: .start,
-        spacing: 3,
+        crossAxisAlignment: .stretch,
+        spacing: 1,
         children: [
-          RichText(
-            text: TextSpan(
-              style: AppText.captionFaint,
-              children: [
-                TextSpan(
-                  text: '$word. ',
-                  style: AppText.captionStrong.copyWith(color: color),
+          if (canExplore && best != null)
+            Semantics(
+              key: ValueKey('analysis-best-move-${move.ply}'),
+              button: true,
+              selected: variation?.step == 0,
+              label: l10n.showBestMove(move: best),
+              excludeSemantics: true,
+              onTap: () => show(0),
+              child: Tooltip(
+                message: l10n.showBestMove(move: best),
+                excludeFromSemantics: true,
+                child: InkWell(
+                  borderRadius: AppRadii.brSm,
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: () => show(0),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    child: headline,
+                  ),
                 ),
-                if (best != null) TextSpan(text: l10n.bestWas(move: best)),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              child: headline,
+            ),
+          if (line.isNotEmpty)
+            Wrap(
+              key: const ValueKey('analysis-best-line'),
+              spacing: 2,
+              runSpacing: 2,
+              children: [
+                for (final (index, label) in line.indexed)
+                  _LineMove(
+                    label: label,
+                    isSelected: variation?.step == index + 1,
+                    onTap: canExplore ? () => show(index + 1) : null,
+                  ),
               ],
             ),
-          ),
-          if (line != null)
-            Text(
-              line,
-              key: const ValueKey('analysis-best-line'),
-              style: context.appText.algebraic.copyWith(
-                fontSize: 11.5,
-                color: Palette.inkFaint,
-              ),
-            ),
         ],
+      ),
+    );
+  }
+}
+
+/// One move of the engine's line — a button that puts the position after it
+/// on the board, or plain text where the board cannot.
+class _LineMove extends StatelessWidget {
+  const _LineMove({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      child: Text(
+        label,
+        style: context.appText.algebraic.copyWith(
+          fontSize: 11.5,
+          fontWeight: isSelected ? .w700 : null,
+          color: isSelected ? Palette.onPrimary : Palette.inkFaint,
+        ),
+      ),
+    );
+
+    if (onTap == null) return text;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: context.t.analysis.showLineMove(move: label),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        borderRadius: AppRadii.brSm,
+        mouseCursor: SystemMouseCursors.click,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isSelected ? Palette.yellow : Colors.transparent,
+            borderRadius: AppRadii.brSm,
+          ),
+          child: text,
+        ),
       ),
     );
   }

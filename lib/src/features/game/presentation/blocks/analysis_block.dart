@@ -69,8 +69,13 @@ class AnalysisBlock extends ConsumerWidget {
               gameState: gameState,
               buttonKey: E2eKeys.gameBarRematch,
             ),
+      variant: gameState.lobbyGame?.variant,
       navigation: AnalysisNavigation(
         currentPly: ply == 0 ? null : ply,
+        variation: cursor.variation,
+        onExplore: (variation) => ref
+            .read(analysisCursorProvider(_gameId).notifier)
+            .explore(variation),
         onSeek: seek,
         onFirst: () => seek(1),
         onPrevious: () => seek(ply - 1),
