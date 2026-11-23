@@ -145,100 +145,105 @@ class SignInPage extends HookConsumerWidget {
 
     return AuthScaffold(
       child: ShakeableDialog(
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                t.signIn.title,
-                style: AppText.display.copyWith(fontSize: 31),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                t.signIn.subtitle,
-                style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
-              ),
-              const SizedBox(height: 24),
-              SocialRow(onGoogle: signInGoogle),
-              WalletButton(
-                label: t.signIn.walletLabel,
-                subtitle: hasWallet ? null : t.methods.walletNoProvider,
-                isBusy: isBusy.value && pendingAction.value == .wallet,
-                onPressed: hasWallet && !isBusy.value ? signInWallet : null,
-              ),
-              const OrDivider(),
-              if (errorMessage.value != null)
-                AuthBanner(
-                  message: isResendSent.value
-                      ? t.signIn.resendSent
-                      : errorMessage.value!,
-                  actionLabel:
-                      canResendConfirmation.value && !isResendSent.value
-                      ? t.signIn.errorEmailNotConfirmedAction
-                      : null,
-                  onAction: canResendConfirmation.value && !isResendSent.value
-                      ? resendConfirmation
-                      : null,
+        // One autofill group, so the browser sees a login and its password
+        // as one form: without it each field is a form of its own on the web,
+        // and Safari asked for a username to save the password under (EG-793).
+        child: AutofillGroup(
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(
+                  t.signIn.title,
+                  style: AppText.display.copyWith(fontSize: 31),
                 ),
-              AuthTextField(
-                key: E2eKeys.signInEmail,
-                label: t.signIn.email,
-                controller: userNameController,
-                hint: 'you@example.com',
-                keyboardType: .emailAddress,
-                autofillHints: const [AutofillHints.username],
-                hasError: hasRejectedCredentials.value,
-                onChanged: clearRejectedCredentials,
-                validator: (text) {
-                  final value = text?.trim() ?? '';
-
-                  if (value.isEmpty || !value.contains('@')) {
-                    return t.signIn.invalidEmail;
-                  }
-
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              AuthPasswordField(
-                key: E2eKeys.signInPassword,
-                label: t.signIn.password,
-                controller: passwordController,
-                autofillHints: const [AutofillHints.password],
-                hasError: hasRejectedCredentials.value,
-                onChanged: clearRejectedCredentials,
-                textInputAction: .go,
-                onFieldSubmitted: (_) => submitPassword(),
-                trailingLink: AuthTextLink(
-                  label: t.signIn.forgotPassword,
-                  fontSize: 12.5,
-                  onTap: () => context.go('/forgot-password'),
+                const SizedBox(height: 9),
+                Text(
+                  t.signIn.subtitle,
+                  style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
                 ),
-                validator: (text) {
-                  if (text == null || text.trim().isEmpty) {
-                    return t.signIn.passwordRequired;
-                  }
+                const SizedBox(height: 24),
+                SocialRow(onGoogle: signInGoogle),
+                WalletButton(
+                  label: t.signIn.walletLabel,
+                  subtitle: hasWallet ? null : t.methods.walletNoProvider,
+                  isBusy: isBusy.value && pendingAction.value == .wallet,
+                  onPressed: hasWallet && !isBusy.value ? signInWallet : null,
+                ),
+                const OrDivider(),
+                if (errorMessage.value != null)
+                  AuthBanner(
+                    message: isResendSent.value
+                        ? t.signIn.resendSent
+                        : errorMessage.value!,
+                    actionLabel:
+                        canResendConfirmation.value && !isResendSent.value
+                        ? t.signIn.errorEmailNotConfirmedAction
+                        : null,
+                    onAction: canResendConfirmation.value && !isResendSent.value
+                        ? resendConfirmation
+                        : null,
+                  ),
+                AuthTextField(
+                  key: E2eKeys.signInEmail,
+                  label: t.signIn.email,
+                  controller: userNameController,
+                  hint: 'you@example.com',
+                  keyboardType: .emailAddress,
+                  autofillHints: const [AutofillHints.username],
+                  hasError: hasRejectedCredentials.value,
+                  onChanged: clearRejectedCredentials,
+                  validator: (text) {
+                    final value = text?.trim() ?? '';
 
-                  return null;
-                },
-              ),
-              const SizedBox(height: 18),
-              GoldButton(
-                key: E2eKeys.signInSubmit,
-                expand: true,
-                onPressed: isBusy.value ? null : submitPassword,
-                isBusy:
-                    isBusy.value &&
-                    pendingAction.value == _SignInAction.password,
-                child: Text(t.signIn.signIn),
-              ),
-              AuthFooter(
-                text: t.signIn.noAccount,
-                linkLabel: t.signIn.createAccount,
-                onTap: () => context.go('/signup'),
-              ),
-            ],
+                    if (value.isEmpty || !value.contains('@')) {
+                      return t.signIn.invalidEmail;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                AuthPasswordField(
+                  key: E2eKeys.signInPassword,
+                  label: t.signIn.password,
+                  controller: passwordController,
+                  autofillHints: const [AutofillHints.password],
+                  hasError: hasRejectedCredentials.value,
+                  onChanged: clearRejectedCredentials,
+                  textInputAction: .go,
+                  onFieldSubmitted: (_) => submitPassword(),
+                  trailingLink: AuthTextLink(
+                    label: t.signIn.forgotPassword,
+                    fontSize: 12.5,
+                    onTap: () => context.go('/forgot-password'),
+                  ),
+                  validator: (text) {
+                    if (text == null || text.trim().isEmpty) {
+                      return t.signIn.passwordRequired;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 18),
+                GoldButton(
+                  key: E2eKeys.signInSubmit,
+                  expand: true,
+                  onPressed: isBusy.value ? null : submitPassword,
+                  isBusy:
+                      isBusy.value &&
+                      pendingAction.value == _SignInAction.password,
+                  child: Text(t.signIn.signIn),
+                ),
+                AuthFooter(
+                  text: t.signIn.noAccount,
+                  linkLabel: t.signIn.createAccount,
+                  onTap: () => context.go('/signup'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

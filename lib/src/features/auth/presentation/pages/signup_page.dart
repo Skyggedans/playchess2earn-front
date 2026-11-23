@@ -35,6 +35,7 @@ class SignUpPage extends HookConsumerWidget {
     final userNameController = useTextEditingController();
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
+    final confirmController = useTextEditingController();
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final hasAgreedTerms = useState(false);
     final hasConfirmedAdult = useState(false);
@@ -267,137 +268,168 @@ class SignUpPage extends HookConsumerWidget {
 
     return AuthScaffold(
       child: ShakeableDialog(
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                t.signUp.title,
-                style: AppText.display.copyWith(fontSize: 31),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                t.signUp.subtitle,
-                style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
-              ),
-              const SizedBox(height: 24),
-              SocialRow(onGoogle: signUpGoogle),
-              WalletButton(
-                label: t.signUp.walletLabel,
-                subtitle: hasWallet ? null : t.methods.walletNoProvider,
-                isBusy: isBusy.value && pendingAction.value == .wallet,
-                onPressed: hasWallet && !isBusy.value ? signUpWallet : null,
-              ),
-              const OrDivider(),
-              // A taken address is said under the e-mail field instead, where
-              // the value it is about is (mockup `#signup/taken`).
-              if (errorMessage.value != null && !isEmailTaken.value)
-                AuthBanner(message: errorMessage.value!),
-              AuthTextField(
-                key: E2eKeys.signUpEmail,
-                label: t.signUp.email,
-                controller: emailController,
-                hint: 'you@example.com',
-                keyboardType: .emailAddress,
-                autofillHints: const [AutofillHints.email],
-                hasError: isEmailTaken.value,
-                onChanged: (_) {
-                  if (!isEmailTaken.value) return;
-
-                  // The refusal was about the old address; left set, its words
-                  // would only move up into the banner.
-                  isEmailTaken.value = false;
-                  errorMessage.value = null;
-                },
-                message: isEmailTaken.value
-                    ? _EmailTakenLine(onSignIn: () => context.go('/signin'))
-                    : null,
-                validator: (text) {
-                  if (text == null || text.isEmpty || !text.contains('@')) {
-                    return t.signUp.invalidEmail;
-                  }
-
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              AuthTextField(
-                key: E2eKeys.signUpNickname,
-                label: t.signUp.userName,
-                controller: userNameController,
-                keyboardType: .name,
-                autofillHints: const [AutofillHints.newUsername],
-                hasError: isNicknameTaken.value,
-                onChanged: (_) {
-                  if (!isNicknameTaken.value) return;
-
-                  isNicknameTaken.value = false;
-                  errorMessage.value = null;
-                },
-                validator: (text) {
-                  if (text == null || text.length < 5 || text.length > 16) {
-                    return t.signUp.invalidUserNameLength;
-                  }
-
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              AuthPasswordField(
-                key: E2eKeys.signUpPassword,
-                label: t.signUp.password,
-                controller: passwordController,
-                hint: '8+ characters',
-                showMeter: true,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: (text) {
-                  if (text == null || !isPasswordStrong(text)) {
-                    return t.signUp.passwordTooWeak;
-                  }
-
-                  return null;
-                },
-              ),
-              const SizedBox(height: 19),
-              ConsentCheckbox.rich(
-                key: E2eKeys.signUpAgreeTerms,
-                richLabel: t.signUp.agreeTerms(
-                  terms: (text) => TextSpan(
-                    text: text,
-                    style: ConsentCheckbox.linkStyle,
-                    recognizer: termsLink,
-                  ),
-                  privacy: (text) => TextSpan(
-                    text: text,
-                    style: ConsentCheckbox.linkStyle,
-                    recognizer: privacyLink,
-                  ),
+        // One autofill group, so the browser sees a login and its password
+        // as one form: without it each field is a form of its own on the web,
+        // and Safari asked for a username to save the password under (EG-793).
+        child: AutofillGroup(
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(
+                  t.signUp.title,
+                  style: AppText.display.copyWith(fontSize: 31),
                 ),
-                isChecked: hasAgreedTerms.value,
-                onChanged: (v) => hasAgreedTerms.value = v,
-              ),
-              const SizedBox(height: 11),
-              ConsentCheckbox(
-                key: E2eKeys.signUpConfirmAdult,
-                label: t.signUp.confirmAdult,
-                isChecked: hasConfirmedAdult.value,
-                onChanged: (v) => hasConfirmedAdult.value = v,
-              ),
-              const SizedBox(height: 20),
-              GoldButton(
-                key: E2eKeys.signUpSubmit,
-                expand: true,
-                onPressed: canSubmit ? submit : null,
-                isBusy: isBusy.value && pendingAction.value == .password,
-                child: Text(t.signUp.signUp),
-              ),
-              AuthFooter(
-                text: t.signUp.haveAccount,
-                linkLabel: t.signUp.signIn,
-                onTap: () => context.go('/signin'),
-              ),
-            ],
+                const SizedBox(height: 9),
+                Text(
+                  t.signUp.subtitle,
+                  style: AppText.bodyDim.copyWith(fontSize: 14.5, height: 1.55),
+                ),
+                const SizedBox(height: 24),
+                SocialRow(onGoogle: signUpGoogle),
+                WalletButton(
+                  label: t.signUp.walletLabel,
+                  subtitle: hasWallet ? null : t.methods.walletNoProvider,
+                  isBusy: isBusy.value && pendingAction.value == .wallet,
+                  onPressed: hasWallet && !isBusy.value ? signUpWallet : null,
+                ),
+                const OrDivider(),
+                // A taken address is said under the e-mail field instead, where
+                // the value it is about is (mockup `#signup/taken`).
+                if (errorMessage.value != null && !isEmailTaken.value)
+                  AuthBanner(message: errorMessage.value!),
+                AuthTextField(
+                  key: E2eKeys.signUpEmail,
+                  label: t.signUp.email,
+                  controller: emailController,
+                  hint: 'you@example.com',
+                  keyboardType: .emailAddress,
+                  // `username`, not `email`: the address is what signs in, so it
+                  // is the login a password manager files the password under.
+                  autofillHints: const [
+                    AutofillHints.username,
+                    AutofillHints.email,
+                  ],
+                  hasError: isEmailTaken.value,
+                  onChanged: (_) {
+                    if (!isEmailTaken.value) return;
+
+                    // The refusal was about the old address; left set, its words
+                    // would only move up into the banner.
+                    isEmailTaken.value = false;
+                    errorMessage.value = null;
+                  },
+                  message: isEmailTaken.value
+                      ? _EmailTakenLine(onSignIn: () => context.go('/signin'))
+                      : null,
+                  validator: (text) {
+                    if (text == null || text.isEmpty || !text.contains('@')) {
+                      return t.signUp.invalidEmail;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                AuthTextField(
+                  key: E2eKeys.signUpNickname,
+                  label: t.signUp.userName,
+                  controller: userNameController,
+                  keyboardType: .name,
+                  // A nickname, not a username: marked as the login, it is what
+                  // the password manager would have saved the password under.
+                  autofillHints: const [AutofillHints.nickname],
+                  hasError: isNicknameTaken.value,
+                  onChanged: (_) {
+                    if (!isNicknameTaken.value) return;
+
+                    isNicknameTaken.value = false;
+                    errorMessage.value = null;
+                  },
+                  validator: (text) {
+                    if (text == null || text.length < 5 || text.length > 16) {
+                      return t.signUp.invalidUserNameLength;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                AuthPasswordField(
+                  key: E2eKeys.signUpPassword,
+                  label: t.signUp.password,
+                  controller: passwordController,
+                  hint: '8+ characters',
+                  showMeter: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  validator: (text) {
+                    if (text == null || !isPasswordStrong(text)) {
+                      return t.signUp.passwordTooWeak;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                AuthPasswordField(
+                  key: E2eKeys.signUpConfirmPassword,
+                  label: t.signUp.confirmPassword,
+                  controller: confirmController,
+                  hint: t.signUp.confirmHint,
+                  autofillHints: const [AutofillHints.newPassword],
+                  // Checked as it is typed once touched, as on the reset page:
+                  // a typo here is the one a single box let through and locked
+                  // the new account out with (EG-793).
+                  autovalidateMode: .onUserInteraction,
+                  validator: (text) {
+                    if (text != passwordController.text) {
+                      return t.signUp.passwordMismatch;
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 19),
+                ConsentCheckbox.rich(
+                  key: E2eKeys.signUpAgreeTerms,
+                  richLabel: t.signUp.agreeTerms(
+                    terms: (text) => TextSpan(
+                      text: text,
+                      style: ConsentCheckbox.linkStyle,
+                      recognizer: termsLink,
+                    ),
+                    privacy: (text) => TextSpan(
+                      text: text,
+                      style: ConsentCheckbox.linkStyle,
+                      recognizer: privacyLink,
+                    ),
+                  ),
+                  isChecked: hasAgreedTerms.value,
+                  onChanged: (v) => hasAgreedTerms.value = v,
+                ),
+                const SizedBox(height: 11),
+                ConsentCheckbox(
+                  key: E2eKeys.signUpConfirmAdult,
+                  label: t.signUp.confirmAdult,
+                  isChecked: hasConfirmedAdult.value,
+                  onChanged: (v) => hasConfirmedAdult.value = v,
+                ),
+                const SizedBox(height: 20),
+                GoldButton(
+                  key: E2eKeys.signUpSubmit,
+                  expand: true,
+                  onPressed: canSubmit ? submit : null,
+                  isBusy: isBusy.value && pendingAction.value == .password,
+                  child: Text(t.signUp.signUp),
+                ),
+                AuthFooter(
+                  text: t.signUp.haveAccount,
+                  linkLabel: t.signUp.signIn,
+                  onTap: () => context.go('/signin'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

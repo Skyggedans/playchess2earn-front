@@ -45,6 +45,7 @@ void main() {
         await $(E2eKeys.signUpEmail).enterText(_email);
         await $(E2eKeys.signUpNickname).enterText(_nickname);
         await $(E2eKeys.signUpPassword).enterText(password);
+        await $(E2eKeys.signUpConfirmPassword).enterText(password);
 
         // The boxes and the button are under the fold of the form, and a tap
         // waits for its target to be visible without scrolling to it.

@@ -79,6 +79,11 @@ abstract final class E2eKeys {
   /// The sign-up page's password field.
   static const signUpPassword = ValueKey<String>('e2e-sign-up-password');
 
+  /// The sign-up page's second password field, which must match the first.
+  static const signUpConfirmPassword = ValueKey<String>(
+    'e2e-sign-up-confirm-password',
+  );
+
   /// The sign-up page's "I agree to the terms" box.
   static const signUpAgreeTerms = ValueKey<String>('e2e-sign-up-agree-terms');
 
