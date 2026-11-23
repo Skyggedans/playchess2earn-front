@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_repository.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzle_session_page.dart';
+import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_solve_foot.dart';
 import 'package:playchess2earn/src/features/settings/integration/board_preferences.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
@@ -96,8 +97,12 @@ class _FakeRepository implements PuzzlesRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> _pump(WidgetTester tester, _FakeRepository repository) async {
-  tester.view.physicalSize = const Size(800, 1400);
+Future<void> _pump(
+  WidgetTester tester,
+  _FakeRepository repository, {
+  Size window = const Size(800, 1400),
+}) async {
+  tester.view.physicalSize = window;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
 
@@ -250,5 +255,43 @@ void main() {
     expect(tester.getCenter(marker).dx, moreOrLessEquals(a1.dx, epsilon: 1));
     expect(tester.getCenter(marker).dy, moreOrLessEquals(a1.dy, epsilon: 1));
     expect(tester.getSize(marker).width, moreOrLessEquals(size, epsilon: 1));
+  });
+
+  group('the board fits the window', () {
+    testWidgets('on a laptop screen the board and the hint bar under it are '
+        'all in view, without scrolling', (tester) async {
+      await _pump(tester, _FakeRepository(), window: const Size(1280, 720));
+
+      final board = tester.getRect(find.byType(cg.Chessboard));
+      final foot = tester.getRect(find.byType(PuzzleSolveFoot));
+
+      expect(board.width, closeTo(board.height, 0.5));
+      expect(foot.bottom, lessThanOrEqualTo(720));
+      // Shrunk to fit, not to a stamp.
+      expect(board.height, greaterThan(450));
+    });
+
+    testWidgets('on a phone the board still takes the full width', (
+      tester,
+    ) async {
+      await _pump(tester, _FakeRepository(), window: const Size(390, 844));
+
+      final board = tester.getRect(find.byType(cg.Chessboard));
+      final foot = tester.getRect(find.byType(PuzzleSolveFoot));
+
+      expect(board.width, greaterThan(330));
+      expect(board.width, closeTo(board.height, 0.5));
+      expect(foot.top, greaterThan(board.bottom));
+    });
+
+    testWidgets('on a window too short for a playable board, the board keeps '
+        'a playable size and the page scrolls', (tester) async {
+      await _pump(tester, _FakeRepository(), window: const Size(1280, 360));
+
+      expect(
+        tester.getSize(find.byType(cg.Chessboard)).height,
+        greaterThanOrEqualTo(280),
+      );
+    });
   });
 }
