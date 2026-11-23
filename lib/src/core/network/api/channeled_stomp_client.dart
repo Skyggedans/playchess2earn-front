@@ -224,8 +224,14 @@ class ChanneledStompClient {
   /// Retries the connection right now instead of waiting out [reconnectDelay].
   /// Goes through deactivate() first: activate() alone leaves the pending
   /// reconnect timer armed, which would then open a second connection.
+  ///
+  /// The subscriptions go with the connection that made them, here and not
+  /// at its close: on a slow network the close lands after the new handshake
+  /// and is ignored, and the new connection would otherwise take every
+  /// channel for subscribed already and leave it deaf (EG-797).
   void reconnectNow() {
     _isClosingIntentionally = true;
+    _subscribedChannels.clear();
     _plainClient.deactivate();
     _plainClient.activate();
   }
@@ -237,9 +243,7 @@ class ChanneledStompClient {
 
   void dispose() {
     _isClosingIntentionally = true;
-    _subscribedChannels.values.forEach((unsubscribe) => unsubscribe.call());
-
-    _subscribedChannels.clear();
+    _subscribedChannels.keys.toList().forEach(_unsubscribeChannel);
     _sendOnlyChannels.clear();
     _channels.clear();
     _plainClient.deactivate();
@@ -471,8 +475,13 @@ class ChanneledStompClient {
     );
   }
 
+  /// Takes [channel]'s subscription back, once: the entry goes with the
+  /// UNSUBSCRIBE, so a second drop, a dispose or a snapshot asked of a dropped
+  /// channel finds nothing to send. The server answers an UNSUBSCRIBE for an
+  /// id it no longer holds with an ERROR frame, and the ERROR closes the whole
+  /// socket, every other feed on it included (EG-797).
   void _unsubscribeChannel(StompClientChannel channel) {
-    _subscribedChannels[channel]?.call();
+    _subscribedChannels.remove(channel)?.call();
   }
 
   /// Retakes [channel]'s subscription so the server publishes its snapshot
@@ -482,7 +491,6 @@ class ChanneledStompClient {
     if (!_subscribedChannels.containsKey(channel)) return;
 
     _unsubscribeChannel(channel);
-    _subscribedChannels.remove(channel);
 
     if (_plainClient.connected) {
       _subscribeChannel(channel);
