@@ -1,0 +1,85 @@
+{
+  "titleLead": "Assista",
+  "titleAccent": "ao vivo",
+  "subtitle": "Partidas valendo dinheiro ao vivo, com o tabuleiro em destaque. Acompanhe os tabuleiros com rating que importam — cada partida é uma disputa real pelo pote.",
+  "liveCount": "{count} tabuleiros ao vivo",
+  "watching": "{count} assistindo",
+  "filters": {
+    "all": "Todos",
+    "poolLabel": "Pote",
+    "poolAny": "Qualquer",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Rating",
+    "ratingAny": "Qualquer",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "Mostrando {shown} de {total} tabuleiros"
+  },
+  "featured": {
+    "flag": "Tabuleiro em destaque · ao vivo",
+    "move": "lance {count}",
+    "stake": "Aposta de {amount}",
+    "viewers": "{count} assistindo",
+    "prizeLabel": "Premiação",
+    "prizeNote": "O vencedor leva tudo · partida valendo dinheiro e rating",
+    "chatTitle": "Chat ao vivo",
+    "watch": "Assistir ao vivo"
+  },
+  "error": {
+    "title": "Não foi possível carregar os tabuleiros ao vivo",
+    "subtitle": "A transmissão ao vivo não respondeu. As partidas em si estão normais.",
+    "retry": "Tentar de novo"
+  },
+  "grid": {
+    "empty": "Nenhum tabuleiro ao vivo corresponde a esses filtros agora.",
+    "idle": "Nenhum tabuleiro ao vivo agora — eles voltam a encher conforme os jogadores entram.",
+    "reset": "Limpar filtros"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "one": "Horário tranquilo — só {count} tabuleiro valendo dinheiro ao vivo",
+      "other": "Horário tranquilo — só {count} tabuleiros valendo dinheiro ao vivo"
+    },
+    "body": "A maior parte da ação rola das 12:00 às 02:00 UTC, e os tabuleiros voltam a encher conforme os jogadores entram. Enquanto isso, veja o que vem a seguir — ative um lembrete e avisamos você.",
+    "utc": "UTC",
+    "buyIn": "entrada",
+    "entryOpen": "aberto",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "até {max}",
+    "remind": "Lembrar",
+    "reminded": "Ativado",
+    "reminderSet": "Lembrete ativado — avisamos você 10 minutos antes de {name}",
+    "reminderFailed": "Não foi possível alterar esse lembrete. Tente de novo em instantes.",
+    "remindSignIn": "Entre e avisamos você antes de começar.",
+    "nothingScheduled": "Nada mais programado nas próximas 24 horas.",
+    "unavailable": "A programação está sendo atualizada."
+  },
+  "rail": {
+    "poolsTitle": "Maiores potes de hoje",
+    "poolsSub": "As maiores premiações de partidas valendo dinheiro nas últimas 24h",
+    "poolsEmpty": "Nenhum tabuleiro valendo dinheiro hoje ainda.",
+    "earnersTitle": "Maiores ganhos de hoje",
+    "earnersSub": "Jogadores com os maiores ganhos em partidas valendo dinheiro desde 00:00 UTC",
+    "earnersEmpty": "Ninguém está no lucro no dia ainda.",
+    "record": "{count} partidas · {percent}% de vitórias",
+    "live": "AO VIVO",
+    "liveNow": "ao vivo",
+    "finished": "encerrada",
+    "unavailable": "A classificação está sendo atualizada."
+  },
+  "tweaks": {
+    "title": "Layout",
+    "open": "Layout",
+    "densityLabel": "Densidade dos cards",
+    "densityGrid": "Compacta",
+    "densityFeed": "Espaçosa",
+    "layoutLabel": "Layout",
+    "featured": "Tabuleiro em destaque",
+    "rail": "Painel direito",
+    "brandLabel": "Destaque",
+    "done": "Pronto"
+  }
+}

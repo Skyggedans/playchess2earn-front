@@ -1,0 +1,217 @@
+{
+  "hero": {
+    "eyebrow": "Puzzles · Jogue por dinheiro",
+    "title": "Resolva com precisão.",
+    "titleAccent": "Saque com mais.",
+    "subtitle": "Tática com apostas reais: enfrente um adversário, suba num torneio, aposte sua sequência ou dispute uma corrida ao vivo. Habilidade paga.",
+    "ratingLabel": "Rating de puzzles",
+    "streakLabel": "Sequência diária",
+    "earnedLabel": "Ganho na semana"
+  },
+  "free": {
+    "tag": "Puzzle diário grátis",
+    "title": "Aqueça, sem aposta",
+    "subtitle": "Mantenha sua sequência e chegue afiado às arenas pagas.",
+    "streak": "Sequência de {count} dias",
+    "streakHint": "resolva hoje para mantê-la",
+    "noStreak": "Ainda sem sequência",
+    "noStreakHint": "resolva hoje para começar uma",
+    "cta": "Resolver puzzle grátis",
+    "taken": "Resolvido hoje: volte amanhã",
+    "playAnyway": "Resolver outro"
+  },
+  "resume": {
+    "title": "Uma sessão com aposta está esperando por você",
+    "body": "Você deixou uma sessão pela metade. Sua aposta fica retida até a liquidação: continue de onde parou."
+  },
+  "fairPlay": {
+    "title": "Protegido por fair play.",
+    "body": "Cada lance é verificado em nossos servidores, a solução nunca chega ao seu navegador e o tempo é marcado pelo relógio do servidor.",
+    "link": "Como funciona"
+  },
+  "modes": {
+    "sectionTitle": "Escolha sua arena",
+    "sectionLede": "4 formas de ganhar",
+    "stakes": "apostas",
+    "soon": "Em breve",
+    "play": "Jogar",
+    "popular": "Popular",
+    "free": {
+      "name": "Puzzle grátis",
+      "tagline": "Sem aposta · mantenha sua sequência",
+      "blurb": "Um puzzle valendo rating por dia. Aquece você e calibra seu rating de puzzles."
+    },
+    "rush": {
+      "name": "Rush Bet",
+      "tagline": "Aposte sua sequência · bata a meta e saque",
+      "blurb": "Resolva contra o relógio. Três erros encerram a rodada. Bata a meta para ganhar o multiplicador."
+    },
+    "duel": {
+      "name": "Duelo de puzzles",
+      "tagline": "1 contra 1 · o mais rápido leva o pote",
+      "blurb": "Os dois jogadores disputam o mesmo puzzle. A primeira solução correta leva o pote."
+    },
+    "race": {
+      "name": "Corrida de puzzles",
+      "tagline": "Corrida ao vivo · o pódio divide o pote",
+      "blurb": "Todos resolvem a mesma sequência contra o relógio. O pódio divide a premiação."
+    },
+    "tournament": {
+      "name": "Torneio de puzzles",
+      "tagline": "Os melhores dividem a premiação",
+      "blurb": "Resolva o máximo de puzzles que puder no período. As maiores pontuações dividem a premiação."
+    }
+  },
+  "stats": {
+    "title": "Suas estatísticas",
+    "subtitle": "desde sempre",
+    "solved": "Resolvidos",
+    "winRate": "% vitórias",
+    "bestStreak": "Melhor sequência",
+    "netEarned": "Ganho líquido"
+  },
+  "leaderboard": {
+    "title": "Quem mais ganhou",
+    "subtitle": "nesta semana",
+    "solved": "{count} resolvidos",
+    "you": "Você",
+    "empty": "Nenhuma sessão paga liquidada nesta semana ainda."
+  },
+  "solve": {
+    "leave": "Sair",
+    "pot": "pote",
+    "practice": "treino",
+    "whiteToMove": "Brancas jogam",
+    "blackToMove": "Pretas jogam",
+    "findTheWin": "encontre a vitória",
+    "wrong": "Não é esse, tente de novo",
+    "wrongPaid": "Não é esse",
+    "correct": "Correto",
+    "solved": "Resolvido!",
+    "hint": "Dica",
+    "hintCost": "metade dos pontos",
+    "moveCount": "{count} lances para encontrar",
+    "oneMove": "1 lance para encontrar",
+    "tactics": "Tática",
+    "resume": "Continuar sessão",
+    "timeLeft": "Tempo restante",
+    "go": "JÁ",
+    "matching": "Buscando um adversário justo…",
+    "matchingRace": "Preenchendo as vagas…",
+    "matchingHint": "pareado por rating · aposta retida",
+    "leaveQueue": "Sair da fila",
+    "seatsTaken": "{taken} de {seats} vagas"
+  },
+  "result": {
+    "freeWin": "Boa solução!",
+    "freeLoss": "Bom esforço",
+    "win": "Você venceu!",
+    "loss": "Sem prêmio",
+    "refundedTitle": "Aposta reembolsada",
+    "refund": "reembolso",
+    "refundedToBalance": "reembolsado ao seu saldo",
+    "solved": "Resolvidos",
+    "points": "Pontos",
+    "placed": "Posição",
+    "payout": "prêmio",
+    "stake": "aposta",
+    "lost": "perdido",
+    "playAgain": "Jogar de novo"
+  },
+  "errors": {
+    "noPuzzles": "Nenhum puzzle disponível agora. Tente de novo em instantes.",
+    "sessionGone": "Essa sessão não está mais disponível.",
+    "moveFailed": "Não foi possível enviar o lance. Tente de novo.",
+    "hintFailed": "Não foi possível obter uma dica. Tente de novo.",
+    "generic": "Algo deu errado. Tente de novo."
+  },
+  "entry": {
+    "stakeLabel": "Escolha sua aposta",
+    "entry": "Inscrição",
+    "targetPayout": "Prêmio-alvo",
+    "winnerTakes": "O vencedor leva",
+    "prizePot": "Pote ({count} jogadores)",
+    "prizeFund": "Premiação ({count} jogadores)",
+    "balance": "Seu saldo",
+    "notEnough": "Saldo insuficiente: adicione saldo primeiro.",
+    "balanceFailed": "Não foi possível carregar seu saldo.",
+    "balanceRetry": "Tentar de novo",
+    "addFunds": "Adicionar saldo",
+    "escrow": "ficará retido até a liquidação da sessão.",
+    "start": "Começar",
+    "findOpponent": "Buscar adversário",
+    "joinRace": "Entrar",
+    "enterTournament": "Inscrever-se",
+    "multiplier": "{value}×",
+    "cancel": "Cancelar",
+    "fairPlay": "Fair play · aposta retida · pagamento na hora",
+    "failed": "Não foi possível iniciar a sessão. Tente de novo.",
+    "tableGone": "Essa mesa não está mais aberta. Escolha outra."
+  },
+  "rails": {
+    "rush": {
+      "points": "pontos",
+      "solvedCount": "{count} resolvidos",
+      "combo": "combo ×{count}",
+      "target": "Meta: {count} acertos",
+      "targetHit": "Meta batida: saque quando quiser",
+      "targetPending": "Bata a meta para ganhar",
+      "multiplier": "({value}×)",
+      "cashOut": "Sacar",
+      "cashOutFailed": "Não foi possível sacar. Tente de novo."
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "Você",
+      "solving": "Resolvendo…",
+      "solved": "Resolvido",
+      "out": "Fora",
+      "title": "Quem acertar primeiro vence",
+      "body": "Você e seu adversário disputam o mesmo puzzle. Envie o lance certo primeiro e o pote é seu.",
+      "winnerTakes": "O vencedor leva",
+      "ratedWinnerTakes": "Rating do adversário {rating} · o vencedor leva"
+    },
+    "race": {
+      "title": "Corrida ao vivo · até {count} pts",
+      "place": "P{place}",
+      "splits": "O pódio divide o pote: 1º 50% · 2º 30% · 3º 20%",
+      "splitsOf": "O pódio divide o pote: {shares}",
+      "share(ordinal)": {
+        "one": "{n}º {share}",
+        "other": "{n}º {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "Classificação",
+      "prize": "prêmio",
+      "place": "#{place} de {field}",
+      "points": "{count} pts",
+      "finishEarly": "Encerrar já",
+      "finished": "Encerrado: aguardando os outros",
+      "finishedHint": "Sua pontuação está congelada. A premiação é dividida quando todos terminarem ou o tempo acabar.",
+      "finishTitle": "Encerrar agora?",
+      "finishBody": "Sua pontuação fica congelada em {score} pontos e você não poderá fazer mais lances. A premiação é dividida quando todos terminarem ou o tempo acabar.",
+      "finishConfirm": "Encerrar",
+      "finishCancel": "Continuar",
+      "finishFailed": "Não foi possível encerrar. Tente de novo."
+    }
+  },
+  "live": {
+    "title": "Ao vivo",
+    "subtitle": "{count} vagas abertas",
+    "join": "Entrar",
+    "rated": "valendo rating",
+    "stake": "aposta",
+    "seats": "{taken}/{seats} ocupadas"
+  },
+  "warmUp": {
+    "title": "Aquecimento",
+    "prompt": "Encontre o lance",
+    "solved": "Resolvido",
+    "wrong": "Não é esse, tente de novo",
+    "streak": "{count} seguidos",
+    "next": "Próximo puzzle",
+    "skip": "Pular →"
+  }
+}

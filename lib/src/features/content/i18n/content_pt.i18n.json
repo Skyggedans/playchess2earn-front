@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "title": "Guia de variantes",
+    "lede": "Nove formas de jogar, no mesmo tabuleiro e com os mesmos relógios. Veja como cada variante começa, o que muda nas regras e como se vence.",
+    "timeControls": {
+      "title": "Ritmos",
+      "note": "Toda variante é oferecida em todos os ritmos. Escolha uma destas predefinições ao criar uma partida, defina seu próprio tempo base em minutos e o incremento em segundos, ou jogue sem relógio.",
+      "playedAt": "Jogada em qualquer ritmo"
+    },
+    "diagramCaption": "Posição inicial",
+    "diagramCaption960": "Uma das 960 posições iniciais",
+    "rulesLabel": "Regras",
+    "winLabel": "Como vencer",
+    "classic": {
+      "rules": "Xadrez padrão pelas regras da FIDE: roque, en passant e promoção exatamente como você conhece.",
+      "win": "Dê xeque-mate no rei adversário. A partida também pode terminar pelo relógio, por desistência ou em empate."
+    },
+    "crazyHouse": {
+      "rules": "Xadrez padrão com um acréscimo: a peça que você captura muda de cor e vai para a sua mão. Em qualquer vez, em vez de mover, você pode colocar uma peça da mão numa casa vazia. Peões não podem ser colocados na primeira nem na última fileira.",
+      "win": "Xeque-mate, como no xadrez clássico."
+    },
+    "chess960": {
+      "rules": "A primeira fileira é embaralhada antes da partida, com os bispos em casas de cores opostas e o rei em algum lugar entre as torres, e as pretas espelham as brancas. Os peões ficam onde sempre ficam, e o roque continua levando rei e torre às casas habituais do roque.",
+      "win": "Xeque-mate, como no xadrez clássico."
+    },
+    "kingOfTheHill": {
+      "rules": "Xadrez padrão com uma segunda forma de vencer: leve seu rei a uma das quatro casas centrais, d4, e4, d5 ou e5.",
+      "win": "Xeque-mate, ou leve seu rei em segurança a uma casa central."
+    },
+    "threeCheck": {
+      "rules": "Xadrez padrão, mas todo xeque conta. O tabuleiro registra os xeques que cada lado já deu.",
+      "win": "Dê xeque três vezes, ou xeque-mate."
+    },
+    "atomic": {
+      "rules": "Toda captura é uma explosão: a peça que captura, a capturada e todas as peças que não sejam peões nas oito casas ao redor são removidas. O rei não pode capturar, e reis lado a lado não podem dar xeque um no outro.",
+      "win": "Exploda o rei adversário, ou dê xeque-mate nele."
+    },
+    "antiChess": {
+      "rules": "Xadrez para perder. Capturas são obrigatórias: se puder capturar, você deve, escolhendo entre elas se houver várias. O rei é uma peça comum: não há xeque nem roque, e um peão pode ser promovido a rei.",
+      "win": "Perca todas as suas peças, ou fique sem lances legais."
+    },
+    "horde": {
+      "rules": "As brancas não têm exército, só trinta e seis peões; as pretas têm o conjunto normal. Os peões brancos da primeira fileira também podem avançar duas casas.",
+      "win": "As brancas vencem por xeque-mate. As pretas vencem capturando todos os peões e peças brancas."
+    },
+    "racingKings": {
+      "rules": "Os dois lados começam lado a lado nas duas primeiras fileiras, sem peões. Ninguém pode dar xeque: um lance que deixe qualquer rei em xeque é ilegal.",
+      "win": "Seja o primeiro a levar seu rei à oitava fileira. Se as brancas chegarem lá e as pretas puderem chegar no lance seguinte, a partida termina empatada."
+    }
+  },
+  "careers": {
+    "title": "Carreiras",
+    "lede": "As pessoas por trás do PlayInChess, como o construímos e como falar com a gente.",
+    "who": {
+      "title": "Quem somos",
+      "body": "O PlayInChess é uma equipe pequena construindo um lugar onde a habilidade no xadrez é jogada por apostas reais: de forma justa, com toda partida com aposta gravada e todo caso de fair play decidido por um painel de revisão. Trabalhamos no jogo, no dinheiro por trás dele e nas ferramentas que o mantêm honesto."
+    },
+    "how": {
+      "title": "Como trabalhamos",
+      "points": [
+        "Remoto e por escrito: toda mudança começa como um ticket e chega como um commit revisado.",
+        "Testes primeiro: um teste que falha chega antes da mudança que o faz passar.",
+        "Um único trunk, passos pequenos e uma suíte que continua verde antes de qualquer push.",
+        "Textos honestos: uma tela diz só o que o sistema realmente faz."
+      ]
+    },
+    "openings": {
+      "title": "Nenhuma vaga aberta no momento",
+      "body": "Não estamos contratando agora. Se você quiser trabalhar com a gente quando estivermos, conte quem você é e o que gostaria de construir."
+    },
+    "write": "Escreva para"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "Novidades e notas da equipe que constrói o PlayInChess.",
+    "read": "Ler o post",
+    "published": "Publicado em {date}"
+  },
+  "contact": {
+    "title": "Fale conosco",
+    "lede": "Dúvida sobre uma partida, sua carteira ou sua conta? Uma pessoa da nossa equipe lê cada mensagem.",
+    "chat": {
+      "title": "Chat ao vivo",
+      "body": "O jeito mais rápido de falar com a gente: pergunte no chat deste site e respondemos lá mesmo.",
+      "cta": "Abrir o chat"
+    },
+    "email": {
+      "title": "E-mail",
+      "body": "Escreva quando quiser; respondemos por e-mail.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "sponsorship": {
+      "title": "Marcas e patrocínio",
+      "body": "Quer sua marca nos nossos torneios e diante dos nossos jogadores? Veja o que um patrocínio inclui, ou escreva para a gente sobre isso.",
+      "see": "Ver patrocínio",
+      "write": "Escrever sobre patrocínio"
+    }
+  }
+}

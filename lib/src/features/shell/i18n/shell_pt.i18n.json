@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "Jogar",
+    "puzzles": "Puzzles",
+    "players": "Jogadores",
+    "tournaments": "Torneios",
+    "watch": "Assistir",
+    "about": "Sobre",
+    "notifications": "Notificações",
+    "messages": "Mensagens",
+    "runningGames": "Minhas partidas",
+    "profile": "Perfil"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Esta casa está fora do tabuleiro.",
+    "message": "O link está quebrado ou a página mudou de lugar. Seu saldo, suas partidas em andamento e seu histórico estão exatamente onde você deixou.",
+    "lobby": "Ir para o lobby",
+    "myGames": "Minhas partidas",
+    "support": "Sempre cai aqui? Avise o suporte — inclua o link que você seguiu.",
+    "supportSubject": "Link quebrado no PlayInChess",
+    "supportBody": "O link que segui:\n\nO que eu esperava ver:"
+  }
+}

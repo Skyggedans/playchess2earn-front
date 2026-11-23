@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "Espectadores"
+  },
+  "chatTimeline": {
+    "empty": "Nenhuma mensagem ainda",
+    "wishAGoodGame": "Deseje uma boa partida ao seu adversário!",
+    "spectatorsEmpty": "Seja o primeiro a comentar a partida",
+    "arenaEmpty": "Diga oi para a arena",
+    "loadOlder": "Carregar mensagens anteriores",
+    "reply": "Responder",
+    "you": "você",
+    "directEmpty": "Nenhuma mensagem ainda — diga algo.",
+    "quickReactions": {
+      "goodLuck": "Boa sorte",
+      "haveFun": "Divirta-se",
+      "niceMove": "Belo lance",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "Digite algo…",
+    "replyingTo": "Respondendo a",
+    "mention": "Mencionar"
+  },
+  "system": {
+    "waitingForOpponent": "Aguardando um adversário entrar…"
+  },
+  "errors": {
+    "empty": "Escreva algo primeiro",
+    "tooLong": "Essa mensagem é longa demais",
+    "rateLimited": "Você está enviando rápido demais — espere um pouco",
+    "muted": "Você está silenciado e não pode enviar mensagens",
+    "dmNotAllowed": "Este jogador não aceita mensagens suas.",
+    "replyUnavailable": "Você não pode mais responder a essa mensagem"
+  },
+  "report": {
+    "action": "Denunciar",
+    "title": "Denunciar esta mensagem",
+    "reasonLabel": "Qual é o problema? (opcional)",
+    "cancel": "Cancelar",
+    "confirm": "Denunciar",
+    "sent": "Denunciado. O Tribunal cuida disso a partir de agora.",
+    "failed": "Não foi possível enviar a denúncia"
+  },
+  "disabled": {
+    "signIn": "Entre para participar da conversa",
+    "muted": "Você está silenciado até {until}",
+    "mutedPermanently": "Você está silenciado"
+  }
+}

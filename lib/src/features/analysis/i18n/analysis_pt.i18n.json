@@ -1,0 +1,81 @@
+{
+  "title": "Análise",
+  "viewAnalysis": "Ver análise",
+  "review": "Revisão",
+  "backToBoard": "Mostrar o tabuleiro grande",
+  "engineTitle": "Avaliação local",
+  "engineSwitch": "Avaliação da engine local",
+  "engineSwitchOn": "Avaliação da engine local: ligada",
+  "engineSwitchOff": "Avaliação da engine local: desligada",
+  "engineDepth": "profundidade {depth}",
+  "phases": {
+    "opening": "Abertura",
+    "middlegame": "Meio-jogo",
+    "endgame": "Final"
+  },
+  "advantageTitle": "Vantagem ao longo da partida",
+  "advantageSubtitle": "brancas vs pretas",
+  "accuracy": "Precisão",
+  "inaccuracies": "Imprecisões",
+  "mistakes": "Erros",
+  "blunders": "Erros graves",
+  "avgCentipawnLoss": "Perda média de centipeões",
+  "analyzing": "Analisando a partida…",
+  "analyzingSubtitle": "Conferindo cada lance com a engine. Leva só um instante.",
+  "unavailable": "Análise indisponível",
+  "unavailableSubtitle": "Não conseguimos analisar esta partida.",
+  "bestWas": "{move} era o melhor.",
+  "showBestMove": "Mostrar {move} no tabuleiro",
+  "showLineMove": "Mostrar a posição após {move}",
+  "coach": {
+    "title": "Coach",
+    "subtitle": "Pergunte sobre esta partida",
+    "recapTitle": "Resumo da partida por IA",
+    "summaryTitle": "Resumo",
+    "askGame": "Perguntar sobre a partida",
+    "askMove": "Perguntar ao coach",
+    "askMoveAbout": "Perguntar ao coach sobre {move}",
+    "moveInputHint": "Pergunte sobre {move}",
+    "recapShow": "Mostrar o resumo",
+    "recapHide": "Ocultar o resumo",
+    "recapLoading": "Escrevendo o resumo…",
+    "recapPending": "O resumo é escrito quando a engine tiver conferido todos os lances.",
+    "recapFailed": "Não foi possível escrever o resumo.",
+    "retry": "Tentar de novo",
+    "you": "Você",
+    "coachName": "Coach",
+    "inputHint": "Pergunte ao coach sobre esta partida",
+    "send": "Enviar",
+    "prompts": {
+      "whereLost": "Onde eu perdi?",
+      "bestPlay": "O que eu deveria ter jogado?",
+      "biggestBlunder": "Explique meu pior erro"
+    },
+    "movePrompts": {
+      "whyMistake": "Por que isso é um erro?",
+      "bestInstead": "O que eu deveria ter jogado?",
+      "idea": "Qual era a ideia?"
+    },
+    "freeLeft(param=n)": {
+      "zero": "Nenhuma pergunta grátis restante hoje",
+      "one": "{n} pergunta grátis restante hoje",
+      "other": "{n} perguntas grátis restantes hoje"
+    },
+    "quotaExceeded": "Você usou as 2 perguntas grátis de hoje — elas voltam às 00:00 UTC",
+    "unlock": "Desbloquear análise",
+    "unavailable": "O coach está indisponível no momento. Tente de novo daqui a pouco.",
+    "gameNotFinished": "O coach responde quando a partida termina.",
+    "analysisNotReady": "O coach responde quando a análise da engine estiver pronta. Tente de novo em instantes.",
+    "notFound": "Esta partida ou rodada não foi encontrada.",
+    "refused": "O coach não pode responder isso. Pergunte sobre esta partida — seus lances, planos e erros.",
+    "failed": "O coach não conseguiu responder. A pergunta não foi contada — tente de novo.",
+    "signedOut": "Entre para perguntar ao coach sobre esta partida.",
+    "signIn": "Entrar",
+    "showMove": "Mostrar {move} no tabuleiro"
+  },
+  "quality": {
+    "inaccuracy": "Imprecisão",
+    "mistake": "Erro",
+    "blunder": "Erro grave"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "Configurações de notificação ↗",
+    "empty": "Tudo em dia",
+    "emptyCta": "Achar partida",
+    "emptySub": "Lances, desafios, apostas liquidadas e alertas de torneio aparecem aqui.",
+    "loadError": "Não foi possível carregar suas notificações",
+    "loadMore": "Ver anteriores",
+    "markAllRead": "Marcar tudo como lido",
+    "newCount": "{count} novas",
+    "retry": "Tentar de novo",
+    "settingsTooltip": "Configurações de notificação",
+    "title": "Notificações"
+  },
+  "groups": {
+    "earlier": "Anteriores",
+    "today": "Hoje"
+  },
+  "time": {
+    "days": "{days} dias",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min",
+    "now": "agora",
+    "yesterday": "Ontem"
+  },
+  "priority": {
+    "actNow": "Urgente",
+    "fyi": "Info",
+    "money": "Dinheiro"
+  },
+  "notificationTile": {
+    "acceptError": "Não foi possível aceitar — o desafio pode ter sido retirado.",
+    "accepted": "entrou nesta partida",
+    "friendAccepted": "aceitou seu pedido de amizade",
+    "friendDeclined": "recusou seu pedido de amizade",
+    "friendRemoved": "não é mais seu amigo",
+    "friendRequested": "enviou um pedido de amizade",
+    "followed": "começou a seguir você",
+    "directMessage": "enviou uma mensagem",
+    "gameDeclined": "recusou seu desafio",
+    "invited": "convidou você para a partida",
+    "yourMove": "jogou — é a sua vez",
+    "autoWithdrawalFiled": "Saque automático solicitado",
+    "autoWithdrawalApproved": "Saque automático aprovado",
+    "autoWithdrawalPaused": "Saque automático pausado",
+    "depositCredited": "Depósito creditado",
+    "gameStakeLost": "Aposta liquidada",
+    "gameStakeWon": "Você levou o pote",
+    "tournamentGameReady": "Sua partida está pronta",
+    "tournamentPrizeWon": "Você ganhou um prêmio",
+    "tournamentStarting": "Torneio começando",
+    "tribunalVerdict": "Veredito do Tribunal",
+    "tribunalCaseOpened": "Novo caso do Tribunal para revisar",
+    "tribunalAppealDecided": "Seu recurso foi decidido",
+    "fairPlayRefundPaid": "Fair play — sua aposta voltou",
+    "fairPlayVerdictOverturned": "Fair play — veredito revertido em recurso",
+    "responsibleLimitRaised": "Seu limite mudou",
+    "responsibleBreakEnded": "Sua pausa acabou",
+    "sponsorInvite": "Você está no time de uma marca",
+    "sponsorshipSettled": "Um torneio patrocinado foi liquidado",
+    "kycApproved": "Você está verificado",
+    "kycRejected": "Um dos seus documentos não foi aprovado",
+    "lobbyGameOutbid": "Sua partida caiu no lobby",
+    "unknown": "Nova notificação"
+  },
+  "row": {
+    "startsIn": "Começa em {time}",
+    "timeLeft": "Faltam {time}",
+    "cta": {
+      "makeMove": "Faça seu lance →",
+      "playGame": "Jogar →",
+      "openTournament": "Ir ao lobby →"
+    }
+  },
+  "settingsPanel": {
+    "title": "Configurações de notificação",
+    "back": "Voltar às notificações",
+    "note": "O resumo semanal e as demais configurações de notificação estão em",
+    "moreLink": "Configurações ↗"
+  },
+  "destination": {
+    "opens": "abre · {destination} ↗",
+    "lobby": "Lobby",
+    "game": "Partida",
+    "tournament": "Torneio",
+    "wallet": "Carteira",
+    "withdrawal": "Status do saque",
+    "tribunal": "Tribunal",
+    "appeal": "Recurso",
+    "profile": "Perfil",
+    "settings": "Configurações",
+    "brand": "Painel da marca",
+    "messages": "Mensagens"
+  },
+  "fairPlayToast": {
+    "title": "Fair play — sua aposta voltou",
+    "cta": "Ver a partida →"
+  }
+}

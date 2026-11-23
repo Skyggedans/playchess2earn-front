@@ -1,0 +1,13 @@
+{
+  "title": "Mensagens",
+  "subtitle": "Suas conversas",
+  "empty": "Nenhuma conversa ainda",
+  "emptyBody": "Abra o perfil de alguém e toque em Mensagem para começar uma.",
+  "cantLoad": "Não foi possível carregar suas mensagens",
+  "noPreview": "Nenhuma mensagem ainda",
+  "unread": "{count} não lidas",
+  "message": "Mensagem",
+  "notAllowed": "Este jogador não aceita mensagens suas.",
+  "cantOpen": "Não foi possível abrir essa conversa",
+  "openInbox": "Mensagens"
+}

@@ -1,0 +1,211 @@
+{
+  "draftTitle": "Rascunho — aguardando revisão jurídica",
+  "draftBody": "Este documento é um rascunho de trabalho que descreve como o PlayInChess funciona hoje. Ele ainda não foi revisado por advogados e pode mudar antes de se tornar vinculante.",
+  "lastUpdated": "Última atualização: 2026-11-24",
+  "terms": {
+    "title": "Termos de Serviço",
+    "intro": "Estes termos regem o seu uso do PlayInChess: o site, os apps e cada partida, puzzle, torneio e pagamento feitos por meio deles. Ao criar uma conta ou jogar, você concorda com eles. Se não concordar, não use o serviço.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Quem somos",
+        "body": [
+          "O PlayInChess (\"nós\") opera uma plataforma em que jogadores disputam partidas de xadrez entre si, de graça ou por uma aposta que eles escolhem. Não somos parte de nenhuma partida: nunca jogamos contra você, e os resultados são decididos pelos lances no tabuleiro, não pela sorte.",
+          "Dúvidas sobre estes termos podem ser enviadas ao endereço de suporte indicado na seção Contato abaixo."
+        ]
+      },
+      {
+        "heading": "2. Elegibilidade",
+        "body": [
+          "Para abrir uma conta ou jogar por uma aposta, você precisa ter pelo menos 18 anos e a idade legal para participar de jogos de habilidade com dinheiro real no lugar onde mora.",
+          "O jogo com dinheiro real só é oferecido nas regiões da nossa lista publicada de jurisdições elegíveis. Em algumas regiões só o jogo gratuito está disponível e, em outras, o serviço não está disponível. Determinamos a sua região pela sua conexão, e você não pode usar VPN, proxy ou qualquer outro meio para parecer estar em outro lugar.",
+          "Uma pessoa, uma conta. Você não pode abrir contas para outras pessoas, compartilhar a sua conta nem jogar na conta de outra pessoa."
+        ]
+      },
+      {
+        "heading": "3. Sua conta",
+        "body": [
+          "Você pode criar conta com um endereço de e-mail e senha, por um login de terceiros compatível ou com uma carteira cripto do navegador. Você é responsável por manter suas credenciais e seus dispositivos seguros e por tudo o que for feito pela sua conta.",
+          "Avise-nos imediatamente se acreditar que a sua conta foi usada sem a sua permissão. Você pode revisar e encerrar suas sessões ativas em Configurações."
+        ]
+      },
+      {
+        "heading": "4. Partidas e apostas",
+        "body": [
+          "Quando você entra em uma partida com aposta, o valor é descontado do seu saldo disponível e fica retido em custódia durante a partida. Nenhum jogador pode gastar uma aposta retida.",
+          "Quando a partida é liquidada, o pote é liberado para o vencedor, descontada uma taxa fixa da plataforma mostrada antes de você confirmar. Um empate devolve as duas apostas integralmente e não cobra taxa. Uma partida abortada antes de os dois jogadores terem feito um lance, ou anulada por uma falha do nosso lado, também devolve as duas apostas integralmente.",
+          "Os resultados seguem as regras do xadrez e o ritmo escolhido para a partida. Perder por tempo, desistir, abandonar ou ficar desconectado por mais tempo do que a partida permite conta como derrota. As regras de jogo detalhadas publicadas no app fazem parte destes termos."
+        ]
+      },
+      {
+        "heading": "5. Fair play",
+        "body": [
+          "Cada partida deve ser jogada só por você. São proibidos a ajuda de engines ou outra assistência por computador, a ajuda de outra pessoa, o conluio com um adversário, perder de propósito (inclusive para transferir dinheiro entre contas) e a exploração de bugs.",
+          "As partidas com aposta são analisadas automaticamente em busca de assistência de engine e padrões incomuns. Uma partida que gera um alerta pode ficar retida para revisão antes de ser liquidada. Se uma violação for confirmada, a aposta é devolvida ao jogador honesto e podemos restringir, suspender ou encerrar definitivamente a conta infratora.",
+          "Toda decisão pode ser contestada. Nosso órgão de revisão, o Tribunal, mostra o que foi encontrado e permite que você responda antes de a decisão se tornar definitiva. Enquanto uma conta estiver bloqueada, você ainda pode sacar o seu próprio saldo e abrir ou acompanhar um recurso."
+        ]
+      },
+      {
+        "heading": "6. Depósitos e saques",
+        "body": [
+          "Os saldos são mantidos em stablecoins atreladas ao dólar americano. Você pode depositar USDT nas redes que a carteira listar no momento, atualmente Ethereum (ERC-20) e Tron (TRC-20). Envie apenas o token e a rede mostrados na tela de depósito: fundos enviados por outra rede ou em outro token podem ser perdidos e nem sempre podem ser recuperados.",
+          "Um depósito é creditado assim que a rede o confirma. As taxas de rede para enviar um depósito são pagas pela sua própria carteira. Os saques são pagos no endereço que você informar, e você é responsável por digitá-lo corretamente.",
+          "Não prestamos serviços de investimento, câmbio ou custódia além de manter o saldo que você usa para jogar, e o seu saldo não rende juros."
+        ]
+      },
+      {
+        "heading": "7. Verificação de identidade (KYC)",
+        "body": [
+          "Você pode sacar até um limite sem verificação sem comprovar quem é. Acima dele, é necessária uma verificação de identidade única: uma foto de um documento oficial com foto e uma selfie, analisadas por uma pessoa.",
+          "Também podemos pedir a verificação a qualquer momento para cumprir obrigações de prevenção à lavagem de dinheiro, investigar fraudes ou antes de liberar um saque alto. Podemos atrasar ou recusar um saque até que a verificação seja concluída."
+        ]
+      },
+      {
+        "heading": "8. Puzzles, torneios, patrocínio e indicações",
+        "body": [
+          "Os puzzles podem ser jogados por uma aposta. Uma sessão de puzzles é liquidada pelo resultado mostrado ao final, e as mesmas regras de fair play se aplicam.",
+          "Os torneios seguem a inscrição, a estrutura de prêmios e o calendário publicados na página de cada torneio. Um torneio pode ser cancelado se não atingir o número mínimo de jogadores; nesse caso, as inscrições são reembolsadas.",
+          "Marcas podem patrocinar partidas, torneios ou prêmios. As recompensas patrocinadas estão sujeitas às condições mostradas com elas. Os bônus de indicação só são pagos por jogadores novos de verdade; recompensas obtidas com contas falsas ou duplicadas são perdidas."
+        ]
+      },
+      {
+        "heading": "9. Análise de partidas por IA",
+        "body": [
+          "O PlayInChess pode escrever uma análise por IA de uma partida encerrada: um resumo de como ela foi e um coach a quem você pode perguntar sobre a partida ou sobre qualquer um dos lances. Ela nunca fica disponível enquanto uma partida está em andamento.",
+          "A análise por IA é paga com créditos de análise, comprados em pacotes com o seu saldo do PlayInChess: 10 créditos por $1, 50 créditos por $4 e 200 créditos por $12. Um crédito desbloqueia a análise de uma partida para a sua conta, incluindo o resumo e até 10 perguntas ao coach; mais um crédito adiciona mais 10 perguntas a essa partida. Uma conta nova recebe um crédito para experimentar.",
+          "Os créditos não são reembolsáveis, não podem ser sacados nem transferidos e só são usados para a análise por IA. Uma pergunta que a IA não consegue responder não é cobrada. Se mudarmos os preços, os créditos que você já tem mantêm o seu valor.",
+          "A análise é escrita por um modelo de IA a partir da avaliação da partida feita pela engine de xadrez. Ela serve para ajudar você a aprender; pode conter erros e não é uma decisão sobre fair play, resultados ou pagamentos."
+        ]
+      },
+      {
+        "heading": "10. Gravação, vídeo ao vivo e chat",
+        "body": [
+          "Algumas partidas podem ser jogadas com câmera e microfone ligados e podem ser transmitidas ao vivo para o seu adversário e para os espectadores. Você escolhe se vai jogar uma partida gravada, e a partida mostra claramente quando a gravação está ativa. Em uma partida que exige câmera e microfone, deixar uma fonte obrigatória desligada além do tempo que a partida permite faz você perder a partida, como aconteceria em uma desconexão.",
+          "No chat e no vídeo, seja respeitoso. Assédio, discurso de ódio, ameaças, compartilhamento de informações pessoais de outras pessoas, spam e publicidade não são permitidos. As denúncias vão para o Tribunal."
+        ]
+      },
+      {
+        "heading": "11. Jogo responsável",
+        "body": [
+          "Jogar por dinheiro deve continuar sendo divertido. Em Configurações você pode definir limites de depósito, de aposta e de perdas, fazer uma pausa ou se autoexcluir por um período mais longo ou para sempre. Uma pausa ou autoexclusão não pode ser encerrada antes do prazo, nem por você nem pelo suporte.",
+          "Enquanto um limite, uma pausa ou uma autoexclusão estiver ativo, os depósitos e as partidas a dinheiro ficam restritos conforme descrito no app. Os saques continuam liberados."
+        ]
+      },
+      {
+        "heading": "12. Encerramento da sua conta",
+        "body": [
+          "Você pode encerrar a sua conta a qualquer momento em Configurações, depois de sacar o saldo restante. Podemos suspender ou encerrar uma conta que viole estes termos e devolveremos qualquer saldo que não esteja sujeito a uma violação confirmada ou a um bloqueio legal.",
+          "As partidas e os registros do Tribunal continuam públicos depois que uma conta é encerrada, porque as regras exigem uma trilha de auditoria. A forma como tratamos os seus dados pessoais está descrita na Política de Privacidade."
+        ]
+      },
+      {
+        "heading": "13. Responsabilidade",
+        "body": [
+          "Trabalhamos para manter o serviço disponível e justo, mas o oferecemos no estado em que se encontra e não podemos prometer que ele nunca será interrompido. Se uma falha técnica do nosso lado impedir que uma partida seja concluída de forma justa, nós a anularemos e devolveremos as apostas.",
+          "Na medida permitida por lei, não somos responsáveis por perdas causadas pelos seus próprios dispositivos ou conexão, pelas redes blockchain ou por eventos fora do nosso controle razoável. Nada nestes termos limita qualquer direito seu que não possa ser limitado por lei."
+        ]
+      },
+      {
+        "heading": "14. Alterações destes termos",
+        "body": [
+          "Podemos atualizar estes termos conforme o serviço mudar. Mostraremos a data da versão mais recente no topo desta página e avisaremos você com antecedência sobre qualquer mudança relevante. Continuar usando o serviço depois que uma mudança entrar em vigor significa que você a aceita."
+        ]
+      },
+      {
+        "heading": "15. Contato",
+        "body": [
+          "Para qualquer dúvida sobre estes termos, escreva para info@playinchess.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Política de Privacidade",
+    "intro": "Esta política explica quais dados pessoais o PlayInChess coleta quando você usa o serviço, por que os coletamos, por quanto tempo os mantemos e quais escolhas você tem.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Quem é o responsável",
+        "body": [
+          "O PlayInChess é o responsável pelos dados pessoais descritos aqui. Você pode falar conosco sobre privacidade pelo endereço da seção Contato abaixo."
+        ]
+      },
+      {
+        "heading": "2. O que coletamos",
+        "body": [
+          "Dados da conta: seu apelido, endereço de e-mail, senha (armazenada apenas como um hash seguro), o método de login que você usa, os dados do seu perfil e as suas configurações.",
+          "Dados da carteira: os endereços blockchain de onde você deposita e para onde saca, o seu histórico de transações e o seu saldo. Se você entrar com uma carteira cripto, o endereço público dessa carteira.",
+          "Dados de jogo: suas partidas e os lances delas, ratings, resultados de puzzles e torneios, mensagens de chat, denúncias e casos do Tribunal. As partidas são públicas por padrão.",
+          "Dados da análise por IA: quando você desbloqueia a análise por IA de uma partida encerrada, os lances dela, a avaliação da engine e os apelidos e ratings dos dois jogadores são enviados ao nosso provedor de IA para escrever o resumo; quando você faz uma pergunta ao coach, a sua pergunta e as mensagens anteriores dessa conversa também são enviadas. Registramos as suas compras de créditos de análise e quais partidas você desbloqueou; não armazenamos as suas conversas com o coach.",
+          "Dados de verificação: quando uma verificação de identidade é necessária, uma foto do seu documento de identidade e uma selfie, além do resultado da análise.",
+          "Dados de gravação: quando você ativa a gravação em uma partida, a sua câmera e o seu microfone são transmitidos ao vivo, por meio do nosso provedor de vídeo, para o seu adversário e para os espectadores.",
+          "Dados do dispositivo e da conexão: o seu endereço IP, o país a que ele corresponde, o tipo de navegador e de dispositivo e informações da sessão. Usamos esses dados para decidir quais serviços estão disponíveis na sua região, manter a sua conta segura e detectar fraudes."
+        ]
+      },
+      {
+        "heading": "3. Por que os usamos",
+        "body": [
+          "Para manter a sua conta e as partidas que você joga, liquidar apostas e processar depósitos e saques.",
+          "Para explicar as suas partidas encerradas: o resumo da análise por IA e as respostas do coach às suas perguntas. Nenhum dos dois fica disponível enquanto uma partida está em andamento.",
+          "Para cumprir as nossas obrigações legais, incluindo verificações de idade e região, regras de prevenção à lavagem de dinheiro e verificação de identidade.",
+          "Para manter o jogo justo: analisar partidas em busca de assistência de engine, investigar denúncias e decidir recursos.",
+          "Para aplicar os limites de jogo responsável, as pausas e as autoexclusões que você definir.",
+          "Para manter o serviço funcionando: diagnosticar erros, evitar abusos e enviar as notificações que você escolheu receber."
+        ]
+      },
+      {
+        "heading": "4. Cookies e armazenamento local",
+        "body": [
+          "Usamos cookies e o armazenamento local do seu navegador para manter você conectado, lembrar as suas preferências (como os avisos que você dispensou) e proteger a sua sessão. Eles são necessários para o serviço funcionar.",
+          "Não usamos cookies de publicidade nem vendemos os seus dados a anunciantes."
+        ]
+      },
+      {
+        "heading": "5. Com quem compartilhamos",
+        "body": [
+          "Prestadores de serviço que operam partes da plataforma para nós, sob contrato: hospedagem, o serviço de vídeo ao vivo usado nas partidas gravadas, notificações push (Firebase Cloud Messaging) e envio de e-mails, e o provedor de IA que escreve os resumos das partidas e as respostas do coach (Anthropic). A Anthropic recebe apenas os dados de partida e de conversa descritos acima — não o seu e-mail, a sua carteira nem os seus documentos de identidade — e, pelos seus termos comerciais, não os usa para treinar os seus modelos.",
+          "Redes blockchain: depósitos e saques são públicos na rede que utilizam, pela própria natureza da tecnologia.",
+          "Outros jogadores e espectadores veem o seu apelido, perfil, partidas, ratings e, quando você o ativa, o seu vídeo.",
+          "Autoridades, quando a lei exigir ou para proteger os jogadores contra fraudes."
+        ]
+      },
+      {
+        "heading": "6. Por quanto tempo os mantemos",
+        "body": [
+          "Mantemos os dados da conta enquanto ela estiver aberta. Quando você encerra a sua conta, o seu perfil e os seus dados pessoais são removidos em até 30 dias.",
+          "Os resumos da análise por IA ficam armazenados com a análise da partida enquanto a partida for mantida. As suas compras de créditos e as partidas que você desbloqueou fazem parte do histórico da sua carteira e são mantidas como registros financeiros.",
+          "As partidas, os registros do Tribunal e os registros financeiros que a lei nos obriga a manter são guardados após o encerramento, conforme necessário para a trilha de auditoria e pelos prazos definidos pelas regras aplicáveis."
+        ]
+      },
+      {
+        "heading": "7. Seus direitos",
+        "body": [
+          "Dependendo de onde você mora, você pode ter o direito de acessar os dados que temos sobre você, corrigi-los, pedir a exclusão, restringir ou se opor à forma como os usamos e receber uma cópia em formato portátil. Você também pode apresentar uma reclamação à autoridade de proteção de dados do seu país.",
+          "Muitas dessas ações você mesmo pode fazer em Configurações: editar o seu perfil, gerenciar notificações, encerrar sessões e encerrar a sua conta. Para qualquer outra coisa, escreva para nós."
+        ]
+      },
+      {
+        "heading": "8. Segurança",
+        "body": [
+          "Protegemos os seus dados com criptografia em trânsito, senhas com hash, controles de acesso e monitoramento. Nenhum sistema é perfeitamente seguro, então use uma senha forte e exclusiva e guarde as chaves da sua carteira só para você — nunca as pediremos."
+        ]
+      },
+      {
+        "heading": "9. Idade",
+        "body": [
+          "O PlayInChess é para adultos. Não coletamos intencionalmente dados de menores de 18 anos e encerraremos qualquer conta que descobrirmos pertencer a um menor."
+        ]
+      },
+      {
+        "heading": "10. Alterações desta política",
+        "body": [
+          "Podemos atualizar esta política conforme o serviço mudar. A data da versão mais recente aparece no topo desta página, e avisaremos você com antecedência sobre qualquer mudança relevante."
+        ]
+      },
+      {
+        "heading": "11. Contato",
+        "body": [
+          "Para qualquer dúvida ou solicitação sobre privacidade, escreva para info@playinchess.com."
+        ]
+      }
+    ]
+  }
+}
