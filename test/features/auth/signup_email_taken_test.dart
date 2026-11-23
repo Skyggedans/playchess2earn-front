@@ -76,6 +76,7 @@ Future<GoRouter> _submit(WidgetTester tester, AuthException refusal) async {
   await tester.enterText(fields.at(0), 'alex@x.com');
   await tester.enterText(fields.at(1), 'alexander');
   await tester.enterText(fields.at(2), 'Str0ng!Pass9x');
+  await tester.enterText(fields.at(3), 'Str0ng!Pass9x');
   await tester.tap(find.byType(ConsentCheckbox).at(0));
   await tester.tap(find.byType(ConsentCheckbox).at(1));
   await tester.pump();
