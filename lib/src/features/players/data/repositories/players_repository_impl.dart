@@ -53,7 +53,7 @@ class PlayersRepositoryImpl implements PlayersRepository {
   Future<PlayersStats> getStats() async {
     final model = await _api.stats(cancelToken: _cancelToken);
 
-    return PlayersStats(total: model.total, online: model.online);
+    return playersStatsModelToEntity(model);
   }
 
   @override

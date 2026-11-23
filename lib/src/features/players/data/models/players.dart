@@ -16,10 +16,17 @@ PlayersStatsModel deserializePlayersStatsModel(Map<String, dynamic> json) =>
 enum PlayerModelPresence { ONLINE, IDLE, PLAYING, OFFLINE }
 
 /// Wire model for the leaderboard hero counts — mirrors the backend `PlayersStatsDto`.
+///
+/// [gamesPlaying] and [lobbyOpen] arrived with EG-802 and are optional, so the
+/// client still reads a server from before them; null hides that count.
 @Freezed(copyWith: false, equal: false)
 abstract class PlayersStatsModel with _$PlayersStatsModel {
-  const factory PlayersStatsModel({required int total, required int online}) =
-      _PlayersStatsModel;
+  const factory PlayersStatsModel({
+    required int total,
+    required int online,
+    int? gamesPlaying,
+    int? lobbyOpen,
+  }) = _PlayersStatsModel;
 
   factory PlayersStatsModel.fromJson(Map<String, dynamic> json) =>
       _$PlayersStatsModelFromJson(json);

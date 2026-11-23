@@ -23,10 +23,11 @@ class LobbyEmptyState extends StatelessWidget {
   /// that hid every row.
   final VoidCallback? _onClearFilter;
 
-  /// How many players are online, when the host knows. Said under an empty
-  /// waiting list only, and only when it counts somebody besides the viewer:
-  /// "nobody is waiting" otherwise reads as "nobody is here", and the people
-  /// who are here are the reason to post a game.
+  /// How many other players are online, when the host knows — the server
+  /// leaves the viewer out of it (EG-802). Said under an empty waiting list
+  /// only, and only when it counts somebody: "nobody is waiting" otherwise
+  /// reads as "nobody is here", and the people who are here are the reason to
+  /// post a game.
   final int? _onlineCount;
 
   /// Takes the viewer to the create-game form, when the host has one to take
@@ -67,7 +68,7 @@ class LobbyEmptyState extends StatelessWidget {
         ),
         _ => null,
       },
-      footnote: !isFiltered && online > 1
+      footnote: !isFiltered && online > 0
           ? board.playersOnline(
               n: online,
               count: NumberFormat.decimalPattern().format(online),

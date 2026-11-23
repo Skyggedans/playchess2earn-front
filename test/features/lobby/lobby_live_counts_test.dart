@@ -137,6 +137,9 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 100));
+    // The board builds the header once the lobby is in; the counts it asks
+    // for then answer on the frame after.
+    await tester.pump(const Duration(milliseconds: 16));
 
     return container;
   }

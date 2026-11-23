@@ -5,7 +5,13 @@
       "one": "{count} player",
       "other": "{count} players"
     },
-    "online": "{count} online"
+    "online": "{count} online",
+    "playing(param=n)": {
+      "one": "{count} game playing",
+      "other": "{count} games playing"
+    },
+    "inLobby": "{count} in lobby",
+    "showOnline": "Show who is online"
   },
   "density": {
     "comfortable": "Comfortable",

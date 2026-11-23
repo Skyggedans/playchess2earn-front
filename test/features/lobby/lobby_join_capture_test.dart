@@ -26,6 +26,8 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.d
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
+import 'package:playchess2earn/src/features/players/application/providers.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
@@ -167,6 +169,11 @@ Future<_Harness> _pump(
       overrides: [
         authorizedDioProvider.overrideWith((ref) => Dio()),
         lobbyRepositoryProvider.overrideWith((ref) => repository),
+        // The header's live strip asks for the players counts; the real
+        // provider goes to the network and re-arms a timer (EG-802).
+        playersStatsProvider.overrideWith(
+          (ref) async => const PlayersStats(total: 0, online: 0),
+        ),
         lobbyProvider.overrideWith((ref) => Stream.value(rows)),
         lobbyUpdatesProvider.overrideWith((ref) => updates.stream),
         sessionAccessTokenProvider.overrideWithValue(

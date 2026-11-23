@@ -19,6 +19,7 @@ import 'players_mapper.auto_mappr.dart';
     ],
   ),
   MapType<PlayersResponse, Players>(),
+  MapType<PlayersStatsModel, PlayersStats>(),
   MapType<PlayerEarnerRowModel, PlayerEarnerRow>(),
   MapType<PlayersTopEarnersModel, PlayersTopEarners>(),
 ], converters: _playersConverters)
@@ -54,6 +55,9 @@ Player playerModelToEntity(PlayerModel source) =>
 
 Players playersResponseToPlayers(PlayersResponse source) =>
     PlayersMapper().convert<PlayersResponse, Players>(source);
+
+PlayersStats playersStatsModelToEntity(PlayersStatsModel source) =>
+    PlayersMapper().convert<PlayersStatsModel, PlayersStats>(source);
 
 PlayersTopEarners playersTopEarnersModelToEntity(
   PlayersTopEarnersModel source,

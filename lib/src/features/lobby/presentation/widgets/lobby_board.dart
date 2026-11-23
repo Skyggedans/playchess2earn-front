@@ -38,6 +38,7 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_gam
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/outgoing_challenges.dart';
 import 'package:playchess2earn/src/features/players/integration/providers.dart';
+import 'package:playchess2earn/src/features/players/integration/widgets.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -551,10 +552,8 @@ class LobbyBoard extends HookConsumerWidget {
   }
 }
 
-/// The empty waiting list, with the count of players online under it.
-///
-/// A widget of its own so that only an empty lobby asks for the count: the
-/// board with games on it has no use for the request.
+/// The empty waiting list, with the count of players online under it — the
+/// same number the header's live strip says (EG-802).
 class _EmptyLobby extends ConsumerWidget {
   const _EmptyLobby({required this._onCreateGame});
 
@@ -614,6 +613,22 @@ class _Header extends StatelessWidget {
             ],
           );
 
+          // The live strip sits under the title rather than in its row: the
+          // row already shares its width with the sort and the filter, and a
+          // fourth cluster there would cut the games-waiting count short. It
+          // starts where the word "Lobby" does, under the dot's gutter.
+          final heading = Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              title,
+              const Padding(
+                padding: EdgeInsets.only(left: 20, top: 6),
+                child: PlayersLiveCounts(isLinkingToBoard: true),
+              ),
+            ],
+          );
+
           final tools = Row(
             mainAxisSize: .min,
             children: [
@@ -628,7 +643,7 @@ class _Header extends StatelessWidget {
           // branch left a desktop showing "Sort: Newest" and a filter gear over
           // an empty lobby — the exact thing the bare tree exists to stop.
           if (_isBare) {
-            return title;
+            return heading;
           }
 
           // `.lobby-head` wraps at ≤860 and `.lobby-tools` then takes the whole
@@ -639,14 +654,14 @@ class _Header extends StatelessWidget {
             narrow: (_) => Column(
               crossAxisAlignment: .stretch,
               children: [
-                title,
+                heading,
                 const SizedBox(height: 10),
                 Align(alignment: .centerLeft, child: tools),
               ],
             ),
             wide: (_) => Row(
               children: [
-                Expanded(child: title),
+                Expanded(child: heading),
                 const SizedBox(width: 12),
                 tools,
               ],

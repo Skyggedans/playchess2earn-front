@@ -18,6 +18,8 @@ import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repo
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/boost_panel.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_cells.dart';
+import 'package:playchess2earn/src/features/players/application/providers.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -108,6 +110,11 @@ Future<void> _pump(
       overrides: [
         authorizedDioProvider.overrideWith((ref) => Dio()),
         lobbyRepositoryProvider.overrideWith((ref) => repository),
+        // The header's live strip asks for the players counts; the real
+        // provider goes to the network and re-arms a timer (EG-802).
+        playersStatsProvider.overrideWith(
+          (ref) async => const PlayersStats(total: 0, online: 0),
+        ),
         lobbyProvider.overrideWith((ref) => Stream.value(repository.board)),
         currentUserProvider.overrideWith(
           (ref) async => const User(id: 7, nickname: _me),

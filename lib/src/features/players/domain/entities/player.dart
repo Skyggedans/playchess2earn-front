@@ -61,10 +61,19 @@ abstract class Players with _$Players {
   const factory Players({required Page<Player, PlayersSort> page}) = _Players;
 }
 
-/// Headline counts for the leaderboard hero. [online] is how many users are
-/// connected right now (live STOMP presence).
+/// Headline counts for the players header and the lobby's live strip.
+///
+/// [online] is exactly what the Online status filter lists for this viewer,
+/// less the viewer themself — on the site and not at a board, active or idle.
+/// [gamesPlaying] is the boards in progress and [lobbyOpen] the public lobby
+/// games waiting for an opponent; both are null from a server that predates
+/// them (EG-802), and a null count is not shown.
 @Freezed(fromJson: false, toJson: false)
 abstract class PlayersStats with _$PlayersStats {
-  const factory PlayersStats({required int total, required int online}) =
-      _PlayersStats;
+  const factory PlayersStats({
+    required int total,
+    required int online,
+    int? gamesPlaying,
+    int? lobbyOpen,
+  }) = _PlayersStats;
 }

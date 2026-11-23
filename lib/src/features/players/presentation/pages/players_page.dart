@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
-import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
@@ -16,6 +14,7 @@ import 'package:playchess2earn/src/features/players/presentation/widgets/player_
 import 'package:playchess2earn/src/features/players/presentation/widgets/player_detail_panel.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_density_toggle.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_filter_rail.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/players_live_counts.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_pager.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_table.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_top_earners_card.dart';
@@ -100,8 +99,8 @@ class PlayersPage extends StatelessWidget {
   }
 }
 
-/// The title row: "Players", the counts as one line of text beside it, and the
-/// search on the right.
+/// The title row: "Players", the live counts beside it (under it when narrow),
+/// and the search on the right.
 ///
 /// One row rather than the design's title-over-subtitle beside a counts card:
 /// the card and the search row under it each filled half their width, and the
@@ -127,7 +126,10 @@ class _Hero extends StatelessWidget {
               // two would split the slack and the search would stop short of
               // the right edge the toggle below it ends on.
               const Expanded(
-                child: Align(alignment: .centerLeft, child: _CountsLine()),
+                child: Align(
+                  alignment: .centerLeft,
+                  child: PlayersLiveCounts(isShowingTotal: true),
+                ),
               ),
               const SizedBox(width: 24),
               const SizedBox(width: _searchWidth, child: _SearchField()),
@@ -135,62 +137,19 @@ class _Hero extends StatelessWidget {
           );
         }
 
+        // Narrow: the counts take a line of their own under the title. Four
+        // of them beside it left a phone a third of the width to wrap in.
         return Column(
           crossAxisAlignment: .stretch,
           children: [
-            Row(
-              children: [
-                title,
-                const SizedBox(width: 16),
-                const Flexible(child: _CountsLine()),
-              ],
-            ),
+            Align(alignment: .centerLeft, child: title),
+            const SizedBox(height: 8),
+            const PlayersLiveCounts(isShowingTotal: true),
             const SizedBox(height: 14),
             const _SearchField(),
           ],
         );
       },
-    );
-  }
-}
-
-/// "28 players · ● 2 online" — the counts the old hero card carried, as text.
-class _CountsLine extends ConsumerWidget {
-  const _CountsLine();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hero = context.t.players.hero;
-    final stats = ref.watch(playersStatsProvider).value;
-
-    if (stats == null) return const SizedBox.shrink();
-
-    final formatter = NumberFormat.decimalPattern();
-    final muted = AppText.body.copyWith(color: Palette.inkDim);
-
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        Flexible(
-          child: Text(
-            hero.players(n: stats.total, count: formatter.format(stats.total)),
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: muted,
-          ),
-        ),
-        Text('  ·  ', style: muted),
-        const GreenDot(),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            hero.online(count: formatter.format(stats.online)),
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: AppText.bodyStrong.copyWith(color: Palette.green),
-          ),
-        ),
-      ],
     );
   }
 }

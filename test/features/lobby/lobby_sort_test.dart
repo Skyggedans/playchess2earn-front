@@ -14,6 +14,8 @@ import 'package:playchess2earn/src/features/lobby/domain/entities/lobby_filter.d
 import 'package:playchess2earn/src/features/lobby/domain/enums/lobby_sorting.dart';
 import 'package:playchess2earn/src/features/lobby/domain/repositories/lobby_repository.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_board.dart';
+import 'package:playchess2earn/src/features/players/application/providers.dart';
+import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/lobby_status.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
@@ -77,6 +79,11 @@ Future<_RecordingRepository> _pump(WidgetTester tester) async {
         lobbyRepositoryProvider.overrideWith((ref) => repository),
         // The board renders off the merged stream; overriding it keeps STOMP
         // out of a test about a dropdown.
+        // The header's live strip asks for the players counts; the real
+        // provider goes to the network and re-arms a timer (EG-802).
+        playersStatsProvider.overrideWith(
+          (ref) async => const PlayersStats(total: 0, online: 0),
+        ),
         lobbyProvider.overrideWith((ref) => Stream.value(_lobby)),
         currentUserProvider.overrideWith((ref) async => null),
       ],

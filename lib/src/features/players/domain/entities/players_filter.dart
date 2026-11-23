@@ -56,7 +56,9 @@ enum StakeBucket {
   final String label;
 }
 
-/// The status-segment selection. [online] is "connected but not in a game".
+/// The status-segment selection. [online] is "on the site and not at a
+/// board" — active or idle, as the viewer may see them (EG-802); the row's dot
+/// still tells idle apart.
 enum PlayerStatusFilter { all, online, playing }
 
 /// Full leaderboard rating span; also the rating-slider bounds.
