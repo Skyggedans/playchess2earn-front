@@ -42,7 +42,7 @@ void main() {
         // A draft has to say so, and say how old it is.
         expect(find.text(t.legal.draftTitle), findsOneWidget);
         expect(find.text(t.legal.lastUpdated), findsOneWidget);
-        expect(find.textContaining('2026-11-17'), findsOneWidget);
+        expect(find.textContaining('2026-11-24'), findsOneWidget);
 
         expect(sections, isNotEmpty);
 
@@ -91,6 +91,33 @@ void main() {
     expect(
       t.legal.privacy.sections.last.body.join(),
       contains('info@playinchess.com'),
+    );
+  });
+
+  /// Paid AI game analysis (EG-794, EG-807): the policy names what goes to the
+  /// AI provider and who that is, and the terms say what a credit buys.
+  test('the documents describe the paid AI game analysis', () {
+    final privacy = t.legal.privacy.sections
+        .expand((section) => section.body)
+        .join(' ');
+    final terms = t.legal.terms.sections;
+
+    expect(privacy, contains('Anthropic'));
+    expect(privacy, contains('AI analysis'));
+    expect(
+      terms.map((section) => section.heading),
+      contains(contains('AI game analysis')),
+    );
+    expect(
+      terms
+          .firstWhere((section) => section.heading.contains('AI game analysis'))
+          .body
+          .join(' '),
+      allOf(
+        contains('credit'),
+        contains('10 questions'),
+        contains('not refundable'),
+      ),
     );
   });
 }
