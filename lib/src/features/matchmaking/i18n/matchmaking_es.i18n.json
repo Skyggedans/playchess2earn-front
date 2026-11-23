@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "Buscando rival…",
+    "stake": "Apuesta",
+    "poolBoth": "{count} buscando con esta apuesta · espera media {wait}s",
+    "poolCountOnly": "{count} buscando con esta apuesta",
+    "poolAlone": "Eres el primero con esta apuesta: espera un poco",
+    "cancel": "Cancelar búsqueda",
+    "timeLeft": "Se cancela en {time}"
+  },
+  "noOpponent": {
+    "title": "No se encontró rival",
+    "body": "Nadie aceptó estas condiciones en {seconds} segundos. Busca de nuevo o elige una partida del lobby.",
+    "searchAgain": "Buscar de nuevo",
+    "browseLobby": "Ver el lobby"
+  },
+  "found": {
+    "tag": "Rival encontrado",
+    "bothStake": "Ambos apuestan",
+    "winnerTakes": "el ganador se lleva",
+    "expiresIn": "se rechaza en {time}",
+    "decline": "Rechazar",
+    "accept": "Aceptar · apostar",
+    "opponentAccepted": "{nickname} ya aceptó"
+  },
+  "terms": {
+    "rated": "con rating",
+    "casual": "amistosa"
+  },
+  "escrow": {
+    "title": "Apuesta retenida",
+    "subtitle": "Tu apuesta está a salvo. La partida empieza en cuanto {nickname} la iguale.",
+    "waiting": "Esperando a que {nickname} confirme su apuesta…",
+    "cancel": "Cancelar y reembolsar"
+  },
+  "entry": {
+    "quickPair": "Buscar rival",
+    "searching": "Buscando…"
+  },
+  "errors": {
+    "signIn": "Inicia sesión para jugar con apuestas",
+    "expired": "Esa oferta expiró: buscando de nuevo",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "stalled": "El emparejamiento no responde. Revisa tu conexión y vuelve a intentarlo.",
+    "retry": "Reintentar",
+    "leave": "Salir",
+    "captureNeeded": "Inicia una búsqueda grabada desde el formulario: primero pide tu cámara, micrófono y pantalla."
+  }
+}

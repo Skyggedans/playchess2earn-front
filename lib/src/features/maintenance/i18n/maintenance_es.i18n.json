@@ -1,0 +1,39 @@
+{
+  "scheduled": {
+    "tag": "Mantenimiento programado",
+    "backAt": "Volvemos a las {time}",
+    "backSoon": "Volvemos lo antes posible",
+    "eta": " — unos {minutes} min",
+    "etaImminent": " — en cualquier momento"
+  },
+  "unreachable": {
+    "tag": "Servicio no disponible",
+    "title": "No podemos conectar con PlayInChess",
+    "body": "Varias solicitudes seguidas no obtuvieron respuesta. Pueden ser nuestros servidores o tu conexión; en cualquier caso, nada de lo que ves abajo ha cambiado.",
+    "retry": "Reintentar"
+  },
+  "money": {
+    "title": "Tu dinero está intacto.",
+    "body": "Los saldos, las apuestas retenidas y los retiros pendientes están en una infraestructura separada y no se ven afectados por este trabajo."
+  },
+  "games": {
+    "title": "Qué pasa con las partidas activas",
+    "pausedTitle": "En pausa, no perdidas.",
+    "pausedBody": "Cada partida en vivo se congeló en el segundo en que nos desconectamos: la posición y los relojes están guardados en el servidor.",
+    "resumesTitle": "Se reanuda justo donde se detuvo.",
+    "resumesBody": "Cuando volvamos, tu partida se abre con la misma posición y el mismo tiempo en ambos relojes.",
+    "guaranteeTitle": "Garantía de 24 horas.",
+    "guaranteeBody": "Si una partida no puede reanudarse en 24 horas, se anula: ambas apuestas se reembolsan completas y la partida no cuenta para el rating."
+  },
+  "yourGame": {
+    "versus": "Tu partida contra {opponent}",
+    "versusUnknown": "Tu partida",
+    "pausedAtMove": " — en pausa en la jugada {move}",
+    "clocks": "relojes congelados en {white} / {black}",
+    "stake": "retenido",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "Preguntas:"
+  }
+}

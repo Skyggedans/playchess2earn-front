@@ -1,0 +1,192 @@
+{
+  "title": "Configuración",
+  "autosaveHint": "los cambios se guardan automáticamente",
+  "savedToast": "Guardado",
+  "saveFailedToast": "No se pudo guardar — reintenta",
+  "loadFailed": "No se pudo cargar la configuración",
+  "comingSoon": "Próximamente",
+  "nav": {
+    "profile": "Perfil",
+    "game": "Juego",
+    "privacy": "Privacidad",
+    "notifications": "Notificaciones",
+    "payments": "Pagos",
+    "responsiblePlay": "Juego responsable",
+    "security": "Seguridad",
+    "closeAccount": "Cerrar cuenta"
+  },
+  "profile": {
+    "title": "Perfil",
+    "hint": "visible para otros jugadores",
+    "changeAvatar": "Cambiar avatar",
+    "uploadingAvatar": "Subiendo…",
+    "avatarTooBig": "Esa imagen pesa {size} MB. El límite es {limit} MB.",
+    "avatarTooLarge": "Esa imagen mide más de {limit}px por lado. Redúcela e inténtalo de nuevo.",
+    "avatarWrongType": "Ese archivo no es una imagen que podamos leer, se llame como se llame. Elige un JPEG o PNG.",
+    "avatarHeic": "Las fotos del iPhone están en HEIC, que no podemos leer. Ajustes → Cámara → Formatos → Más compatible, y vuelve a tomarla.",
+    "avatarWebp": "Aquí no se pueden leer imágenes WebP. Guárdala como JPEG o PNG y elige esa.",
+    "avatarRejected": "Esa imagen no fue aceptada. Prueba con otra.",
+    "avatarFailed": "No se pudo subir — reintenta.",
+    "removeAvatar": "Quitar",
+    "username": "Usuario",
+    "usernameLocked": "El usuario no se puede cambiar",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "country": "País",
+    "countryHint": "Sin definir",
+    "aboutMe": "Sobre mí"
+  },
+  "game": {
+    "title": "Preferencias de juego",
+    "premove": "Premovimiento",
+    "premoveDesc": "Prepara tu siguiente jugada durante el turno del rival.",
+    "autoQueen": "Coronar dama siempre",
+    "autoQueenDesc": "Omite el selector de pieza al coronar.",
+    "confirmResign": "Confirmar rendición y tablas",
+    "confirmResignDesc": "Añade un segundo toque: protege tu apuesta de clics por error.",
+    "sounds": "Sonidos",
+    "soundsDesc": "Cómo suena el tablero cuando una pieza se mueve, captura, da jaque y cuando termina la partida. Se guarda en este dispositivo.",
+    "soundsClassic": "Clásico",
+    "soundsWood": "Madera",
+    "soundsMinimal": "Mínimo",
+    "soundsOff": "Sin sonido",
+    "soundsVolume": "Volumen",
+    "soundsPreview": "Probar",
+    "showToSpectators": "Visible para espectadores",
+    "showToSpectatorsDesc": "En las partidas grabadas, los espectadores ven tu cámara, micrófono y pantalla en vivo. Desactivado: solo te ven tu rival y la grabación. Puedes cambiarlo durante una partida.",
+    "pieceSet": "Piezas",
+    "boardTheme": "Tema del tablero",
+    "boardThemeDesc": "Se usa en todas partes: partidas, puzzles, vistas previas.",
+    "layout": "Diseño de la partida",
+    "layoutDesc": "En celular o tablet: ambos jugadores en una cabecera (apilado) o el rival sobre el tablero y tú debajo (dividido). Auto elige dividido. Se guarda en este dispositivo.",
+    "layoutAuto": "Auto",
+    "layoutSplit": "Dividido",
+    "layoutStacked": "Apilado",
+    "language": "Idioma",
+    "languageDesc": "El idioma en que se muestra el sitio. Se guarda en este dispositivo."
+  },
+  "privacy": {
+    "title": "Privacidad",
+    "blocked": {
+      "title": "Jugadores bloqueados",
+      "desc": "No pueden enviarte mensajes, solicitudes de amistad ni desafíos, y sus mensajes de chat se te ocultan.",
+      "empty": "No has bloqueado a nadie.",
+      "loadError": "No se pudo cargar tus jugadores bloqueados",
+      "unblock": "Desbloquear"
+    },
+    "challenge": "Quién puede desafiarte",
+    "challengeDesc": "Los amigos siempre pueden desafiarte a partidas casuales (sin apuesta).",
+    "message": "Quién puede escribirte",
+    "online": "Mostrar estado en línea a",
+    "onlineDesc": "Quien esté fuera no ve ningún estado, ni siquiera la última conexión.",
+    "showRatings": "Mostrar mis ratings en el perfil público",
+    "showRatingsDesc": "El historial de partidas sigue visible; ocultar los ratings solo difumina los gráficos.",
+    "audience": {
+      "everyone": "Todos",
+      "friends": "Amigos",
+      "nobody": "Nadie"
+    }
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "previewCenter": "Ver el centro →",
+    "push": "Push",
+    "email": "Correo",
+    "types": {
+      "yourMove": {
+        "label": "Tu turno",
+        "desc": "Tu rival jugó en una partida por correspondencia o tu reloj está corriendo."
+      },
+      "friendChallenges": {
+        "label": "Desafíos de amigos",
+        "desc": "Invitaciones a jugar, con la apuesta visible. Acepta desde la notificación."
+      },
+      "friendsSocial": {
+        "label": "Amigos y social",
+        "desc": "Solicitudes de amistad, solicitudes aceptadas y nuevos seguidores."
+      },
+      "tournamentStarting": {
+        "label": "Inicio de torneo",
+        "desc": "Aviso 10 minutos antes de un torneo al que te uniste."
+      },
+      "pairings": {
+        "label": "Emparejamientos",
+        "desc": "Emparejamientos de ronda en los torneos a los que te uniste."
+      },
+      "stakeSettled": {
+        "label": "Apuesta liquidada",
+        "desc": "Victoria o derrota, con el monto exacto tras la comisión."
+      },
+      "depositsWithdrawals": {
+        "label": "Depósitos y retiros",
+        "desc": "Entradas y salidas de dinero de tu saldo."
+      },
+      "tribunal": {
+        "label": "Tribunal",
+        "desc": "Veredictos sobre tus reportes, reembolsos y casos que te asignaron."
+      }
+    },
+    "weeklyDigest": "Resumen semanal",
+    "weeklyDigestDesc": "Solo por correo: tus resultados, cambios de rating y lo destacado de tus amigos."
+  },
+  "payments": {
+    "title": "Pagos",
+    "autoWithdraw": "Retiro automático",
+    "autoWithdrawDesc": "Crea una solicitud de retiro cada vez que tu saldo supera ${threshold}. Las solicitudes se revisan antes de enviarse.",
+    "autoWithdrawNeedsHistory": "Disponible tras tu primer retiro completado: el retiro automático solo puede pagar a una dirección que ya usaste.",
+    "autoWithdrawDestinationUnavailable": "Su destino guardado no se acepta por ahora. Un destino nuevo solo se podrá elegir aquí después de completar un retiro a él.",
+    "autoWithdrawDestinationUnavailableWhileOn": "No se paga nada mientras eso dure. Puedes desactivar el retiro automático aquí.",
+    "destination": "Destino",
+    "threshold": "Umbral (USD)",
+    "thresholdMin": "El umbral mínimo es ${amount}.",
+    "thresholdInvalid": "Ingresa un umbral válido.",
+    "autoWithdrawFee": "Se descuenta una comisión de red de ${fee} en cada solicitud.",
+    "autoWithdrawSaveFailed": "No se pudo guardar el retiro automático",
+    "limitsTitle": "Límites",
+    "limitsHint": "juego responsable",
+    "limits": "Límites de depósito, apuesta y pérdida",
+    "limitsDesc": "Junto con pausas, autoexclusión y avisos de tiempo, en Juego responsable.",
+    "openResponsiblePlay": "Abrir Juego responsable"
+  },
+  "responsiblePlay": {
+    "title": "Juego responsable"
+  },
+  "security": {
+    "title": "Seguridad",
+    "twoFa": "Verificación en dos pasos",
+    "twoFaDesc": "Será obligatoria para retiros grandes.",
+    "password": "Contraseña",
+    "passwordDesc": "Te enviaremos por correo un enlace para crear una nueva.",
+    "changePassword": "Cambiar contraseña",
+    "sessions": "Sesiones activas",
+    "thisDevice": "Este dispositivo",
+    "revoke": "Revocar",
+    "revokeTitle": "¿Revocar esta sesión?",
+    "revokeBody": "Este dispositivo cerrará sesión en su próxima solicitud.",
+    "cancel": "Cancelar",
+    "unknownDevice": "Dispositivo desconocido",
+    "sessionsEmpty": "No hay otras sesiones activas.",
+    "justNow": "ahora",
+    "minutesAgo": "hace {minutes} min",
+    "hoursAgo": "hace {hours} h",
+    "daysAgo": "hace {days} d"
+  },
+  "danger": {
+    "title": "Cerrar cuenta",
+    "withdrawFirst": "Primero retira tu saldo",
+    "withdrawFirstDesc": "Debes retirar los fondos antes de poder cerrar la cuenta.",
+    "withdrawFirstDescAmount": "Tu saldo es {balance}. Debes retirar los fondos antes de poder cerrar la cuenta.",
+    "withdrawFirstDescFrozen": "Tu saldo es {balance} (+{frozen} retenido). Debes retirar los fondos antes de poder cerrar la cuenta.",
+    "goToBalance": "Ir al saldo",
+    "close": "Cerrar la cuenta para siempre",
+    "closeDesc": "Las partidas y los registros del Tribunal siguen siendo públicos (las reglas exigen un registro de auditoría); tu perfil y tus datos personales se eliminan en un plazo de 30 días.",
+    "closeButton": "Cerrar cuenta…",
+    "dialog": {
+      "title": "¿Cerrar la cuenta?",
+      "body": "Esto desactiva tu cuenta y cierra tu sesión. Las partidas y los registros de auditoría siguen siendo públicos. No se puede deshacer desde la app.",
+      "cancel": "Cancelar",
+      "confirm": "Cerrar cuenta",
+      "failed": "No pudimos cerrar la cuenta — inténtalo de nuevo"
+    }
+  }
+}

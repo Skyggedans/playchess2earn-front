@@ -1,0 +1,98 @@
+{
+  "shell": {
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
+    "stepOf": "Paso {n} de {total}",
+    "skip": "Omitir",
+    "back": "Atrás",
+    "continue": "Continuar"
+  },
+  "finish": {
+    "error": "No pudimos terminar de configurar tu cuenta.",
+    "retry": "Reintentar"
+  },
+  "strength": {
+    "title": "¿Qué tan fuerte juegas?",
+    "subtitle": "Esto define tu rating inicial. Se ajusta rápido: tras unas pocas partidas te refleja a ti, no a esta estimación.",
+    "levels": {
+      "newcomer": {
+        "name": "Principiante",
+        "band": "nuevo en el ajedrez",
+        "desc": "Estás aprendiendo cómo se mueven las piezas, o casi."
+      },
+      "casual": {
+        "name": "Ocasional",
+        "band": "< 1200 en línea",
+        "desc": "Juegas de vez en cuando, con amigos o en apps."
+      },
+      "club": {
+        "name": "Jugador de club",
+        "band": "1200–1900 en línea",
+        "desc": "Estudias aperturas y juegas con regularidad."
+      },
+      "titled": {
+        "name": "Titulado / experto",
+        "band": "1900+ o titulado",
+        "desc": "Experiencia en torneos, rating FIDE o nacional."
+      }
+    },
+    "startAt": "Empiezas en ~{rating}",
+    "importTitle": "¿Ya tienes rating en otro sitio?",
+    "importSub": "Vincúlalo y olvídate de adivinar: un rating verificado reemplaza la elección de arriba.",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "Conectar Lichess",
+    "connecting": "Conectando…",
+    "usernameHint": "Tu usuario de chess.com",
+    "getCode": "Obtener código",
+    "codeStep": "Agrega este código al Nombre o la Ubicación de tu perfil de chess.com y luego verifica:",
+    "verify": "Ya lo agregué: verificar",
+    "verifying": "Comprobando…",
+    "notYet": "Aún no encontramos el código. Agrégalo a tu perfil y vuelve a intentarlo.",
+    "verifiedChip": "{username} en {platform} · {speed} {rating} → empezarás en {seed}",
+    "emptyImport": "{username} en {platform} está vinculado, pero tiene muy pocas partidas con rating para importarlo; elige tu nivel arriba.",
+    "linkFailed": "No se pudo vincular esa cuenta. Vuelve a intentarlo."
+  },
+  "money": {
+    "title": "A dónde va el dinero",
+    "subtitle": "Todas las partidas con apuesta funcionan igual. La casa no apuesta contra ti: la plataforma solo cobra una pequeña comisión en las partidas decididas.",
+    "stakeTag": "Apuesta",
+    "stakeAmount": "{stake} + {stake}",
+    "stakeSub": "Tú y tu rival ponen la misma apuesta.",
+    "escrowTag": "Retenido",
+    "escrowAmount": "{pot}",
+    "escrowSub": "Bloqueado hasta que termina la partida. Ningún lado puede tocarlo.",
+    "payoutTag": "Pago",
+    "payoutAmount": "{payout}",
+    "payoutSub": "Va al saldo del ganador al terminar la partida.",
+    "payoutFee": "− {fee} de comisión ({percent}% de la ganancia)",
+    "pointDraw": "¿Tablas? Ambas apuestas se devuelven completas, sin comisión.",
+    "pointWithdraw": "Las ganancias llegan a tu saldo en cuanto termina la partida. Cada retiro se revisa antes de enviarse.",
+    "pointEscrow": "Nunca de persona a persona. El dinero pasa por un depósito de garantía, no por tu rival."
+  },
+  "fairPlay": {
+    "title": "Juego limpio, garantizado",
+    "subtitle": "El dinero real solo funciona si el juego es honesto. Así lo mantenemos, y esto es lo que ganas tú.",
+    "recordingTitle": "Grabación: desactivada o completa, decide el creador",
+    "recordingDesc": "Desactivada no graba nada. Completa graba la cámara, el micrófono y la pantalla de ambos jugadores durante toda la partida: los autorizas antes de sentarte, y la grabación se guarda 30 días por si se disputa un resultado. Ocultar el video en tu pantalla nunca la detiene.",
+    "spectators": "Los espectadores pueden verme",
+    "spectatorsHint": "Desactivado por defecto: solo tu rival y la grabación te ven. Los streamers lo activan.",
+    "catchTitle": "Cómo atrapamos a los tramposos",
+    "catchDesc": "Cada partida con apuesta se analiza en busca de patrones que coincidan con un motor. Todo lo sospechoso pasa a revisión humana: nadie es expulsado solo por un algoritmo, y toda decisión se puede apelar.",
+    "guaranteeTitle": "Garantía de reembolso",
+    "guaranteeDesc": "Si una revisión confirma que tu rival hizo trampa, tu apuesta se devuelve completa, comisión incluida. Los tramposos confirmados pierden su saldo y su cuenta."
+  },
+  "start": {
+    "title": "Elige tu primera jugada",
+    "subtitle": "Sin presión: dos de estas son totalmente gratis, y las tres siguen disponibles en el lobby.",
+    "puzzleTitle": "Resuelve un puzzle gratis",
+    "puzzleDesc": "Con rating: ayuda a calibrar tu número inicial.",
+    "freeGameTitle": "Juega una partida gratis",
+    "freeGameDesc": "Sin rating ni apuestas. Solo ajedrez.",
+    "depositTitle": "Haz un depósito",
+    "depositDesc": "Apuesta desde $1 · las ganancias llegan a tu saldo al terminar la partida.",
+    "note": "Puedes hacer todo esto después: nada aquí es una oferta única.",
+    "explore": "Exploraré por mi cuenta →"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "title": "Guía de variantes",
+    "lede": "Nueve formas de jugar, en el mismo tablero y con los mismos relojes. Así empieza cada variante, esto es lo que cambia en sus reglas y así se gana.",
+    "timeControls": {
+      "title": "Ritmos de juego",
+      "note": "Cada variante se ofrece en todos los ritmos. Elige uno de estos ajustes al crear una partida, define tu propio tiempo base en minutos y el incremento en segundos, o juega sin reloj.",
+      "playedAt": "Se juega a cualquier velocidad"
+    },
+    "diagramCaption": "Posición inicial",
+    "diagramCaption960": "Una de las 960 posiciones iniciales",
+    "rulesLabel": "Reglas",
+    "winLabel": "Cómo ganar",
+    "classic": {
+      "rules": "Ajedrez estándar con las reglas FIDE: enroque, captura al paso y coronación tal como los conoces.",
+      "win": "Da jaque mate al rey rival. Una partida también puede terminar por tiempo, por rendición o en tablas."
+    },
+    "crazyHouse": {
+      "rules": "Ajedrez estándar con un añadido: la pieza que capturas cambia de color y pasa a tu mano. En cualquier turno, en lugar de mover, puedes soltar una pieza de tu mano en una casilla vacía. Los peones no pueden soltarse en la primera ni en la última fila.",
+      "win": "Jaque mate, como en el ajedrez clásico."
+    },
+    "chess960": {
+      "rules": "La primera fila se mezcla antes de la partida, con los alfiles en casillas de distinto color y el rey en algún lugar entre las torres, y las negras reflejan a las blancas. Los peones están donde siempre, y el enroque sigue dejando al rey y la torre en sus casillas de enroque habituales.",
+      "win": "Jaque mate, como en el ajedrez clásico."
+    },
+    "kingOfTheHill": {
+      "rules": "Ajedrez estándar con una segunda forma de ganar: lleva tu rey a una de las cuatro casillas centrales, d4, e4, d5 o e5.",
+      "win": "Jaque mate, o lleva tu rey a salvo a una casilla central."
+    },
+    "threeCheck": {
+      "rules": "Ajedrez estándar, pero cada jaque cuenta. El tablero lleva la cuenta de los jaques que ha dado cada bando.",
+      "win": "Da jaque tres veces, o jaque mate."
+    },
+    "atomic": {
+      "rules": "Cada captura es una explosión: se retiran la pieza que captura, la capturada y todas las piezas que no sean peones en las ocho casillas que las rodean. Un rey no puede capturar, y dos reyes juntos no pueden darse jaque.",
+      "win": "Haz explotar al rey rival, o dale jaque mate."
+    },
+    "antiChess": {
+      "rules": "Ajedrez para perder. Las capturas son obligatorias: si puedes capturar, debes hacerlo, eligiendo entre ellas si hay varias. El rey es una pieza más: no hay jaque ni enroque, y un peón puede coronar en rey.",
+      "win": "Pierde todas tus piezas, o quédate sin jugadas legales."
+    },
+    "horde": {
+      "rules": "Las blancas no tienen ejército, solo treinta y seis peones; las negras tienen el juego habitual. Los peones blancos de la primera fila también pueden avanzar dos casillas.",
+      "win": "Las blancas ganan con jaque mate. Las negras ganan capturando todos los peones y piezas blancas."
+    },
+    "racingKings": {
+      "rules": "Ambos bandos empiezan lado a lado en las dos primeras filas, sin peones. Nadie puede dar jaque: una jugada que deje a cualquiera de los reyes en jaque es ilegal.",
+      "win": "Sé el primero en llevar tu rey a la octava fila. Si las blancas llegan y las negras pueden llegar en la jugada siguiente, la partida es tablas."
+    }
+  },
+  "careers": {
+    "title": "Empleo",
+    "lede": "Las personas detrás de PlayInChess, cómo lo construimos y cómo contactarnos.",
+    "who": {
+      "title": "Quiénes somos",
+      "body": "PlayInChess es un equipo pequeño que construye un lugar donde el talento en ajedrez se juega por apuestas reales: de forma justa, con cada partida con apuesta grabada y cada caso de juego limpio decidido por un panel de revisión. Trabajamos en el juego, el dinero que lo respalda y las herramientas que lo mantienen honesto."
+    },
+    "how": {
+      "title": "Cómo trabajamos",
+      "points": [
+        "En remoto y por escrito: cada cambio empieza como un ticket y llega como un commit revisado.",
+        "Primero los tests: un test que falla llega antes del cambio que lo hace pasar.",
+        "Un solo trunk, pasos pequeños y una suite que sigue en verde antes de subir nada.",
+        "Textos honestos: una pantalla dice solo lo que el sistema hace de verdad."
+      ]
+    },
+    "openings": {
+      "title": "No hay vacantes por ahora",
+      "body": "En este momento no estamos contratando. Si te gustaría trabajar con nosotros cuando lo hagamos, cuéntanos quién eres y qué te gustaría construir."
+    },
+    "write": "Escribe a"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "Noticias y notas del equipo que construye PlayInChess.",
+    "read": "Leer el artículo",
+    "published": "Publicado el {date}"
+  },
+  "contact": {
+    "title": "Contacto",
+    "lede": "¿Una pregunta sobre una partida, tu billetera o tu cuenta? Una persona de nuestro equipo lee cada mensaje.",
+    "chat": {
+      "title": "Chat en vivo",
+      "body": "La forma más rápida de contactarnos: pregunta en el chat de este sitio y te respondemos ahí.",
+      "cta": "Abrir el chat"
+    },
+    "email": {
+      "title": "Correo",
+      "body": "Escríbenos cuando quieras; respondemos por correo.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "sponsorship": {
+      "title": "Marcas y patrocinio",
+      "body": "¿Quieres tu marca en nuestros torneos y frente a nuestros jugadores? Mira qué incluye un patrocinio o escríbenos al respecto.",
+      "see": "Ver patrocinio",
+      "write": "Escribir sobre patrocinio"
+    }
+  }
+}

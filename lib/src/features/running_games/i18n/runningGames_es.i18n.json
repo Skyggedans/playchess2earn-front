@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "{count} activas",
+    "empty": "No hay partidas en curso",
+    "title": "Mis partidas"
+  },
+  "runningGameTile": {
+    "madeMove": "Tu rival jugó"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "block": {
+    "pill": "Disponibilidad del servicio",
+    "title": "Aún no disponible en tu región",
+    "bodyKnown": "Parece que te conectas desde {country}, donde los juegos de habilidad con dinero real aún no tienen licencia. Solo operamos donde se nos permite: es parte de jugar limpio.",
+    "bodyUnknown": "No pudimos confirmar tu región, y los juegos de habilidad con dinero real no tienen licencia en todas partes. Solo operamos donde se nos permite: es parte de jugar limpio.",
+    "eligibleLink": "Ver la lista de jurisdicciones habilitadas",
+    "emailHint": "tu@ejemplo.com",
+    "notifyCta": "Avísame",
+    "notifyHint": "Un solo correo cuando lleguemos a tu región. Nada más.",
+    "notifyDone": "Estás en la lista. Te escribiremos una sola vez.",
+    "invalidEmail": "Ingresa un correo válido",
+    "legal": "18+ · Juega con responsabilidad",
+    "terms": "Términos",
+    "privacy": "Privacidad"
+  },
+  "free": {
+    "pill": "Abierto por tiempo limitado",
+    "title": "El juego gratis está disponible en tu región",
+    "body": "Partidas de práctica, puzzles y partidas sin rating: sin apuestas ni depósitos.",
+    "cta": "Jugar gratis",
+    "stakeLabel": "Juego gratis",
+    "stakeNote": "Las apuestas no están disponibles en tu región: esta partida es de práctica."
+  },
+  "jurisdictions": {
+    "title": "Dónde está disponible PlayInChess",
+    "subtitle": "El juego con dinero real solo se ofrece donde los juegos de habilidad tienen licencia. Esta lista refleja la implementación actual.",
+    "allowedHeading": "Juego con dinero real",
+    "freeHeading": "Solo juego gratis",
+    "blockedHeading": "No disponible",
+    "openByDefault": "El juego con dinero real está abierto en todas partes excepto en las regiones listadas abajo.",
+    "empty": "No hay regiones restringidas por el momento.",
+    "cantLoad": "No pudimos cargar la lista en este momento."
+  }
+}

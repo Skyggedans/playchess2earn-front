@@ -1,0 +1,85 @@
+{
+  "titleLead": "Mira",
+  "titleAccent": "en vivo",
+  "subtitle": "Partidas con dinero en vivo, con el tablero en primer plano. Sigue los tableros con rating que importan: cada partida es una batalla real por el bote.",
+  "liveCount": "{count} tableros en vivo",
+  "watching": "{count} viendo",
+  "filters": {
+    "all": "Todos",
+    "poolLabel": "Bote",
+    "poolAny": "Cualquiera",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Rating",
+    "ratingAny": "Cualquiera",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "Mostrando {shown} de {total} tableros"
+  },
+  "featured": {
+    "flag": "Tablero destacado · en vivo",
+    "move": "jugada {count}",
+    "stake": "Apuesta de {amount}",
+    "viewers": "{count} viendo",
+    "prizeLabel": "Bolsa de premios",
+    "prizeNote": "El ganador se lo lleva todo · partida con dinero y rating",
+    "chatTitle": "Chat en vivo",
+    "watch": "Ver en vivo"
+  },
+  "error": {
+    "title": "No se pudieron cargar los tableros en vivo",
+    "subtitle": "La transmisión en vivo no respondió. Las partidas en sí están bien.",
+    "retry": "Reintentar"
+  },
+  "grid": {
+    "empty": "Ningún tablero en vivo coincide con estos filtros ahora.",
+    "idle": "No hay tableros en vivo ahora; se llenan de nuevo a medida que los jugadores se conectan.",
+    "reset": "Restablecer filtros"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "one": "Horas tranquilas: solo {count} tablero con dinero en vivo",
+      "other": "Horas tranquilas: solo {count} tableros con dinero en vivo"
+    },
+    "body": "La mayor parte de la acción va de 12:00 a 02:00 UTC, y los tableros se llenan a medida que los jugadores se conectan. Mientras tanto, esto es lo que viene: activa un recordatorio y te avisamos.",
+    "utc": "UTC",
+    "buyIn": "entrada",
+    "entryOpen": "abierto",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "hasta {max}",
+    "remind": "Recordarme",
+    "reminded": "Listo",
+    "reminderSet": "Recordatorio activado: te avisamos 10 minutos antes de {name}",
+    "reminderFailed": "No se pudo cambiar ese recordatorio. Inténtalo en un momento.",
+    "remindSignIn": "Inicia sesión y te avisamos antes de que empiece.",
+    "nothingScheduled": "No hay nada más programado en las próximas 24 horas.",
+    "unavailable": "El calendario se está actualizando."
+  },
+  "rail": {
+    "poolsTitle": "Mayores botes de hoy",
+    "poolsSub": "Las mayores bolsas de partidas con dinero en las últimas 24 h",
+    "poolsEmpty": "Aún no hay tableros con dinero hoy.",
+    "earnersTitle": "Top ganadores de hoy",
+    "earnersSub": "Jugadores con más ganancias en partidas con dinero desde las 00:00 UTC",
+    "earnersEmpty": "Nadie va ganando en el día todavía.",
+    "record": "{count} partidas · {percent}% victorias",
+    "live": "EN VIVO",
+    "liveNow": "en vivo",
+    "finished": "terminada",
+    "unavailable": "La clasificación se está actualizando."
+  },
+  "tweaks": {
+    "title": "Diseño",
+    "open": "Diseño",
+    "densityLabel": "Densidad de tarjetas",
+    "densityGrid": "Compacta",
+    "densityFeed": "Amplia",
+    "layoutLabel": "Diseño",
+    "featured": "Tablero destacado",
+    "rail": "Panel derecho",
+    "brandLabel": "Acento",
+    "done": "Listo"
+  }
+}

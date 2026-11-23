@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "Espectadores"
+  },
+  "chatTimeline": {
+    "empty": "Aún no hay mensajes",
+    "wishAGoodGame": "¡Deséale una buena partida a tu rival!",
+    "spectatorsEmpty": "Sé el primero en comentar la partida",
+    "arenaEmpty": "Saluda a la arena",
+    "loadOlder": "Cargar mensajes anteriores",
+    "reply": "Responder",
+    "you": "tú",
+    "directEmpty": "Aún no hay mensajes: escribe algo.",
+    "quickReactions": {
+      "goodLuck": "Suerte",
+      "haveFun": "Diviértete",
+      "niceMove": "Buena jugada",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "Escribe algo…",
+    "replyingTo": "Respondiendo a",
+    "mention": "Mencionar"
+  },
+  "system": {
+    "waitingForOpponent": "Esperando a que se una un rival…"
+  },
+  "errors": {
+    "empty": "Escribe algo primero",
+    "tooLong": "Ese mensaje es demasiado largo",
+    "rateLimited": "Estás escribiendo muy rápido: espera un momento",
+    "muted": "Estás silenciado y no puedes escribir",
+    "dmNotAllowed": "Este jugador no acepta tus mensajes.",
+    "replyUnavailable": "Ya no puedes responder a ese mensaje"
+  },
+  "report": {
+    "action": "Reportar",
+    "title": "Reportar este mensaje",
+    "reasonLabel": "¿Qué tiene de malo? (opcional)",
+    "cancel": "Cancelar",
+    "confirm": "Reportar",
+    "sent": "Reportado. El Tribunal se encarga a partir de aquí.",
+    "failed": "No se pudo enviar el reporte"
+  },
+  "disabled": {
+    "signIn": "Inicia sesión para unirte a la conversación",
+    "muted": "Estás silenciado hasta {until}",
+    "mutedPermanently": "Estás silenciado"
+  }
+}

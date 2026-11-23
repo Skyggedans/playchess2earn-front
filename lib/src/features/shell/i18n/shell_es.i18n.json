@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "Jugar",
+    "puzzles": "Puzzles",
+    "players": "Jugadores",
+    "tournaments": "Torneos",
+    "watch": "Ver",
+    "about": "Acerca de",
+    "notifications": "Notificaciones",
+    "messages": "Mensajes",
+    "runningGames": "Mis partidas",
+    "profile": "Perfil"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Esta casilla está fuera del tablero.",
+    "message": "El enlace está roto o la página se movió. Tu saldo, tus partidas activas y tu historial siguen exactamente donde los dejaste.",
+    "lobby": "Ir al lobby",
+    "myGames": "Mis partidas",
+    "support": "¿Sigues llegando aquí? Avisa a soporte e incluye el enlace que seguiste.",
+    "supportSubject": "Enlace roto en PlayInChess",
+    "supportBody": "El enlace que seguí:\n\nLo que esperaba ver:"
+  }
+}
