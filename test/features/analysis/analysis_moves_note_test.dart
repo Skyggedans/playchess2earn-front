@@ -85,9 +85,15 @@ void main() {
   ) async {
     await _pump(tester, _analysis());
 
-    final line = tester.widget<Text>(find.byKey(_line));
+    // One tappable label per move of the line (EG-796), read in its order.
+    final labels = tester
+        .widgetList<Text>(
+          find.descendant(of: find.byKey(_line), matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .toList();
 
-    expect(line.data, '1… e5 2. Nf3 Nc6');
+    expect(labels.join(' '), '1… e5 2. Nf3 Nc6');
     expect(tester.getSize(find.byKey(_line)).height, greaterThan(0));
     expect(
       tester.getTopLeft(find.byKey(_line)).dy,
