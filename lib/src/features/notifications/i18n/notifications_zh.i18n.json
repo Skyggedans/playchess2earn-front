@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "全部通知设置 ↗",
+    "empty": "你已全部看完",
+    "emptyCta": "寻找对局",
+    "emptySub": "着法、挑战、押注结算和锦标赛提醒都会显示在这里。",
+    "loadError": "无法加载你的通知",
+    "loadMore": "加载更早的通知",
+    "markAllRead": "全部标为已读",
+    "newCount": "{count} 条新通知",
+    "retry": "请重试",
+    "settingsTooltip": "通知设置",
+    "title": "通知"
+  },
+  "groups": {
+    "earlier": "更早",
+    "today": "今天"
+  },
+  "time": {
+    "days": "{days} 天",
+    "hours": "{hours} 小时",
+    "minutes": "{minutes} 分钟",
+    "now": "刚刚",
+    "yesterday": "昨天"
+  },
+  "priority": {
+    "actNow": "立即处理",
+    "fyi": "仅供参考",
+    "money": "资金"
+  },
+  "notificationTile": {
+    "acceptError": "无法接受——挑战可能已被撤回。",
+    "accepted": "加入了此对局",
+    "friendAccepted": "接受了你的好友请求",
+    "friendDeclined": "拒绝了你的好友请求",
+    "friendRemoved": "已不再是你的好友",
+    "friendRequested": "向你发送了好友请求",
+    "followed": "开始关注你",
+    "directMessage": "给你发送了一条消息",
+    "gameDeclined": "拒绝了你的挑战",
+    "invited": "邀请你加入对局",
+    "yourMove": "已走棋——轮到你了",
+    "autoWithdrawalFiled": "已申请自动提现",
+    "autoWithdrawalApproved": "自动提现已批准",
+    "autoWithdrawalPaused": "自动提现已暂停",
+    "depositCredited": "充值已到账",
+    "gameStakeLost": "押注已结算",
+    "gameStakeWon": "你赢得了奖池",
+    "tournamentGameReady": "你的对局已就绪",
+    "tournamentPrizeWon": "你赢得了奖金",
+    "tournamentStarting": "锦标赛即将开始",
+    "tribunalVerdict": "仲裁庭裁决",
+    "tribunalCaseOpened": "有新的仲裁庭案件待复核",
+    "tribunalAppealDecided": "你的申诉已有裁决",
+    "fairPlayRefundPaid": "公平竞赛——你的押注已退还",
+    "fairPlayVerdictOverturned": "公平竞赛——裁决经申诉被推翻",
+    "responsibleLimitRaised": "你的限额已变更",
+    "responsibleBreakEnded": "你的冷静期已结束",
+    "sponsorInvite": "你已加入一个品牌战队",
+    "sponsorshipSettled": "一场赞助锦标赛已结算",
+    "kycApproved": "你已通过身份验证",
+    "kycRejected": "你的一份文件未通过审核",
+    "lobbyGameOutbid": "你的对局在大厅中排名下滑",
+    "unknown": "新通知"
+  },
+  "row": {
+    "startsIn": "{time}后开始",
+    "timeLeft": "剩余 {time}",
+    "cta": {
+      "makeMove": "去走棋 →",
+      "playGame": "开始 →",
+      "openTournament": "前往大厅 →"
+    }
+  },
+  "settingsPanel": {
+    "title": "通知设置",
+    "back": "返回通知",
+    "note": "每周摘要及其他通知设置位于",
+    "moreLink": "设置 ↗"
+  },
+  "destination": {
+    "opens": "打开 · {destination} ↗",
+    "lobby": "大厅",
+    "game": "对局",
+    "tournament": "锦标赛",
+    "wallet": "钱包",
+    "withdrawal": "提现状态",
+    "tribunal": "仲裁庭",
+    "appeal": "申诉",
+    "profile": "个人资料",
+    "settings": "设置",
+    "brand": "品牌后台",
+    "messages": "消息"
+  },
+  "fairPlayToast": {
+    "title": "公平竞赛——你的押注已退还",
+    "cta": "查看对局 →"
+  }
+}

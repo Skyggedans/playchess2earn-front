@@ -1,0 +1,110 @@
+{
+  "title": "棋手",
+  "hero": {
+    "players(param=n)": {
+      "other": "{count} 名棋手"
+    },
+    "online": "在线 {count}",
+    "playing(param=n)": {
+      "other": "{count} 局进行中"
+    },
+    "inLobby": "大厅 {count}",
+    "showOnline": "查看在线棋手"
+  },
+  "density": {
+    "comfortable": "宽松",
+    "compact": "紧凑"
+  },
+  "categories": {
+    "all": "全部",
+    "classic": "经典",
+    "crazyhouse": "Crazyhouse",
+    "chess960": "Chess960",
+    "bullet": "子弹棋",
+    "blitz": "超快棋",
+    "rapid": "快棋"
+  },
+  "board": {
+    "loadError": "无法加载棋手列表。",
+    "emptyTitle": "没有符合筛选条件的棋手",
+    "emptySubtitle": "试试放宽等级分范围或清除某个筛选条件。",
+    "colRank": "#",
+    "colPlayer": "棋手",
+    "colRating": "等级分",
+    "colRatingIn": "{type}等级分",
+    "colForm": "近期战绩",
+    "formTooltip": "{wins} 胜 · {draws} 和 · {losses} 负",
+    "streakWin": "胜",
+    "streakDraw": "和",
+    "streakLoss": "负",
+    "colEarned": "总奖金",
+    "colPlay": "对弈",
+    "avgStake": "平均押注",
+    "challenge": "挑战",
+    "sent": "已发送",
+    "cancelChallenge": "取消挑战",
+    "cancelChallengeError": "无法取消挑战——对方可能已经回应",
+    "you": "你",
+    "watch": "观战",
+    "games(param=n)": {
+      "other": "{count} 局"
+    },
+    "statusOnline": "在线",
+    "statusPlaying": "对局中",
+    "statusIdle": "空闲",
+    "statusOffline": "离线",
+    "memberSince": "{year} 年加入",
+    "showing": "显示第 {from}–{to} 项，共 {total} 项",
+    "nextPage": "下一页",
+    "sortLabel": "排序",
+    "sortEarned": "总奖金",
+    "sortRating": "等级分",
+    "sortWinPct": "胜率",
+    "sortGames": "最活跃",
+    "sortNewest": "最新",
+    "searchHint": "按名字查找棋手…",
+    "filtersButton": "筛选"
+  },
+  "filters": {
+    "sortBy": "排序方式",
+    "title": "筛选",
+    "reset": "重置",
+    "status": "状态",
+    "statusAll": "全部",
+    "statusOnline": "在线",
+    "statusPlaying": "对局中",
+    "rating": "等级分",
+    "titleLabel": "头衔",
+    "timeControl": "用时",
+    "stake": "押注档位",
+    "country": "国家/地区",
+    "countryHint": "所有国家/地区"
+  },
+  "rail": {
+    "quickTitle": "立即寻找对手",
+    "quickSub": "不用翻列表——我们会在几秒内为你匹配等级分和押注相近的对手。",
+    "quickOnline(param=n)": {
+      "other": "当前 {count} 名棋手在线"
+    },
+    "quickCta": "快速匹配",
+    "earnersTitle": "奖金榜",
+    "earnersPeriod": "本周",
+    "earnersSub": "{cc} · 胜率 {winPct}%",
+    "earnersEmpty": "本周还没有人盈利。"
+  },
+  "preview": {
+    "wins": "胜",
+    "draws": "和",
+    "losses": "负",
+    "games": "对局",
+    "winRate": "胜率",
+    "rating": "等级分",
+    "noRating": "该类别暂无等级分",
+    "recentForm": "近期战绩",
+    "noForm": "暂无已结束的对局",
+    "joined": "{year} 年加入",
+    "viewProfile": "查看完整资料",
+    "close": "关闭",
+    "selectHint": "选择一名棋手，在此查看其资料卡"
+  }
+}

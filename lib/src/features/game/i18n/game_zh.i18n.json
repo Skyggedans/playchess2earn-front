@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "你的对局已关闭",
+    "awaySubtitle": "你离开期间，对局已从大厅撤下，无人能加入。押注已全部退回你的余额。",
+    "title": "此对局已关闭",
+    "subtitle": "已不再开放加入。"
+  },
+  "boardWaiting": {
+    "title": "等待对手加入…",
+    "subtitle": "双方准备就绪后，棋盘解锁，棋钟开始计时。"
+  },
+  "chatWaiting": "对手加入后即可聊天。",
+  "checkmate": "将死",
+  "draw": "和棋",
+  "gameAborted": "对局已中止",
+  "gameControls": {
+    "offerDraw": "提和",
+    "offerRevertMove": "请求悔棋",
+    "resign": "认输",
+    "revertMoveOfferReceived": "对手请求悔棋"
+  },
+  "gameHistory": {
+    "collapse": "收起",
+    "expand": "展开",
+    "itsYourTurn": "轮到你了！",
+    "youPlayPieces(context = SideContext)": {
+      "white": "你执白棋",
+      "black": "你执黑棋"
+    },
+    "moves": "着法",
+    "noMovesYet": "暂无着法",
+    "noMovesYetWaiting": "暂无着法 — 双方就绪后开始对局"
+  },
+  "gamePage": {
+    "gameNotFoundError": "未找到对局"
+  },
+  "gameRating": {
+    "blitz": "超快棋",
+    "bullet": "子弹棋",
+    "rapid": "快棋",
+    "ultraBullet": "超级子弹棋"
+  },
+  "gameStats": {
+    "playingNow": "计分，正在对局",
+    "requirements": "要求",
+    "spectators": "观众"
+  },
+  "gameVariant": {
+    "antiChess": "反象棋",
+    "atomic": "原子棋",
+    "chess960": "Chess960",
+    "classic": "经典国际象棋",
+    "crazyHouse": "Crazyhouse",
+    "horde": "部落棋",
+    "kingOfTheHill": "山丘之王",
+    "racingKings": "王者竞速",
+    "threeCheck": "三将制胜"
+  },
+  "drawOffer": {
+    "accept": "接受和棋",
+    "decline": "拒绝",
+    "sentSubtitle": "等待{nickname}回应。",
+    "sentTitle": "已发送提和",
+    "stakeBackLead": "双方押注均退回 — ",
+    "stakeBackTail": "/人。",
+    "title": "{nickname}提和",
+    "withdraw": "撤回提议"
+  },
+  "h2h": {
+    "allMeetings": "全部交手",
+    "annulled": "已作废 · 公平竞赛",
+    "empty": "两人之间还没有已结束的对局。",
+    "thisMatch": "本场比赛",
+    "title": "交手记录"
+  },
+  "infoBar": {
+    "black": "黑方",
+    "cancel": "取消",
+    "casual": "休闲",
+    "finished": "已结束",
+    "matchingSub": "正在匹配与你水平相当的棋手",
+    "noLimit": "不限时",
+    "offerDraw": "提和",
+    "playingNow": "正在对局",
+    "proposeMoveBack": "请求悔棋",
+    "rated": "计分",
+    "ready": "已就绪",
+    "notShared": "未共享",
+    "resign": "认输",
+    "flipBoard": "翻转棋盘",
+    "resignConfirm": "确定认输？",
+    "resignConfirmYes": "是，认输",
+    "timeControl": "{minutes}分+{seconds}秒",
+    "toMove": "走棋",
+    "watchingLive": "正在观战",
+    "spectators": "观众",
+    "followers": "关注者",
+    "prizePool": "奖池",
+    "stakeEach": "每人押注{amount}",
+    "waiting": "等待开始",
+    "waitingForOpponent": "等待对手…",
+    "white": "白方",
+    "winner": "胜者",
+    "reconnecting": "重新连接中…",
+    "opponentOffline": "对手离线"
+  },
+  "rematch": "再来一局",
+  "rematchAccept": "接受再来一局",
+  "rematchOfferSent": "已发送再来一局邀请",
+  "rematchOffered": "对手想和你再下一局",
+  "rematchWithdraw": "撤回邀请",
+  "rematchWithStake": "再来一局 · ${stake}",
+  "result": {
+    "gameOver": "对局结束",
+    "youLost": "你输了",
+    "youWon": "你赢了！",
+    "forfeitTitle": "判负 — 连接超时",
+    "forfeitSubtitle": "离线时间超过{grace}宽限期 · 计为负局",
+    "opponentForfeitSubtitle": "{opponent}未在{grace}宽限期内返回",
+    "abandonmentTitle": "对手弃局，你获胜",
+    "captureLostTitle": "判负 — 录制已中断",
+    "captureLostSubtitle": "你的摄像头、麦克风或屏幕共享关闭满 30 秒 · 计为负局",
+    "captureWonTitle": "你获胜 — 对方录制已中断",
+    "opponentCaptureLostSubtitle": "{opponent}未在 30 秒内恢复录制",
+    "refund": "退款",
+    "noRatingChange": "你的等级分未变",
+    "analyze": "分析对局",
+    "findNewGame": "寻找新对局",
+    "sharePgn": "分享 · 下载 PGN",
+    "pgnEmpty": "此对局没有可导出的着法",
+    "pgnFailed": "无法下载此对局"
+  },
+  "playerWins": "{nickname}获胜",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "白方获胜",
+    "black": "黑方获胜"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "白方认输",
+    "black": "黑方认输"
+  },
+  "spectators": {
+    "title": "观众",
+    "watching": "观战中",
+    "note": "有人正在实时观看这盘对局，关注每一步。",
+    "empty": "还没有观众。",
+    "guestsOnly": "没有已登录用户在观战 — 上方人数包含访客，访客没有可显示的名字。",
+    "live": "直播",
+    "you(nickname)": "{nickname}（你）"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "白方超时",
+    "black": "黑方超时"
+  },
+  "stalemate": "逼和",
+  "tabs": {
+    "analysis": "分析",
+    "game": "对局",
+    "chat": "聊天"
+  },
+  "thanksForTheGame": "感谢这盘对局",
+  "waitingRoom": {
+    "title": "等候室",
+    "tableOpen": "棋桌已开放",
+    "matching": "正在匹配等级分约 {rating} 的对手…",
+    "matchingUnrated": "正在匹配对手…",
+    "inviteLabel": "或邀请好友",
+    "copy": "复制",
+    "copied": "已复制",
+    "share": "分享邀请",
+    "shareSubject": "来 PlayInChess 和我下一局",
+    "cameraReady": "摄像头和麦克风已就绪",
+    "screenReady": "已允许屏幕录制",
+    "screenUnavailable": "此设备无法共享屏幕 — 仅摄像头和麦克风",
+    "captureMissing": "摄像头、麦克风和屏幕未共享",
+    "captureMissingNoScreen": "摄像头和麦克风未共享",
+    "captureMissingHint": "刷新页面后共享已停止。请在对手入座前重新共享，否则将判负。",
+    "shareAgain": "重新共享以留在大厅",
+    "recordingReady": "此对局将被录制",
+    "recordingOff": "此对局不会被录制",
+    "spectatorsNote": "对局开始后观众即可实时观战",
+    "spectatorsWatching": "已有 {count} 人在观战 — 对局一开始他们就能看到"
+  },
+  "welcomeMessage": "你好，{name}。一起下棋赢钱吧！",
+  "connection": {
+    "lost": {
+      "title": "连接已断开",
+      "escrowLead": "你的 ",
+      "escrowTail": " 押注安全托管中。",
+      "escrowNote": " 重新连接期间不会结算 — 对局状态保存在服务器上。",
+      "escrowCasual": "重新连接期间不会结算 — 对局状态保存在服务器上。",
+      "untilForfeit": "后判负",
+      "untilFlagFalls": "后你将超时",
+      "reconnecting": "正在重新连接 — 第 {attempt} 次尝试 · {seconds} 秒后重试",
+      "settling": "宽限期已结束 — 正在结算对局…",
+      "retryNow": "立即重试",
+      "rule": "你离线时棋钟会继续走 — 对手断线时，同样的规则也保护你。{grace}宽限期结束或你的棋钟归零时（以先到者为准），你将被判负。",
+      "ruleNoGrace": "你离线时棋钟会继续走 — 对手断线时，同样的规则也保护你。你的棋钟归零时将判负。"
+    },
+    "restored": {
+      "lead": "已恢复在线 — 你的 ",
+      "leadTail": " 押注分毫未动。",
+      "leadCasual": "已恢复在线 — 你回到了棋盘前。",
+      "offlineFor": "你离线了{duration}，期间棋钟一直在走（现在剩 {clock}）。",
+      "offlineForNoClock": "你离线了{duration}。离开期间一切未变。",
+      "opponentNotified": " {opponent}一直看到“重新连接中”的提示。",
+      "gotIt": "知道了",
+      "opponentBack": "{opponent}已回到棋盘前。"
+    },
+    "opponentOffline": {
+      "lead": "你的 ",
+      "leadTail": " 押注安全 — {opponent}离线期间你不会输。",
+      "leadCasual": "{opponent}已离线 — 对方离开期间你不会输。",
+      "rule": "对方的棋钟会继续走，规则与你相同。",
+      "winIn": " 如果对方在{time}内未重新连接，你将因对手弃局获胜。",
+      "winInWithAmount": " 如果对方在{time}内未重新连接，你将因对手弃局获胜 — {amount}将计入你的余额。",
+      "settling": " 宽限期已结束 — 正在结算对局…",
+      "noDeadline": " 如果对方先超时，将被判负。",
+      "claimAvailableIn": "{time}后可申领胜利",
+      "claimWin": "申领胜利"
+    },
+    "captureLapse": {
+      "title": "恢复屏幕共享",
+      "countdown": "除非重新共享摄像头、麦克风和屏幕，否则{time}后将判负。",
+      "countdownNoScreen": "除非重新共享摄像头和麦克风，否则{time}后将判负。",
+      "notShared": "整盘对局中，你的摄像头、麦克风和屏幕必须保持共享。请立即重新共享，否则将开始 30 秒倒计时。",
+      "notSharedNoScreen": "整盘对局中，你的摄像头和麦克风必须保持共享。请立即重新共享，否则将开始 30 秒倒计时。",
+      "settling": "时间到 — 正在结算对局…",
+      "opponentTitle": "对手的录制已中断",
+      "opponentCountdown": "如果{time}内未恢复，对方将被判负，你获胜。",
+      "opponentSettling": "对方时间已到 — 正在结算对局…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "白方断线",
+    "black": "黑方断线"
+  },
+  "ending": {
+    "checkmate": "将死",
+    "youResigned": "你认输了",
+    "opponentResigned": "{nickname}认输",
+    "youTimedOut": "你超时了",
+    "opponentTimedOut": "{nickname}超时",
+    "youDisconnected": "你的连接已断开",
+    "opponentDisconnected": "{nickname}的连接已断开",
+    "youLostCapture": "你的录制中断且未及时恢复",
+    "opponentLostCapture": "{nickname}的录制中断且未及时恢复",
+    "bothLostCapture": "双方录制均已中断 — 本轮作废",
+    "youMissedFirstMove": "你未及时走出第一步",
+    "opponentMissedFirstMove": "{nickname}未及时走出第一步",
+    "drawByAgreement": "协议和棋",
+    "drawByStalemate": "逼和",
+    "drawByFiftyMove": "五十步规则和棋",
+    "drawByInsufficientMaterial": "和棋 — 双方均无法将死",
+    "youTimedOutNoMate": "你超时了，但{nickname}无法将死 — 和棋",
+    "opponentTimedOutNoMate": "{nickname}超时了，但你无法将死对方 — 和棋",
+    "drawByTimeoutNoMate": "时间耗尽，但另一方无法将死 — 和棋",
+    "aborted": "对局在结束前已中止",
+    "rated": "计分",
+    "casual": "休闲"
+  },
+  "dispute": {
+    "link": "认为是我们的问题？提交争议 — 我们会核查服务器日志。",
+    "title": "对此结果提出争议",
+    "body": "告诉我们发生了什么。我们保存了本局每一步着法和每一次连接的服务器记录，会对照你的描述进行核查。",
+    "hint": "出了什么问题？",
+    "send": "提交争议",
+    "filed": "已提交 — 我们会查看本局的服务器记录。",
+    "failed": "无法提交争议"
+  },
+  "firstMoveCall": {
+    "title": "走出你的第一步"
+  },
+  "turnBanner": {
+    "yourMove": "轮到你走",
+    "thinking": "{nickname}正在思考…",
+    "spectating": "轮到{nickname}走 · 直播",
+    "yourFirstMove": "你须在{time}内走出第一步",
+    "theirFirstMove": "{nickname}须在{time}内走出第一步"
+  },
+  "controls": {
+    "abort": "中止",
+    "addTime": "15 秒",
+    "addTimeOffer": "赠送 +15 秒",
+    "more": "更多操作"
+  },
+  "payout": {
+    "yourStake": "你的押注",
+    "opponentStake": "{opponent}的押注",
+    "pot": "奖池",
+    "rake": "平台抽成",
+    "rakePercent": "平台抽成（奖金的 {percent}%）",
+    "paidToOpponent": "支付给{opponent}",
+    "creditedToBalance": "已计入余额",
+    "refunded": "押注已退还",
+    "balanceNow": "当前余额 {balance}",
+    "notSettled": "你的余额没有任何变动 — 此环境已关闭结算。",
+    "symmetry": "当对手在与你的对局中弃局时，同样的计算方式对你有利。",
+    "symmetryWin": "弃局由服务器结算 — 申领只是加快速度。同样的宽限期也保护了{opponent}，直到最后一秒。"
+  },
+  "unavailable": "无法加载此对局",
+  "retry": "请重试",
+  "stakeRefusal": {
+    "mine": "你目前无法为再来一局押注{amount}。",
+    "opponent": "对手目前无法押注{amount}，因此无法再来一局。"
+  },
+  "rematchStake": {
+    "needMore": "还需 {amount} 才能再来一局",
+    "needMoreShort": "还需 {amount}",
+    "paused": "现金对局已暂停 — 再来一局可以等到你的冷静期结束",
+    "pausedShort": "现金对局已暂停"
+  },
+  "refusal": {
+    "moveRejected": "该着法未生效。棋盘已恢复到对局局面。",
+    "stale": "操作生效前对局已发生变化。如仍需要，请重试。",
+    "offerPending": "已有提议在等待回应。",
+    "offerReplaced": "你的回应送达前，该提议已被撤回。棋盘上现在是新的提议。",
+    "ownOffer": "你不能回应自己的提议。",
+    "notAPlayer": "只有双方棋手才能这样做。",
+    "cannotAbort": "此对局已无法中止。",
+    "cannotConfirm": "当前棋盘无法执行此操作。",
+    "cannotTakeBack": "该着法无法悔棋。",
+    "noClock": "没有正在计时的棋钟可以加时。",
+    "gameGone": "此对局已不可用。",
+    "generic": "操作未成功。"
+  },
+  "pocket": {
+    "white": "白方手中棋子",
+    "black": "黑方手中棋子",
+    "slot": "{piece}：手中 {count} 枚",
+    "pieces": {
+      "pawn": "兵",
+      "knight": "马",
+      "bishop": "象",
+      "rook": "车",
+      "queen": "后"
+    }
+  }
+}

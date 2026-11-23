@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "正在寻找对手…",
+    "stake": "押注",
+    "poolBoth": "此押注有 {count} 人在找 · 平均等待 {wait} 秒",
+    "poolCountOnly": "此押注有 {count} 人在找",
+    "poolAlone": "你是此押注的第一位——请稍候",
+    "cancel": "取消搜索",
+    "timeLeft": "{time}后放弃"
+  },
+  "noOpponent": {
+    "title": "未找到对手",
+    "body": "{seconds} 秒内没有人接受这些条件。请再次搜索，或从大厅选择一局对局。",
+    "searchAgain": "再次搜索",
+    "browseLobby": "浏览大厅"
+  },
+  "found": {
+    "tag": "已找到对手",
+    "bothStake": "双方押注",
+    "winnerTakes": "胜者获得",
+    "expiresIn": "{time}后自动拒绝",
+    "decline": "拒绝",
+    "accept": "接受 · 押注",
+    "opponentAccepted": "{nickname} 已接受"
+  },
+  "terms": {
+    "rated": "计分",
+    "casual": "休闲"
+  },
+  "escrow": {
+    "title": "押注已托管",
+    "subtitle": "你的押注已安全托管。{nickname} 投入相同押注后，对局立即开始。",
+    "waiting": "等待 {nickname} 确认押注…",
+    "cancel": "取消并退款"
+  },
+  "entry": {
+    "quickPair": "寻找对手",
+    "searching": "搜索中…"
+  },
+  "errors": {
+    "signIn": "登录后即可押注对弈",
+    "expired": "该匹配邀请已过期——正在重新搜索",
+    "failed": "出了点问题。请重试。",
+    "stalled": "匹配服务无响应。请检查网络连接后重试。",
+    "retry": "请重试",
+    "leave": "离开",
+    "captureNeeded": "请从表单发起录制搜索——它会先请求你的摄像头、麦克风和屏幕权限。"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "scheduled": {
+    "tag": "计划维护",
+    "backAt": "将于 {time} 恢复",
+    "backSoon": "将尽快恢复",
+    "eta": " — 约 {minutes} 分钟",
+    "etaImminent": " — 马上就好"
+  },
+  "unreachable": {
+    "tag": "服务不可用",
+    "title": "无法连接 PlayInChess",
+    "body": "连续多次请求均无响应。可能是我们的服务器或你的网络问题——无论哪种情况，下方内容都没有任何变化。",
+    "retry": "请重试"
+  },
+  "money": {
+    "title": "你的资金完好无损。",
+    "body": "余额、托管中的押注和待处理的提现都运行在独立的基础设施上，不受此次维护影响。"
+  },
+  "games": {
+    "title": "进行中的对局会怎样",
+    "pausedTitle": "已暂停，不会丢失。",
+    "pausedBody": "所有进行中的对局都在我们离线的那一秒冻结——局面和棋钟都保存在服务器上。",
+    "resumesTitle": "从中断处原样继续。",
+    "resumesBody": "恢复后，你的对局将以相同的局面和双方棋钟上相同的时间重新开启。",
+    "guaranteeTitle": "24 小时保障。",
+    "guaranteeBody": "如果对局在 24 小时内无法恢复，将被作废：双方押注全额退还，且该局不计分。"
+  },
+  "yourGame": {
+    "versus": "你对阵 {opponent} 的对局",
+    "versusUnknown": "你的对局",
+    "pausedAtMove": " — 暂停于第 {move} 步",
+    "clocks": "棋钟冻结于 {white} / {black}",
+    "stake": "托管中",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "问题咨询："
+  }
+}

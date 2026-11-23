@@ -1,0 +1,216 @@
+{
+  "hero": {
+    "eyebrow": "谜题 · 真钱对战",
+    "title": "解题要准。",
+    "titleAccent": "兑现更准。",
+    "subtitle": "真金白银的战术题 — 与对手决斗、冲击锦标赛、押注你的连胜，或参加实时竞速。实力就是收益。",
+    "ratingLabel": "谜题等级分",
+    "streakLabel": "连续天数",
+    "earnedLabel": "本周收益"
+  },
+  "free": {
+    "tag": "每日免费谜题",
+    "title": "热身 — 无押注",
+    "subtitle": "保持连续记录，为付费竞技场保持状态。",
+    "streak": "连续 {count} 天",
+    "streakHint": "今天解题以保持记录",
+    "noStreak": "暂无连续记录",
+    "noStreakHint": "今天解题即可开始",
+    "cta": "解免费谜题",
+    "taken": "今日已解 — 明天再来",
+    "playAnyway": "再解一题"
+  },
+  "resume": {
+    "title": "有一场押注对局在等你",
+    "body": "你中途离开了一场对局。你的押注在结算前保持托管 — 从离开的地方继续吧。"
+  },
+  "fairPlay": {
+    "title": "公平竞赛保护。",
+    "body": "每一步都在我们的服务器上校验，答案永远不会发送到你的浏览器，时间以服务器时钟为准。",
+    "link": "了解机制"
+  },
+  "modes": {
+    "sectionTitle": "选择你的竞技场",
+    "sectionLede": "4 种赚钱方式",
+    "stakes": "押注",
+    "soon": "即将推出",
+    "play": "开始",
+    "popular": "热门",
+    "free": {
+      "name": "免费谜题",
+      "tagline": "无押注 · 保持连续记录",
+      "blurb": "每天一道计分谜题。帮你热身并校准谜题等级分。"
+    },
+    "rush": {
+      "name": "冲刺押注",
+      "tagline": "押注连胜 · 达到目标即可兑现",
+      "blurb": "限时解题，失误三次即结束。达到目标即可赢得倍数奖金。"
+    },
+    "duel": {
+      "name": "谜题对决",
+      "tagline": "1 对 1 · 最快解出者赢得奖池",
+      "blurb": "双方抢解同一道谜题。最先给出正确答案者赢得奖池。"
+    },
+    "race": {
+      "name": "谜题竞速",
+      "tagline": "实时竞速 · 前三名瓜分奖池",
+      "blurb": "所有人限时解同一组谜题。前三名瓜分奖池。"
+    },
+    "tournament": {
+      "name": "谜题锦标赛",
+      "tagline": "高分者瓜分奖金",
+      "blurb": "在规定时间内尽可能多地解题。最高分者共享奖金。"
+    }
+  },
+  "stats": {
+    "title": "你的谜题数据",
+    "subtitle": "全部时间",
+    "solved": "已解",
+    "winRate": "胜率",
+    "bestStreak": "最佳连胜",
+    "netEarned": "净收益"
+  },
+  "leaderboard": {
+    "title": "收益榜",
+    "subtitle": "本周",
+    "solved": "已解 {count} 题",
+    "you": "你",
+    "empty": "本周还没有已结算的付费对局。"
+  },
+  "solve": {
+    "leave": "离开",
+    "pot": "奖池",
+    "practice": "练习",
+    "whiteToMove": "白方走",
+    "blackToMove": "黑方走",
+    "findTheWin": "找出制胜着法",
+    "wrong": "不对 — 再试一次",
+    "wrongPaid": "不对",
+    "correct": "正确",
+    "solved": "解出！",
+    "hint": "提示",
+    "hintCost": "得分减半",
+    "moveCount": "需找出 {count} 步",
+    "oneMove": "需找出 1 步",
+    "tactics": "战术",
+    "resume": "继续对局",
+    "timeLeft": "剩余时间",
+    "go": "开始",
+    "matching": "正在寻找实力相当的对手…",
+    "matchingRace": "正在凑齐参赛者…",
+    "matchingHint": "按等级分匹配 · 押注已托管",
+    "leaveQueue": "退出排队",
+    "seatsTaken": "{taken}/{seats} 个席位"
+  },
+  "result": {
+    "freeWin": "解得漂亮！",
+    "freeLoss": "继续加油",
+    "win": "你赢了！",
+    "loss": "无奖金",
+    "refundedTitle": "押注已退还",
+    "refund": "退款",
+    "refundedToBalance": "已退回你的余额",
+    "solved": "已解",
+    "points": "得分",
+    "placed": "名次",
+    "payout": "奖金",
+    "stake": "押注",
+    "lost": "亏损",
+    "playAgain": "再玩一次"
+  },
+  "errors": {
+    "noPuzzles": "目前没有可用的谜题。请稍后重试。",
+    "sessionGone": "该对局已不可用。",
+    "moveFailed": "无法发送该着法。请重试。",
+    "hintFailed": "无法获取提示。请重试。",
+    "generic": "出了点问题。请重试。"
+  },
+  "entry": {
+    "stakeLabel": "选择你的押注",
+    "entry": "报名费",
+    "targetPayout": "目标奖金",
+    "winnerTakes": "胜者获得",
+    "prizePot": "奖池（{count} 名棋手）",
+    "prizeFund": "奖金（{count} 名棋手）",
+    "balance": "你的余额",
+    "notEnough": "余额不足 — 请先充值。",
+    "balanceFailed": "无法加载你的余额。",
+    "balanceRetry": "请重试",
+    "addFunds": "充值",
+    "escrow": "将托管至对局结算。",
+    "start": "开始冲刺",
+    "findOpponent": "寻找对手",
+    "joinRace": "加入竞速",
+    "enterTournament": "参加锦标赛",
+    "multiplier": "{value}×",
+    "cancel": "取消",
+    "fairPlay": "公平竞赛保护 · 押注托管 · 即时派奖",
+    "failed": "无法开始对局。请重试。",
+    "tableGone": "该桌已不再开放。请选择其他桌。"
+  },
+  "rails": {
+    "rush": {
+      "points": "分",
+      "solvedCount": "已解 {count} 题",
+      "combo": "×{count} 连击",
+      "target": "目标 {count} 题",
+      "targetHit": "已达目标 — 随时可兑现",
+      "targetPending": "达到目标即可获胜",
+      "multiplier": "（{value}×）",
+      "cashOut": "兑现",
+      "cashOutFailed": "无法兑现。请重试。"
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "你",
+      "solving": "解题中…",
+      "solved": "已解",
+      "out": "出局",
+      "title": "最先答对者获胜",
+      "body": "你和对手抢解同一道谜题。最先提交正确着法，奖池就归你。",
+      "winnerTakes": "胜者获得",
+      "ratedWinnerTakes": "对手等级分 {rating} · 胜者获得"
+    },
+    "race": {
+      "title": "实时竞速 · 先到 {count} 分",
+      "place": "第{place}名",
+      "splits": "前三名瓜分奖池 — 第 1 名 50% · 第 2 名 30% · 第 3 名 20%",
+      "splitsOf": "前三名瓜分奖池 — {shares}",
+      "share(ordinal)": {
+        "other": "第 {n} 名 {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "排名",
+      "prize": "奖金",
+      "place": "第 {place} 名 / 共 {field} 人",
+      "points": "{count} 分",
+      "finishEarly": "提前结束",
+      "finished": "已完成 — 等待其他人",
+      "finishedHint": "你的分数已锁定。所有人完成或时间结束后，奖金将进行分配。",
+      "finishTitle": "现在结束？",
+      "finishBody": "你的分数将锁定为 {score} 分，且无法再走棋。所有人完成或时间结束后，奖金将进行分配。",
+      "finishConfirm": "结束",
+      "finishCancel": "继续解题",
+      "finishFailed": "无法结束。请重试。"
+    }
+  },
+  "live": {
+    "title": "正在进行",
+    "subtitle": "{count} 个空位",
+    "join": "加入",
+    "rated": "计分",
+    "stake": "押注",
+    "seats": "已入座 {taken}/{seats}"
+  },
+  "warmUp": {
+    "title": "谜题热身",
+    "prompt": "找出这步棋",
+    "solved": "已解",
+    "wrong": "不是这步 — 再试一次",
+    "streak": "连续 {count} 题",
+    "next": "下一题",
+    "skip": "跳过 →"
+  }
+}

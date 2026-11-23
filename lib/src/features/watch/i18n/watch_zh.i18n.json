@@ -1,0 +1,84 @@
+{
+  "titleLead": "观看",
+  "titleAccent": "直播",
+  "subtitle": "实时现金对局，以棋盘为主进行直播。关注重要的计分棋盘 — 每一局都是真金白银的奖池争夺战。",
+  "liveCount": "{count} 个直播棋盘",
+  "watching": "{count} 人观战",
+  "filters": {
+    "all": "全部",
+    "poolLabel": "奖池",
+    "poolAny": "不限",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "等级分",
+    "ratingAny": "不限",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "显示 {shown}/{total} 个棋盘"
+  },
+  "featured": {
+    "flag": "精选棋盘 · 直播",
+    "move": "第 {count} 步",
+    "stake": "押注 {amount}",
+    "viewers": "{count} 人观战",
+    "prizeLabel": "奖池",
+    "prizeNote": "胜者通吃 · 计分现金对局",
+    "chatTitle": "实时聊天",
+    "watch": "观看直播"
+  },
+  "error": {
+    "title": "无法加载直播棋盘",
+    "subtitle": "直播源无响应。对局本身没有任何问题。",
+    "retry": "重试"
+  },
+  "grid": {
+    "empty": "目前没有符合筛选条件的直播棋盘。",
+    "idle": "目前没有直播棋盘 — 棋手上线后会陆续出现。",
+    "reset": "重置筛选"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "other": "冷清时段 — 仅有 {count} 个现金棋盘在直播"
+    },
+    "body": "大部分对局集中在 UTC 12:00–02:00，棋手上线后棋盘会陆续增多。在此期间，你可以看看接下来的安排 — 设置提醒，我们会通知你。",
+    "utc": "UTC",
+    "buyIn": "报名费",
+    "entryOpen": "开放",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "最高 {max}",
+    "remind": "提醒我",
+    "reminded": "已设置",
+    "reminderSet": "提醒已设置 — 我们会在{name}开始前 10 分钟通知你",
+    "reminderFailed": "无法更改该提醒。请稍后重试。",
+    "remindSignIn": "登录后，我们会在开始前通知你。",
+    "nothingScheduled": "未来 24 小时内没有其他安排。",
+    "unavailable": "赛程正在更新。"
+  },
+  "rail": {
+    "poolsTitle": "今日最高奖池",
+    "poolsSub": "过去 24 小时最大的现金对局奖池",
+    "poolsEmpty": "今天还没有现金棋盘。",
+    "earnersTitle": "今日收益榜",
+    "earnersSub": "自 UTC 00:00 起现金对局奖金收入最高的棋手",
+    "earnersEmpty": "今天还没有人盈利。",
+    "record": "{count} 局 · 胜率 {percent}%",
+    "live": "直播",
+    "liveNow": "正在直播",
+    "finished": "已结束",
+    "unavailable": "排名正在更新。"
+  },
+  "tweaks": {
+    "title": "布局",
+    "open": "布局",
+    "densityLabel": "卡片密度",
+    "densityGrid": "紧凑",
+    "densityFeed": "宽松",
+    "layoutLabel": "布局",
+    "featured": "精选棋盘",
+    "rail": "右侧栏",
+    "brandLabel": "强调色",
+    "done": "完成"
+  }
+}

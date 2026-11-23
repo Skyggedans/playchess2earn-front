@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "对弈",
+    "puzzles": "谜题",
+    "players": "棋手",
+    "tournaments": "锦标赛",
+    "watch": "观战",
+    "about": "关于",
+    "notifications": "通知",
+    "messages": "消息",
+    "runningGames": "我的对局",
+    "profile": "个人资料"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "这一格不在棋盘上。",
+    "message": "链接已失效或页面已移动。你的余额、进行中的对局和历史记录都完好如初。",
+    "lobby": "前往大厅",
+    "myGames": "我的对局",
+    "support": "总是来到这里？请告诉客服——附上你点击的链接。",
+    "supportSubject": "PlayInChess 上的失效链接",
+    "supportBody": "我点击的链接：\n\n我期望看到的内容："
+  }
+}

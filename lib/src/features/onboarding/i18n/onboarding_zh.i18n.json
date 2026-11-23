@@ -1,0 +1,98 @@
+{
+  "shell": {
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
+    "stepOf": "第 {n} 步，共 {total} 步",
+    "skip": "跳过设置",
+    "back": "返回",
+    "continue": "继续"
+  },
+  "finish": {
+    "error": "我们无法完成你的账户设置。",
+    "retry": "请重试"
+  },
+  "strength": {
+    "title": "你的棋力如何？",
+    "subtitle": "这将决定你的初始等级分。它会很快校准——下几局之后，反映的就是你的真实水平，而不是这个估计。",
+    "levels": {
+      "newcomer": {
+        "name": "新手",
+        "band": "刚接触国际象棋",
+        "desc": "正在学习棋子怎么走，或刚学会。"
+      },
+      "casual": {
+        "name": "休闲",
+        "band": "线上 < 1200",
+        "desc": "偶尔下棋——和朋友或在应用上。"
+      },
+      "club": {
+        "name": "俱乐部棋手",
+        "band": "线上 1200–1900",
+        "desc": "你会研究开局，并经常下棋。"
+      },
+      "titled": {
+        "name": "有头衔 / 高手",
+        "band": "1900+ 或有头衔",
+        "desc": "有比赛经验，拥有 FIDE 或国家等级分。"
+      }
+    },
+    "startAt": "初始约 {rating}",
+    "importTitle": "在其他平台已有等级分？",
+    "importSub": "关联账户，省去猜测——经验证的等级分将覆盖上面的选择。",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "关联 Lichess",
+    "connecting": "连接中…",
+    "usernameHint": "你的 chess.com 用户名",
+    "getCode": "获取验证码",
+    "codeStep": "将此验证码添加到你的 chess.com 个人资料的姓名或所在地中，然后进行验证：",
+    "verify": "已添加——验证",
+    "verifying": "检查中…",
+    "notYet": "暂未找到验证码。请将其添加到你的个人资料后重试。",
+    "verifiedChip": "{platform} 上的 {username} · {speed} {rating} → 你将从 {seed} 开始",
+    "emptyImport": "{platform} 上的 {username} 已关联，但其计分对局太少，无法导入等级分——请在上方选择你的水平。",
+    "linkFailed": "无法关联该账户。请重试。"
+  },
+  "money": {
+    "title": "资金去向",
+    "subtitle": "每局押注对局的规则都一样。没有庄家与你对赌——平台只从分出胜负的对局中收取少量手续费。",
+    "stakeTag": "押注",
+    "stakeAmount": "{stake} + {stake}",
+    "stakeSub": "你和对手各自投入相同的押注。",
+    "escrowTag": "托管",
+    "escrowAmount": "{pot}",
+    "escrowSub": "对局结束前锁定，任何一方都无法动用。",
+    "payoutTag": "支付",
+    "payoutAmount": "{payout}",
+    "payoutSub": "对局结束时转入胜者的余额。",
+    "payoutFee": "− {fee} 平台手续费（奖金的 {percent}%）",
+    "pointDraw": "和棋？双方押注全额退还——不收手续费。",
+    "pointWithdraw": "对局结束的瞬间，奖金即到达你的余额。提现在发出前会经过审核。",
+    "pointEscrow": "绝非点对点交易。资金通过托管流转，而不是经过你的对手。"
+  },
+  "fairPlay": {
+    "title": "公平竞赛，严格执行",
+    "subtitle": "只有对局诚实，真金白银才有意义。以下是我们如何保持公正——以及这对你有什么好处。",
+    "recordingTitle": "录制——关闭或完整，由创建者决定",
+    "recordingDesc": "“关闭”不录制任何内容。“完整”会在整局对局中录制双方棋手的摄像头、麦克风和屏幕——你在入座前授权，录像保留 30 天，以备结果出现争议。在你的屏幕上隐藏视频并不会停止录制。",
+    "spectators": "观众可以看到我",
+    "spectatorsHint": "默认关闭——只有你的对手和录像能看到你。主播可以开启。",
+    "catchTitle": "作弊者如何被抓",
+    "catchDesc": "每局押注对局都会被筛查是否存在与引擎吻合的模式。任何可疑情况都会交由人工复核——没有人会仅凭算法被封禁，且每项裁决都可以申诉。",
+    "guaranteeTitle": "退款保障",
+    "guaranteeDesc": "如果复核确认你的对手作弊，你的押注将全额退还——包括手续费。被确认的作弊者将被没收余额并失去账户。"
+  },
+  "start": {
+    "title": "选择你的第一步",
+    "subtitle": "没有压力——其中两项完全免费，三项都可以随时在大厅中找到。",
+    "puzzleTitle": "解一道免费谜题",
+    "puzzleDesc": "计分——帮助校准你的初始等级分。",
+    "freeGameTitle": "下一局免费对局",
+    "freeGameDesc": "不计分，无押注。纯粹下棋。",
+    "depositTitle": "充值",
+    "depositDesc": "押注最低 $1 · 对局结束时奖金即到达你的余额。",
+    "note": "这些都可以以后再做——这里没有任何一次性优惠。",
+    "explore": "我自己逛逛 →"
+  }
+}

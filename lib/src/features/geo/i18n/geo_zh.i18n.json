@@ -1,0 +1,35 @@
+{
+  "block": {
+    "pill": "服务可用性",
+    "title": "你所在的地区暂未开放",
+    "bodyKnown": "你似乎正从{country}连接，该地区尚未许可真钱技巧游戏。我们只在获准的地区运营——这也是公平竞技的一部分。",
+    "bodyUnknown": "我们无法确认你所在的地区，而真钱技巧游戏并非在所有地方都获得许可。我们只在获准的地区运营——这也是公平竞技的一部分。",
+    "eligibleLink": "查看可用司法管辖区列表",
+    "emailHint": "you@example.com",
+    "notifyCta": "通知我",
+    "notifyHint": "在你的地区上线时发一封邮件，仅此而已。",
+    "notifyDone": "你已登记。我们只会给你发一封邮件。",
+    "invalidEmail": "请输入有效的电子邮箱",
+    "legal": "18+ · 理性游戏",
+    "terms": "条款",
+    "privacy": "隐私"
+  },
+  "free": {
+    "pill": "限时开放",
+    "title": "你所在的地区可进行免费对局",
+    "body": "练习对局、谜题和不计分比赛——无押注，无需充值。",
+    "cta": "免费下棋",
+    "stakeLabel": "免费对局",
+    "stakeNote": "你所在的地区不支持押注——本局为练习对局。"
+  },
+  "jurisdictions": {
+    "title": "PlayInChess 的开放地区",
+    "subtitle": "仅在技巧类游戏获得许可的地区提供真钱对局。此列表反映当前部署情况。",
+    "allowedHeading": "真钱对局",
+    "freeHeading": "仅限免费对局",
+    "blockedHeading": "未开放",
+    "openByDefault": "除下列地区外，真钱对局在所有地区开放。",
+    "empty": "目前没有受限地区。",
+    "cantLoad": "暂时无法加载列表。"
+  }
+}

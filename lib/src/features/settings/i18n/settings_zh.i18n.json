@@ -1,0 +1,192 @@
+{
+  "title": "设置",
+  "autosaveHint": "更改会自动保存",
+  "savedToast": "已保存",
+  "saveFailedToast": "保存失败 — 请重试",
+  "loadFailed": "无法加载设置",
+  "comingSoon": "即将推出",
+  "nav": {
+    "profile": "个人资料",
+    "game": "对局偏好",
+    "privacy": "隐私",
+    "notifications": "通知",
+    "payments": "支付",
+    "responsiblePlay": "理性游戏",
+    "security": "安全",
+    "closeAccount": "注销账户"
+  },
+  "profile": {
+    "title": "个人资料",
+    "hint": "其他棋手可见",
+    "changeAvatar": "更换头像",
+    "uploadingAvatar": "上传中…",
+    "avatarTooBig": "该图片为 {size} MB，上限为 {limit} MB。",
+    "avatarTooLarge": "该图片的边长超过 {limit}px。请缩小后重试。",
+    "avatarWrongType": "无论文件名是什么，该文件都不是我们能读取的图片。请选择 JPEG 或 PNG。",
+    "avatarHeic": "iPhone 照片为 HEIC 格式，我们无法读取。请前往 设置 → 相机 → 格式 → 兼容性最佳，然后重新拍摄。",
+    "avatarWebp": "此处无法读取 WebP 图片。请另存为 JPEG 或 PNG 后再选择。",
+    "avatarRejected": "该图片未被接受，请换一张。",
+    "avatarFailed": "上传失败 — 请重试。",
+    "removeAvatar": "移除",
+    "username": "用户名",
+    "usernameLocked": "用户名无法更改",
+    "firstName": "名",
+    "lastName": "姓",
+    "country": "国家/地区",
+    "countryHint": "未设置",
+    "aboutMe": "关于我"
+  },
+  "game": {
+    "title": "对局偏好",
+    "premove": "预走棋",
+    "premoveDesc": "在对手回合时预先排好你的下一步。",
+    "autoQueen": "自动升变为后",
+    "autoQueenDesc": "升变时跳过棋子选择。",
+    "confirmResign": "确认认输和提和",
+    "confirmResignDesc": "需再点一次 — 防止误触损失押注。",
+    "sounds": "音效",
+    "soundsDesc": "棋子移动、吃子、将军及对局结束时棋盘发出的声音。保存在此设备上。",
+    "soundsClassic": "经典",
+    "soundsWood": "木质",
+    "soundsMinimal": "简约",
+    "soundsOff": "关闭",
+    "soundsVolume": "音量",
+    "soundsPreview": "试听",
+    "showToSpectators": "观众可以看到我",
+    "showToSpectatorsDesc": "在录制的对局中，观众可实时观看你的摄像头、麦克风和屏幕。关闭后：只有对手和录像能看到你。你可以在对局中更改。",
+    "pieceSet": "棋子样式",
+    "boardTheme": "棋盘主题",
+    "boardThemeDesc": "应用于所有地方：对局、谜题、预览。",
+    "layout": "对局界面布局",
+    "layoutDesc": "在手机或平板上：双方棋手显示在同一个顶栏中（堆叠），或对手在棋盘上方、你在下方（分开）。自动模式选择分开。保存在此设备上。",
+    "layoutAuto": "自动",
+    "layoutSplit": "分开",
+    "layoutStacked": "堆叠",
+    "language": "语言",
+    "languageDesc": "网站显示的语言。保存在此设备上。"
+  },
+  "privacy": {
+    "title": "隐私",
+    "blocked": {
+      "title": "已屏蔽的棋手",
+      "desc": "他们无法给你发消息、发送好友请求或向你挑战，他们的聊天消息也会对你隐藏。",
+      "empty": "你还没有屏蔽任何人。",
+      "loadError": "无法加载你屏蔽的棋手",
+      "unblock": "取消屏蔽"
+    },
+    "challenge": "谁可以向你挑战",
+    "challengeDesc": "好友始终可以向你发起休闲（无押注）对局挑战。",
+    "message": "谁可以给你发消息",
+    "online": "在线状态对谁可见",
+    "onlineDesc": "范围之外的人看不到任何状态，连最后在线时间也看不到。",
+    "showRatings": "在公开资料中显示我的等级分",
+    "showRatingsDesc": "对局记录仍然可见 — 隐藏等级分只会模糊图表。",
+    "audience": {
+      "everyone": "所有人",
+      "friends": "好友",
+      "nobody": "没有人"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "previewCenter": "预览通知中心 →",
+    "push": "推送",
+    "email": "邮件",
+    "types": {
+      "yourMove": {
+        "label": "轮到你走",
+        "desc": "通信对局中对手已走棋，或你的棋钟正在计时。"
+      },
+      "friendChallenges": {
+        "label": "好友挑战",
+        "desc": "对局邀请，附带押注金额。可直接在通知中接受。"
+      },
+      "friendsSocial": {
+        "label": "好友与社交",
+        "desc": "好友请求、已接受的请求和新关注者。"
+      },
+      "tournamentStarting": {
+        "label": "锦标赛即将开始",
+        "desc": "你参加的锦标赛开始前 10 分钟提醒。"
+      },
+      "pairings": {
+        "label": "配对",
+        "desc": "你参加的锦标赛的每轮配对。"
+      },
+      "stakeSettled": {
+        "label": "押注已结算",
+        "desc": "胜负结果，附带扣除抽成后的准确金额。"
+      },
+      "depositsWithdrawals": {
+        "label": "充值与提现",
+        "desc": "你余额的资金进出。"
+      },
+      "tribunal": {
+        "label": "仲裁庭",
+        "desc": "你的举报裁决、退款以及分配给你的案件。"
+      }
+    },
+    "weeklyDigest": "每周摘要",
+    "weeklyDigestDesc": "仅限邮件 — 你的成绩、等级分变化和好友亮点。"
+  },
+  "payments": {
+    "title": "支付",
+    "autoWithdraw": "自动提现",
+    "autoWithdrawDesc": "每当你的余额超过 ${threshold} 时自动提交提现请求。请求在发出前会经过审核。",
+    "autoWithdrawNeedsHistory": "完成首次提现后可用 — 自动提现只能转入你已使用过的地址。",
+    "autoWithdrawDestinationUnavailable": "其已保存的目标地址目前不被接受。新地址只有在完成一次提现后才能在此处选择。",
+    "autoWithdrawDestinationUnavailableWhileOn": "在此期间不会进行任何出款。你可以在此处关闭自动提现。",
+    "destination": "目标地址",
+    "threshold": "阈值（USD）",
+    "thresholdMin": "最低阈值为 ${amount}。",
+    "thresholdInvalid": "请输入有效的阈值金额。",
+    "autoWithdrawFee": "每次提交都会扣除 ${fee} 网络手续费。",
+    "autoWithdrawSaveFailed": "无法保存自动提现设置",
+    "limitsTitle": "限额",
+    "limitsHint": "理性游戏",
+    "limits": "充值、押注和亏损限额",
+    "limitsDesc": "与暂停、自我排除和现实提醒一起 — 位于“理性游戏”中。",
+    "openResponsiblePlay": "打开理性游戏"
+  },
+  "responsiblePlay": {
+    "title": "理性游戏"
+  },
+  "security": {
+    "title": "安全",
+    "twoFa": "双重身份验证",
+    "twoFaDesc": "大额提现时将需要此验证。",
+    "password": "密码",
+    "passwordDesc": "我们会通过邮件向你发送设置新密码的链接。",
+    "changePassword": "修改密码",
+    "sessions": "活跃会话",
+    "thisDevice": "此设备",
+    "revoke": "撤销",
+    "revokeTitle": "撤销此会话？",
+    "revokeBody": "此设备将在下一次请求时退出登录。",
+    "cancel": "取消",
+    "unknownDevice": "未知设备",
+    "sessionsEmpty": "没有其他活跃会话。",
+    "justNow": "刚刚",
+    "minutesAgo": "{minutes} 分钟前",
+    "hoursAgo": "{hours} 小时前",
+    "daysAgo": "{days} 天前"
+  },
+  "danger": {
+    "title": "注销账户",
+    "withdrawFirst": "请先提取剩余余额",
+    "withdrawFirstDesc": "注销账户前必须先提取资金。",
+    "withdrawFirstDescAmount": "你的余额为 {balance}。注销账户前必须先提取资金。",
+    "withdrawFirstDescFrozen": "你的余额为 {balance}（另有 {frozen} 冻结）。注销账户前必须先提取资金。",
+    "goToBalance": "前往余额",
+    "close": "永久注销账户",
+    "closeDesc": "对局和仲裁庭记录将保持公开（规则要求保留审计记录）；你的个人资料和个人数据将在 30 天内删除。",
+    "closeButton": "注销账户…",
+    "dialog": {
+      "title": "注销账户？",
+      "body": "这将停用你的账户并退出登录。对局和审计记录将保持公开。此操作无法在应用内撤销。",
+      "cancel": "取消",
+      "confirm": "注销账户",
+      "failed": "无法注销账户 — 请重试"
+    }
+  }
+}

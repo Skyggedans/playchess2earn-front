@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "{count} 局进行中",
+    "empty": "没有进行中的对局",
+    "title": "我的对局"
+  },
+  "runningGameTile": {
+    "madeMove": "对手已走棋"
+  }
+}

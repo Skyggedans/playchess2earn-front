@@ -1,0 +1,80 @@
+{
+  "title": "分析",
+  "viewAnalysis": "查看分析",
+  "review": "复盘",
+  "backToBoard": "显示大棋盘",
+  "engineTitle": "本地评估",
+  "engineSwitch": "本地引擎评估",
+  "engineSwitchOn": "本地引擎评估：开",
+  "engineSwitchOff": "本地引擎评估：关",
+  "engineDepth": "深度 {depth}",
+  "phases": {
+    "opening": "开局",
+    "middlegame": "中局",
+    "endgame": "残局"
+  },
+  "advantageTitle": "全局优势走势",
+  "advantageSubtitle": "白方 vs 黑方",
+  "accuracy": "准确率",
+  "inaccuracies": "失准",
+  "mistakes": "错误",
+  "blunders": "大错",
+  "avgCentipawnLoss": "平均厘兵损失",
+  "analyzing": "正在分析对局…",
+  "analyzingSubtitle": "正在用引擎重新检查每一步，稍等片刻即可。",
+  "unavailable": "分析不可用",
+  "unavailableSubtitle": "无法分析此对局。",
+  "bestWas": "最佳着法是 {move}。",
+  "showBestMove": "在棋盘上显示 {move}",
+  "showLineMove": "显示 {move} 之后的局面",
+  "coach": {
+    "title": "教练",
+    "subtitle": "就这盘对局提问",
+    "recapTitle": "AI 复盘总结",
+    "summaryTitle": "总结",
+    "askGame": "就对局提问",
+    "askMove": "问教练",
+    "askMoveAbout": "向教练询问 {move}",
+    "moveInputHint": "询问 {move}",
+    "recapShow": "显示复盘总结",
+    "recapHide": "隐藏复盘总结",
+    "recapLoading": "正在撰写复盘总结…",
+    "recapPending": "引擎检查完所有着法后，才会生成复盘总结。",
+    "recapFailed": "无法生成复盘总结。",
+    "retry": "请重试",
+    "you": "你",
+    "coachName": "教练",
+    "inputHint": "向教练询问这盘对局",
+    "send": "发送",
+    "prompts": {
+      "whereLost": "我是在哪里输掉的？",
+      "bestPlay": "我应该怎么走？",
+      "biggestBlunder": "解释我最大的失误"
+    },
+    "movePrompts": {
+      "whyMistake": "为什么这是错误？",
+      "bestInstead": "我应该怎么走？",
+      "idea": "这步棋的意图是什么？"
+    },
+    "freeLeft(param=n)": {
+      "zero": "今天没有免费提问次数了",
+      "other": "今天还剩 {n} 次免费提问"
+    },
+    "quotaExceeded": "你已用完今天的 2 次免费提问 — 将于 UTC 00:00 恢复",
+    "unlock": "解锁分析",
+    "unavailable": "教练暂时不可用。请稍后再试。",
+    "gameNotFinished": "对局结束后教练才会回答。",
+    "analysisNotReady": "引擎分析完成后教练才会回答。请稍后重试。",
+    "notFound": "找不到该对局或该轮。",
+    "refused": "教练无法回答这个问题。请询问与这盘对局有关的内容 — 着法、计划和失误。",
+    "failed": "教练未能回答。此次提问不计入次数 — 请重试。",
+    "signedOut": "登录后即可向教练询问这盘对局。",
+    "signIn": "登录",
+    "showMove": "在棋盘上显示 {move}"
+  },
+  "quality": {
+    "inaccuracy": "失准",
+    "mistake": "错误",
+    "blunder": "大错"
+  }
+}

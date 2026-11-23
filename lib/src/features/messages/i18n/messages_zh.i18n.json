@@ -1,0 +1,13 @@
+{
+  "title": "消息",
+  "subtitle": "你的对话",
+  "empty": "暂无对话",
+  "emptyBody": "打开某人的个人资料，点击“发消息”即可开始对话。",
+  "cantLoad": "无法加载你的消息",
+  "noPreview": "暂无消息",
+  "unread": "{count} 条未读",
+  "message": "发消息",
+  "notAllowed": "该棋手不接受你的消息。",
+  "cantOpen": "无法打开该对话",
+  "openInbox": "消息"
+}
