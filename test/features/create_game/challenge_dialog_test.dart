@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +70,7 @@ Future<_Harness> _pump(
   bool isSignedIn = true,
   Future<WalletBalance> Function(Ref ref)? balance,
   bool isSettled = true,
+  Object? refusal,
 }) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
@@ -121,6 +123,8 @@ Future<_Harness> _pump(
         createChallengeGameUseCaseProvider.overrideWith(
           (ref) => CreateChallengeGameUseCase(
             createGame: (game, {screenCapable}) async {
+              if (refusal != null) throw refusal;
+
               sent.add((game, screenCapable));
 
               return game.copyWith(id: 'c1');
@@ -519,5 +523,73 @@ void main() {
     expect(calls, 2);
     expect(find.text(cg.challengeBalanceFailed), findsNothing);
     expect(_sendTap(tester), isNotNull);
+  });
+
+  group('a second challenge to the same player (EG-800)', () {
+    DioException refusal(Map<String, dynamic> body) => DioException(
+      requestOptions: RequestOptions(path: '/lobby'),
+      response: Response(
+        requestOptions: RequestOptions(path: '/lobby'),
+        statusCode: 400,
+        data: body,
+      ),
+    );
+
+    testWidgets('names the player the challenge is already waiting for', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        refusal: refusal({
+          'code': 400,
+          'message': 'Challenge is already created',
+          'error': 'CHALLENGE_ALREADY_SENT',
+        }),
+      );
+
+      await _send(tester);
+
+      expect(
+        find.text(cg.challengeAlreadyWaiting(nickname: 'opponent')),
+        findsOneWidget,
+      );
+      expect(find.text(cg.challengeError), findsNothing);
+
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('is recognised from a server that sends no code yet', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        refusal: refusal({
+          'code': 400,
+          'message': 'Challenge is already created',
+        }),
+      );
+
+      await _send(tester);
+
+      expect(
+        find.text(cg.challengeAlreadyWaiting(nickname: 'opponent')),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('any other refusal keeps the general message', (tester) async {
+      await _pump(
+        tester,
+        refusal: refusal({'code': 400, 'message': 'Something else'}),
+      );
+
+      await _send(tester);
+
+      expect(find.text(cg.challengeError), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }
