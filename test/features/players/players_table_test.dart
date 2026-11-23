@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/players/domain/enums/player_category
 import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_table.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/presentation/widgets/follow_heart_button.dart';
 
 import '../../support/pump_at.dart';
@@ -256,5 +257,63 @@ void main() {
       Palette.yellow,
       reason: 'and carries the gold edge down its left side',
     );
+  });
+
+  /// The rating column already says the number; a pill beside the name
+  /// repeating it is the same figure twice in one row (EG-791).
+  testWidgets('a row must show its rating once, in the rating column', (
+    tester,
+  ) async {
+    await pumpTable(tester, rows: [player()]);
+
+    expect(find.text('2140'), findsOneWidget);
+  });
+
+  /// The percentage and the W/D/L chips already say the record; a third
+  /// encoding as a proportion bar only adds height (EG-791).
+  testWidgets('the form cell must carry no proportion bar', (tester) async {
+    await pumpTable(tester, rows: [player()]);
+
+    final bars = tester
+        .widgetList<ColoredBox>(find.byType(ColoredBox))
+        .where(
+          (box) => <Color>[
+            Palette.green,
+            Palette.blue,
+            Palette.red,
+          ].contains(box.color),
+        );
+
+    expect(bars, isEmpty);
+  });
+
+  testWidgets('a single game must read "1 game", not "1 games"', (
+    tester,
+  ) async {
+    await pumpTable(tester, rows: [player(games: 1)]);
+
+    expect(find.textContaining('1 game'), findsOneWidget);
+    expect(find.textContaining('1 games'), findsNothing);
+  });
+
+  /// The viewer's own row had an empty Play cell, which read as a layout
+  /// fault rather than "this is you" (EG-791).
+  testWidgets('the viewer\'s own row must say "You" where Challenge would be', (
+    tester,
+  ) async {
+    container = ProviderContainer(
+      overrides: [
+        currentUserProvider.overrideWith(
+          (ref) async => const User(id: 1, email: 'me@test', nickname: 'me'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpTable(tester, rows: [player()]);
+    await tester.pump();
+
+    expect(find.text('You'), findsOneWidget);
+    expect(find.text('Challenge'), findsNothing);
   });
 }

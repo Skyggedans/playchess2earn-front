@@ -103,4 +103,47 @@ void main() {
     expect(find.text('about-the-project'), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/welcome');
   });
+
+  /// The bar lives in the shell and is `const` there, so a navigation between
+  /// two shell pages never rebuilt it: on /players it kept Play lit (EG-791).
+  testWidgets('the active link must follow a navigation inside the shell', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => Scaffold(
+            appBar: AppBar(title: const MainMenu()),
+            body: child,
+          ),
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const Text('lobby')),
+            GoRoute(path: '/players', builder: (_, _) => const Text('board')),
+          ],
+        ),
+      ],
+    );
+
+    await _pump(tester, router);
+
+    Color? fillOf(String label) => tester
+        .widget<TextButton>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(TextButton),
+          ),
+        )
+        .style
+        ?.backgroundColor
+        ?.resolve({});
+
+    expect(fillOf('Play'), isNotNull);
+
+    router.go('/players');
+    await tester.pumpAndSettle();
+
+    expect(find.text('board'), findsOneWidget);
+    expect(fillOf('Players'), isNotNull, reason: 'the page shown is lit');
+    expect(fillOf('Play'), isNull, reason: 'and the one left is not');
+  });
 }
