@@ -122,10 +122,18 @@ void main() {
       expect(find.text('12 PLAYERS ONLINE RIGHT NOW'), findsOneWidget);
     });
 
-    testWidgets('are not mentioned when the count is the viewer alone', (
+    // EG-802: the count leaves the viewer out on the server now, so one is
+    // somebody else, and the strip above says the same number.
+    testWidgets('count a single other player, since the viewer is not in it', (
       tester,
     ) async {
       await pumpEmpty(tester, online: 1);
+
+      expect(find.text('1 PLAYER ONLINE RIGHT NOW'), findsOneWidget);
+    });
+
+    testWidgets('are not mentioned when nobody else is here', (tester) async {
+      await pumpEmpty(tester, online: 0);
 
       expect(find.textContaining('ONLINE'), findsNothing);
 
