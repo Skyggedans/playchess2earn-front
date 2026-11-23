@@ -7,7 +7,6 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/clock/low_time.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/sounds/game_sound.dart';
-import 'package:playchess2earn/src/features/settings/integration/providers.dart';
 
 /// Makes the board's sounds for the game [gameId] while it is on the page
 /// (EG-733): a piece set down, a piece taken, a check, the end of the game.
@@ -42,9 +41,10 @@ void listenForGameSounds(WidgetRef ref, String gameId) {
 
     final sound = gameSoundFor(previous: previous?.value, next: state);
 
-    // Read when the move lands, not when the page was built: the setting can
-    // be switched mid-game from the settings in another tab.
-    if (sound == null || !ref.read(areMoveSoundsOnProvider)) return;
+    // The device's sound set is the one switch, Off among the sets: the
+    // player reads it at every sound. The account's `moveSounds` flag has had
+    // no control since the sets came (EG-801) and silences nothing (EG-805).
+    if (sound == null) return;
 
     ref.read(gameSoundPlayerProvider).play(sound);
   });
@@ -82,7 +82,7 @@ void useLowTimeTick(WidgetRef ref, String gameId) {
 
     lastSecond.value = second;
 
-    if (second == null || !ref.read(areMoveSoundsOnProvider)) return;
+    if (second == null) return;
 
     ref.read(gameSoundPlayerProvider).play(.tick);
   }, hasOwnClock ? const Duration(milliseconds: 200) : Duration.zero);

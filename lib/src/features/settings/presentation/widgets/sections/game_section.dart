@@ -59,7 +59,9 @@ class GameSection extends ConsumerWidget {
                 ),
               ),
               // A set and a volume kept on this device (EG-801), Off among
-              // the sets. The account's `moveSounds` flag stays on the wire.
+              // the sets, is the one switch for the board's sounds. The
+              // account's `moveSounds` flag stays on the wire, saved back as
+              // it came, and silences nothing (EG-805).
               const GameSoundSetting(),
               SettingsRow(
                 label: t.showToSpectators,

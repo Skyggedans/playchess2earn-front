@@ -4,14 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
+import 'package:playchess2earn/src/features/game/data/sounds/game_sound_output.dart';
+import 'package:playchess2earn/src/features/game/data/sounds/preferred_game_sound_player.dart';
 import 'package:playchess2earn/src/features/game/domain/clock/low_time.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/domain/sounds/game_sound.dart';
+import 'package:playchess2earn/src/features/game/domain/sounds/game_sound_preference.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_sound_effects.dart';
-import 'package:playchess2earn/src/features/settings/integration/providers.dart';
-import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 
 const _gameId = 'g1';
@@ -55,6 +57,15 @@ class _Heard implements GameSoundPlayer {
 
   @override
   Future<void> play(GameSound sound) async => sounds.add(sound);
+}
+
+/// A speaker that keeps every file it was asked to play.
+class _Speaker implements GameSoundOutput {
+  final assets = <String>[];
+
+  @override
+  Future<void> play(String asset, {required double volume}) async =>
+      assets.add(asset);
 }
 
 class _Page extends HookConsumerWidget {
@@ -131,25 +142,28 @@ void main() {
   });
 
   group('on the game page', () {
-    Future<_Heard> pump(
+    Future<void> pumpWith(
       WidgetTester tester,
-      GameState board, {
-      bool isOn = true,
-    }) async {
-      final heard = _Heard();
-
+      GameState board,
+      GameSoundPlayer player,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             gameStateFeedProvider(_gameId).overrideWith(() => _Feed(board)),
-            gameSoundPlayerProvider.overrideWithValue(heard),
-            areMoveSoundsOnProvider.overrideWithValue(isOn),
+            gameSoundPlayerProvider.overrideWithValue(player),
           ],
           child: const _Page(),
         ),
       );
 
       await tester.pump();
+    }
+
+    Future<_Heard> pump(WidgetTester tester, GameState board) async {
+      final heard = _Heard();
+
+      await pumpWith(tester, board, heard);
 
       return heard;
     }
@@ -176,16 +190,21 @@ void main() {
       expect(heard.sounds, isEmpty);
     });
 
-    testWidgets('"Move sounds" off silences the seconds too', (tester) async {
-      final heard = await pump(
+    testWidgets('the Off set silences the seconds too', (tester) async {
+      final speaker = _Speaker();
+
+      await pumpWith(
         tester,
         _board(left: const Duration(seconds: 3), since: clock.now()),
-        isOn: false,
+        PreferredGameSoundPlayer(
+          output: speaker,
+          preference: () => const GameSoundPreference(soundSet: .off),
+        ),
       );
 
       await tester.pump(const Duration(seconds: 5));
 
-      expect(heard.sounds, isEmpty);
+      expect(speaker.assets, isEmpty);
     });
   });
 }
