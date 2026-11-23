@@ -68,7 +68,7 @@ void main() {
     expect(tester.widget<Switch>(engineSwitch).value, isTrue);
     expect(
       tester.getSemantics(engineSwitch),
-      containsSemantics(
+      isSemantics(
         label: 'Local engine evaluation',
         hasToggledState: true,
         isToggled: true,
@@ -87,7 +87,7 @@ void main() {
 
     expect(
       tester.getSemantics(engineSwitch),
-      containsSemantics(
+      isSemantics(
         label: 'Local engine evaluation',
         hasToggledState: true,
         isToggled: false,
