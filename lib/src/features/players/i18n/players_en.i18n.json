@@ -1,9 +1,11 @@
 {
   "title": "Players",
-  "subtitle": "Browse the community and scout opponents by rating.",
   "hero": {
-    "playersTotal": "Players total",
-    "onlineNow": "Online now"
+    "players(param=n)": {
+      "one": "{count} player",
+      "other": "{count} players"
+    },
+    "online": "{count} online"
   },
   "density": {
     "comfortable": "Comfortable",
@@ -35,8 +37,12 @@
     "colPlay": "Play",
     "avgStake": "avg stake",
     "challenge": "Challenge",
+    "you": "You",
     "watch": "Watch",
-    "games": "{count} games",
+    "games(param=n)": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
     "statusOnline": "Online",
     "statusPlaying": "In a game",
     "statusIdle": "Idle",
@@ -51,10 +57,10 @@
     "sortGames": "Most active",
     "sortNewest": "Newest",
     "searchHint": "Find a player by name…",
-    "resultCount": "{count} players match your filters",
     "filtersButton": "Filters"
   },
   "filters": {
+    "sortBy": "Sort by",
     "title": "Filters",
     "reset": "Reset",
     "status": "Status",

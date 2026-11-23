@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 
-class MainMenu extends ConsumerWidget {
+/// The desktop bar's section links, with the current section lit.
+///
+/// It listens to the router delegate itself: the shell builds it `const`, so a
+/// navigation between two shell pages never rebuilds it from above, and reading
+/// the location only in `build` left the section you came from lit.
+class MainMenu extends HookConsumerWidget {
   const MainMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+
+    useListenable(router.routerDelegate);
+
     final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
     final menu = context.t.shell.mainMenu;
 

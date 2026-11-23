@@ -6,10 +6,17 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/players_filter.dart';
+import 'package:playchess2earn/src/features/players/presentation/widgets/players_sort_control.dart';
 import 'package:playchess2earn/src/features/shared/domain/country_codes.dart';
 
-/// The left-rail (or bottom-sheet) filter panel: status, rating range, title,
-/// time control, stake and country — all wired to [playersFilterSelectionProvider].
+/// The left-rail (or bottom-sheet) panel: the board's order first, then the
+/// filters — status, rating range, title, time control, stake and country —
+/// wired to [playersFilterSelectionProvider].
+///
+/// The order sits here, above the filters, so everything that shapes the list
+/// is in one column and the row above the board is left to the search
+/// (EG-791). A filter decides who is on the board; the order decides who is
+/// first.
 class PlayersFilterRail extends HookConsumerWidget {
   const PlayersFilterRail({super.key});
 
@@ -26,121 +33,146 @@ class PlayersFilterRail extends HookConsumerWidget {
         drag.value ??
         RangeValues(filter.ratingMin.toDouble(), filter.ratingMax.toDouble());
 
-    return Column(
-      crossAxisAlignment: .stretch,
-      mainAxisSize: .min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                t.title,
-                style: AppText.bodyStrong.copyWith(fontSize: 16),
-              ),
+    // One card, so the rail reads as a panel beside the board rather than
+    // loose labels floating on the page background (EG-791).
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        borderRadius: AppRadii.brLg,
+        border: Border.all(color: Palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+
+        children: [
+          Text(
+            t.sortBy.toUpperCase(),
+            style: AppText.label.copyWith(
+              letterSpacing: .5,
+              color: Palette.inkFaint,
             ),
-            // The search box is not in this rail, but Reset clears it too, so
-            // it has to count towards whether there is anything to reset.
-            if (filter.isActive || hasSearch)
-              GestureDetector(
-                onTap: notifier.reset,
+          ),
+          const SizedBox(height: 10),
+          const PlayersSortControl(),
+          const SizedBox(height: 18),
+          const Divider(height: 1, color: Palette.line),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
                 child: Text(
-                  t.reset,
-                  style: AppText.captionStrong.copyWith(color: Palette.yellow),
+                  t.title,
+                  style: AppText.bodyStrong.copyWith(fontSize: 16),
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _Section(
-          label: t.status,
-          child: _StatusSegment(
-            selected: filter.status,
-            onChanged: (status) =>
-                notifier.update(filter.copyWith(status: status)),
-          ),
-        ),
-        _Section(
-          label: t.rating,
-          // Gold numbers on the right of the label, per the design's read-out —
-          // the range is the value, not part of the section's name.
-          trailing: Text(
-            '${range.start.round()} – ${range.end.round()}',
-            style: AppText.bodyBold.copyWith(color: Palette.yellow),
-          ),
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: Palette.yellow,
-              inactiveTrackColor: Palette.line,
-              thumbColor: Palette.yellow,
-              overlayColor: Palette.yellowFill16,
-              rangeThumbShape: const RoundRangeSliderThumbShape(
-                enabledThumbRadius: 8,
-              ),
-              trackHeight: 4,
-              showValueIndicator: ShowValueIndicator.never,
-            ),
-            child: RangeSlider(
-              values: range,
-              min: playersRatingMin.toDouble(),
-              max: playersRatingMax.toDouble(),
-              divisions: (playersRatingMax - playersRatingMin) ~/ 50,
-              onChanged: (values) => drag.value = values,
-              onChangeEnd: (values) {
-                drag.value = null;
-
-                notifier.update(
-                  filter.copyWith(
-                    ratingMin: values.start.round(),
-                    ratingMax: values.end.round(),
+              // The search box is not in this rail, but Reset clears it too, so
+              // it has to count towards whether there is anything to reset.
+              if (filter.isActive || hasSearch)
+                GestureDetector(
+                  onTap: notifier.reset,
+                  child: Text(
+                    t.reset,
+                    style: AppText.captionStrong.copyWith(
+                      color: Palette.yellow,
+                    ),
                   ),
-                );
-              },
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _Section(
+            label: t.status,
+            child: _StatusSegment(
+              selected: filter.status,
+              onChanged: (status) =>
+                  notifier.update(filter.copyWith(status: status)),
             ),
           ),
-        ),
-        _Section(
-          label: t.titleLabel,
-          child: _ChipWrap(
-            values: playersTitleChips,
-            isSelected: filter.titles.contains,
-            labelOf: (title) => title.wire,
-            onToggle: (title) => notifier.update(
-              filter.copyWith(titles: _toggled(filter.titles, title)),
+          _Section(
+            label: t.rating,
+            // Gold numbers on the right of the label, per the design's read-out —
+            // the range is the value, not part of the section's name.
+            trailing: Text(
+              '${range.start.round()} – ${range.end.round()}',
+              style: AppText.bodyBold.copyWith(color: Palette.yellow),
+            ),
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: Palette.yellow,
+                inactiveTrackColor: Palette.line,
+                thumbColor: Palette.yellow,
+                overlayColor: Palette.yellowFill16,
+                rangeThumbShape: const RoundRangeSliderThumbShape(
+                  enabledThumbRadius: 8,
+                ),
+                trackHeight: 4,
+                showValueIndicator: ShowValueIndicator.never,
+              ),
+              child: RangeSlider(
+                values: range,
+                min: playersRatingMin.toDouble(),
+                max: playersRatingMax.toDouble(),
+                divisions: (playersRatingMax - playersRatingMin) ~/ 50,
+                onChanged: (values) => drag.value = values,
+                onChangeEnd: (values) {
+                  drag.value = null;
+
+                  notifier.update(
+                    filter.copyWith(
+                      ratingMin: values.start.round(),
+                      ratingMax: values.end.round(),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-        _Section(
-          label: t.timeControl,
-          child: _ChipWrap(
-            values: PlayerSpeed.values,
-            isSelected: filter.speeds.contains,
-            labelOf: (speed) => speed.label,
-            onToggle: (speed) => notifier.update(
-              filter.copyWith(speeds: _toggled(filter.speeds, speed)),
+          _Section(
+            label: t.titleLabel,
+            child: _ChipWrap(
+              values: playersTitleChips,
+              isSelected: filter.titles.contains,
+              labelOf: (title) => title.wire,
+              onToggle: (title) => notifier.update(
+                filter.copyWith(titles: _toggled(filter.titles, title)),
+              ),
             ),
           ),
-        ),
-        _Section(
-          label: t.stake,
-          child: _ChipWrap(
-            values: StakeBucket.values,
-            isSelected: filter.stakes.contains,
-            labelOf: (stake) => stake.label,
-            leadingOf: (_) => const Coin(size: 12),
-            onToggle: (stake) => notifier.update(
-              filter.copyWith(stakes: _toggled(filter.stakes, stake)),
+          _Section(
+            label: t.timeControl,
+            child: _ChipWrap(
+              values: PlayerSpeed.values,
+              isSelected: filter.speeds.contains,
+              labelOf: (speed) => speed.label,
+              onToggle: (speed) => notifier.update(
+                filter.copyWith(speeds: _toggled(filter.speeds, speed)),
+              ),
             ),
           ),
-        ),
-        _Section(
-          label: t.country,
-          child: _CountryDropdown(
-            selected: filter.country,
-            onChanged: (code) =>
-                notifier.update(filter.copyWith(country: code)),
+          _Section(
+            label: t.stake,
+            child: _ChipWrap(
+              values: StakeBucket.values,
+              isSelected: filter.stakes.contains,
+              labelOf: (stake) => stake.label,
+              leadingOf: (_) => const Coin(size: 12),
+              onToggle: (stake) => notifier.update(
+                filter.copyWith(stakes: _toggled(filter.stakes, stake)),
+              ),
+            ),
           ),
-        ),
-      ],
+          _Section(
+            label: t.country,
+            child: _CountryDropdown(
+              selected: filter.country,
+              onChanged: (code) =>
+                  notifier.update(filter.copyWith(country: code)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -375,6 +407,12 @@ class _SegButton extends StatelessWidget {
   }
 }
 
+/// A group of toggle chips as one row of equal segments.
+///
+/// Equal widths rather than a wrap of content-sized chips: a wrap left the
+/// groups ragged and orphaned the last chip of four on a line of its own
+/// ("50+"), which is most of why the rail looked unfinished (EG-791). Every
+/// group here has three or four short values, which fit one row of the rail.
 class _ChipWrap<T> extends StatelessWidget {
   const _ChipWrap({
     required this.values,
@@ -392,16 +430,17 @@ class _ChipWrap<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    return Row(
+      spacing: 6,
       children: values
           .map(
-            (value) => _Chip(
-              label: labelOf(value),
-              leading: leadingOf?.call(value),
-              isSelected: isSelected(value),
-              onTap: () => onToggle(value),
+            (value) => Expanded(
+              child: _Chip(
+                label: labelOf(value),
+                leading: leadingOf?.call(value),
+                isSelected: isSelected(value),
+                onTap: () => onToggle(value),
+              ),
             ),
           )
           .toList(),
@@ -426,8 +465,12 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      // The same 34px box as the status segments, so every group in the
+      // rail lines up on one grid.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: .center,
         decoration: BoxDecoration(
           color: isSelected ? Palette.yellowFill16 : Palette.navy3,
           borderRadius: AppRadii.brSm,
@@ -435,17 +478,20 @@ class _Chip extends StatelessWidget {
             color: isSelected ? Palette.lineStrong : Palette.line,
           ),
         ),
-        child: Row(
-          mainAxisSize: .min,
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 5)],
-            Text(
-              label,
-              style: AppText.captionStrong.copyWith(
-                color: isSelected ? Palette.yellow : Palette.inkDim,
+        child: FittedBox(
+          fit: .scaleDown,
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 5)],
+              Text(
+                label,
+                style: AppText.captionStrong.copyWith(
+                  color: isSelected ? Palette.yellow : Palette.inkDim,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

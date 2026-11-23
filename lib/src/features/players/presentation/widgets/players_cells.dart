@@ -69,12 +69,12 @@ class PlayerIdentityCell extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // No rating pill here: the Rating column says the number,
+                  // and the same figure twice in a row is noise (EG-791).
                   if (player.title != null) ...[
                     const SizedBox(width: 6),
                     TitleBadge(player.title!),
                   ],
-                  const SizedBox(width: 8),
-                  Pill(child: Text(player.rating?.toString() ?? '—')),
                 ],
               ),
               const SizedBox(height: 3),
@@ -247,8 +247,11 @@ class _TrendLabel extends StatelessWidget {
   }
 }
 
-/// Win-rate percentage, a W/D/L proportion bar, the games count, and (unless
-/// compact) the last-5-results streak chips.
+/// Win-rate percentage and the games count, with the W/D/L record in its
+/// tooltip, and (unless compact) the last-5-results streak chips under it.
+///
+/// No proportion bar: the percentage and the chips already say the record,
+/// and a third encoding of it only made every row taller (EG-791).
 class FormCell extends StatelessWidget {
   const FormCell({super.key, required this.player, this.isCompact = false});
 
@@ -258,36 +261,34 @@ class FormCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final board = context.t.players.board;
-    final total = player.wins + player.draws + player.losses;
 
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        Row(
-          children: [
-            Text('${player.winPct}%', style: AppText.bodyStrong),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                '· ${board.games(count: _games.format(player.games))}',
-                overflow: TextOverflow.ellipsis,
-                style: AppText.caption.copyWith(color: Palette.inkFaint),
-              ),
-            ),
-          ],
-        ),
-        if (total > 0) ...[
-          const SizedBox(height: 6),
-          _FormBar(
+        Tooltip(
+          message: board.formTooltip(
             wins: player.wins,
             draws: player.draws,
             losses: player.losses,
           ),
-        ],
+          child: Row(
+            children: [
+              Text('${player.winPct}%', style: AppText.bodyStrong),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '· ${board.games(n: player.games, count: _games.format(player.games))}',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption.copyWith(color: Palette.inkFaint),
+                ),
+              ),
+            ],
+          ),
+        ),
         if (!isCompact && player.streak.isNotEmpty) ...[
-          const SizedBox(height: 7),
-          Center(child: StreakChips(streak: player.streak)),
+          const SizedBox(height: 6),
+          StreakChips(streak: player.streak),
         ],
       ],
     );
@@ -410,6 +411,15 @@ class PlayerActions extends ConsumerWidget {
             ),
           ),
         ],
+        // The viewer's own row says so where the button would be; an empty
+        // cell read as a layout fault (EG-791).
+        if (isSelf) ...[
+          const SizedBox(width: 6),
+          Text(
+            context.t.players.board.you,
+            style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
+          ),
+        ],
         // Challenge is gated by the player's challenge-privacy setting.
         if (!isSelf && player.canChallenge) ...[
           const SizedBox(width: 6),
@@ -501,65 +511,6 @@ class EarnedCell extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _FormBar extends StatelessWidget {
-  const _FormBar({
-    required this.wins,
-    required this.draws,
-    required this.losses,
-  });
-
-  final int wins;
-  final int draws;
-  final int losses;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t.players.board;
-
-    return Tooltip(
-      message: t.formTooltip(wins: wins, draws: draws, losses: losses),
-      child: _bar(),
-    );
-  }
-
-  /// The bar itself — three segments whose flex is the record.
-  Widget _bar() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      // width: infinity fills the available (bounded) width, so the flex
-      // segments have a definite width to divide — otherwise the loose
-      // constraint from the .start Column collapses them to zero.
-      child: SizedBox(
-        width: double.infinity,
-        height: 6,
-        // stretch so the segments fill the 6px height — a Row defaults to
-        // crossAxisAlignment.center, which leaves the height-less ColoredBoxes
-        // at zero height (invisible).
-        child: Row(
-          crossAxisAlignment: .stretch,
-          children: [
-            if (wins > 0)
-              Expanded(
-                flex: wins,
-                child: const ColoredBox(color: Palette.green),
-              ),
-            if (draws > 0)
-              Expanded(
-                flex: draws,
-                child: const ColoredBox(color: Palette.blue),
-              ),
-            if (losses > 0)
-              Expanded(
-                flex: losses,
-                child: const ColoredBox(color: Palette.red),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
