@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "Активных: {count}",
+    "empty": "Нет текущих партий",
+    "title": "Мои партии"
+  },
+  "runningGameTile": {
+    "madeMove": "Соперник сходил"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "Все настройки уведомлений ↗",
+    "empty": "Новых уведомлений нет",
+    "emptyCta": "Найти партию",
+    "emptySub": "Здесь появятся ходы, вызовы, расчёты по ставкам и новости турниров.",
+    "loadError": "Не удалось загрузить уведомления",
+    "loadMore": "Загрузить старые",
+    "markAllRead": "Прочитать все",
+    "newCount": "Новых: {count}",
+    "retry": "Попробовать снова",
+    "settingsTooltip": "Настройки уведомлений",
+    "title": "Уведомления"
+  },
+  "groups": {
+    "earlier": "Ранее",
+    "today": "Сегодня"
+  },
+  "time": {
+    "days": "{days} дн.",
+    "hours": "{hours} ч",
+    "minutes": "{minutes} мин",
+    "now": "сейчас",
+    "yesterday": "Вчера"
+  },
+  "priority": {
+    "actNow": "Срочно",
+    "fyi": "К сведению",
+    "money": "Деньги"
+  },
+  "notificationTile": {
+    "acceptError": "Не удалось принять — возможно, вызов отозван.",
+    "accepted": "присоединился к партии",
+    "friendAccepted": "принял вашу заявку в друзья",
+    "friendDeclined": "отклонил вашу заявку в друзья",
+    "friendRemoved": "больше не в ваших друзьях",
+    "friendRequested": "отправил вам заявку в друзья",
+    "followed": "подписался на вас",
+    "directMessage": "отправил вам сообщение",
+    "gameDeclined": "отклонил ваш вызов",
+    "invited": "пригласил вас в партию",
+    "yourMove": "сходил — ваш ход",
+    "autoWithdrawalFiled": "Запрошен автовывод",
+    "autoWithdrawalApproved": "Автовывод одобрен",
+    "autoWithdrawalPaused": "Автовывод приостановлен",
+    "depositCredited": "Пополнение зачислено",
+    "gameStakeLost": "Ставка рассчитана",
+    "gameStakeWon": "Вы выиграли банк",
+    "tournamentGameReady": "Ваша партия готова",
+    "tournamentPrizeWon": "Вы выиграли приз",
+    "tournamentStarting": "Турнир начинается",
+    "tribunalVerdict": "Решение Трибунала",
+    "tribunalCaseOpened": "Новое дело Трибунала на рассмотрение",
+    "tribunalAppealDecided": "По вашей апелляции принято решение",
+    "fairPlayRefundPaid": "Честная игра — ставка возвращена",
+    "fairPlayVerdictOverturned": "Честная игра — решение отменено по апелляции",
+    "responsibleLimitRaised": "Ваш лимит изменён",
+    "responsibleBreakEnded": "Ваш перерыв закончился",
+    "sponsorInvite": "Вы в команде бренда",
+    "sponsorshipSettled": "Спонсорский турнир рассчитан",
+    "kycApproved": "Вы верифицированы",
+    "kycRejected": "Один из документов не прошёл проверку",
+    "lobbyGameOutbid": "Ваша партия опустилась в лобби",
+    "unknown": "Новое уведомление"
+  },
+  "row": {
+    "startsIn": "Начало через {time}",
+    "timeLeft": "Осталось {time}",
+    "cta": {
+      "makeMove": "Сделать ход →",
+      "playGame": "Играть →",
+      "openTournament": "В лобби →"
+    }
+  },
+  "settingsPanel": {
+    "title": "Настройки уведомлений",
+    "back": "К уведомлениям",
+    "note": "Еженедельная сводка и остальные настройки уведомлений находятся в разделе",
+    "moreLink": "Настройки ↗"
+  },
+  "destination": {
+    "opens": "откроется · {destination} ↗",
+    "lobby": "Лобби",
+    "game": "Партия",
+    "tournament": "Турнир",
+    "wallet": "Кошелёк",
+    "withdrawal": "Статус вывода",
+    "tribunal": "Трибунал",
+    "appeal": "Апелляция",
+    "profile": "Профиль",
+    "settings": "Настройки",
+    "brand": "Кабинет бренда",
+    "messages": "Сообщения"
+  },
+  "fairPlayToast": {
+    "title": "Честная игра — ставка возвращена",
+    "cta": "К партии →"
+  }
+}
