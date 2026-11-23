@@ -23,7 +23,9 @@ ChanneledStompClient _client() =>
 /// The package's client with a transport the test controls: activating and
 /// deactivating touch no network, and [isConnected] is whatever the test says
 /// — the package's own answer is only ever true with a socket behind it.
-/// Activations are counted and subscriptions recorded by destination.
+/// Activations are counted, subscriptions recorded by destination and every
+/// UNSUBSCRIBE by the id the SUBSCRIBE was given — the frame the server answers
+/// with an ERROR, closing the socket, when it names an id it does not hold.
 class _FakeStompClient extends StompClient {
   _FakeStompClient({required super.config});
 
@@ -31,6 +33,7 @@ class _FakeStompClient extends StompClient {
   bool isActivated = false;
   int activations = 0;
   final List<String> subscriptions = [];
+  final List<String> unsubscriptions = [];
 
   @override
   bool get connected => isConnected;
@@ -53,9 +56,12 @@ class _FakeStompClient extends StompClient {
     required StompFrameCallback callback,
     Map<String, String>? headers,
   }) {
+    final id = 'sub-${subscriptions.length}';
+
     subscriptions.add(destination);
 
-    return ({Map<String, String>? unsubscribeHeaders}) {};
+    return ({Map<String, String>? unsubscribeHeaders}) =>
+        unsubscriptions.add(id);
   }
 }
 
@@ -553,6 +559,119 @@ void main() {
       );
 
       expect(h.revoked, isEmpty);
+
+      h.client.dispose();
+    });
+  });
+
+  /// The server answers an UNSUBSCRIBE naming an id it does not hold with an
+  /// ERROR frame, and an ERROR frame closes the whole socket: every feed on it
+  /// drops until the reconnect (EG-797). So each subscription is taken back
+  /// once, by the connection that made it, and never again.
+  group('a subscription is taken back once', () {
+    ({ChanneledStompClient client, _FakeStompClient transport}) live() {
+      final h = _faked();
+
+      h.client.connect();
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+
+      return (client: h.client, transport: h.transport);
+    }
+
+    test('dropping a channel twice unsubscribes it once', () {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      h.client.dropChannel(channel);
+      h.client.dropChannel(channel);
+
+      expect(h.transport.unsubscriptions, ['sub-0', 'sub-1']);
+
+      h.client.dispose();
+    });
+
+    test('a channel its owner closed is unsubscribed once', () async {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      await channel.sink.close();
+      await channel.sink.close();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(h.transport.unsubscriptions, ['sub-0', 'sub-1']);
+
+      h.client.dispose();
+    });
+
+    test('disposing the client takes back no dropped channel again', () {
+      final h = live();
+      final dropped = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      h.client.getChannelFor('/topic/lobby');
+      h.client.dropChannel(dropped);
+      h.client.dispose();
+
+      expect(h.transport.unsubscriptions, ['sub-0', 'sub-1', 'sub-2', 'sub-3']);
+    });
+
+    test('a dropped channel asked for a snapshot sends nothing', () {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/game/g1');
+
+      h.client.dropChannel(channel);
+      channel.resubscribe();
+
+      expect(h.transport.unsubscriptions, ['sub-0', 'sub-1']);
+      expect(h.transport.subscriptions, [
+        '/topic/game/g1',
+        '/topic/game/g1/errors',
+      ]);
+
+      h.client.dispose();
+    });
+
+    test('a snapshot retakes the subscription it replaces once', () {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/game/g1');
+
+      channel.resubscribe();
+      h.client.dropChannel(channel);
+
+      expect(h.transport.unsubscriptions, ['sub-0', 'sub-1', 'sub-2', 'sub-3']);
+
+      h.client.dispose();
+    });
+
+    test('a lost connection\'s subscription is not taken back on the next', () {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      h.client.debugDropSocket();
+      h.transport.isConnected = false;
+      h.client.debugSimulateConnect();
+      h.transport.isConnected = true;
+      h.client.dropChannel(channel);
+
+      expect(h.transport.unsubscriptions, ['sub-2', 'sub-3']);
+
+      h.client.dispose();
+    });
+
+    /// On a slow network the replaced handler's receipt lands after the new
+    /// handshake and is ignored, so nothing else forgets what it subscribed.
+    test('after reconnectNow the new connection subscribes again and is the '
+        'one a drop takes back', () {
+      final h = live();
+      final channel = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      h.client.reconnectNow();
+      h.client.debugSimulateConnect();
+      h.client.debugReceiveDisconnect();
+      h.client.dropChannel(channel);
+
+      expect(h.transport.subscriptions, hasLength(4));
+      expect(h.transport.unsubscriptions, ['sub-2', 'sub-3']);
 
       h.client.dispose();
     });
