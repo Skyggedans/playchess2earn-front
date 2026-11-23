@@ -3,7 +3,9 @@
 // the clocks swap. The server's echo, a round trip later, then only confirms
 // it — the same ply played again changes nothing and is not heard twice —
 // while a refusal, a snapshot without the move or another move at that ply
-// puts the server's board back (EG-798).
+// puts the server's board back (EG-798). On a clock with an increment the
+// mover's clock gains it at once, as the server credits it, so the echo
+// confirms the figure instead of moving it (EG-805).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -414,6 +416,109 @@ void main() {
       expect(shown?.history.length, 6);
       expect(shown?.lastMove?.to, 'e6');
       expect(_boardOf(shown), startsWith('rnb1kbnr/ppp1pppp/4p3/3q4/'));
+    });
+  });
+
+  group('my own move on a clock with an increment', () {
+    const nf3 = Move(number: 3, from: 'g1', to: 'f3', san: 'Nf3', uci: 'g1f3');
+    const nc6 = Move(number: 4, from: 'b8', to: 'c6', san: 'Nc6', uci: 'b8c6');
+    const three = Duration(minutes: 3);
+    const halfASecond = Duration(milliseconds: 500);
+
+    /// A 3+[increment] round with [moves] played and both clocks at 3:00.
+    GameState clocked(List<Move> moves, Duration increment) =>
+        _snapshot(moves).copyWith(
+          receivedAt: DateTime.now(),
+          lobbyGame: Game.defaults().copyWith(
+            id: _gameId,
+            timeLimit: .limited,
+            time: three,
+            timeIncrement: increment,
+          ),
+          whitePlayerTime: three,
+          blackPlayerTime: three,
+        );
+
+    Matcher about(Duration expected) => predicate<Duration?>(
+      (time) =>
+          time != null && time <= expected && time > expected - halfASecond,
+      'within half a second under $expected',
+    );
+
+    test('3+2: my clock gains the 2 s the moment I move', () async {
+      final harness = _harness();
+
+      await _deliver(harness, [
+        clocked(const [_e4, _e5, nf3], const Duration(seconds: 2)),
+      ], plies: 3);
+
+      await _controller(harness).move('b8', 'c6', 'b8c6');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        _feed(harness)?.blackPlayerTime,
+        about(const Duration(minutes: 3, seconds: 2)),
+      );
+    });
+
+    test('3+2: the echo of the same figure moves nothing', () async {
+      final harness = _harness();
+
+      await _deliver(harness, [
+        clocked(const [_e4, _e5, nf3], const Duration(seconds: 2)),
+      ], plies: 3);
+
+      await _controller(harness).move('b8', 'c6', 'b8c6');
+      await Future<void>.delayed(Duration.zero);
+
+      final ahead = _feed(harness)!.blackPlayerTime;
+
+      expect(ahead, about(const Duration(minutes: 3, seconds: 2)));
+
+      harness.repository.frames.add(
+        _moveFrame(
+          nc6,
+        ).copyWith(whitePlayerTime: three, blackPlayerTime: ahead),
+      );
+      await _settle();
+
+      final confirmed = _feed(harness);
+
+      expect(confirmed?.history.length, 4);
+      expect(confirmed?.blackPlayerTime, ahead);
+      expect(
+        harness.states
+            .skipWhile((state) => state.history.length < 4)
+            .map((state) => state.blackPlayerTime),
+        everyElement(ahead),
+        reason: 'the clock never jumped on the confirm',
+      );
+    });
+
+    test('3+0: my clock keeps what it had', () async {
+      final harness = _harness();
+
+      await _deliver(harness, [
+        clocked(const [_e4, _e5, nf3], Duration.zero),
+      ], plies: 3);
+
+      await _controller(harness).move('b8', 'c6', 'b8c6');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(_feed(harness)?.blackPlayerTime, about(three));
+    });
+
+    test('3+2: the first reply earns nothing, no clock runs yet', () async {
+      final harness = _harness();
+
+      await _deliver(harness, [
+        clocked(const [_e4], const Duration(seconds: 2)),
+      ], plies: 1);
+
+      await _controller(harness).move('e7', 'e5', 'e7e5');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(_feed(harness)?.blackPlayerTime, three);
     });
   });
 
