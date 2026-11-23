@@ -257,6 +257,9 @@ class _EagerInitialization extends ConsumerWidget {
     ref.watch(notificationsControllerProvider);
     ref.watch(pushMessagingProvider);
     ref.watch(runningGamesProvider);
+    // Decoded while signed in, so the "My games" popover does not fetch and
+    // decode the piece set during its own open animation (EG-810).
+    ref.watch(runningGamesBoardImagesProvider);
     ref.watch(referralClaimProvider);
     // Listened for the whole session, or riverpod pauses the grant's own
     // listener on the signed-in user and a sign-out leaves the camera,
