@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
@@ -120,8 +119,9 @@ class HomePage extends HookConsumerWidget {
           const TermsRoute().go(context);
         case .privacy:
           const PrivacyRoute().go(context);
+        // The page, not the chat — as the landing's footer has it.
         case .contact:
-          unawaited(ref.read(supportContactProvider).contact());
+          const ContactRoute().go(context);
       }
     }
 

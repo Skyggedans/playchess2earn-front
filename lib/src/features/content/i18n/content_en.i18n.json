@@ -75,5 +75,26 @@
     "lede": "News and notes from the team building PlayInChess.",
     "read": "Read the post",
     "published": "Published {date}"
+  },
+  "contact": {
+    "title": "Contact us",
+    "lede": "A question about a game, your wallet or your account? A person on our team reads every message.",
+    "chat": {
+      "title": "Live chat",
+      "body": "The quickest way to reach us: ask in the chat on this site and we answer you there.",
+      "cta": "Open the chat"
+    },
+    "email": {
+      "title": "Email",
+      "body": "Write to us at any time — we reply by email.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "sponsorship": {
+      "title": "Brands and sponsorship",
+      "body": "Want your brand on our tournaments and in front of our players? See what a sponsorship includes, or write to us about it.",
+      "see": "See sponsorship",
+      "write": "Write about sponsorship"
+    }
   }
 }

@@ -132,6 +132,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // sit anywhere, but is kept beside the list so the pair reads together.
     TypedGoRoute<VariantsGuideRoute>(path: '/variants'),
     TypedGoRoute<CareersRoute>(path: '/careers'),
+    TypedGoRoute<ContactRoute>(path: '/contact'),
     TypedGoRoute<BlogRoute>(path: '/blog'),
     TypedGoRoute<BlogPostRoute>(path: '/blog/:slug'),
     // The brand's own workspace. Also a literal single segment, so it must
@@ -875,6 +876,19 @@ class CareersRoute extends GoRouteData with $CareersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const CareersPage();
+  }
+}
+
+/// The contact page (`/contact`): every way to reach us, in one place.
+class ContactRoute extends GoRouteData with $ContactRoute {
+  const ContactRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ContactPage();
   }
 }
 

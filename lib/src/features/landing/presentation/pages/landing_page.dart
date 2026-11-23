@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -76,8 +73,10 @@ class LandingPage extends HookConsumerWidget {
           scrollTo(missionKey);
         case 'FAQ':
           scrollTo(faqKey);
+        // The page, not the chat: it also carries the address and the brands'
+        // door, and it is there when the chat widget is blocked.
         case 'Contact':
-          unawaited(ref.read(supportContactProvider).contact());
+          const ContactRoute().go(context);
         // A section of the settings shell rather than a route of its own, as
         // the lobby's footer has it.
         case 'Responsible play':

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/support_contact.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
@@ -24,11 +25,6 @@ import 'package:url_launcher/url_launcher.dart';
 /// hole where the pitch was.
 class SponsorsPage extends ConsumerWidget {
   const SponsorsPage({super.key});
-
-  /// Where "Talk to us" goes. A mailto rather than a form, because the
-  /// conversation it starts is a human one and there is nothing to collect
-  /// that an e-mail does not already carry.
-  static final Uri _contact = Uri.parse('mailto:partners@playchess2earn.com');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +55,9 @@ class SponsorsPage extends ConsumerWidget {
                   // with the visitor, and the router walks a signed-out one
                   // through sign-in and back with it.
                   onStart: (tier) => BrandsRoute(package: tier.id).go(context),
-                  onTalk: () => launchUrl(_contact),
+                  // A mail rather than a form: the conversation it starts is a human
+                  // one, and there is nothing to collect a mail does not carry.
+                  onTalk: () => launchUrl(sponsorshipMailto),
                 ),
               ),
               const SizedBox(height: 26),

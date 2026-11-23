@@ -171,6 +171,17 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
+  if (path == '/contact') {
+    return SeoMeta(
+      title: 'Contact us — $_siteName',
+      description:
+          'How to reach $_siteName: the live chat on the site, our email '
+          'address, and how brands get in touch about sponsorship.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
   if (path == '/blog') {
     return SeoMeta(
       title: 'Blog — $_siteName',

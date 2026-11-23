@@ -15,3 +15,8 @@ Uri supportMailto({String? subject, String? body}) {
     queryParameters: query.isEmpty ? null : query,
   );
 }
+
+/// Where a brand writes about sponsorship: the same mailbox, with the subject
+/// telling the reader what the mail is about. One address until there is a
+/// reason for two.
+final Uri sponsorshipMailto = supportMailto(subject: 'Sponsorship');
