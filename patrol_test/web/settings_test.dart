@@ -87,9 +87,9 @@ void main() {
         await openPath($, _path(.game));
         await $(t.game.title).waitUntilVisible();
 
-        logStep('move sounds are named as unbuilt, not offered as a switch');
-        await $(t.game.moveSounds).waitUntilVisible();
-        expect($(t.comingSoon).exists, isTrue);
+        logStep('sounds offer a set, a volume and a preview');
+        await $(t.game.sounds).waitUntilVisible();
+        await $(t.game.soundsPreview).waitUntilVisible();
 
         logStep('turning premove off');
         await $(E2eKeys.settingsToggle('premove')).tap();

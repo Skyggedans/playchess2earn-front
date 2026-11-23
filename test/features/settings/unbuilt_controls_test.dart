@@ -117,16 +117,17 @@ void main() {
     expect(visited, ['/forgot-password']);
   });
 
-  // The app has no audio at all — no package in `pubspec.yaml`, no playback
-  // anywhere in `lib/` — so a switch here promised a sound nothing could make,
-  // and a player who turned it on could not tell it from a muted speaker.
-  testWidgets('move sounds are named as unbuilt, never offered as a switch', (
+  // The inverse of what this used to assert: the row was named unbuilt while
+  // the app had no audio at all. The board makes sounds now (EG-733), so the
+  // row offers what is built — a set, a volume and a preview (EG-801) — and
+  // calling it "Coming soon" would be the same lie as the reverse.
+  testWidgets('sounds are offered as built, not named as coming soon', (
     tester,
   ) async {
     await _pump(tester, const GameSection());
 
-    expect(find.text('Move sounds'), findsOneWidget);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('Sounds'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing);
     // Premove, auto-queen, the resign confirmation and "Spectators can see
     // me" all do something, and all stay switches.
     expect(find.byType(SettingsToggle), findsNWidgets(4));

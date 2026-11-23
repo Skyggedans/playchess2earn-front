@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/game/application/chess/enrich_game_s
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_history_to_moves_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_drops_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/map_bishop_legal_moves_use_case.dart';
+import 'package:playchess2earn/src/features/game/application/game_sound_controller.dart';
 import 'package:playchess2earn/src/features/game/data/api/complaint_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_api.dart';
 import 'package:playchess2earn/src/features/game/data/api/game_rounds_api.dart';
@@ -36,7 +37,8 @@ import 'package:playchess2earn/src/features/game/data/repositories/game_command_
 import 'package:playchess2earn/src/features/game/data/repositories/game_presence_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/game_repository_impl.dart';
 import 'package:playchess2earn/src/features/game/data/repositories/spectators_repository_impl.dart';
-import 'package:playchess2earn/src/features/game/data/sounds/audioplayers_game_sound_player.dart';
+import 'package:playchess2earn/src/features/game/data/sounds/audioplayers_game_sound_output.dart';
+import 'package:playchess2earn/src/features/game/data/sounds/preferred_game_sound_player.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_presence.dart';
@@ -66,15 +68,19 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
-/// What plays the board's sounds. Kept alive: its players are made on first
+/// What plays the board's sounds: the set and volume this device chose
+/// (EG-801), read at every sound. Kept alive: its players are made on first
 /// use, and a sound must not wait for one to be made again on every board.
 @Riverpod(keepAlive: true)
 GameSoundPlayer gameSoundPlayer(Ref ref) {
-  final player = AudioplayersGameSoundPlayer();
+  final output = AudioplayersGameSoundOutput();
 
-  ref.onDispose(player.dispose);
+  ref.onDispose(output.dispose);
 
-  return player;
+  return PreferredGameSoundPlayer(
+    output: output,
+    preference: () => ref.read(gameSoundControllerProvider),
+  );
 }
 
 @riverpod

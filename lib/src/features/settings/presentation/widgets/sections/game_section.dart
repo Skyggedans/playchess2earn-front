@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/settings/domain/entities/user_settin
 import 'package:playchess2earn/src/features/settings/presentation/widgets/board_appearance_preview.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/board_theme_picker.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/game_sound_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/piece_set_picker.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
@@ -57,15 +58,9 @@ class GameSection extends ConsumerWidget {
                   onChanged: (v) => save(settings.copyWith(confirmResign: v)),
                 ),
               ),
-              // No audio in the app at all — no package, no playback — so the
-              // row says so rather than offering a switch that would promise
-              // a sound nothing can make. The stored flag stays on the wire:
-              // the preference is the player's as soon as there is sound.
-              SettingsRow(
-                label: t.moveSounds,
-                description: t.moveSoundsDesc,
-                control: const UnbuiltControl(),
-              ),
+              // A set and a volume kept on this device (EG-801), Off among
+              // the sets. The account's `moveSounds` flag stays on the wire.
+              const GameSoundSetting(),
               SettingsRow(
                 label: t.showToSpectators,
                 description: t.showToSpectatorsDesc,

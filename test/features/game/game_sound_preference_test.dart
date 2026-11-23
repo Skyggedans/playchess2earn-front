@@ -76,7 +76,10 @@ void main() {
 
       addTearDown(container.dispose);
 
-      expect(container.read(gameSoundControllerProvider).soundSet, .classic);
+      expect(
+        container.read(gameSoundControllerProvider).soundSet,
+        GameSoundSet.classic,
+      );
 
       await pumpEventQueue();
 

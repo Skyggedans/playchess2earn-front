@@ -16,7 +16,10 @@ class _Heard implements GameSoundPlayer {
   Future<void> play(GameSound sound) async => sounds.add(sound);
 }
 
-Future<(ProviderContainer, _Heard)> _pump(WidgetTester tester) async {
+Future<(ProviderContainer, _Heard)> _pump(
+  WidgetTester tester, {
+  Size size = const Size(900, 600),
+}) async {
   final heard = _Heard();
 
   final container = ProviderContainer(
@@ -25,7 +28,7 @@ Future<(ProviderContainer, _Heard)> _pump(WidgetTester tester) async {
 
   addTearDown(container.dispose);
 
-  await tester.binding.setSurfaceSize(const Size(900, 600));
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
@@ -75,7 +78,10 @@ void main() {
     await tester.tap(find.text(_t.soundsWood));
     await tester.pumpAndSettle();
 
-    expect(container.read(gameSoundControllerProvider).soundSet, .wood);
+    expect(
+      container.read(gameSoundControllerProvider).soundSet,
+      GameSoundSet.wood,
+    );
 
     final prefs = await SharedPreferences.getInstance();
 
@@ -114,5 +120,19 @@ void main() {
     await tester.pump();
 
     expect(heard.sounds, isEmpty);
+  });
+
+  testWidgets('fits a phone: the set, the volume and the preview all show', (
+    tester,
+  ) async {
+    await _pump(tester, size: const Size(360, 800));
+
+    expect(tester.takeException(), isNull);
+
+    // An overflow would have failed the pump; each control is also there to
+    // be reached.
+    expect(find.text(_t.soundsOff), findsOneWidget);
+    expect(find.text(_t.soundsPreview), findsOneWidget);
+    expect(tester.getSize(find.byType(Slider)).width, greaterThan(80));
   });
 }
