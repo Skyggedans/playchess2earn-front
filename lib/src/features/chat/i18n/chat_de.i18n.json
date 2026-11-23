@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "Zuschauer"
+  },
+  "chatTimeline": {
+    "empty": "Noch keine Nachrichten",
+    "wishAGoodGame": "Wünsch deinem Gegner ein gutes Spiel!",
+    "spectatorsEmpty": "Kommentiere die Partie als Erster",
+    "arenaEmpty": "Sag Hallo zur Arena",
+    "loadOlder": "Ältere Nachrichten laden",
+    "reply": "Antworten",
+    "you": "du",
+    "directEmpty": "Noch keine Nachrichten – schreib etwas.",
+    "quickReactions": {
+      "goodLuck": "Viel Glück",
+      "haveFun": "Viel Spaß",
+      "niceMove": "Starker Zug",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "Schreib etwas…",
+    "replyingTo": "Antwort an",
+    "mention": "Erwähnen"
+  },
+  "system": {
+    "waitingForOpponent": "Warte auf einen Gegner…"
+  },
+  "errors": {
+    "empty": "Schreib zuerst etwas",
+    "tooLong": "Die Nachricht ist zu lang",
+    "rateLimited": "Du schreibst zu schnell – warte einen Moment",
+    "muted": "Du bist stummgeschaltet und kannst nicht schreiben",
+    "dmNotAllowed": "Dieser Spieler nimmt keine Nachrichten von dir an.",
+    "replyUnavailable": "Auf diese Nachricht kannst du nicht mehr antworten"
+  },
+  "report": {
+    "action": "Melden",
+    "title": "Nachricht melden",
+    "reasonLabel": "Was stimmt damit nicht? (optional)",
+    "cancel": "Abbrechen",
+    "confirm": "Melden",
+    "sent": "Gemeldet. Das Tribunal übernimmt ab hier.",
+    "failed": "Die Meldung konnte nicht gesendet werden"
+  },
+  "disabled": {
+    "signIn": "Melde dich an, um mitzuschreiben",
+    "muted": "Du bist bis {until} stummgeschaltet",
+    "mutedPermanently": "Du bist stummgeschaltet"
+  }
+}

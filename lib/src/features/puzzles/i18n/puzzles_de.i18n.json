@@ -1,0 +1,216 @@
+{
+  "hero": {
+    "eyebrow": "Puzzles · Um Geld spielen",
+    "title": "Scharf lösen.",
+    "titleAccent": "Schärfer kassieren.",
+    "subtitle": "Taktik mit echten Einsätzen – fordere einen Rivalen heraus, steig im Turnier auf, setz auf deine Serie oder sprinte im Live-Rennen. Können zahlt sich aus.",
+    "ratingLabel": "Puzzle-Wertung",
+    "streakLabel": "Tage in Folge",
+    "earnedLabel": "Diese Woche verdient"
+  },
+  "free": {
+    "tag": "Gratis-Tagespuzzle",
+    "title": "Aufwärmen – ohne Einsatz",
+    "subtitle": "Halte deine Serie am Leben und bleib scharf für die bezahlten Arenen.",
+    "streak": "{count}-Tage-Serie",
+    "streakHint": "heute lösen, um sie zu halten",
+    "noStreak": "Noch keine Serie",
+    "noStreakHint": "heute lösen, um eine zu starten",
+    "cta": "Gratis-Puzzle lösen",
+    "taken": "Heute gelöst – komm morgen wieder",
+    "playAnyway": "Noch eins lösen"
+  },
+  "resume": {
+    "title": "Eine Session mit Einsatz wartet auf dich",
+    "body": "Du hast eine Session mittendrin verlassen. Dein Einsatz bleibt treuhänderisch verwahrt, bis sie abgerechnet ist – mach dort weiter, wo du warst."
+  },
+  "fairPlay": {
+    "title": "Fair-Play-geschützt.",
+    "body": "Jeder Zug wird auf unseren Servern geprüft, die Lösung erreicht nie deinen Browser, und die Zeit läuft auf der Serveruhr.",
+    "link": "So funktioniert's"
+  },
+  "modes": {
+    "sectionTitle": "Wähle deine Arena",
+    "sectionLede": "4 Wege zu verdienen",
+    "stakes": "Einsätze",
+    "soon": "Bald",
+    "play": "Spielen",
+    "popular": "Beliebt",
+    "free": {
+      "name": "Gratis-Puzzle",
+      "tagline": "Ohne Einsatz · halte deine Serie",
+      "blurb": "Ein gewertetes Puzzle pro Tag. Wärmt dich auf und kalibriert deine Puzzle-Wertung."
+    },
+    "rush": {
+      "name": "Rush-Wette",
+      "tagline": "Setz auf deine Serie · erreich das Ziel und kassiere",
+      "blurb": "Löse gegen die Uhr. Drei Fehler beenden den Lauf. Erreich das Ziel, um den Multiplikator zu gewinnen."
+    },
+    "duel": {
+      "name": "Puzzle-Duell",
+      "tagline": "1 gegen 1 · die schnellste Lösung holt den Pot",
+      "blurb": "Beide Spieler lösen dasselbe Puzzle um die Wette. Die erste richtige Lösung gewinnt den Pot."
+    },
+    "race": {
+      "name": "Puzzle-Rennen",
+      "tagline": "Live-Rennen · das Podium teilt den Pot",
+      "blurb": "Alle lösen dieselbe Reihe gegen die Uhr. Das Podium teilt den Preispot."
+    },
+    "tournament": {
+      "name": "Puzzle-Turnier",
+      "tagline": "Die Besten teilen den Preisfonds",
+      "blurb": "Löse im Zeitfenster so viele Puzzles wie möglich. Die höchsten Punktzahlen teilen den Fonds."
+    }
+  },
+  "stats": {
+    "title": "Deine Puzzle-Statistik",
+    "subtitle": "gesamt",
+    "solved": "Gelöst",
+    "winRate": "Siegquote",
+    "bestStreak": "Beste Serie",
+    "netEarned": "Netto verdient"
+  },
+  "leaderboard": {
+    "title": "Top-Verdiener",
+    "subtitle": "diese Woche",
+    "solved": "{count} gelöst",
+    "you": "Du",
+    "empty": "Diese Woche wurden noch keine bezahlten Sessions abgerechnet."
+  },
+  "solve": {
+    "leave": "Verlassen",
+    "pot": "Pot",
+    "practice": "Übung",
+    "whiteToMove": "Weiß am Zug",
+    "blackToMove": "Schwarz am Zug",
+    "findTheWin": "finde den Gewinn",
+    "wrong": "Nicht ganz – versuch es erneut",
+    "wrongPaid": "Falsch",
+    "correct": "Richtig",
+    "solved": "Gelöst!",
+    "hint": "Tipp",
+    "hintCost": "halbe Punkte",
+    "moveCount": "{count} Züge zu finden",
+    "oneMove": "1 Zug zu finden",
+    "tactics": "Taktik",
+    "resume": "Session fortsetzen",
+    "timeLeft": "Restzeit",
+    "go": "LOS",
+    "matching": "Suche einen fairen Gegner…",
+    "matchingRace": "Feld füllt sich…",
+    "matchingHint": "nach Wertung gepaart · Einsatz hinterlegt",
+    "leaveQueue": "Warteschlange verlassen",
+    "seatsTaken": "{taken} von {seats} Plätzen"
+  },
+  "result": {
+    "freeWin": "Schön gelöst!",
+    "freeLoss": "Guter Versuch",
+    "win": "Du hast gewonnen!",
+    "loss": "Keine Auszahlung",
+    "refundedTitle": "Einsatz erstattet",
+    "refund": "Erstattung",
+    "refundedToBalance": "auf dein Guthaben erstattet",
+    "solved": "Gelöst",
+    "points": "Punkte",
+    "placed": "Platz",
+    "payout": "Auszahlung",
+    "stake": "Einsatz",
+    "lost": "verloren",
+    "playAgain": "Nochmal spielen"
+  },
+  "errors": {
+    "noPuzzles": "Gerade sind keine Puzzles verfügbar. Versuch es gleich noch mal.",
+    "sessionGone": "Diese Session ist nicht mehr verfügbar.",
+    "moveFailed": "Der Zug konnte nicht gesendet werden. Versuch es erneut.",
+    "hintFailed": "Kein Tipp verfügbar. Versuch es erneut.",
+    "generic": "Etwas ist schiefgelaufen. Versuch es erneut."
+  },
+  "entry": {
+    "stakeLabel": "Wähle deinen Einsatz",
+    "entry": "Startgeld",
+    "targetPayout": "Zielauszahlung",
+    "winnerTakes": "Gewinner erhält",
+    "prizePot": "Preispot ({count} Spieler)",
+    "prizeFund": "Preisfonds ({count} Spieler)",
+    "balance": "Dein Guthaben",
+    "notEnough": "Nicht genug Guthaben – zahl zuerst ein.",
+    "balanceFailed": "Dein Guthaben konnte nicht geladen werden.",
+    "balanceRetry": "Erneut versuchen",
+    "addFunds": "Einzahlen",
+    "escrow": "wird treuhänderisch verwahrt, bis die Session abgerechnet ist.",
+    "start": "Lauf starten",
+    "findOpponent": "Gegner finden",
+    "joinRace": "Mitrennen",
+    "enterTournament": "Teilnehmen",
+    "multiplier": "{value}×",
+    "cancel": "Abbrechen",
+    "fairPlay": "Fair-Play-geschützt · Einsatz verwahrt · sofortige Auszahlung",
+    "failed": "Die Session konnte nicht gestartet werden. Versuch es erneut.",
+    "tableGone": "Dieser Tisch ist nicht mehr offen. Wähle einen anderen."
+  },
+  "rails": {
+    "rush": {
+      "points": "Punkte",
+      "solvedCount": "{count} gelöst",
+      "combo": "×{count} Combo",
+      "target": "Ziel: {count} Lösungen",
+      "targetHit": "Ziel erreicht – kassiere jederzeit",
+      "targetPending": "Erreich das Ziel, um zu gewinnen",
+      "multiplier": "({value}×)",
+      "cashOut": "Kassieren",
+      "cashOutFailed": "Kassieren fehlgeschlagen. Versuch es erneut."
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "Du",
+      "solving": "Löst…",
+      "solved": "Gelöst",
+      "out": "Raus",
+      "title": "Die erste richtige Lösung gewinnt",
+      "body": "Du und dein Gegner löst dasselbe Puzzle um die Wette. Gib zuerst den richtigen Zug ein, und der Pot gehört dir.",
+      "winnerTakes": "Gewinner erhält",
+      "ratedWinnerTakes": "Gegnerwertung {rating} · Gewinner erhält"
+    },
+    "race": {
+      "title": "Live-Rennen · bis {count} Pkt.",
+      "place": "P{place}",
+      "splits": "Das Podium teilt den Pot – 1. 50 % · 2. 30 % · 3. 20 %",
+      "splitsOf": "Das Podium teilt den Pot – {shares}",
+      "share(ordinal)": {
+        "other": "{n}. {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "Tabelle",
+      "prize": "Preis",
+      "place": "#{place} von {field}",
+      "points": "{count} Pkt.",
+      "finishEarly": "Früher beenden",
+      "finished": "Beendet – warte auf die anderen",
+      "finishedHint": "Deine Punktzahl ist eingefroren. Der Preisfonds wird aufgeteilt, wenn alle fertig sind oder die Zeit abläuft.",
+      "finishTitle": "Jetzt beenden?",
+      "finishBody": "Deine Punktzahl wird bei {score} Punkten eingefroren und du kannst keine Züge mehr machen. Der Preisfonds wird aufgeteilt, wenn alle fertig sind oder die Zeit abläuft.",
+      "finishConfirm": "Beenden",
+      "finishCancel": "Weiterlösen",
+      "finishFailed": "Beenden fehlgeschlagen. Versuch es erneut."
+    }
+  },
+  "live": {
+    "title": "Jetzt live",
+    "subtitle": "{count} freie Plätze",
+    "join": "Beitreten",
+    "rated": "gewertet",
+    "stake": "Einsatz",
+    "seats": "{taken}/{seats} besetzt"
+  },
+  "warmUp": {
+    "title": "Puzzle-Aufwärmen",
+    "prompt": "Finde den Zug",
+    "solved": "Gelöst",
+    "wrong": "Nicht der – versuch es erneut",
+    "streak": "{count} in Folge",
+    "next": "Nächstes Puzzle",
+    "skip": "Überspringen →"
+  }
+}

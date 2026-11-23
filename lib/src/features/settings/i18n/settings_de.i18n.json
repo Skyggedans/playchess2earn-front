@@ -1,0 +1,192 @@
+{
+  "title": "Einstellungen",
+  "autosaveHint": "Änderungen werden automatisch gespeichert",
+  "savedToast": "Gespeichert",
+  "saveFailedToast": "Speichern fehlgeschlagen – versuch es erneut",
+  "loadFailed": "Einstellungen konnten nicht geladen werden",
+  "comingSoon": "Demnächst",
+  "nav": {
+    "profile": "Profil",
+    "game": "Spiel",
+    "privacy": "Privatsphäre",
+    "notifications": "Benachrichtigungen",
+    "payments": "Zahlungen",
+    "responsiblePlay": "Verantwortungsvoll spielen",
+    "security": "Sicherheit",
+    "closeAccount": "Konto schließen"
+  },
+  "profile": {
+    "title": "Profil",
+    "hint": "für andere Spieler sichtbar",
+    "changeAvatar": "Avatar ändern",
+    "uploadingAvatar": "Wird hochgeladen…",
+    "avatarTooBig": "Das Bild ist {size} MB groß. Das Limit liegt bei {limit} MB.",
+    "avatarTooLarge": "Das Bild ist an einer Seite größer als {limit} px. Verkleinere es und versuch es erneut.",
+    "avatarWrongType": "Diese Datei ist kein Bild, das wir lesen können, egal wie sie heißt. Wähle ein JPEG oder PNG.",
+    "avatarHeic": "iPhone-Fotos sind HEIC, das wir nicht lesen können. Einstellungen → Kamera → Formate → Maximale Kompatibilität, dann neu aufnehmen.",
+    "avatarWebp": "WebP-Bilder können hier nicht gelesen werden. Speichere es als JPEG oder PNG und wähle das.",
+    "avatarRejected": "Das Bild wurde nicht akzeptiert. Versuch ein anderes.",
+    "avatarFailed": "Hochladen fehlgeschlagen – versuch es erneut.",
+    "removeAvatar": "Entfernen",
+    "username": "Benutzername",
+    "usernameLocked": "Benutzernamen können nicht geändert werden",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "country": "Land",
+    "countryHint": "Nicht festgelegt",
+    "aboutMe": "Über mich"
+  },
+  "game": {
+    "title": "Spieleinstellungen",
+    "premove": "Vorauszug",
+    "premoveDesc": "Plane deinen nächsten Zug, während der Gegner am Zug ist.",
+    "autoQueen": "Automatisch zur Dame",
+    "autoQueenDesc": "Keine Figurenauswahl bei der Umwandlung.",
+    "confirmResign": "Aufgabe & Remis bestätigen",
+    "confirmResignDesc": "Fügt einen zweiten Tipp hinzu – schützt deinen Einsatz vor Fehlklicks.",
+    "sounds": "Sounds",
+    "soundsDesc": "So klingt das Brett, wenn eine Figur zieht, schlägt, Schach gibt und wenn die Partie endet. Auf diesem Gerät gespeichert.",
+    "soundsClassic": "Klassisch",
+    "soundsWood": "Holz",
+    "soundsMinimal": "Minimal",
+    "soundsOff": "Aus",
+    "soundsVolume": "Lautstärke",
+    "soundsPreview": "Anhören",
+    "showToSpectators": "Zuschauer sehen mich",
+    "showToSpectatorsDesc": "In aufgezeichneten Partien sehen Zuschauer deine Kamera, dein Mikrofon und deinen Bildschirm live. Aus: Nur dein Gegner und die Aufzeichnung sehen dich. Du kannst es während der Partie ändern.",
+    "pieceSet": "Figurenset",
+    "boardTheme": "Brettdesign",
+    "boardThemeDesc": "Gilt überall: Partien, Puzzles, Vorschauen.",
+    "layout": "Layout des Partiebildschirms",
+    "layoutDesc": "Auf Handy oder Tablet: beide Spieler in einer Kopfzeile (gestapelt) oder der Gegner über dem Brett und du darunter (geteilt). Auto wählt geteilt. Auf diesem Gerät gespeichert.",
+    "layoutAuto": "Auto",
+    "layoutSplit": "Geteilt",
+    "layoutStacked": "Gestapelt",
+    "language": "Sprache",
+    "languageDesc": "Die Sprache der Website. Auf diesem Gerät gespeichert."
+  },
+  "privacy": {
+    "title": "Privatsphäre",
+    "blocked": {
+      "title": "Blockierte Spieler",
+      "desc": "Sie können dir keine Nachrichten, Freundschaftsanfragen oder Herausforderungen senden, und ihre Chatnachrichten werden dir nicht angezeigt.",
+      "empty": "Du hast niemanden blockiert.",
+      "loadError": "Deine blockierten Spieler konnten nicht geladen werden",
+      "unblock": "Entsperren"
+    },
+    "challenge": "Wer dich herausfordern darf",
+    "challengeDesc": "Freunde können dich immer zu ungewerteten Partien (ohne Einsatz) herausfordern.",
+    "message": "Wer dir schreiben darf",
+    "online": "Online-Status zeigen für",
+    "onlineDesc": "Alle anderen sehen gar keinen Status, nicht einmal „zuletzt gesehen“.",
+    "showRatings": "Meine Wertungen im öffentlichen Profil zeigen",
+    "showRatingsDesc": "Der Partieverlauf bleibt sichtbar – das Ausblenden der Wertungen macht nur die Diagramme unscharf.",
+    "audience": {
+      "everyone": "Alle",
+      "friends": "Freunde",
+      "nobody": "Niemand"
+    }
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "previewCenter": "Zur Übersicht →",
+    "push": "Push",
+    "email": "E-Mail",
+    "types": {
+      "yourMove": {
+        "label": "Du bist am Zug",
+        "desc": "Der Gegner hat in einer Fernpartie gezogen, oder deine Uhr läuft."
+      },
+      "friendChallenges": {
+        "label": "Herausforderungen von Freunden",
+        "desc": "Einladungen zum Spielen mit Einsatz. Direkt aus der Benachrichtigung annehmen."
+      },
+      "friendsSocial": {
+        "label": "Freunde & Soziales",
+        "desc": "Freundschaftsanfragen, angenommene Anfragen und neue Follower."
+      },
+      "tournamentStarting": {
+        "label": "Turnierbeginn",
+        "desc": "Erinnerung 10 Minuten vor einem Turnier, dem du beigetreten bist."
+      },
+      "pairings": {
+        "label": "Paarungen",
+        "desc": "Rundenpaarungen in deinen Turnieren."
+      },
+      "stakeSettled": {
+        "label": "Einsatz abgerechnet",
+        "desc": "Sieg oder Niederlage, mit dem genauen Betrag nach Gebühr."
+      },
+      "depositsWithdrawals": {
+        "label": "Ein- & Auszahlungen",
+        "desc": "Geld, das auf dein Guthaben kommt oder es verlässt."
+      },
+      "tribunal": {
+        "label": "Tribunal",
+        "desc": "Urteile zu deinen Meldungen, Erstattungen und dir zugewiesene Fälle."
+      }
+    },
+    "weeklyDigest": "Wochenüberblick",
+    "weeklyDigestDesc": "Nur per E-Mail – deine Ergebnisse, Wertungsänderungen und Highlights deiner Freunde."
+  },
+  "payments": {
+    "title": "Zahlungen",
+    "autoWithdraw": "Auto-Auszahlung",
+    "autoWithdrawDesc": "Stellt einen Auszahlungsantrag, sobald dein Guthaben über ${threshold} steigt. Anträge werden vor dem Versand geprüft.",
+    "autoWithdrawNeedsHistory": "Verfügbar nach deiner ersten abgeschlossenen Auszahlung – Auto-Auszahlung geht nur an eine Adresse, die du schon genutzt hast.",
+    "autoWithdrawDestinationUnavailable": "Die gespeicherte Zieladresse wird gerade nicht akzeptiert. Eine neue kann hier erst gewählt werden, nachdem eine Auszahlung dorthin abgeschlossen ist.",
+    "autoWithdrawDestinationUnavailableWhileOn": "Solange das so ist, wird nichts ausgezahlt. Du kannst die Auto-Auszahlung hier ausschalten.",
+    "destination": "Ziel",
+    "threshold": "Schwelle (USD)",
+    "thresholdMin": "Die Mindestschwelle ist ${amount}.",
+    "thresholdInvalid": "Gib einen gültigen Schwellenwert ein.",
+    "autoWithdrawFee": "Bei jedem Antrag wird eine Netzwerkgebühr von ${fee} abgezogen.",
+    "autoWithdrawSaveFailed": "Auto-Auszahlung konnte nicht gespeichert werden",
+    "limitsTitle": "Limits",
+    "limitsHint": "verantwortungsvoll spielen",
+    "limits": "Einzahlungs-, Einsatz- und Verlustlimits",
+    "limitsDesc": "Zusammen mit Auszeiten, Selbstausschluss und Realitätschecks – unter „Verantwortungsvoll spielen“.",
+    "openResponsiblePlay": "Verantwortungsvoll spielen öffnen"
+  },
+  "responsiblePlay": {
+    "title": "Verantwortungsvoll spielen"
+  },
+  "security": {
+    "title": "Sicherheit",
+    "twoFa": "Zwei-Faktor-Authentifizierung",
+    "twoFaDesc": "Wird für große Auszahlungen erforderlich.",
+    "password": "Passwort",
+    "passwordDesc": "Wir schicken dir per E-Mail einen Link, um ein neues festzulegen.",
+    "changePassword": "Passwort ändern",
+    "sessions": "Aktive Sitzungen",
+    "thisDevice": "Dieses Gerät",
+    "revoke": "Beenden",
+    "revokeTitle": "Diese Sitzung beenden?",
+    "revokeBody": "Dieses Gerät wird bei seiner nächsten Anfrage abgemeldet.",
+    "cancel": "Abbrechen",
+    "unknownDevice": "Unbekanntes Gerät",
+    "sessionsEmpty": "Keine weiteren aktiven Sitzungen.",
+    "justNow": "jetzt",
+    "minutesAgo": "vor {minutes} Min.",
+    "hoursAgo": "vor {hours} Std.",
+    "daysAgo": "vor {days} T."
+  },
+  "danger": {
+    "title": "Konto schließen",
+    "withdrawFirst": "Zuerst Restguthaben auszahlen",
+    "withdrawFirstDesc": "Das Guthaben muss ausgezahlt werden, bevor das Konto geschlossen werden kann.",
+    "withdrawFirstDescAmount": "Dein Guthaben beträgt {balance}. Es muss ausgezahlt werden, bevor das Konto geschlossen werden kann.",
+    "withdrawFirstDescFrozen": "Dein Guthaben beträgt {balance} (+{frozen} eingefroren). Es muss ausgezahlt werden, bevor das Konto geschlossen werden kann.",
+    "goToBalance": "Zum Guthaben",
+    "close": "Konto endgültig schließen",
+    "closeDesc": "Partien und Tribunal-Einträge bleiben öffentlich (die Regeln verlangen einen Prüfpfad); dein Profil und deine persönlichen Daten werden innerhalb von 30 Tagen entfernt.",
+    "closeButton": "Konto schließen…",
+    "dialog": {
+      "title": "Konto schließen?",
+      "body": "Dein Konto wird deaktiviert und du wirst abgemeldet. Partien und Prüfeinträge bleiben öffentlich. Das kann in der App nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "confirm": "Konto schließen",
+      "failed": "Wir konnten das Konto nicht schließen – bitte versuch es erneut"
+    }
+  }
+}

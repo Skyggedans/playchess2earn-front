@@ -1,0 +1,13 @@
+{
+  "title": "Nachrichten",
+  "subtitle": "Deine Unterhaltungen",
+  "empty": "Noch keine Unterhaltungen",
+  "emptyBody": "Öffne ein Profil und tippe auf „Nachricht“, um eine zu starten.",
+  "cantLoad": "Deine Nachrichten konnten nicht geladen werden",
+  "noPreview": "Noch keine Nachrichten",
+  "unread": "{count} ungelesen",
+  "message": "Nachricht",
+  "notAllowed": "Dieser Spieler nimmt keine Nachrichten von dir an.",
+  "cantOpen": "Die Unterhaltung konnte nicht geöffnet werden",
+  "openInbox": "Nachrichten"
+}

@@ -1,0 +1,85 @@
+{
+  "titleLead": "Live",
+  "titleAccent": "zuschauen",
+  "subtitle": "Echtgeld-Partien live, das Brett im Mittelpunkt. Verfolge die gewerteten Bretter, auf die es ankommt – jede Partie ist ein echter Kampf um den Pot.",
+  "liveCount": "{count} Bretter live",
+  "watching": "{count} schauen zu",
+  "filters": {
+    "all": "Alle",
+    "poolLabel": "Pot",
+    "poolAny": "Beliebig",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Wertung",
+    "ratingAny": "Beliebig",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "{shown} von {total} Brettern"
+  },
+  "featured": {
+    "flag": "Top-Brett · live",
+    "move": "Zug {count}",
+    "stake": "{amount} Einsatz",
+    "viewers": "{count} schauen zu",
+    "prizeLabel": "Preispool",
+    "prizeNote": "Gewinner erhält alles · gewertete Echtgeld-Partie",
+    "chatTitle": "Live-Chat",
+    "watch": "Live ansehen"
+  },
+  "error": {
+    "title": "Die Live-Bretter konnten nicht geladen werden",
+    "subtitle": "Der Live-Feed hat nicht geantwortet. Mit den Partien selbst ist alles in Ordnung.",
+    "retry": "Erneut versuchen"
+  },
+  "grid": {
+    "empty": "Gerade passen keine Live-Bretter zu diesen Filtern.",
+    "idle": "Gerade keine Live-Bretter – sie füllen sich wieder, sobald Spieler online kommen.",
+    "reset": "Filter zurücksetzen"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "one": "Ruhige Stunden – nur {count} Echtgeld-Brett live",
+      "other": "Ruhige Stunden – nur {count} Echtgeld-Bretter live"
+    },
+    "body": "Die meiste Action läuft von 12:00 bis 02:00 UTC, und die Bretter füllen sich wieder, sobald Spieler online kommen. Hier ist, was als Nächstes geplant ist – stell eine Erinnerung und wir melden uns.",
+    "utc": "UTC",
+    "buyIn": "Buy-in",
+    "entryOpen": "offen",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "bis {max}",
+    "remind": "Erinnern",
+    "reminded": "Gesetzt",
+    "reminderSet": "Erinnerung gesetzt – wir melden uns 10 Minuten vor {name}",
+    "reminderFailed": "Die Erinnerung konnte nicht geändert werden. Versuch es gleich noch mal.",
+    "remindSignIn": "Melde dich an, dann erinnern wir dich vor dem Start.",
+    "nothingScheduled": "In den nächsten 24 Stunden ist nichts weiter geplant.",
+    "unavailable": "Der Zeitplan wird aktualisiert."
+  },
+  "rail": {
+    "poolsTitle": "Top-Pots heute",
+    "poolsSub": "Die größten Preispools der letzten 24 Std.",
+    "poolsEmpty": "Heute noch keine Echtgeld-Bretter.",
+    "earnersTitle": "Top-Gewinner heute",
+    "earnersSub": "Spieler mit den höchsten Echtgeld-Gewinnen seit 00:00 UTC",
+    "earnersEmpty": "Heute liegt noch niemand im Plus.",
+    "record": "{count} Partien · {percent} % Siege",
+    "live": "LIVE",
+    "liveNow": "jetzt live",
+    "finished": "beendet",
+    "unavailable": "Die Rangliste wird aktualisiert."
+  },
+  "tweaks": {
+    "title": "Layout",
+    "open": "Layout",
+    "densityLabel": "Kartendichte",
+    "densityGrid": "Kompakt",
+    "densityFeed": "Großzügig",
+    "layoutLabel": "Layout",
+    "featured": "Top-Brett",
+    "rail": "Rechte Leiste",
+    "brandLabel": "Akzent",
+    "done": "Fertig"
+  }
+}

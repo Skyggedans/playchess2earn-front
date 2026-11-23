@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "Spielen",
+    "puzzles": "Puzzles",
+    "players": "Spieler",
+    "tournaments": "Turniere",
+    "watch": "Zuschauen",
+    "about": "Über uns",
+    "notifications": "Benachrichtigungen",
+    "messages": "Nachrichten",
+    "runningGames": "Meine Partien",
+    "profile": "Profil"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Dieses Feld liegt außerhalb des Bretts.",
+    "message": "Der Link ist fehlerhaft oder die Seite wurde verschoben. Dein Guthaben, deine laufenden Partien und dein Verlauf sind genau dort, wo du sie gelassen hast.",
+    "lobby": "Zur Lobby",
+    "myGames": "Meine Partien",
+    "support": "Landest du immer wieder hier? Sag dem Support Bescheid – mit dem Link, dem du gefolgt bist.",
+    "supportSubject": "Fehlerhafter Link auf PlayInChess",
+    "supportBody": "Der Link, dem ich gefolgt bin:\n\nWas ich erwartet habe:"
+  }
+}

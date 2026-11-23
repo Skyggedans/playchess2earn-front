@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "Deine Partie wurde geschlossen",
+    "awaySubtitle": "Du warst weg, daher hat sie die Lobby verlassen und niemand kann beitreten. Dein Einsatz ist zurück auf deinem Guthaben.",
+    "title": "Diese Partie ist geschlossen",
+    "subtitle": "Sie ist nicht mehr offen zum Beitreten."
+  },
+  "boardWaiting": {
+    "title": "Warte auf den Gegner…",
+    "subtitle": "Das Brett wird freigegeben und die Uhren starten, sobald beide Spieler bereit sind."
+  },
+  "chatWaiting": "Der Chat öffnet sich, sobald dein Gegner beitritt.",
+  "checkmate": "Schachmatt",
+  "draw": "Remis",
+  "gameAborted": "Partie abgebrochen",
+  "gameControls": {
+    "offerDraw": "Remis anbieten",
+    "offerRevertMove": "Zugrücknahme anbieten",
+    "resign": "Aufgeben",
+    "revertMoveOfferReceived": "Dein Gegner möchte einen Zug zurücknehmen"
+  },
+  "gameHistory": {
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "itsYourTurn": "Du bist am Zug!",
+    "youPlayPieces(context = SideContext)": {
+      "white": "Du spielst Weiß",
+      "black": "Du spielst Schwarz"
+    },
+    "moves": "Züge",
+    "noMovesYet": "Noch keine Züge",
+    "noMovesYetWaiting": "Noch keine Züge – die Partie beginnt, wenn beide bereit sind"
+  },
+  "gamePage": {
+    "gameNotFoundError": "Partie nicht gefunden"
+  },
+  "gameRating": {
+    "blitz": "Blitz",
+    "bullet": "Bullet",
+    "rapid": "Rapid",
+    "ultraBullet": "Ultrabullet"
+  },
+  "gameStats": {
+    "playingNow": "Gewertet, läuft gerade",
+    "requirements": "Anforderungen",
+    "spectators": "Zuschauer"
+  },
+  "gameVariant": {
+    "antiChess": "Schlagschach",
+    "atomic": "Atomic",
+    "chess960": "Chess960",
+    "classic": "Klassisches Schach",
+    "crazyHouse": "Crazyhouse",
+    "horde": "Horde",
+    "kingOfTheHill": "King of the Hill",
+    "racingKings": "Racing Kings",
+    "threeCheck": "Dreimal Schach"
+  },
+  "drawOffer": {
+    "accept": "Remis annehmen",
+    "decline": "Ablehnen",
+    "sentSubtitle": "Warte auf die Antwort von {nickname}.",
+    "sentTitle": "Remisangebot gesendet",
+    "stakeBackLead": "Beide Einsätze kommen zurück – ",
+    "stakeBackTail": " pro Person.",
+    "title": "{nickname} bietet Remis an",
+    "withdraw": "Angebot zurückziehen"
+  },
+  "h2h": {
+    "allMeetings": "Alle Duelle",
+    "annulled": "Annulliert · Fair Play",
+    "empty": "Noch keine beendeten Partien zwischen diesen beiden.",
+    "thisMatch": "Dieses Match",
+    "title": "Direkter Vergleich"
+  },
+  "infoBar": {
+    "black": "Schwarz",
+    "cancel": "Abbrechen",
+    "casual": "Ungewertet",
+    "finished": "beendet",
+    "matchingSub": "Suche einen Spieler auf deinem Niveau",
+    "noLimit": "Ohne Zeitlimit",
+    "offerDraw": "Remis anbieten",
+    "playingNow": "läuft gerade",
+    "proposeMoveBack": "Zugrücknahme anfragen",
+    "rated": "Gewertet",
+    "ready": "bereit",
+    "notShared": "nicht geteilt",
+    "resign": "Aufgeben",
+    "flipBoard": "Brett drehen",
+    "resignConfirm": "Partie aufgeben?",
+    "resignConfirmYes": "Ja, aufgeben",
+    "timeControl": "{minutes} Min. + {seconds} Sek.",
+    "toMove": "am Zug",
+    "watchingLive": "schauen live zu",
+    "spectators": "Zuschauer",
+    "followers": "Follower",
+    "prizePool": "Preispool",
+    "stakeEach": "Einsatz je {amount}",
+    "waiting": "wartet auf Start",
+    "waitingForOpponent": "Warte auf Gegner…",
+    "white": "Weiß",
+    "winner": "Gewinner",
+    "reconnecting": "verbindet neu…",
+    "opponentOffline": "Gegner offline"
+  },
+  "rematch": "Revanche",
+  "rematchAccept": "Revanche annehmen",
+  "rematchOfferSent": "Revanche angeboten",
+  "rematchOffered": "Dein Gegner möchte noch eine Partie mit dir spielen",
+  "rematchWithdraw": "Angebot zurückziehen",
+  "rematchWithStake": "Revanche · ${stake}",
+  "result": {
+    "gameOver": "Partie vorbei",
+    "youLost": "Du hast verloren",
+    "youWon": "Du hast gewonnen!",
+    "forfeitTitle": "Verloren – Verbindung abgelaufen",
+    "forfeitSubtitle": "Die ganze Schonfrist von {grace} offline · als Niederlage gewertet",
+    "opponentForfeitSubtitle": "{opponent} ist nicht innerhalb der Schonfrist von {grace} zurückgekehrt",
+    "abandonmentTitle": "Du gewinnst durch Spielabbruch des Gegners",
+    "captureLostTitle": "Verloren – Aufzeichnung gestoppt",
+    "captureLostSubtitle": "Deine Kamera, dein Mikrofon oder dein Bildschirm war die vollen 30 Sekunden aus · als Niederlage gewertet",
+    "captureWonTitle": "Du gewinnst – die Aufzeichnung des Gegners stoppte",
+    "opponentCaptureLostSubtitle": "{opponent} hat die Aufzeichnung nicht innerhalb von 30 Sekunden wiederhergestellt",
+    "refund": "Erstattung",
+    "noRatingChange": "Deine Wertung bleibt unverändert",
+    "analyze": "Partie analysieren",
+    "findNewGame": "Neue Partie finden",
+    "sharePgn": "Teilen · PGN herunterladen",
+    "pgnEmpty": "Diese Partie hat keine Züge zum Exportieren",
+    "pgnFailed": "Die Partie konnte nicht heruntergeladen werden"
+  },
+  "playerWins": "{nickname} gewinnt",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "Weiß gewinnt",
+    "black": "Schwarz gewinnt"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "Weiß hat aufgegeben",
+    "black": "Schwarz hat aufgegeben"
+  },
+  "spectators": {
+    "title": "Zuschauer",
+    "watching": "schauen zu",
+    "note": "Diese Partie wird live verfolgt – Zug für Zug.",
+    "empty": "Noch schaut niemand zu.",
+    "guestsOnly": "Kein angemeldeter Nutzer schaut zu – die Zahl oben enthält Gäste ohne anzeigbaren Namen.",
+    "live": "live",
+    "you(nickname)": "{nickname} (du)"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "Weiß: Zeit abgelaufen",
+    "black": "Schwarz: Zeit abgelaufen"
+  },
+  "stalemate": "Patt",
+  "tabs": {
+    "analysis": "Analyse",
+    "game": "Partie",
+    "chat": "Chat"
+  },
+  "thanksForTheGame": "Danke für die Partie",
+  "waitingRoom": {
+    "title": "Warteraum",
+    "tableOpen": "Tisch offen",
+    "matching": "Suche einen Gegner um {rating}…",
+    "matchingUnrated": "Suche einen Gegner…",
+    "inviteLabel": "Oder lade einen Freund ein",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "share": "Einladung teilen",
+    "shareSubject": "Spiel gegen mich auf PlayInChess",
+    "cameraReady": "Kamera & Mikro bereit",
+    "screenReady": "Bildschirmaufnahme erlaubt",
+    "screenUnavailable": "Dieses Gerät kann keinen Bildschirm teilen – nur Kamera und Mikro",
+    "captureMissing": "Kamera, Mikro und Bildschirm werden nicht geteilt",
+    "captureMissingNoScreen": "Kamera und Mikro werden nicht geteilt",
+    "captureMissingHint": "Durch das Neuladen wurde die Freigabe beendet. Teile erneut, bevor ein Gegner Platz nimmt, sonst ist die Partie verloren.",
+    "shareAgain": "Erneut teilen, um in der Lobby zu bleiben",
+    "recordingReady": "Diese Partie wird aufgezeichnet",
+    "recordingOff": "Diese Partie wird nicht aufgezeichnet",
+    "spectatorsNote": "Zuschauer können live zusehen, sobald die Partie beginnt",
+    "spectatorsWatching": "{count} schauen schon zu – sie sehen die Partie ab der ersten Sekunde"
+  },
+  "welcomeMessage": "Hi {name}. Lass uns spielen und Geld gewinnen!",
+  "connection": {
+    "lost": {
+      "title": "Verbindung verloren",
+      "escrowLead": "Dein Einsatz von ",
+      "escrowTail": " ist treuhänderisch sicher verwahrt.",
+      "escrowNote": " Während wir neu verbinden, wird nichts abgerechnet – der Partiestand liegt auf dem Server.",
+      "escrowCasual": "Während wir neu verbinden, wird nichts abgerechnet – der Partiestand liegt auf dem Server.",
+      "untilForfeit": "bis zur Niederlage",
+      "untilFlagFalls": "bis dein Fähnchen fällt",
+      "reconnecting": "Verbinde neu – Versuch {attempt} · nächster in {seconds} s",
+      "settling": "Schonfrist vorbei – Partie wird abgerechnet…",
+      "retryNow": "Jetzt erneut versuchen",
+      "rule": "Deine Uhr läuft weiter, während du offline bist – dieselbe Regel schützt dich, wenn dein Gegner die Verbindung verliert. Du verlierst, wenn die Schonfrist von {grace} endet oder deine Uhr null erreicht, je nachdem, was zuerst eintritt.",
+      "ruleNoGrace": "Deine Uhr läuft weiter, während du offline bist – dieselbe Regel schützt dich, wenn dein Gegner die Verbindung verliert. Du verlierst, wenn deine Uhr null erreicht."
+    },
+    "restored": {
+      "lead": "Wieder online – dein Einsatz von ",
+      "leadTail": " hat sich nie bewegt.",
+      "leadCasual": "Wieder online – du bist zurück am Brett.",
+      "offlineFor": "Du warst {duration} offline; deine Uhr lief in dieser Zeit weiter (jetzt {clock}).",
+      "offlineForNoClock": "Du warst {duration} offline. Während du weg warst, hat sich nichts bewegt.",
+      "opponentNotified": " {opponent} sah die ganze Zeit einen Hinweis „verbindet neu“.",
+      "gotIt": "Verstanden",
+      "opponentBack": "{opponent} ist zurück am Brett."
+    },
+    "opponentOffline": {
+      "lead": "Dein Einsatz von ",
+      "leadTail": " ist sicher – du kannst nicht verlieren, solange {opponent} offline ist.",
+      "leadCasual": "{opponent} ist offline – du kannst nicht verlieren, solange er weg ist.",
+      "rule": "Seine Uhr läuft weiter, dieselbe Regel wie für dich.",
+      "winIn": " Verbindet er sich nicht innerhalb von {time} neu, gewinnst du durch Spielabbruch.",
+      "winInWithAmount": " Verbindet er sich nicht innerhalb von {time} neu, gewinnst du durch Spielabbruch – {amount} werden deinem Guthaben gutgeschrieben.",
+      "settling": " Die Schonfrist ist vorbei – Partie wird abgerechnet…",
+      "noDeadline": " Er verliert, wenn sein Fähnchen zuerst fällt.",
+      "claimAvailableIn": "Sieg beanspruchbar in {time}",
+      "claimWin": "Sieg beanspruchen"
+    },
+    "captureLapse": {
+      "title": "Stell deine Bildschirmfreigabe wieder her",
+      "countdown": "Die Partie ist in {time} verloren, wenn Kamera, Mikrofon und Bildschirm nicht wieder geteilt werden.",
+      "countdownNoScreen": "Die Partie ist in {time} verloren, wenn Kamera und Mikrofon nicht wieder geteilt werden.",
+      "notShared": "Kamera, Mikrofon und Bildschirm müssen die ganze Partie über geteilt bleiben. Teile jetzt erneut, sonst startet ein 30-Sekunden-Countdown.",
+      "notSharedNoScreen": "Kamera und Mikrofon müssen die ganze Partie über geteilt bleiben. Teile jetzt erneut, sonst startet ein 30-Sekunden-Countdown.",
+      "settling": "Die Zeit ist um – Partie wird abgerechnet…",
+      "opponentTitle": "Die Aufzeichnung deines Gegners wurde gestoppt",
+      "opponentCountdown": "Ist sie nicht innerhalb von {time} zurück, gewinnst du kampflos.",
+      "opponentSettling": "Seine Zeit ist um – Partie wird abgerechnet…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "Weiß hat die Verbindung verloren",
+    "black": "Schwarz hat die Verbindung verloren"
+  },
+  "ending": {
+    "checkmate": "Schachmatt",
+    "youResigned": "Du hast aufgegeben",
+    "opponentResigned": "{nickname} hat aufgegeben",
+    "youTimedOut": "Deine Zeit ist abgelaufen",
+    "opponentTimedOut": "Die Zeit von {nickname} ist abgelaufen",
+    "youDisconnected": "Du hast die Verbindung verloren",
+    "opponentDisconnected": "{nickname} hat die Verbindung verloren",
+    "youLostCapture": "Deine Aufzeichnung stoppte und wurde nicht rechtzeitig wiederhergestellt",
+    "opponentLostCapture": "Die Aufzeichnung von {nickname} stoppte und wurde nicht rechtzeitig wiederhergestellt",
+    "bothLostCapture": "Beide Aufzeichnungen stoppten – die Runde wurde annulliert",
+    "youMissedFirstMove": "Du hast deinen ersten Zug nicht rechtzeitig gemacht",
+    "opponentMissedFirstMove": "{nickname} hat den ersten Zug nicht rechtzeitig gemacht",
+    "drawByAgreement": "Remis durch Vereinbarung",
+    "drawByStalemate": "Patt",
+    "drawByFiftyMove": "Remis durch die 50-Züge-Regel",
+    "drawByInsufficientMaterial": "Remis – keine Seite kann mattsetzen",
+    "youTimedOutNoMate": "Deine Zeit ist abgelaufen, aber {nickname} konnte nicht mattsetzen – Remis",
+    "opponentTimedOutNoMate": "Die Zeit von {nickname} ist abgelaufen, aber er konnte nicht mattgesetzt werden – Remis",
+    "drawByTimeoutNoMate": "Die Zeit lief ab, aber die andere Seite konnte nicht mattsetzen – Remis",
+    "aborted": "Die Partie wurde vor dem Ende abgebrochen",
+    "rated": "gewertet",
+    "casual": "ungewertet"
+  },
+  "dispute": {
+    "link": "Glaubst du, das war unser Fehler? Leg Widerspruch ein – wir prüfen die Serverprotokolle.",
+    "title": "Ergebnis anfechten",
+    "body": "Erzähl uns, was passiert ist. Wir speichern die Serveraufzeichnung jedes Zugs und jeder Verbindung dieser Partie und gleichen sie mit deiner Beschreibung ab.",
+    "hint": "Was ist schiefgelaufen?",
+    "send": "Widerspruch einlegen",
+    "filed": "Eingereicht – wir sehen uns die Serveraufzeichnung dieser Partie an.",
+    "failed": "Der Widerspruch konnte nicht eingereicht werden"
+  },
+  "firstMoveCall": {
+    "title": "Mach deinen ersten Zug"
+  },
+  "turnBanner": {
+    "yourMove": "Du bist am Zug",
+    "thinking": "{nickname} denkt nach…",
+    "spectating": "{nickname} am Zug · live",
+    "yourFirstMove": "{time} für deinen ersten Zug",
+    "theirFirstMove": "{nickname} hat {time} für den ersten Zug"
+  },
+  "controls": {
+    "abort": "Abbrechen",
+    "addTime": "15 Sek.",
+    "addTimeOffer": "+15 Sekunden geben",
+    "more": "Weitere Aktionen"
+  },
+  "payout": {
+    "yourStake": "Dein Einsatz",
+    "opponentStake": "Einsatz von {opponent}",
+    "pot": "Pot",
+    "rake": "Plattformgebühr",
+    "rakePercent": "Plattformgebühr ({percent} % des Gewinns)",
+    "paidToOpponent": "An {opponent} ausgezahlt",
+    "creditedToBalance": "Dem Guthaben gutgeschrieben",
+    "refunded": "Einsätze erstattet",
+    "balanceNow": "Guthaben jetzt {balance}",
+    "notSettled": "Dein Guthaben ist unverändert – die Abrechnung ist in dieser Umgebung abgeschaltet.",
+    "symmetry": "Dieselbe Rechnung spricht für dich, wenn ein Gegner eine Partie gegen dich abbricht.",
+    "symmetryWin": "Ein Spielabbruch wird vom Server abgerechnet – das Beanspruchen beschleunigt es nur. Dieselbe Schonfrist hat {opponent} bis zur letzten Sekunde geschützt."
+  },
+  "unavailable": "Diese Partie konnte nicht geladen werden",
+  "retry": "Erneut versuchen",
+  "stakeRefusal": {
+    "mine": "Du kannst gerade nicht {amount} auf diese Revanche setzen.",
+    "opponent": "Dein Gegner kann gerade nicht {amount} setzen, daher kann die Revanche nicht starten."
+  },
+  "rematchStake": {
+    "needMore": "Dir fehlen {amount} für die Revanche",
+    "needMoreShort": "Noch {amount} nötig",
+    "paused": "Echtgeldspiel ist pausiert – die Revanche kann bis nach deiner Pause warten",
+    "pausedShort": "Echtgeldspiel pausiert"
+  },
+  "refusal": {
+    "moveRejected": "Der Zug ging nicht durch. Das Brett zeigt wieder die Partiestellung.",
+    "stale": "Die Partie hat sich vorher geändert. Versuch es erneut, wenn du noch willst.",
+    "offerPending": "Ein Angebot wartet schon auf Antwort.",
+    "offerReplaced": "Das Angebot wurde vor deiner Antwort zurückgezogen. Das Angebot auf dem Brett ist ein neues.",
+    "ownOffer": "Du kannst nicht auf dein eigenes Angebot antworten.",
+    "notAPlayer": "Das können nur die beiden Spieler.",
+    "cannotAbort": "Die Partie kann nicht mehr abgebrochen werden.",
+    "cannotConfirm": "Das geht auf diesem Brett gerade nicht.",
+    "cannotTakeBack": "Dieser Zug kann nicht zurückgenommen werden.",
+    "noClock": "Es läuft keine Uhr, der Zeit gegeben werden kann.",
+    "gameGone": "Diese Partie ist nicht mehr verfügbar.",
+    "generic": "Das hat nicht geklappt."
+  },
+  "pocket": {
+    "white": "Figuren in der Hand von Weiß",
+    "black": "Figuren in der Hand von Schwarz",
+    "slot": "{piece}: {count} in der Hand",
+    "pieces": {
+      "pawn": "Bauer",
+      "knight": "Springer",
+      "bishop": "Läufer",
+      "rook": "Turm",
+      "queen": "Dame"
+    }
+  }
+}

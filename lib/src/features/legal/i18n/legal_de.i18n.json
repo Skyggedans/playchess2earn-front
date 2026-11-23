@@ -1,0 +1,211 @@
+{
+  "draftTitle": "Entwurf – rechtliche Prüfung ausstehend",
+  "draftBody": "Dieses Dokument ist ein Arbeitsentwurf, der beschreibt, wie PlayInChess heute funktioniert. Es wurde noch nicht anwaltlich geprüft und kann sich ändern, bevor es verbindlich wird.",
+  "lastUpdated": "Zuletzt aktualisiert am 2026-11-24",
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "intro": "Diese Bedingungen regeln deine Nutzung von PlayInChess: der Website, der Apps sowie aller Partien, Puzzles, Turniere und Zahlungen, die darüber abgewickelt werden. Mit dem Erstellen eines Kontos oder dem Spielen stimmst du ihnen zu. Wenn du nicht zustimmst, nutze den Dienst bitte nicht.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Wer wir sind",
+        "body": [
+          "PlayInChess („wir“, „uns“) betreibt eine Plattform, auf der Spieler im Schach gegeneinander antreten – kostenlos oder um einen selbst gewählten Einsatz. Wir sind an keiner Partie beteiligt: Wir spielen nie gegen dich, und über das Ergebnis entscheiden die Züge auf dem Brett, nicht der Zufall.",
+          "Fragen zu diesen Bedingungen kannst du an die Support-Adresse im Abschnitt „Kontakt“ unten senden."
+        ]
+      },
+      {
+        "heading": "2. Teilnahmeberechtigung",
+        "body": [
+          "Um ein Konto zu eröffnen oder um einen Einsatz zu spielen, musst du mindestens 18 Jahre alt sein und das Alter erreicht haben, ab dem an deinem Wohnort die Teilnahme an Geschicklichkeitsspielen um echtes Geld erlaubt ist.",
+          "Echtgeldspiel wird nur in den Regionen angeboten, die auf unserer veröffentlichten Liste zugelassener Rechtsgebiete stehen. In manchen Regionen ist nur kostenloses Spiel verfügbar, in anderen ist der Dienst gar nicht verfügbar. Wir bestimmen deine Region anhand deiner Verbindung, und du darfst kein VPN, keinen Proxy und kein anderes Mittel nutzen, um den Anschein zu erwecken, dich anderswo aufzuhalten.",
+          "Eine Person, ein Konto. Du darfst keine Konten für andere eröffnen, dein Konto nicht teilen und nicht auf dem Konto einer anderen Person spielen."
+        ]
+      },
+      {
+        "heading": "3. Dein Konto",
+        "body": [
+          "Du kannst dich mit E-Mail-Adresse und Passwort, über einen unterstützten Drittanbieter-Login oder mit einer Krypto-Wallet im Browser registrieren. Du bist dafür verantwortlich, deine Zugangsdaten und Geräte zu schützen, und für alles, was über dein Konto geschieht.",
+          "Informiere uns sofort, wenn du glaubst, dass dein Konto ohne deine Erlaubnis genutzt wurde. In den Einstellungen kannst du deine aktiven Sitzungen einsehen und beenden."
+        ]
+      },
+      {
+        "heading": "4. Partien und Einsätze",
+        "body": [
+          "Wenn du einer Partie mit Einsatz beitrittst, wird der Einsatz von deinem verfügbaren Guthaben abgezogen und für die Dauer der Partie treuhänderisch verwahrt. Kein Spieler kann über einen verwahrten Einsatz verfügen.",
+          "Wird die Partie abgerechnet, geht der Pot an den Gewinner, abzüglich einer festen Plattformgebühr, die dir vor deiner Zusage angezeigt wird. Bei Remis werden beide Einsätze vollständig und ohne Gebühr zurückgegeben. Eine Partie, die abgebrochen wird, bevor beide Spieler gezogen haben, oder die wegen eines Fehlers auf unserer Seite annulliert wird, gibt ebenfalls beide Einsätze vollständig zurück.",
+          "Die Ergebnisse folgen den Schachregeln und der für die Partie gewählten Bedenkzeit. Zeitüberschreitung, Aufgabe, Verlassen der Partie oder eine Verbindungsunterbrechung, die länger dauert, als die Partie erlaubt, gelten als Niederlage. Die in der App veröffentlichten ausführlichen Spielregeln sind Teil dieser Bedingungen."
+        ]
+      },
+      {
+        "heading": "5. Fair Play",
+        "body": [
+          "Jede Partie musst du allein spielen. Hilfe durch eine Engine oder einen anderen Computer, Hilfe durch eine andere Person, Absprachen mit einem Gegner, absichtliches Verlieren (auch um Geld zwischen Konten zu verschieben) und das Ausnutzen von Fehlern sind verboten.",
+          "Partien mit Einsatz werden automatisch auf Engine-Hilfe und ungewöhnliche Muster geprüft. Eine auffällige Partie kann vor der Abrechnung zur Prüfung angehalten werden. Wird ein Verstoß bestätigt, geht der Einsatz an den ehrlichen Spieler zurück, und wir können das betroffene Konto einschränken, sperren oder dauerhaft schließen.",
+          "Gegen jede Entscheidung kann Einspruch eingelegt werden. Unser Prüfgremium, das Tribunal, zeigt dir, was gefunden wurde, und lässt dich Stellung nehmen, bevor eine Entscheidung endgültig wird. Solange ein Konto gesperrt ist, kannst du weiterhin dein eigenes Guthaben auszahlen und einen Einspruch einlegen oder verfolgen."
+        ]
+      },
+      {
+        "heading": "6. Ein- und Auszahlungen",
+        "body": [
+          "Guthaben wird in an den US-Dollar gekoppelten Stablecoins geführt. Du kannst USDT über die Netzwerke einzahlen, die die Wallet zum jeweiligen Zeitpunkt anzeigt, derzeit Ethereum (ERC-20) und Tron (TRC-20). Sende nur den Token und das Netzwerk, die auf dem Einzahlungsbildschirm angezeigt werden: Über ein anderes Netzwerk oder in einem anderen Token gesendetes Geld kann verloren gehen und lässt sich nicht immer wiederherstellen.",
+          "Eine Einzahlung wird gutgeschrieben, sobald das Netzwerk sie bestätigt hat. Netzwerkgebühren für das Senden einer Einzahlung trägt deine eigene Wallet. Auszahlungen gehen an die von dir angegebene Adresse, und du bist für deren korrekte Eingabe verantwortlich.",
+          "Wir erbringen keine Anlage-, Umtausch- oder Verwahrungsdienstleistungen über das Halten des Guthabens hinaus, mit dem du spielst, und auf dein Guthaben werden keine Zinsen gezahlt."
+        ]
+      },
+      {
+        "heading": "7. Identitätsprüfung (KYC)",
+        "body": [
+          "Du kannst bis zu einem Rahmen ohne Verifizierung auszahlen, ohne deine Identität nachzuweisen. Darüber hinaus ist eine einmalige Identitätsprüfung erforderlich: ein Foto eines amtlichen Ausweises und ein Selfie, die von einem Menschen geprüft werden.",
+          "Wir können außerdem jederzeit eine Verifizierung verlangen, um Pflichten zur Bekämpfung von Geldwäsche zu erfüllen, Betrug zu untersuchen oder bevor wir eine große Auszahlung freigeben. Bis zum Abschluss der Prüfung können wir eine Auszahlung verzögern oder ablehnen."
+        ]
+      },
+      {
+        "heading": "8. Puzzles, Turniere, Sponsoring und Empfehlungen",
+        "body": [
+          "Puzzles können um einen Einsatz gespielt werden. Eine Puzzle-Session wird nach dem bei ihrem Ende angezeigten Ergebnis abgerechnet, und es gelten dieselben Fair-Play-Regeln.",
+          "Turniere richten sich nach dem Startgeld, der Preisstruktur und dem Zeitplan, die auf der Seite des jeweiligen Turniers veröffentlicht sind. Ein Turnier kann abgesagt werden, wenn es die Mindestteilnehmerzahl nicht erreicht; in diesem Fall werden die Startgelder erstattet.",
+          "Marken können Partien, Turniere oder Preise sponsern. Gesponserte Prämien unterliegen den jeweils dazu angezeigten Bedingungen. Empfehlungsboni werden nur für echte neue Spieler gezahlt; über gefälschte oder doppelte Konten erlangte Prämien verfallen."
+        ]
+      },
+      {
+        "heading": "9. KI-Partieanalyse",
+        "body": [
+          "PlayInChess kann eine KI-Analyse einer beendeten Partie erstellen: einen Rückblick auf ihren Verlauf und einen Coach, den du zur Partie oder zu jedem ihrer Züge fragen kannst. Während einer laufenden Partie ist sie nie verfügbar.",
+          "Die KI-Analyse wird mit Analyse-Credits bezahlt, die in Paketen von deinem PlayInChess-Guthaben gekauft werden: 10 Credits für $1, 50 Credits für $4 und 200 Credits für $12. Ein Credit schaltet für dein Konto die Analyse einer Partie frei, einschließlich des Rückblicks und bis zu 10 Fragen an den Coach; ein weiterer Credit fügt dieser Partie 10 weitere Fragen hinzu. Ein neues Konto erhält einen Credit zum Ausprobieren.",
+          "Credits sind nicht erstattungsfähig, können nicht ausgezahlt oder übertragen werden und werden nur für die KI-Analyse verwendet. Eine Frage, die die KI nicht beantworten kann, wird nicht berechnet. Ändern wir die Preise, behalten Credits, die du bereits besitzt, ihren Wert.",
+          "Die Analyse wird von einem KI-Modell auf Grundlage der Bewertung der Partie durch die Schach-Engine erstellt. Sie soll dir beim Lernen helfen; sie kann Fehler enthalten und ist keine Entscheidung über Fair Play, Ergebnisse oder Auszahlungen."
+        ]
+      },
+      {
+        "heading": "10. Aufzeichnung, Live-Video und Chat",
+        "body": [
+          "Manche Partien können mit eingeschalteter Kamera und eingeschaltetem Mikrofon gespielt und live an deinen Gegner und an Zuschauer übertragen werden. Du entscheidest, ob du eine aufgezeichnete Partie spielst, und die Partie zeigt deutlich an, wann die Aufzeichnung aktiv ist. In einer Partie, die Kamera und Mikrofon verlangt, verlierst du die Partie wie bei einer Verbindungsunterbrechung, wenn eine erforderliche Quelle länger ausgeschaltet bleibt, als die Partie erlaubt.",
+          "Sei im Chat und im Video respektvoll. Belästigung, Hassrede, Drohungen, das Teilen persönlicher Daten anderer, Spam und Werbung sind nicht erlaubt. Meldungen gehen an das Tribunal."
+        ]
+      },
+      {
+        "heading": "11. Verantwortungsvolles Spielen",
+        "body": [
+          "Spielen um Geld soll Spaß bleiben. In den Einstellungen kannst du Einzahlungs-, Einsatz- und Verlustlimits festlegen, eine Auszeit nehmen oder dich für längere Zeit oder dauerhaft selbst ausschließen. Eine Auszeit oder ein Selbstausschluss kann nicht vorzeitig beendet werden – weder von dir noch vom Support.",
+          "Solange ein Limit, eine Auszeit oder ein Selbstausschluss aktiv ist, sind Einzahlungen und Echtgeld-Partien wie in der App beschrieben eingeschränkt. Auszahlungen bleiben möglich."
+        ]
+      },
+      {
+        "heading": "12. Schließen deines Kontos",
+        "body": [
+          "Du kannst dein Konto jederzeit in den Einstellungen schließen, sobald dein Restguthaben ausgezahlt ist. Wir können ein Konto, das gegen diese Bedingungen verstößt, sperren oder schließen und geben jedes Guthaben zurück, das nicht von einem bestätigten Verstoß oder einer rechtlichen Sperre betroffen ist.",
+          "Partien und Tribunal-Einträge bleiben nach der Schließung eines Kontos öffentlich, weil die Regeln einen Prüfpfad verlangen. Wie wir mit deinen personenbezogenen Daten umgehen, beschreibt die Datenschutzerklärung."
+        ]
+      },
+      {
+        "heading": "13. Haftung",
+        "body": [
+          "Wir arbeiten daran, den Dienst verfügbar und fair zu halten, stellen ihn aber so bereit, wie er ist, und können nicht versprechen, dass er nie unterbrochen wird. Verhindert ein technischer Fehler auf unserer Seite, dass eine Partie fair beendet werden kann, annullieren wir sie und geben die Einsätze zurück.",
+          "Soweit gesetzlich zulässig, haften wir nicht für Verluste, die durch deine eigenen Geräte oder deine Verbindung, durch Blockchain-Netzwerke oder durch Ereignisse außerhalb unserer zumutbaren Kontrolle verursacht werden. Nichts in diesen Bedingungen schränkt Rechte ein, die dir zustehen und gesetzlich nicht eingeschränkt werden können."
+        ]
+      },
+      {
+        "heading": "14. Änderungen dieser Bedingungen",
+        "body": [
+          "Wir können diese Bedingungen aktualisieren, wenn sich der Dienst ändert. Das Datum der neuesten Fassung steht oben auf dieser Seite, und über jede wesentliche Änderung informieren wir dich im Voraus. Wenn du den Dienst nach dem Inkrafttreten einer Änderung weiter nutzt, akzeptierst du sie."
+        ]
+      },
+      {
+        "heading": "15. Kontakt",
+        "body": [
+          "Bei Fragen zu diesen Bedingungen schreib an info@playinchess.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten PlayInChess erhebt, wenn du den Dienst nutzt, warum wir sie erheben, wie lange wir sie speichern und welche Wahlmöglichkeiten du hast.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Wer verantwortlich ist",
+        "body": [
+          "PlayInChess ist für die hier beschriebenen personenbezogenen Daten verantwortlich. Zu Datenschutzfragen erreichst du uns über die Adresse im Abschnitt „Kontakt“ unten."
+        ]
+      },
+      {
+        "heading": "2. Was wir erheben",
+        "body": [
+          "Kontodaten: dein Nickname, deine E-Mail-Adresse, dein Passwort (nur als sicherer Hash gespeichert), die von dir genutzte Anmeldemethode, deine Profilangaben und deine Einstellungen.",
+          "Wallet-Daten: die Blockchain-Adressen, von denen du einzahlst und an die du auszahlst, dein Transaktionsverlauf und dein Guthaben. Wenn du dich mit einer Krypto-Wallet anmeldest, die öffentliche Adresse der Wallet.",
+          "Spieldaten: deine Partien und ihre Züge, Wertungen, Puzzle- und Turnierergebnisse, Chatnachrichten, Meldungen und Tribunal-Fälle. Partien sind konzeptionell öffentlich.",
+          "KI-Analysedaten: Wenn du die KI-Analyse einer beendeten Partie freischaltest, werden ihre Züge, deren Bewertung durch die Engine sowie die Nicknames und Wertungen beider Spieler an unseren KI-Anbieter gesendet, um den Rückblick zu schreiben; wenn du dem Coach eine Frage stellst, werden auch deine Frage und die vorherigen Nachrichten dieser Unterhaltung gesendet. Wir speichern deine Käufe von Analyse-Credits und welche Partien du freigeschaltet hast; deine Unterhaltungen mit dem Coach speichern wir nicht.",
+          "Verifizierungsdaten: wenn eine Identitätsprüfung erforderlich ist, ein Foto deines Ausweisdokuments und ein Selfie sowie das Ergebnis der Prüfung.",
+          "Aufzeichnungsdaten: Wenn du die Aufzeichnung für eine Partie einschaltest, werden deine Kamera und dein Mikrofon über unseren Videoanbieter live an deinen Gegner und an Zuschauer übertragen.",
+          "Geräte- und Verbindungsdaten: deine IP-Adresse, das Land, dem sie zugeordnet ist, Browser- und Gerätetyp sowie Sitzungsinformationen. Wir nutzen sie, um zu entscheiden, welche Dienste in deiner Region verfügbar sind, um dein Konto zu schützen und um Betrug zu erkennen."
+        ]
+      },
+      {
+        "heading": "3. Wofür wir sie nutzen",
+        "body": [
+          "Um dein Konto und deine Partien zu betreiben, Einsätze abzurechnen und Ein- und Auszahlungen abzuwickeln.",
+          "Um dir deine beendeten Partien zu erklären: den Rückblick der KI-Analyse und die Antworten des Coachs auf deine Fragen. Beides ist während einer laufenden Partie nicht verfügbar.",
+          "Um unsere rechtlichen Pflichten zu erfüllen, einschließlich Alters- und Regionsprüfungen, Vorschriften zur Bekämpfung von Geldwäsche und Identitätsprüfung.",
+          "Um das Spiel fair zu halten: Partien auf Engine-Hilfe prüfen, Meldungen untersuchen und über Einsprüche entscheiden.",
+          "Um die von dir festgelegten Limits, Auszeiten und Selbstausschlüsse für verantwortungsvolles Spielen durchzusetzen.",
+          "Um den Dienst funktionsfähig zu halten: Fehler diagnostizieren, Missbrauch verhindern und dir die Benachrichtigungen senden, die du ausgewählt hast."
+        ]
+      },
+      {
+        "heading": "4. Cookies und lokaler Speicher",
+        "body": [
+          "Wir verwenden Cookies und den lokalen Speicher deines Browsers, um dich angemeldet zu halten, deine Einstellungen zu speichern (etwa Hinweise, die du geschlossen hast) und deine Sitzung zu schützen. Sie sind für den Betrieb des Dienstes erforderlich.",
+          "Wir verwenden keine Werbe-Cookies und verkaufen deine Daten nicht an Werbetreibende."
+        ]
+      },
+      {
+        "heading": "5. Mit wem wir sie teilen",
+        "body": [
+          "Dienstleister, die vertraglich Teile der Plattform für uns betreiben: Hosting, der Live-Video-Dienst für aufgezeichnete Partien, Push-Benachrichtigungen (Firebase Cloud Messaging) und E-Mail-Versand sowie der KI-Anbieter, der Partie-Rückblicke und Antworten des Coachs schreibt (Anthropic). Anthropic erhält nur die oben beschriebenen Partie- und Unterhaltungsdaten – nicht deine E-Mail, deine Wallet oder deine Ausweisdokumente – und verwendet sie gemäß seinen kommerziellen Bedingungen nicht zum Training seiner Modelle.",
+          "Blockchain-Netzwerke: Ein- und Auszahlungen sind aufgrund der Natur der Technologie im jeweils genutzten Netzwerk öffentlich.",
+          "Andere Spieler und Zuschauer sehen deinen Nickname, dein Profil, deine Partien, deine Wertungen und, wenn du es einschaltest, dein Video.",
+          "Behörden, wenn das Gesetz es verlangt oder um Spieler vor Betrug zu schützen."
+        ]
+      },
+      {
+        "heading": "6. Wie lange wir sie speichern",
+        "body": [
+          "Kontodaten speichern wir, solange dein Konto besteht. Wenn du dein Konto schließt, werden dein Profil und deine personenbezogenen Daten innerhalb von 30 Tagen entfernt.",
+          "Rückblicke der KI-Analyse werden zusammen mit der Analyse der Partie so lange gespeichert, wie die Partie aufbewahrt wird. Deine Credit-Käufe und die von dir freigeschalteten Partien sind Teil deines Wallet-Verlaufs und werden als Finanzunterlagen aufbewahrt.",
+          "Partien, Tribunal-Einträge und die Finanzunterlagen, die wir gesetzlich aufbewahren müssen, bleiben nach der Schließung erhalten, soweit dies für den Prüfpfad nötig ist, und für die von den geltenden Vorschriften festgelegten Fristen."
+        ]
+      },
+      {
+        "heading": "7. Deine Rechte",
+        "body": [
+          "Je nach Wohnort hast du möglicherweise das Recht, Auskunft über die Daten zu erhalten, die wir über dich speichern, sie berichtigen oder löschen zu lassen, ihre Verarbeitung einzuschränken oder ihr zu widersprechen und eine Kopie in einem übertragbaren Format zu erhalten. Du kannst dich außerdem bei deiner örtlichen Datenschutzbehörde beschweren.",
+          "Vieles davon kannst du selbst in den Einstellungen erledigen: dein Profil bearbeiten, Benachrichtigungen verwalten, Sitzungen beenden und dein Konto schließen. Für alles andere schreib uns."
+        ]
+      },
+      {
+        "heading": "8. Sicherheit",
+        "body": [
+          "Wir schützen deine Daten durch Verschlüsselung bei der Übertragung, gehashte Passwörter, Zugriffskontrollen und Überwachung. Kein System ist vollkommen sicher, also nutze bitte ein starkes, einzigartiges Passwort und behalte die Schlüssel deiner Wallet für dich – wir werden nie danach fragen."
+        ]
+      },
+      {
+        "heading": "9. Alter",
+        "body": [
+          "PlayInChess richtet sich an Erwachsene. Wir erheben wissentlich keine Daten von Personen unter 18 Jahren und schließen jedes Konto, das nach unserer Feststellung einer minderjährigen Person gehört."
+        ]
+      },
+      {
+        "heading": "10. Änderungen dieser Erklärung",
+        "body": [
+          "Wir können diese Erklärung aktualisieren, wenn sich der Dienst ändert. Das Datum der neuesten Fassung steht oben auf dieser Seite, und über jede wesentliche Änderung informieren wir dich im Voraus."
+        ]
+      },
+      {
+        "heading": "11. Kontakt",
+        "body": [
+          "Bei Fragen oder Anliegen zum Datenschutz schreib an info@playinchess.com."
+        ]
+      }
+    ]
+  }
+}

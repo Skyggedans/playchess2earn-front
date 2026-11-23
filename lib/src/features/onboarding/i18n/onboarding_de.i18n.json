@@ -1,0 +1,98 @@
+{
+  "shell": {
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
+    "stepOf": "Schritt {n} von {total}",
+    "skip": "Einrichtung überspringen",
+    "back": "Zurück",
+    "continue": "Weiter"
+  },
+  "finish": {
+    "error": "Wir konnten die Einrichtung deines Kontos nicht abschließen.",
+    "retry": "Erneut versuchen"
+  },
+  "strength": {
+    "title": "Wie stark spielst du?",
+    "subtitle": "Das legt deine Startwertung fest. Sie kalibriert sich schnell – nach ein paar Partien spiegelt sie dich wider, nicht diese Schätzung.",
+    "levels": {
+      "newcomer": {
+        "name": "Neuling",
+        "band": "neu im Schach",
+        "desc": "Du lernst gerade, wie die Figuren ziehen, oder fast."
+      },
+      "casual": {
+        "name": "Gelegenheitsspieler",
+        "band": "< 1200 online",
+        "desc": "Du spielst ab und zu – mit Freunden oder in Apps."
+      },
+      "club": {
+        "name": "Vereinsspieler",
+        "band": "1200–1900 online",
+        "desc": "Du lernst Eröffnungen und spielst regelmäßig."
+      },
+      "titled": {
+        "name": "Titelträger / Experte",
+        "band": "1900+ oder Titel",
+        "desc": "Turniererfahrung, FIDE- oder nationale Wertung."
+      }
+    },
+    "startAt": "Start bei ~{rating}",
+    "importTitle": "Schon woanders gewertet?",
+    "importSub": "Verknüpfe das Konto und spar dir das Raten – eine bestätigte Wertung ersetzt die Auswahl oben.",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "Lichess verbinden",
+    "connecting": "Verbinde…",
+    "usernameHint": "Dein chess.com-Benutzername",
+    "getCode": "Code holen",
+    "codeStep": "Füge diesen Code in Name oder Ort deines chess.com-Profils ein und bestätige dann:",
+    "verify": "Hinzugefügt – prüfen",
+    "verifying": "Prüfe…",
+    "notYet": "Wir haben den Code noch nicht gefunden. Füge ihn deinem Profil hinzu und versuch es erneut.",
+    "verifiedChip": "{username} auf {platform} · {speed} {rating} → du startest bei {seed}",
+    "emptyImport": "{username} auf {platform} ist verknüpft, hat aber zu wenige gewertete Partien für einen Import – wähle stattdessen oben deine Stufe.",
+    "linkFailed": "Das Konto konnte nicht verknüpft werden. Bitte versuch es erneut."
+  },
+  "money": {
+    "title": "Wohin das Geld fließt",
+    "subtitle": "Jede Partie mit Einsatz funktioniert gleich. Keine Bank wettet gegen dich – die Plattform nimmt nur eine kleine Gebühr von entschiedenen Partien.",
+    "stakeTag": "Einsatz",
+    "stakeAmount": "{stake} + {stake}",
+    "stakeSub": "Du und dein Gegner setzt jeweils denselben Betrag.",
+    "escrowTag": "Treuhand",
+    "escrowAmount": "{pot}",
+    "escrowSub": "Gesperrt bis zum Partieende. Keine Seite kommt daran.",
+    "payoutTag": "Auszahlung",
+    "payoutAmount": "{payout}",
+    "payoutSub": "Geht bei Partieende auf das Guthaben des Gewinners.",
+    "payoutFee": "− {fee} Plattformgebühr ({percent} % des Gewinns)",
+    "pointDraw": "Remis? Beide Einsätze kommen voll zurück – ohne Gebühr.",
+    "pointWithdraw": "Gewinne landen im Moment des Partieendes auf deinem Guthaben. Eine Auszahlung wird vor dem Versand geprüft.",
+    "pointEscrow": "Nie direkt von Spieler zu Spieler. Das Geld läuft über die Treuhand, nicht über deinen Gegner."
+  },
+  "fairPlay": {
+    "title": "Fair Play, durchgesetzt",
+    "subtitle": "Echtes Geld funktioniert nur, wenn das Spiel ehrlich ist. So sorgen wir dafür – und das hast du davon.",
+    "recordingTitle": "Aufzeichnung – Aus oder Voll, der Ersteller entscheidet",
+    "recordingDesc": "Aus zeichnet nichts auf. Voll zeichnet Kamera, Mikrofon und Bildschirm beider Spieler während der ganzen Partie auf – du erlaubst den Zugriff vor dem Start, und die Aufzeichnung wird 30 Tage aufbewahrt, falls ein Ergebnis angefochten wird. Das Ausblenden des Videos auf deinem Bildschirm stoppt sie nie.",
+    "spectators": "Zuschauer sehen mich",
+    "spectatorsHint": "Standardmäßig aus – nur dein Gegner und die Aufzeichnung sehen dich. Streamer schalten es ein.",
+    "catchTitle": "Wie Betrüger erwischt werden",
+    "catchDesc": "Jede Partie mit Einsatz wird auf Engine-Muster geprüft. Alles Verdächtige geht an eine menschliche Prüfung – niemand wird allein von einem Algorithmus gesperrt, und gegen jede Entscheidung kann Einspruch erhoben werden.",
+    "guaranteeTitle": "Geld-zurück-Garantie",
+    "guaranteeDesc": "Bestätigt eine Prüfung, dass dein Gegner betrogen hat, bekommst du deinen Einsatz voll zurück – inklusive Gebühr. Überführte Betrüger verlieren ihr Guthaben und ihr Konto."
+  },
+  "start": {
+    "title": "Wähle deinen ersten Zug",
+    "subtitle": "Kein Druck – zwei davon sind komplett kostenlos, und alle drei bleiben in der Lobby verfügbar.",
+    "puzzleTitle": "Gratis-Puzzle lösen",
+    "puzzleDesc": "Gewertet – hilft, deine Startwertung zu kalibrieren.",
+    "freeGameTitle": "Gratis-Partie spielen",
+    "freeGameDesc": "Ungewertet, ohne Einsatz. Einfach Schach.",
+    "depositTitle": "Einzahlen",
+    "depositDesc": "Einsätze ab $1 · Gewinne landen bei Partieende auf deinem Guthaben.",
+    "note": "Du kannst all das auch später machen – nichts hier ist ein einmaliges Angebot.",
+    "explore": "Ich schau mich selbst um →"
+  }
+}

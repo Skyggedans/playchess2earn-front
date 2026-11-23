@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "Suche nach einem Gegner…",
+    "stake": "Einsatz",
+    "poolBoth": "{count} suchen mit diesem Einsatz · Ø Wartezeit {wait} s",
+    "poolCountOnly": "{count} suchen mit diesem Einsatz",
+    "poolAlone": "Du bist der Erste mit diesem Einsatz – bleib dran",
+    "cancel": "Suche abbrechen",
+    "timeLeft": "Endet in {time}"
+  },
+  "noOpponent": {
+    "title": "Kein Gegner gefunden",
+    "body": "Niemand hat diese Bedingungen innerhalb von {seconds} Sekunden angenommen. Such erneut oder wähle eine Partie aus der Lobby.",
+    "searchAgain": "Erneut suchen",
+    "browseLobby": "Zur Lobby"
+  },
+  "found": {
+    "tag": "Gegner gefunden",
+    "bothStake": "Beide setzen",
+    "winnerTakes": "Gewinner erhält",
+    "expiresIn": "lehnt automatisch ab in {time}",
+    "decline": "Ablehnen",
+    "accept": "Annehmen · Einsatz",
+    "opponentAccepted": "{nickname} hat bereits angenommen"
+  },
+  "terms": {
+    "rated": "gewertet",
+    "casual": "ungewertet"
+  },
+  "escrow": {
+    "title": "Einsatz hinterlegt",
+    "subtitle": "Dein Einsatz ist sicher verwahrt. Die Partie beginnt, sobald {nickname} mitzieht.",
+    "waiting": "Warte, bis {nickname} den Einsatz bestätigt…",
+    "cancel": "Abbrechen & erstatten"
+  },
+  "entry": {
+    "quickPair": "Gegner finden",
+    "searching": "Suche…"
+  },
+  "errors": {
+    "signIn": "Melde dich an, um um Einsätze zu spielen",
+    "expired": "Das Angebot ist abgelaufen – suche erneut",
+    "failed": "Etwas ist schiefgelaufen. Versuch es erneut.",
+    "stalled": "Die Gegnersuche antwortet nicht. Prüfe deine Verbindung und versuch es erneut.",
+    "retry": "Erneut versuchen",
+    "leave": "Verlassen",
+    "captureNeeded": "Starte eine aufgezeichnete Suche über das Formular – es fragt zuerst nach Kamera, Mikrofon und Bildschirm."
+  }
+}

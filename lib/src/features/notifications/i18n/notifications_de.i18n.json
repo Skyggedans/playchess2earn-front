@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "Alle Benachrichtigungseinstellungen ↗",
+    "empty": "Du bist auf dem neuesten Stand",
+    "emptyCta": "Partie finden",
+    "emptySub": "Züge, Herausforderungen, abgerechnete Einsätze und Turnierhinweise landen hier.",
+    "loadError": "Deine Benachrichtigungen konnten nicht geladen werden",
+    "loadMore": "Ältere laden",
+    "markAllRead": "Alle gelesen",
+    "newCount": "{count} neu",
+    "retry": "Erneut versuchen",
+    "settingsTooltip": "Benachrichtigungseinstellungen",
+    "title": "Benachrichtigungen"
+  },
+  "groups": {
+    "earlier": "Früher",
+    "today": "Heute"
+  },
+  "time": {
+    "days": "{days} Tage",
+    "hours": "{hours} Std.",
+    "minutes": "{minutes} Min.",
+    "now": "jetzt",
+    "yesterday": "Gestern"
+  },
+  "priority": {
+    "actNow": "Jetzt handeln",
+    "fyi": "Info",
+    "money": "Geld"
+  },
+  "notificationTile": {
+    "acceptError": "Annehmen fehlgeschlagen – die Herausforderung wurde womöglich zurückgezogen.",
+    "accepted": "ist der Partie beigetreten",
+    "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
+    "friendDeclined": "hat deine Freundschaftsanfrage abgelehnt",
+    "friendRemoved": "ist nicht mehr dein Freund",
+    "friendRequested": "hat dir eine Freundschaftsanfrage gesendet",
+    "followed": "folgt dir jetzt",
+    "directMessage": "hat dir eine Nachricht gesendet",
+    "gameDeclined": "hat deine Herausforderung abgelehnt",
+    "invited": "hat dich zur Partie eingeladen",
+    "yourMove": "hat gezogen – du bist am Zug",
+    "autoWithdrawalFiled": "Auto-Auszahlung beantragt",
+    "autoWithdrawalApproved": "Auto-Auszahlung genehmigt",
+    "autoWithdrawalPaused": "Auto-Auszahlung pausiert",
+    "depositCredited": "Einzahlung gutgeschrieben",
+    "gameStakeLost": "Einsatz abgerechnet",
+    "gameStakeWon": "Du hast den Pot gewonnen",
+    "tournamentGameReady": "Deine Partie ist bereit",
+    "tournamentPrizeWon": "Du hast einen Preis gewonnen",
+    "tournamentStarting": "Turnier beginnt",
+    "tribunalVerdict": "Urteil des Tribunals",
+    "tribunalCaseOpened": "Neuer Tribunal-Fall zur Prüfung",
+    "tribunalAppealDecided": "Über deinen Einspruch wurde entschieden",
+    "fairPlayRefundPaid": "Fair Play – dein Einsatz ist zurück",
+    "fairPlayVerdictOverturned": "Fair Play – Urteil nach Einspruch aufgehoben",
+    "responsibleLimitRaised": "Dein Limit wurde geändert",
+    "responsibleBreakEnded": "Deine Pause ist vorbei",
+    "sponsorInvite": "Du bist im Team einer Marke",
+    "sponsorshipSettled": "Ein gesponsertes Turnier wurde abgerechnet",
+    "kycApproved": "Du bist verifiziert",
+    "kycRejected": "Eines deiner Dokumente wurde nicht akzeptiert",
+    "lobbyGameOutbid": "Deine Partie ist in der Lobby abgerutscht",
+    "unknown": "Neue Benachrichtigung"
+  },
+  "row": {
+    "startsIn": "Beginnt in {time}",
+    "timeLeft": "Noch {time}",
+    "cta": {
+      "makeMove": "Zug machen →",
+      "playGame": "Spielen →",
+      "openTournament": "Zur Lobby →"
+    }
+  },
+  "settingsPanel": {
+    "title": "Benachrichtigungseinstellungen",
+    "back": "Zu den Benachrichtigungen",
+    "note": "Den Wochenüberblick und die übrigen Benachrichtigungseinstellungen findest du unter",
+    "moreLink": "Einstellungen ↗"
+  },
+  "destination": {
+    "opens": "öffnet · {destination} ↗",
+    "lobby": "Lobby",
+    "game": "Partie",
+    "tournament": "Turnier",
+    "wallet": "Wallet",
+    "withdrawal": "Auszahlungsstatus",
+    "tribunal": "Tribunal",
+    "appeal": "Einspruch",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "brand": "Marken-Dashboard",
+    "messages": "Nachrichten"
+  },
+  "fairPlayToast": {
+    "title": "Fair Play – dein Einsatz ist zurück",
+    "cta": "Zur Partie →"
+  }
+}

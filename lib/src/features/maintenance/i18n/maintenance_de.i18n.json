@@ -1,0 +1,39 @@
+{
+  "scheduled": {
+    "tag": "Geplante Wartung",
+    "backAt": "Zurück um {time}",
+    "backSoon": "Zurück, sobald es geht",
+    "eta": " – etwa {minutes} Min.",
+    "etaImminent": " – jeden Moment"
+  },
+  "unreachable": {
+    "tag": "Dienst nicht verfügbar",
+    "title": "Wir erreichen PlayInChess nicht",
+    "body": "Mehrere Anfragen hintereinander blieben unbeantwortet. Das kann an unseren Servern oder an deiner Verbindung liegen – so oder so hat sich unten nichts geändert.",
+    "retry": "Erneut versuchen"
+  },
+  "money": {
+    "title": "Dein Geld ist unangetastet.",
+    "body": "Guthaben, treuhänderisch verwahrte Einsätze und offene Auszahlungen liegen auf separater Infrastruktur und sind von den Arbeiten nicht betroffen."
+  },
+  "games": {
+    "title": "Was mit laufenden Partien passiert",
+    "pausedTitle": "Pausiert, nicht verloren.",
+    "pausedBody": "Jede laufende Partie wurde in der Sekunde eingefroren, in der wir offline gingen – Stellung und Uhren sind auf dem Server gespeichert.",
+    "resumesTitle": "Geht genau dort weiter, wo sie stoppte.",
+    "resumesBody": "Sobald wir zurück sind, öffnet sich deine Partie mit derselben Stellung und derselben Zeit auf beiden Uhren.",
+    "guaranteeTitle": "24-Stunden-Garantie.",
+    "guaranteeBody": "Kann eine Partie nicht innerhalb von 24 Stunden fortgesetzt werden, wird sie annulliert: Beide Einsätze werden voll erstattet und die Partie wird nicht gewertet."
+  },
+  "yourGame": {
+    "versus": "Deine Partie gegen {opponent}",
+    "versusUnknown": "Deine Partie",
+    "pausedAtMove": " – pausiert bei Zug {move}",
+    "clocks": "Uhren eingefroren bei {white} / {black}",
+    "stake": "treuhänderisch verwahrt",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "Fragen:"
+  }
+}

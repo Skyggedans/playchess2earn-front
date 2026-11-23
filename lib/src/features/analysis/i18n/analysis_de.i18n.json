@@ -1,0 +1,81 @@
+{
+  "title": "Analyse",
+  "viewAnalysis": "Analyse ansehen",
+  "review": "Auswertung",
+  "backToBoard": "Großes Brett zeigen",
+  "engineTitle": "Lokale Bewertung",
+  "engineSwitch": "Lokale Engine-Bewertung",
+  "engineSwitchOn": "Lokale Engine-Bewertung: an",
+  "engineSwitchOff": "Lokale Engine-Bewertung: aus",
+  "engineDepth": "Tiefe {depth}",
+  "phases": {
+    "opening": "Eröffnung",
+    "middlegame": "Mittelspiel",
+    "endgame": "Endspiel"
+  },
+  "advantageTitle": "Vorteil im Partieverlauf",
+  "advantageSubtitle": "Weiß gegen Schwarz",
+  "accuracy": "Genauigkeit",
+  "inaccuracies": "Ungenauigkeiten",
+  "mistakes": "Fehler",
+  "blunders": "Patzer",
+  "avgCentipawnLoss": "Ø Centipawn-Verlust",
+  "analyzing": "Partie wird analysiert…",
+  "analyzingSubtitle": "Die Engine prüft jeden Zug erneut. Das dauert nur einen Moment.",
+  "unavailable": "Analyse nicht verfügbar",
+  "unavailableSubtitle": "Wir konnten diese Partie nicht analysieren.",
+  "bestWas": "{move} war am besten.",
+  "showBestMove": "{move} auf dem Brett zeigen",
+  "showLineMove": "Stellung nach {move} zeigen",
+  "coach": {
+    "title": "Coach",
+    "subtitle": "Frag zu dieser Partie",
+    "recapTitle": "KI-Rückblick",
+    "summaryTitle": "Zusammenfassung",
+    "askGame": "Zur Partie fragen",
+    "askMove": "Coach fragen",
+    "askMoveAbout": "Den Coach zu {move} fragen",
+    "moveInputHint": "Frag zu {move}",
+    "recapShow": "Rückblick zeigen",
+    "recapHide": "Rückblick ausblenden",
+    "recapLoading": "Rückblick wird geschrieben…",
+    "recapPending": "Der Rückblick entsteht, sobald die Engine jeden Zug geprüft hat.",
+    "recapFailed": "Der Rückblick konnte nicht geschrieben werden.",
+    "retry": "Erneut versuchen",
+    "you": "Du",
+    "coachName": "Coach",
+    "inputHint": "Frag den Coach zu dieser Partie",
+    "send": "Senden",
+    "prompts": {
+      "whereLost": "Wo habe ich verloren?",
+      "bestPlay": "Was hätte ich spielen sollen?",
+      "biggestBlunder": "Erklär meinen größten Patzer"
+    },
+    "movePrompts": {
+      "whyMistake": "Warum ist das ein Fehler?",
+      "bestInstead": "Was hätte ich spielen sollen?",
+      "idea": "Was war die Idee?"
+    },
+    "freeLeft(param=n)": {
+      "zero": "Heute keine Gratisfragen mehr",
+      "one": "Heute noch {n} Gratisfrage",
+      "other": "Heute noch {n} Gratisfragen"
+    },
+    "quotaExceeded": "Du hast die 2 Gratisfragen für heute genutzt – um 00:00 UTC gibt es neue",
+    "unlock": "Analyse freischalten",
+    "unavailable": "Der Coach ist gerade nicht verfügbar. Versuch es gleich noch mal.",
+    "gameNotFinished": "Der Coach antwortet, sobald die Partie vorbei ist.",
+    "analysisNotReady": "Der Coach antwortet, sobald die Engine-Analyse fertig ist. Versuch es gleich noch mal.",
+    "notFound": "Diese Partie oder Runde wurde nicht gefunden.",
+    "refused": "Darauf kann der Coach nicht antworten. Frag zu dieser Partie – zu Zügen, Plänen und Fehlern.",
+    "failed": "Der Coach konnte nicht antworten. Die Frage wurde nicht gezählt – versuch es erneut.",
+    "signedOut": "Melde dich an, um den Coach zu dieser Partie zu fragen.",
+    "signIn": "Anmelden",
+    "showMove": "{move} auf dem Brett zeigen"
+  },
+  "quality": {
+    "inaccuracy": "Ungenauigkeit",
+    "mistake": "Fehler",
+    "blunder": "Patzer"
+  }
+}

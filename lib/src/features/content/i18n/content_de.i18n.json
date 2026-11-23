@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "title": "Varianten-Guide",
+    "lede": "Neun Arten zu spielen, auf demselben Brett und mit denselben Uhren. So beginnt jede Variante, das ändert sich an den Regeln und so wird sie gewonnen.",
+    "timeControls": {
+      "title": "Bedenkzeiten",
+      "note": "Jede Variante gibt es mit jeder Bedenkzeit. Wähle beim Erstellen einer Partie eine dieser Vorgaben, leg deine eigene Grundzeit in Minuten und dein Inkrement in Sekunden fest oder spiel ganz ohne Uhr.",
+      "playedAt": "Mit jedem Tempo spielbar"
+    },
+    "diagramCaption": "Ausgangsstellung",
+    "diagramCaption960": "Eine der 960 Ausgangsstellungen",
+    "rulesLabel": "Regeln",
+    "winLabel": "So gewinnst du",
+    "classic": {
+      "rules": "Normales Schach nach FIDE-Regeln – Rochade, En passant und Umwandlung genau wie gewohnt.",
+      "win": "Setze den gegnerischen König matt. Eine Partie kann auch durch Zeit, Aufgabe oder Remis enden."
+    },
+    "crazyHouse": {
+      "rules": "Normales Schach mit einem Zusatz: Eine geschlagene Figur wechselt die Farbe und kommt in deine Hand. In jedem Zug darfst du statt zu ziehen eine Figur aus deiner Hand auf ein leeres Feld einsetzen. Bauern dürfen nicht auf die erste oder letzte Reihe eingesetzt werden.",
+      "win": "Schachmatt, wie im klassischen Schach."
+    },
+    "chess960": {
+      "rules": "Die Grundreihe wird vor der Partie gemischt – die Läufer auf verschiedenfarbigen Feldern, der König irgendwo zwischen den Türmen – und Schwarz spiegelt Weiß. Die Bauern stehen wie immer, und die Rochade bringt König und Turm weiterhin auf ihre üblichen Rochadefelder.",
+      "win": "Schachmatt, wie im klassischen Schach."
+    },
+    "kingOfTheHill": {
+      "rules": "Normales Schach mit einem zweiten Weg zum Sieg: Führe deinen König auf eines der vier Zentrumsfelder – d4, e4, d5 oder e5.",
+      "win": "Schachmatt oder deinen König sicher auf ein Zentrumsfeld bringen."
+    },
+    "threeCheck": {
+      "rules": "Normales Schach, aber jedes Schach zählt. Das Brett zählt mit, wie oft jede Seite Schach gegeben hat.",
+      "win": "Dreimal Schach geben oder Schachmatt."
+    },
+    "atomic": {
+      "rules": "Jedes Schlagen ist eine Explosion: Die schlagende Figur, die geschlagene Figur und alle Figuren außer Bauern auf den acht umliegenden Feldern verschwinden. Ein König kann nicht schlagen, und nebeneinanderstehende Könige können sich nicht Schach geben.",
+      "win": "Spreng den gegnerischen König oder setze ihn matt."
+    },
+    "antiChess": {
+      "rules": "Schlagschach. Schlagen ist Pflicht – wenn du schlagen kannst, musst du, und bei mehreren Möglichkeiten wählst du. Der König ist eine normale Figur: Es gibt kein Schach, keine Rochade, und ein Bauer kann sich in einen König umwandeln.",
+      "win": "Verliere alle deine Figuren oder hab keinen legalen Zug mehr."
+    },
+    "horde": {
+      "rules": "Weiß hat keine Armee, nur sechsunddreißig Bauern; Schwarz hat das übliche Set. Weiße Bauern auf der ersten Reihe dürfen ebenfalls zwei Felder vorrücken.",
+      "win": "Weiß gewinnt durch Schachmatt. Schwarz gewinnt, indem es alle weißen Bauern und Figuren schlägt."
+    },
+    "racingKings": {
+      "rules": "Beide Seiten beginnen nebeneinander auf den ersten beiden Reihen, ohne Bauern. Niemand darf Schach geben – ein Zug, der einen der Könige ins Schach stellt, ist illegal.",
+      "win": "Bring deinen König als Erster auf die achte Reihe. Kommt Weiß an und Schwarz kann es im direkt folgenden Zug auch, endet die Partie remis."
+    }
+  },
+  "careers": {
+    "title": "Karriere",
+    "lede": "Die Menschen hinter PlayInChess, wie wir es bauen und wie du uns erreichst.",
+    "who": {
+      "title": "Wer wir sind",
+      "body": "PlayInChess ist ein kleines Team, das einen Ort baut, an dem Schachkönnen um echte Einsätze gespielt wird – fair, mit Aufzeichnung jeder Partie mit Einsatz und Entscheidung jedes Fair-Play-Falls durch ein Prüfgremium. Wir arbeiten am Spiel, am Geld dahinter und an den Werkzeugen, die es ehrlich halten."
+    },
+    "how": {
+      "title": "Wie wir arbeiten",
+      "points": [
+        "Remote und schriftlich: Jede Änderung beginnt als Ticket und landet als geprüfter Commit.",
+        "Tests zuerst – ein fehlschlagender Test kommt vor der Änderung, die ihn grün macht.",
+        "Ein Trunk, kleine Schritte und eine Testsuite, die grün bleibt, bevor etwas gepusht wird.",
+        "Ehrliche Produkttexte: Ein Screen sagt nur, was das System wirklich tut."
+      ]
+    },
+    "openings": {
+      "title": "Derzeit keine offenen Stellen",
+      "body": "Wir stellen gerade nicht ein. Wenn du mit uns arbeiten möchtest, sobald wir es tun, erzähl uns, wer du bist und was du bauen möchtest."
+    },
+    "write": "Schreib an"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "News und Notizen vom Team hinter PlayInChess.",
+    "read": "Beitrag lesen",
+    "published": "Veröffentlicht am {date}"
+  },
+  "contact": {
+    "title": "Kontakt",
+    "lede": "Eine Frage zu einer Partie, deiner Wallet oder deinem Konto? Ein Mensch aus unserem Team liest jede Nachricht.",
+    "chat": {
+      "title": "Live-Chat",
+      "body": "Der schnellste Weg zu uns: Frag im Chat auf dieser Seite, und wir antworten dir dort.",
+      "cta": "Chat öffnen"
+    },
+    "email": {
+      "title": "E-Mail",
+      "body": "Schreib uns jederzeit – wir antworten per E-Mail.",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
+    },
+    "sponsorship": {
+      "title": "Marken und Sponsoring",
+      "body": "Soll deine Marke auf unseren Turnieren und vor unseren Spielern erscheinen? Sieh dir an, was ein Sponsoring umfasst, oder schreib uns dazu.",
+      "see": "Zum Sponsoring",
+      "write": "Zum Sponsoring schreiben"
+    }
+  }
+}

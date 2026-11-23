@@ -88,6 +88,11 @@ TextDirection _direction(WidgetTester tester, Finder finder) =>
     Directionality.of(tester.element(finder));
 
 void main() {
+  // Every translated language is a deferred library; its loadLibrary() only
+  // completes on the real event loop, never inside a widget test's fake one,
+  // so a choice made in the picker would never land. Loaded once up front.
+  setUpAll(LocaleSettings.instance.loadAllLocales);
+
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   tearDown(() async {

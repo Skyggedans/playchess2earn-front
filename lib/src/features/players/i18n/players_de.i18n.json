@@ -1,0 +1,114 @@
+{
+  "title": "Spieler",
+  "hero": {
+    "players(param=n)": {
+      "one": "{count} Spieler",
+      "other": "{count} Spieler"
+    },
+    "online": "{count} online",
+    "playing(param=n)": {
+      "one": "{count} laufende Partie",
+      "other": "{count} laufende Partien"
+    },
+    "inLobby": "{count} in der Lobby",
+    "showOnline": "Zeigen, wer online ist"
+  },
+  "density": {
+    "comfortable": "Großzügig",
+    "compact": "Kompakt"
+  },
+  "categories": {
+    "all": "Alle",
+    "classic": "Klassisch",
+    "crazyhouse": "Crazyhouse",
+    "chess960": "Chess960",
+    "bullet": "Bullet",
+    "blitz": "Blitz",
+    "rapid": "Rapid"
+  },
+  "board": {
+    "loadError": "Die Spieler konnten nicht geladen werden.",
+    "emptyTitle": "Keine Spieler passen zu diesen Filtern",
+    "emptySubtitle": "Erweitere den Wertungsbereich oder entferne einen Filter.",
+    "colRank": "#",
+    "colPlayer": "Spieler",
+    "colRating": "Wertung",
+    "colRatingIn": "{type}-Wertung",
+    "colForm": "Form",
+    "formTooltip": "{wins} S · {draws} R · {losses} N",
+    "streakWin": "Sieg",
+    "streakDraw": "Remis",
+    "streakLoss": "Niederlage",
+    "colEarned": "Gesamtgewinn",
+    "colPlay": "Spielen",
+    "avgStake": "Ø Einsatz",
+    "challenge": "Herausfordern",
+    "sent": "Gesendet",
+    "cancelChallenge": "Herausforderung zurückziehen",
+    "cancelChallengeError": "Die Herausforderung konnte nicht zurückgezogen werden – vielleicht wurde sie schon beantwortet",
+    "you": "Du",
+    "watch": "Zuschauen",
+    "games(param=n)": {
+      "one": "{count} Partie",
+      "other": "{count} Partien"
+    },
+    "statusOnline": "Online",
+    "statusPlaying": "In einer Partie",
+    "statusIdle": "Inaktiv",
+    "statusOffline": "Offline",
+    "memberSince": "seit {year}",
+    "showing": "{from}–{to} von {total}",
+    "nextPage": "Nächste Seite",
+    "sortLabel": "Sortieren",
+    "sortEarned": "Gesamtgewinn",
+    "sortRating": "Wertung",
+    "sortWinPct": "Siegquote",
+    "sortGames": "Am aktivsten",
+    "sortNewest": "Neueste",
+    "searchHint": "Spieler nach Namen suchen…",
+    "filtersButton": "Filter"
+  },
+  "filters": {
+    "sortBy": "Sortieren nach",
+    "title": "Filter",
+    "reset": "Zurücksetzen",
+    "status": "Status",
+    "statusAll": "Alle",
+    "statusOnline": "Online",
+    "statusPlaying": "In Partie",
+    "rating": "Wertung",
+    "titleLabel": "Titel",
+    "timeControl": "Bedenkzeit",
+    "stake": "Einsatzhöhe",
+    "country": "Land",
+    "countryHint": "Alle Länder"
+  },
+  "rail": {
+    "quickTitle": "Jetzt einen Gegner finden",
+    "quickSub": "Spar dir die Liste – wir finden in Sekunden jemanden mit deiner Wertung und deinem Einsatz.",
+    "quickOnline(param=n)": {
+      "one": "{count} Spieler gerade online",
+      "other": "{count} Spieler gerade online"
+    },
+    "quickCta": "Schnellpartie",
+    "earnersTitle": "Top-Gewinner",
+    "earnersPeriod": "Diese Woche",
+    "earnersSub": "{cc} · {winPct} % Siegquote",
+    "earnersEmpty": "Diese Woche liegt noch niemand im Plus."
+  },
+  "preview": {
+    "wins": "Siege",
+    "draws": "Remis",
+    "losses": "Niederlagen",
+    "games": "Partien",
+    "winRate": "Siegquote",
+    "rating": "Wertung",
+    "noRating": "In dieser Kategorie ohne Wertung",
+    "recentForm": "Form",
+    "noForm": "Noch keine beendeten Partien",
+    "joined": "Dabei seit {year}",
+    "viewProfile": "Ganzes Profil ansehen",
+    "close": "Schließen",
+    "selectHint": "Wähle einen Spieler, um hier seine Karte zu sehen"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "block": {
+    "pill": "Verfügbarkeit",
+    "title": "In deiner Region noch nicht verfügbar",
+    "bodyKnown": "Du scheinst dich aus {country} zu verbinden, wo Geschicklichkeitsspiele um echtes Geld noch nicht lizenziert sind. Wir sind nur dort aktiv, wo es erlaubt ist – das gehört zum Fair Play.",
+    "bodyUnknown": "Wir konnten deine Region nicht bestätigen, und Geschicklichkeitsspiele um echtes Geld sind nicht überall lizenziert. Wir sind nur dort aktiv, wo es erlaubt ist – das gehört zum Fair Play.",
+    "eligibleLink": "Liste der zugelassenen Rechtsgebiete",
+    "emailHint": "you@example.com",
+    "notifyCta": "Benachrichtige mich",
+    "notifyHint": "Eine E-Mail, wenn wir in deiner Region starten. Sonst nichts.",
+    "notifyDone": "Du stehst auf der Liste. Wir schreiben dir einmal.",
+    "invalidEmail": "Gib eine gültige E-Mail-Adresse ein",
+    "legal": "18+ · Spiel verantwortungsvoll",
+    "terms": "AGB",
+    "privacy": "Datenschutz"
+  },
+  "free": {
+    "pill": "Für begrenzte Zeit offen",
+    "title": "In deiner Region kannst du kostenlos spielen",
+    "body": "Übungspartien, Puzzles und ungewertete Partien – ohne Einsätze, ohne Einzahlung.",
+    "cta": "Kostenlos spielen",
+    "stakeLabel": "Kostenlos",
+    "stakeNote": "Einsätze sind in deiner Region nicht verfügbar – diese Partie dient zum Üben."
+  },
+  "jurisdictions": {
+    "title": "Wo PlayInChess verfügbar ist",
+    "subtitle": "Echtgeldspiel gibt es nur dort, wo Geschicklichkeitsspiele lizenziert sind. Diese Liste zeigt den aktuellen Stand.",
+    "allowedHeading": "Echtgeldspiel",
+    "freeHeading": "Nur kostenlos",
+    "blockedHeading": "Nicht verfügbar",
+    "openByDefault": "Echtgeldspiel ist überall offen, außer in den unten aufgeführten Regionen.",
+    "empty": "Derzeit sind keine Regionen eingeschränkt.",
+    "cantLoad": "Die Liste konnte gerade nicht geladen werden."
+  }
+}
