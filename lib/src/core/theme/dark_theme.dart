@@ -235,14 +235,23 @@ final darkTheme = ThemeData(
       side: BorderSide(color: Palette.lineStrong),
     ),
   ),
+  // On is a navy thumb at the end of a gold track, off a gold thumb at the
+  // start of an outlined one. A gold thumb on the gold track left the switch
+  // a solid pill with no knob, which did not read as a switch (EG-805).
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) {
         return _primarySwatch.shade700;
-      } else {
-        return _primarySwatch;
       }
+
+      if (states.contains(WidgetState.selected)) return _backgroundColor;
+
+      return _primarySwatch;
     }),
+    // Off keeps the default track the owner's report describes as fine.
+    trackColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) ? _primaryColor : null,
+    ),
     trackOutlineColor: WidgetStatePropertyAll(_primarySwatch.shade400),
     trackOutlineWidth: const WidgetStatePropertyAll(2),
   ),

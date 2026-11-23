@@ -2,7 +2,9 @@
   "title": "Analysis",
   "viewAnalysis": "View analysis",
   "engineTitle": "Local evaluation",
-  "engineToggle": "Show the evaluation bar",
+  "engineSwitch": "Local engine evaluation",
+  "engineSwitchOn": "Local engine evaluation: on",
+  "engineSwitchOff": "Local engine evaluation: off",
   "engineDepth": "depth {depth}",
   "phases": {
     "opening": "Opening",

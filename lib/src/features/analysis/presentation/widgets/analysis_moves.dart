@@ -488,14 +488,21 @@ class _EngineSwitch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isShown = ref.watch(engineShownProvider(gameId));
+    final l10n = context.t.analysis;
 
+    // The theme draws the thumb (navy when on) apart from the gold track, so
+    // the on state reads as a switch rather than a gold pill (EG-805).
     return Tooltip(
-      message: context.t.analysis.engineToggle,
-      child: Switch(
-        value: isShown,
-        onChanged: (_) =>
-            ref.read(engineShownProvider(gameId).notifier).toggle(),
-        materialTapTargetSize: .shrinkWrap,
+      message: isShown ? l10n.engineSwitchOn : l10n.engineSwitchOff,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: l10n.engineSwitch,
+        child: Switch(
+          value: isShown,
+          onChanged: (_) =>
+              ref.read(engineShownProvider(gameId).notifier).toggle(),
+          materialTapTargetSize: .shrinkWrap,
+        ),
       ),
     );
   }
