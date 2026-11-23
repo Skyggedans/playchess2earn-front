@@ -17,7 +17,8 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 /// button simply did nothing (EG-430).
 ///
 /// A refused move sends no frame back, and the board already shows the move as
-/// it was dropped. A fresh snapshot brings it back to the game's position.
+/// it was made, ahead of the server (EG-798). It is taken back off at once,
+/// and a fresh snapshot brings the board level with the game's position.
 /// Draws nothing itself.
 class GameRefusalListener extends ConsumerWidget {
   const GameRefusalListener({super.key, required this._gameId});
@@ -38,6 +39,7 @@ class GameRefusalListener extends ConsumerWidget {
       if (refusal == null) return;
 
       if (_isRefusedMove(refusal.code)) {
+        ref.read(gameStateFeedProvider(_gameId).notifier).withdrawAnticipated();
         ref.read(requestGameSnapshotUseCaseProvider(_gameId))();
       }
 

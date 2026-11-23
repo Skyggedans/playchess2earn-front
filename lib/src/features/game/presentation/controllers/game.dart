@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
+import 'package:playchess2earn/src/features/game/application/chess/anticipate_own_move_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
@@ -69,6 +70,10 @@ class GameController extends _$GameController {
     // move or a capture resets to zero. No frame yet: send none, unchecked.
     final plies = state.value?.history.length;
 
+    // On the board now, not a round trip from now (EG-798); counted first,
+    // from the board before it.
+    _anticipate(ownMoveAlgebraic(from, to, promotion: promotion));
+
     _commands.move(
       from,
       to,
@@ -84,6 +89,8 @@ class GameController extends _$GameController {
   Future<void> drop(PieceRole role, String square) async {
     final plies = state.value?.history.length;
 
+    _anticipate(ownDropAlgebraic(role, square));
+
     _commands.drop(
       role,
       square,
@@ -91,6 +98,9 @@ class GameController extends _$GameController {
       round: _round,
     );
   }
+
+  void _anticipate(String algebraic) =>
+      ref.read(gameStateFeedProvider(gameId).notifier).anticipate(algebraic);
 
   void offerDraw() => _commands.offerDraw(round: _round);
 

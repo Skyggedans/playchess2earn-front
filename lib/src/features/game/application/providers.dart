@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/diagnostics/client_error_report.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/core/network/providers/stomp.dart';
+import 'package:playchess2earn/src/features/game/application/chess/anticipate_own_move_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/apply_move_or_undo_to_bishop_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/chess/bishop_mappers.dart';
 import 'package:playchess2earn/src/features/game/application/chess/build_game_state_from_bishop_state_use_case.dart';
@@ -197,6 +198,13 @@ EnrichGameStateFromBishopUseCase enrichGameStateFromBishopUseCase(Ref ref) {
 }
 
 @riverpod
+AnticipateOwnMoveUseCase anticipateOwnMoveUseCase(Ref ref) {
+  return AnticipateOwnMoveUseCase(
+    enrich: ref.read(enrichGameStateFromBishopUseCaseProvider),
+  );
+}
+
+@riverpod
 BuildGameStateFromBishopStateUseCase buildGameStateFromBishopStateUseCase(
   Ref ref,
 ) => const BuildGameStateFromBishopStateUseCase();
@@ -248,6 +256,10 @@ class BishopNavigator extends _$BishopNavigator {
     state = bishop.GameNavigator(game: game, startAtEnd: true);
   }
 
+  /// Shows a move list the board does not hold: the player's own move, ahead
+  /// of the server's answer to it.
+  void show(bishop.GameNavigator navigator) => state = navigator;
+
   @override
   bishop.GameNavigator build(String gameId) {
     return bishop.GameNavigator();
@@ -268,8 +280,128 @@ class GameStateFeed extends _$GameStateFeed {
   /// each one.
   (int, int?)? _handledDesync;
 
+  /// The last state the server's frames built, and the board they built it
+  /// on: what the player's own move is played over, and what it gives way to.
+  GameState? _confirmed;
+  bishop.Game? _board;
+
+  /// The player's own move, on the board ahead of the server's answer: the
+  /// round and the ply it is, in bishop's algebraic, made at [at].
+  ({int round, int ply, String algebraic, DateTime at})? _ahead;
+
+  /// Plays the player's own move [algebraic] on the board now, without
+  /// waiting for the server's answer (EG-798).
+  ///
+  /// The move goes out over the socket and comes back a round trip later;
+  /// until then the piece sat where it was put with nothing else moving.
+  /// Only the player's own move, on their own turn, in a live game, over the
+  /// board the last frame left — a spectator's board, and the opponent's
+  /// moves, still wait for the server. The frame for this ply then confirms
+  /// it, and one that says otherwise, or a refusal, takes it back.
+  void anticipate(String algebraic) {
+    final confirmed = _confirmed;
+    final board = _board;
+
+    if (confirmed == null || board == null || _ahead != null) return;
+
+    final isMyTurn =
+        !confirmed.isSpectator &&
+        confirmed.ownSide != null &&
+        confirmed.ownSide == confirmed.currentSide &&
+        (confirmed.status?.isLive ?? false);
+
+    // Mid-frame the board may already hold a ply the state does not.
+    final isLevel = board.history.length == confirmed.history.length + 1;
+
+    if (!isMyTurn || !isLevel) return;
+
+    final at = DateTime.now();
+    final ahead = _anticipate(confirmed, board, algebraic, at);
+
+    if (ahead == null) return;
+
+    _ahead = (
+      round: confirmed.currentRoundNumber,
+      ply: board.history.length,
+      algebraic: algebraic,
+      at: at,
+    );
+
+    ref.read(bishopNavigatorProvider(gameId).notifier).show(ahead.navigator);
+    state = AsyncData(ahead.state);
+  }
+
+  /// Takes the player's own move back off the board: the server refused it.
+  void withdrawAnticipated() {
+    final confirmed = _confirmed;
+    final board = _board;
+
+    if (_ahead == null) return;
+
+    _ahead = null;
+
+    if (board != null) {
+      ref
+          .read(bishopNavigatorProvider(gameId).notifier)
+          .handleGameUpdated(board);
+    }
+
+    if (confirmed != null) state = AsyncData(confirmed);
+  }
+
+  AnticipatedMove? _anticipate(
+    GameState base,
+    bishop.Game board,
+    String algebraic,
+    DateTime at,
+  ) => ref
+      .read(anticipateOwnMoveUseCaseProvider)
+      .call(base: base, bishopGame: board, algebraic: algebraic, now: at);
+
+  /// What the board shows once [confirmed] is the server's state: the
+  /// player's own move still on top while the frames have not reached its
+  /// ply — an evaluation of the ply before, an offer, a clock — and the
+  /// server's state once they have, or once one says the move is not coming:
+  /// a snapshot without it, a takeback, a new round, the end of the game.
+  GameState _reconcile(
+    GameState confirmed,
+    GameState frame,
+    bishop.Game board,
+  ) {
+    final ahead = _ahead;
+
+    if (ahead == null) return confirmed;
+
+    final isStillAhead =
+        confirmed.currentRoundNumber == ahead.round &&
+        confirmed.history.length < ahead.ply &&
+        frame.moves.isEmpty &&
+        confirmed.status != .moveReverted &&
+        (confirmed.status?.isLive ?? false);
+
+    final replayed = isStillAhead
+        ? _anticipate(confirmed, board, ahead.algebraic, ahead.at)
+        : null;
+
+    if (replayed == null) {
+      _ahead = null;
+
+      return confirmed;
+    }
+
+    ref.read(bishopNavigatorProvider(gameId).notifier).show(replayed.navigator);
+
+    return replayed.state;
+  }
+
   @override
   Stream<GameState> build(String gameId) async* {
+    // A move still ahead of the server is not what a rebuild starts over
+    // from: the last state the server built is.
+    final resumed = _ahead == null ? null : _confirmed;
+
+    _ahead = null;
+
     // Load the lobby game eagerly on page open. The Bishop game needs this
     // data, and waiting for the first websocket state before fetching it makes
     // the page fragile when the initial websocket event is delayed.
@@ -299,7 +431,7 @@ class GameStateFeed extends _$GameStateFeed {
     // completes it deadlocked the feed after every rebuild (the page's Retry),
     // and a refused command's error in the stream made that await throw for
     // every frame after it — the board froze on its last position both times.
-    GameState? previous;
+    GameState? previous = resumed;
 
     // A frame from a round the board has already left — round 1's last
     // evaluation, published while the board was still round 1 and delivered
@@ -412,8 +544,10 @@ class GameStateFeed extends _$GameStateFeed {
       if (isStakedRoundStart) ref.invalidate(walletBalanceProvider);
 
       previous = newState;
+      _confirmed = newState;
+      _board = bishopGame;
 
-      return newState;
+      return _reconcile(newState, gameState, bishopGame);
     });
   }
 
