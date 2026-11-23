@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/i18n/app_language.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/coach.dart';
@@ -26,6 +28,16 @@ const _moves = [
   MoveAnalysis(ply: 3, side: .white, san: 'Qh5'),
   MoveAnalysis(ply: 4, side: .black, san: 'Ke7'),
 ];
+
+/// A device whose player chose [_language].
+class _ChosenLanguage extends AppLanguageNotifier {
+  _ChosenLanguage(this._language);
+
+  final AppLanguage _language;
+
+  @override
+  AppLanguage build() => _language;
+}
 
 /// Recaps handed out in turn, the last one repeated.
 class _FakeAnalysis implements AnalysisRepository {
@@ -84,6 +96,7 @@ const _ready = GameNarrative(
 Future<({_FakeCoach coach, _FakeAnalysis analysis, List<int> seeks})> _pump(
   WidgetTester tester, {
   bool isSignedIn = true,
+  AppLanguage language = .en,
   List<GameNarrative> narratives = const [_ready],
   VoidCallback? onSignIn,
   Widget Function(ValueChanged<int> onSeek)? child,
@@ -101,6 +114,7 @@ Future<({_FakeCoach coach, _FakeAnalysis analysis, List<int> seeks})> _pump(
         ),
         analysisRepositoryProvider('g1').overrideWithValue(analysis),
         coachRepositoryProvider('g1').overrideWithValue(coach),
+        appLanguageProvider.overrideWith(() => _ChosenLanguage(language)),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -215,6 +229,25 @@ void main() {
       expect(_recap(), findsOneWidget);
       expect(analysis.langs, hasLength(2));
     });
+  });
+
+  group('the language', () {
+    for (final language in AppLanguage.values) {
+      testWidgets('the recap and the coach are asked in ${language.code} '
+          'when the site is', (tester) async {
+        final (:coach, :analysis, seeks: _) = await _pump(
+          tester,
+          language: language,
+        );
+
+        expect(analysis.langs, [language.code]);
+
+        await tester.tap(find.text(_l10n.prompts.whereLost));
+        await tester.pump();
+
+        expect(coach.questions.single.lang, language.code);
+      });
+    }
   });
 
   group('the coach', () {

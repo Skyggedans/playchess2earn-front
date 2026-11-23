@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/i18n/app_language.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 
@@ -17,6 +18,9 @@ import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 /// rather than about a device width — and for the callers still carrying
 /// unscaled baselines, which are marked where they are.
 ///
+/// Pass [locale] to lay the page out in another of the app's languages — `ar`
+/// for a right-to-left pass (EG-804).
+///
 /// Layout tests were each carrying their own copy of this; the copies drifted
 /// on the one detail that matters — some reset the view, some only reset the
 /// size, and a leaked `physicalSize` silently re-sizes the next test in the
@@ -29,6 +33,7 @@ Future<void> pumpAtWidth(
   double height = 1400,
   Duration settle = const Duration(milliseconds: 100),
   bool isScaled = true,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -38,8 +43,9 @@ Future<void> pumpAtWidth(
   final shell = TranslationProvider(
     child: MaterialApp(
       theme: darkTheme,
+      locale: locale,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: AppLocaleUtils.supportedLocales,
+      supportedLocales: AppLanguage.supportedLocales,
       builder: isScaled
           ? (context, shell) => GlobalUiScale(child: shell)
           : null,

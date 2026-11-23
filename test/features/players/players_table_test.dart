@@ -253,9 +253,10 @@ void main() {
 
     expect(lifted, isNotEmpty, reason: 'the hovered row lifts its background');
     expect(
-      (lifted.first.border! as Border).left.color,
+      // The start edge: the left one here, the right one in Arabic (EG-804).
+      (lifted.first.border! as BorderDirectional).start.color,
       Palette.yellow,
-      reason: 'and carries the gold edge down its left side',
+      reason: 'and carries the gold edge down its leading side',
     );
   });
 

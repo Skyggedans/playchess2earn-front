@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/i18n/app_language_settings.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 
 /// The one decision every date in the app shares: which locale it is written
@@ -20,7 +20,7 @@ void main() {
     // The bug this replaced: `DateFormat(pattern)` takes whatever
     // `Intl.defaultLocale` happens to be, which on a fresh isolate is a
     // full `en_US` and not the app's `en`.
-    expect(appDateLocale, LocaleSettings.currentLocale.languageCode);
+    expect(appDateLocale, activeAppLanguage.code);
     expect(appDate('MMM d').locale, appDateLocale);
     expect(DateFormat('MMM d').locale, isNot(appDateLocale));
   });

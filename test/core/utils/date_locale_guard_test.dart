@@ -54,6 +54,41 @@ void main() {
           '${offenders.join('\n')}',
     );
   });
+
+  test('no number is formatted without a locale', () {
+    // The same trap for `NumberFormat` (EG-804): a bare one groups digits by
+    // `Intl.defaultLocale`, and a file-level one is built once, in whichever
+    // language was on when it was first read. `appDecimal()` builds one in
+    // the viewer's language at the call; a pinned literal locale is a
+    // deliberate choice and passes.
+    final offenders = <String>[];
+    final construction = RegExp(r'\bNumberFormat\b(\.\w+)?\(([^)]*)\)');
+
+    for (final file in _sources()) {
+      final source = _code(file.readAsStringSync());
+
+      for (final match in construction.allMatches(source)) {
+        final arguments = match.group(2) ?? '';
+        final isLocalised =
+            arguments.contains('appDateLocale') ||
+            RegExp(r"'[a-z]{2}(_[A-Z]{2})?'").hasMatch(arguments);
+
+        if (!isLocalised) {
+          final line = '\n'.allMatches(source.substring(0, match.start)).length;
+
+          offenders.add('${_short(file)}:${line + 1}');
+        }
+      }
+    }
+
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'These build a NumberFormat without a locale. Use appDecimal(), or '
+          'pass appDateLocale:\n${offenders.join('\n')}',
+    );
+  });
 }
 
 /// [source] with its comments blanked, line for line, so that a reported
