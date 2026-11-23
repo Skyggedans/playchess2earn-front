@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/analysis/presentation/widgets/analys
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/evaluation_bar.dart';
 
 import 'support/game_page_harness.dart';
 
@@ -126,6 +127,61 @@ void main() {
     });
   }
 
+  for (final width in [390.0, 360.0, 320.0]) {
+    testWidgets('$width wide, the finished board is one card: the players\' '
+        'avatars start where the board does, its insets equal on both '
+        'sides, and the evaluation runs under the board', (tester) async {
+      await _pump(tester, width);
+
+      expect(tester.takeException(), isNull);
+
+      // Window pixels throughout: getRect, never mixed with getSize.
+      final card = tester.getRect(find.byKey(E2eKeys.gameBoardSection));
+      final board = tester.getRect(find.byType(BoardBlock));
+      final frame = tester.getRect(find.byType(cg.StaticChessboard));
+
+      final avatars = find.descendant(
+        of: find.byType(BoardPlayerStrip),
+        matching: find.byWidgetPredicate(
+          (widget) => widget.runtimeType.toString() == 'TileAvatar',
+        ),
+      );
+
+      expect(avatars, findsNWidgets(2));
+
+      for (final avatar in avatars.evaluate()) {
+        final rect = tester.getRect(find.byWidget(avatar.widget));
+
+        expect(rect.left, closeTo(board.left, 1));
+      }
+
+      expect(board.left - card.left, closeTo(card.right - board.right, 1));
+      expect(
+        frame.width,
+        closeTo(board.width, 8),
+        reason: 'no column beside the board: the bar runs under it',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BoardBlock),
+          matching: find.byType(EvaluationBar),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getRect(
+              find.descendant(
+                of: find.byType(BoardBlock),
+                matching: find.byType(EvaluationBar),
+              ),
+            )
+            .top,
+        greaterThanOrEqualTo(frame.bottom),
+      );
+    });
+  }
+
   testWidgets('Chat in the card swaps the review for the conversation and '
       'keeps the board above it, and the bottom bar agrees', (tester) async {
     await _pump(tester, 390);
@@ -143,7 +199,8 @@ void main() {
     expect(_inCard(find.byType(AnalysisView)), findsOneWidget);
     expect(find.byType(ChatBlock), findsNothing);
 
-    await tester.tap(find.text(_tabs.chat));
+    // The bottom bar's, under the card's own.
+    await tester.tap(find.text(_tabs.chat).last);
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(_inCard(find.byType(ChatBlock)), findsOneWidget);
