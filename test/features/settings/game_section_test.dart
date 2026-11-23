@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/features/settings/application/settings_provid
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/repositories/settings_repository.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/game_sound_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/game_section.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -127,8 +128,8 @@ void main() {
     expect(find.text('Spectators can see me'), findsOneWidget);
 
     // Section order: premove, autoQueen, confirmResign, then Spectators can
-    // see me where the two record-by-default toggles were. Move sounds sits
-    // between them with no switch at all — the app has no audio to switch.
+    // see me where the two record-by-default toggles were. Sounds sits
+    // between them with a set to pick rather than a switch.
     await tester.tap(find.byType(SettingsToggle).at(3));
     await tester.pumpAndSettle();
 
@@ -141,5 +142,14 @@ void main() {
     await _pump(tester);
 
     expect(find.byType(GameLayoutSetting), findsOneWidget);
+  });
+
+  testWidgets('the sounds are chosen here, no longer a row saying none', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.byType(GameSoundSetting), findsOneWidget);
+    expect(find.text('The board makes no sound yet.'), findsNothing);
   });
 }
