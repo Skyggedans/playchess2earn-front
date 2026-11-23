@@ -77,30 +77,24 @@ Future<void> _pump(WidgetTester tester, GameState gameState) async {
 }
 
 void main() {
-  testWidgets('your own move pulses', (tester) async {
-    await _pump(tester, _state(status: .inProgress, currentSide: .white));
-
-    expect(find.text(_l10n.yourMove), findsOneWidget);
-    expect(find.byType(PulsingDot), findsOneWidget);
-  });
-
-  testWidgets('the opponent thinking is named and quiet', (tester) async {
-    await _pump(tester, _state(status: .inProgress, currentSide: .black));
-
-    expect(find.text(_l10n.thinking(nickname: 'qwerty56')), findsOneWidget);
-    expect(find.byType(PulsingDot), findsNothing);
-  });
-
-  testWidgets('a spectator is told whose move it is, not that it is theirs', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
+  // Whose move it is moved into the players' strips (EG-809): the line under
+  // the board is left for the first-move countdown, which carries a timer.
+  for (final (name, state) in [
+    ('your own move', _state(status: .inProgress, currentSide: .white)),
+    ('the opponent thinking', _state(status: .inProgress, currentSide: .black)),
+    (
+      'a spectator watching',
       _state(status: .inProgress, currentSide: .white, ownSide: null),
-    );
+    ),
+  ]) {
+    testWidgets('$name is said in the strip, not under the board', (
+      tester,
+    ) async {
+      await _pump(tester, state);
 
-    expect(find.text(_l10n.spectating(nickname: 'you')), findsOneWidget);
-  });
+      expect(find.byType(Text), findsNothing);
+    });
+  }
 
   testWidgets('a finished board has no move to announce', (tester) async {
     await _pump(tester, _state(status: .resigned, currentSide: .white));
@@ -179,7 +173,7 @@ void main() {
       );
     });
 
-    testWidgets('once both sides have moved, the move is named as before', (
+    testWidgets('once both sides have moved, the line under the board goes', (
       tester,
     ) async {
       // The deadline is kept from the frame that named it; the ply count is
@@ -194,15 +188,15 @@ void main() {
         ),
       );
 
-      expect(_banner(tester), _l10n.yourMove);
+      expect(find.byType(Text), findsNothing);
     });
 
-    testWidgets('a board with no first move due names the move as before', (
+    testWidgets('a board with no first move due says nothing under it', (
       tester,
     ) async {
       await _pump(tester, _state(status: .started, currentSide: .white));
 
-      expect(_banner(tester), _l10n.yourMove);
+      expect(find.byType(Text), findsNothing);
     });
   });
 }

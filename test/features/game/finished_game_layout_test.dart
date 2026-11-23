@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -91,11 +92,12 @@ Finder _boardCard() => find.ancestor(
   ),
 );
 
-/// The colour a seat's clock draws its time in.
+/// The colour a seat's clock draws its time in, as painted.
 Color? _clockColor(WidgetTester tester, String nickname) => tester
-    .widget<Text>(
+    .renderObject<RenderParagraph>(
       find.descendant(of: _seat(nickname), matching: find.text('05:00')),
     )
+    .text
     .style
     ?.color;
 
@@ -236,7 +238,8 @@ void main() {
         'and the other one dimmed', (tester) async {
       await _pump(tester, width, state: harnessGame(isRecordable: false));
 
-      expect(_clockColor(tester, harnessWhite.nickname), Palette.yellow);
+      // Navy on the gold plate the clock is filled with (EG-809).
+      expect(_clockColor(tester, harnessWhite.nickname), Palette.navy1);
       expect(_clockColor(tester, harnessBlack.nickname), Palette.inkDim);
     });
   }

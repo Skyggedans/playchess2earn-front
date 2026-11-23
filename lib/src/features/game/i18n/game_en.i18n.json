@@ -92,6 +92,8 @@
     "resignConfirmYes": "Yes, resign",
     "timeControl": "{minutes} min+{seconds} sec",
     "toMove": "to move",
+    "yourMove": "Your move",
+    "thinking": "Thinking…",
     "watchingLive": "watching live",
     "spectators": "Spectators",
     "followers": "Followers",

@@ -56,6 +56,17 @@ class StubGameStateFeed extends GameStateFeed {
   Stream<GameState> build(String gameId) => Stream.value(_gameState);
 }
 
+/// The game feed fed from [_states], for a test that plays a move into the
+/// page after it opened.
+class StreamedGameStateFeed extends GameStateFeed {
+  StreamedGameStateFeed(this._states);
+
+  final Stream<GameState> _states;
+
+  @override
+  Stream<GameState> build(String gameId) => _states;
+}
+
 class _StubGameAnalysisFeed extends GameAnalysisFeed {
   _StubGameAnalysisFeed([this._analysis]);
 
@@ -215,6 +226,10 @@ Future<void> pumpGamePage(
   /// window a person reports rather than a logical tablet. Off by default:
   /// the suites written against logical widths keep their numbers.
   bool isScaled = false,
+
+  /// The frames after [state], for a page that sees the game go on: when
+  /// given, the feed opens with [state] and then follows it.
+  Stream<GameState>? states,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -230,9 +245,16 @@ Future<void> pumpGamePage(
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
         ...quietCoachOverrides(harnessGameId),
-        gameStateFeedProvider(
-          harnessGameId,
-        ).overrideWith(() => StubGameStateFeed(state)),
+        gameStateFeedProvider(harnessGameId).overrideWith(
+          () => states == null
+              ? StubGameStateFeed(state)
+              : StreamedGameStateFeed(
+                  Stream.multi((sink) {
+                    sink.add(state);
+                    states.listen(sink.add);
+                  }),
+                ),
+        ),
         gamePresenceFeedProvider(
           harnessGameId,
         ).overrideWith((ref) => Stream.value(presence)),

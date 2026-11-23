@@ -174,6 +174,27 @@ abstract final class E2eKeys {
   static ValueKey<String> gameSeat(String nickname) =>
       ValueKey<String>('e2e-game-seat:$nickname');
 
+  /// [nickname]'s strip while a game is live, lit gold when it is their move
+  /// and dimmed while they wait (EG-809) — around the board, in the stacked
+  /// header and on the wide header's plates alike — and the gold tint inside
+  /// it that carries the colour across from one player to the other.
+  static ValueKey<String> gameTurnStrip(String nickname) =>
+      ValueKey<String>('e2e-game-turn-strip:$nickname');
+  static const gameTurnTint = ValueKey<String>('e2e-game-turn-tint');
+
+  /// [nickname]'s clock plate: filled gold while it is their move, red once
+  /// their time runs low, outlined while they wait (EG-809).
+  static ValueKey<String> gameTurnClock(String nickname) =>
+      ValueKey<String>('e2e-game-turn-clock:$nickname');
+
+  /// The gold glow on the board's edge nearest the player to move (EG-809).
+  static const gameBoardTurnGlowTop = ValueKey<String>(
+    'e2e-game-board-turn-glow-top',
+  );
+  static const gameBoardTurnGlowBottom = ValueKey<String>(
+    'e2e-game-board-turn-glow-bottom',
+  );
+
   /// The compact tiers' head-to-head chip: the series score, opening the
   /// record of the two players' past boards.
   static const gameH2h = ValueKey<String>('e2e-game-h2h');
