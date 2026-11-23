@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:stomp_dart_client/stomp_dart_client.dart';
@@ -59,10 +61,23 @@ class _FakeStompClient extends StompClient {
     final id = 'sub-${subscriptions.length}';
 
     subscriptions.add(destination);
+    _live[id] = (destination, callback);
 
-    return ({Map<String, String>? unsubscribeHeaders}) =>
-        unsubscriptions.add(id);
+    return ({Map<String, String>? unsubscribeHeaders}) {
+      unsubscriptions.add(id);
+      _live.remove(id);
+    };
   }
+
+  /// The subscriptions still held, by id: what a MESSAGE reaches.
+  final Map<String, (String, StompFrameCallback)> _live = {};
+
+  /// A MESSAGE carrying [body] on [destination], to every subscription still
+  /// held there.
+  void publish(String destination, String body) => _live.values
+      .where((live) => live.$1 == destination)
+      .toList()
+      .forEach((live) => live.$2(StompFrame(command: 'MESSAGE', body: body)));
 }
 
 /// A watched client over a [_FakeStompClient], so `reconnectNow()` can be
@@ -655,6 +670,39 @@ void main() {
 
       expect(h.transport.unsubscriptions, ['sub-2', 'sub-3']);
 
+      h.client.dispose();
+    });
+
+    /// A provider disposed and built again in one frame closes the old
+    /// channel's sink and asks for the destination before the close is
+    /// handled a microtask later: the new owner must not be handed the
+    /// channel that close then takes back (EG-805).
+    test('a destination asked for again while its channel is closing is '
+        'heard by the new owner', () async {
+      final h = live();
+      final closing = h.client.getChannelFor('/topic/user/u1/matchmaking');
+
+      unawaited(closing.sink.close());
+
+      final fresh = h.client.getChannelFor('/topic/user/u1/matchmaking');
+      final heard = <dynamic>[];
+      final subscription = fresh.stream.listen(heard.add);
+
+      await Future<void>.delayed(Duration.zero);
+
+      h.transport.publish('/topic/user/u1/matchmaking', '{"n":1}');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(heard, [
+        {'n': 1},
+      ]);
+      expect(
+        h.transport.unsubscriptions,
+        ['sub-0', 'sub-1'],
+        reason: 'the closed channel is taken back once, the new one kept',
+      );
+
+      await subscription.cancel();
       h.client.dispose();
     });
 
