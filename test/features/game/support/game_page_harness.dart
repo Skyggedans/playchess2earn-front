@@ -29,6 +29,7 @@ import 'package:playchess2earn/src/features/user/domain/entities/follow.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
 
+import '../../../support/quiet_coach.dart';
 import '../../recording/support/fake_peer_signal_channel.dart';
 
 /// The game page with both seats taken, for the compact-tier tests: the player
@@ -217,6 +218,7 @@ Future<void> pumpGamePage(
       key: UniqueKey(),
       overrides: [
         currentUserProvider.overrideWith((ref) async => null),
+        ...quietCoachOverrides(harnessGameId),
         gameStateFeedProvider(
           harnessGameId,
         ).overrideWith(() => StubGameStateFeed(state)),

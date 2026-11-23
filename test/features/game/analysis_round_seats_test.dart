@@ -17,6 +17,8 @@ import 'package:playchess2earn/src/features/game/presentation/controllers/analys
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _gameId = 'g1';
 
 /// The game feed without a socket behind it.
@@ -108,6 +110,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...quietCoachOverrides(_gameId),
           currentUserProvider.overrideWith((ref) async => null),
           gameStateFeedProvider(
             _gameId,
@@ -154,6 +157,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...quietCoachOverrides(_gameId),
           currentUserProvider.overrideWith((ref) async => null),
           gameStateFeedProvider(
             _gameId,

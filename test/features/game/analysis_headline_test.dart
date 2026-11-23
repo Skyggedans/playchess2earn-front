@@ -14,6 +14,8 @@ import 'package:playchess2earn/src/features/game/presentation/blocks/analysis_bl
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _gameId = 'g1';
 
 final _game = AppLocale.en.buildSync().game;
@@ -56,6 +58,7 @@ Future<void> _pump(
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...quietCoachOverrides(_gameId),
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(
           _gameId,

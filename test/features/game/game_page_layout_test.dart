@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/recording/application/recording_room
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
+import '../../support/quiet_coach.dart';
 import 'support/game_page_harness.dart';
 
 const _gameId = 'g1';
@@ -90,6 +91,7 @@ Future<void> _pumpAt(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...quietCoachOverrides(_gameId),
         currentUserProvider.overrideWith((ref) async => null),
         recordingRoomProvider(
           _gameId,

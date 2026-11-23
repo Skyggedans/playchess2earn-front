@@ -16,6 +16,8 @@ import 'package:playchess2earn/src/features/game/presentation/blocks/board_block
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _gameId = 'g1';
 
 const _afterE4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -93,6 +95,7 @@ Future<ProviderContainer> _pump(
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...quietCoachOverrides(_gameId),
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(
           _gameId,

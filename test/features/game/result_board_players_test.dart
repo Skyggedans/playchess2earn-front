@@ -16,6 +16,8 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _gameId = 'g1';
 
 const _bob = User(
@@ -83,6 +85,7 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...quietCoachOverrides(_gameId),
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(
           _gameId,
@@ -155,6 +158,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...quietCoachOverrides(_gameId),
           gameAnalysisFeedProvider(_gameId, 1).overrideWith(_NoAnalysisYet.new),
         ],
         child: TranslationProvider(
