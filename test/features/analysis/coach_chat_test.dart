@@ -205,6 +205,62 @@ void main() {
     expect(container.read(coachChatProvider('g1', 1)).isOutOfQuestions, isTrue);
   });
 
+  test('a question about a move goes with its ply, and each move keeps a '
+      'conversation of its own beside the game\'s', () async {
+    final (:container, :coach) = _setUp();
+
+    container.listen(coachChatProvider('g1', 1, ply: 4), (_, _) {});
+
+    final game = container.read(coachChatProvider('g1', 1).notifier);
+    final move = container.read(coachChatProvider('g1', 1, ply: 4).notifier);
+
+    final first = game.ask('Who was better?', lang: 'en');
+
+    await Future<void>.delayed(Duration.zero);
+    coach.write(const CoachDelta(text: 'White.'));
+    coach.write(const CoachDone(remainingFreeQuestions: 1));
+    await first;
+
+    unawaited(move.ask('Why is this a mistake?', lang: 'en'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(coach.questions.first.ply, isNull);
+    expect(coach.questions.last.ply, 4);
+    expect(coach.questions.last.round, 1);
+    expect(coach.questions.last.history, isEmpty);
+    expect(container.read(coachChatProvider('g1', 1)).turns, hasLength(2));
+  });
+
+  test('what is left is one figure for the game, and used up in one thread '
+      'it locks them all', () async {
+    final (:container, :coach) = _setUp();
+
+    container.listen(coachChatProvider('g1', 1, ply: 4), (_, _) {});
+
+    final game = container.read(coachChatProvider('g1', 1).notifier);
+    final move = container.read(coachChatProvider('g1', 1, ply: 4).notifier);
+
+    final first = game.ask('Who was better?', lang: 'en');
+
+    await Future<void>.delayed(Duration.zero);
+    coach.write(const CoachDone(remainingFreeQuestions: 1));
+    await first;
+
+    expect(container.read(coachAllowanceProvider('g1')).remaining, 1);
+    expect(container.read(coachAllowanceProvider('g1')).isLocked, isFalse);
+
+    final second = move.ask('Why?', lang: 'en');
+
+    await Future<void>.delayed(Duration.zero);
+    coach.reject(.quotaExceeded);
+    await second;
+
+    expect(container.read(coachAllowanceProvider('g1')).remaining, 0);
+    expect(container.read(coachAllowanceProvider('g1')).isLocked, isTrue);
+    expect(await game.ask('One more?', lang: 'en'), isFalse);
+    expect(coach.questions, hasLength(2));
+  });
+
   test('the use case sends the last twenty turns, each within the server\'s '
       'limits', () async {
     final coach = _FakeCoach();

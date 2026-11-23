@@ -57,8 +57,15 @@ class StubGameStateFeed extends GameStateFeed {
 }
 
 class _StubGameAnalysisFeed extends GameAnalysisFeed {
+  _StubGameAnalysisFeed([this._analysis]);
+
+  final GameAnalysis? _analysis;
+
   @override
-  Stream<GameAnalysis> build(String gameId, int round) => const Stream.empty();
+  Stream<GameAnalysis> build(String gameId, int round) => switch (_analysis) {
+    final analysis? => Stream.value(analysis),
+    null => const Stream.empty(),
+  };
 }
 
 class _StubSpectatorsFeed extends SpectatorsFeed {
@@ -196,6 +203,10 @@ Future<void> pumpGamePage(
   List<GameRound> rounds = const [],
   List<Override> overrides = const [],
 
+  /// The engine's analysis of the round on the board, for a finished game's
+  /// review; none ever arrives when null.
+  GameAnalysis? analysis,
+
   /// The `?tab=` a link carried, for the phone's opening section.
   String? tab,
 
@@ -232,7 +243,7 @@ Future<void> pumpGamePage(
         gameAnalysisFeedProvider(
           harnessGameId,
           0,
-        ).overrideWith(_StubGameAnalysisFeed.new),
+        ).overrideWith(() => _StubGameAnalysisFeed(analysis)),
         for (final id in [harnessWhite.id, harnessBlack.id])
           followCountsProvider(id).overrideWith(
             (ref) async => const FollowCounts(followers: 0, following: 0),

@@ -111,6 +111,28 @@ void main() {
     });
   });
 
+  test('a question about one move carries its ply', () async {
+    final server = _CoachServer(chunks: ['event: done\ndata: {}\n\n']);
+
+    await _repository(server)
+        .ask(
+          const CoachQuestion(
+            gameId: 'g1',
+            round: 1,
+            ply: 7,
+            question: 'Why is this a mistake?',
+          ),
+        )
+        .toList();
+
+    expect(jsonDecode(server.body!), {
+      'round': 1,
+      'ply': 7,
+      'question': 'Why is this a mistake?',
+      'history': <Object>[],
+    });
+  });
+
   test('no round and no language are left out of the body, not sent as '
       'null', () async {
     final server = _CoachServer(chunks: ['event: done\ndata: {}\n\n']);
