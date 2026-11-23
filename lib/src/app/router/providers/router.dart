@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:playchess2earn/src/app/router/current_route_observer.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/app/router/seo_route_observer.dart';
+import 'package:playchess2earn/src/app/router/support_bubble_observer.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/current_route.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
@@ -170,8 +172,16 @@ GoRouter router(Ref ref) {
     (pattern) => ref.read(currentRouteProvider.notifier).set(pattern),
   );
 
+  // The floating chat button: shown on the landing, the lobby, the wallet and
+  // the settings, hidden in play (EG-788). Inert off the web.
+  final detachSupportBubble = attachSupportBubbleUpdates(
+    router,
+    ref.read(supportChatBridgeProvider).setBubbleVisible,
+  );
+
   ref.onDispose(detachSeoMeta);
   ref.onDispose(detachCurrentRoute);
+  ref.onDispose(detachSupportBubble);
   ref.onDispose(router.dispose);
 
   return router;

@@ -4,12 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/presentation/pages/not_found_page.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
+import '../../support/fake_support_chat.dart';
+
 const _user = User(id: 7, email: 'a@example.com', nickname: 'winged004');
+
+late FakeSupportChat _chat;
 
 GoRouter _buildRouter() => GoRouter(
   initialLocation: '/404',
@@ -34,6 +39,7 @@ Future<void> _pump(WidgetTester tester, GoRouter router, {User? user}) async {
     ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) => Future.value(user)),
+        supportChatBridgeProvider.overrideWithValue(_chat),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(
@@ -51,6 +57,19 @@ Future<void> _pump(WidgetTester tester, GoRouter router, {User? user}) async {
 
 void main() {
   final l10n = AppLocale.en.buildSync().shell.notFound;
+
+  setUp(() => _chat = FakeSupportChat());
+
+  testWidgets('telling support about the link opens the chat about it', (
+    tester,
+  ) async {
+    await _pump(tester, _buildRouter(), user: _user);
+
+    await tester.tap(find.text(l10n.support));
+    await tester.pumpAndSettle();
+
+    expect(_chat.opened, [l10n.supportSubject]);
+  });
 
   testWidgets('renders the mockup copy around the 4♞4 code', (tester) async {
     await _pump(tester, _buildRouter(), user: _user);

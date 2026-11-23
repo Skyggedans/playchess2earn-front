@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/kyc/application/kyc_provider.dart';
 import 'package:playchess2earn/src/features/kyc/domain/entities/kyc.dart';
 import 'package:playchess2earn/src/features/kyc/presentation/pages/kyc_verification_page.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+
+import '../../support/fake_support_chat.dart';
 
 const _standing = KycStanding(
   status: .notStarted,
@@ -112,6 +115,7 @@ Future<void> _pump(
       key: UniqueKey(),
       overrides: [
         kycStandingProvider.overrideWith((ref) async => standing),
+        supportChatBridgeProvider.overrideWithValue(_chat),
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletWithdrawalQuoteProvider.overrideWith(
           (ref, network, {amount}) async => quote ?? _quote(),
@@ -136,7 +140,11 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+late FakeSupportChat _chat;
+
 void main() {
+  setUp(() => _chat = FakeSupportChat());
+
   testWidgets('an account that never submitted is offered the check', (
     tester,
   ) async {
@@ -525,11 +533,11 @@ void main() {
     expect(find.byKey(E2eKeys.kycTalkToSupport), findsOneWidget);
     expect(find.text('Talk to support'), findsOneWidget);
 
-    final mail = kycSupportUri('Identity check');
+    await tester.ensureVisible(find.byKey(E2eKeys.kycTalkToSupport));
+    await tester.tap(find.byKey(E2eKeys.kycTalkToSupport));
+    await tester.pump();
 
-    expect(mail.scheme, 'mailto');
-    expect(mail.path, 'info@playinchess.com');
-    expect(mail.queryParameters['subject'], 'Identity check');
+    expect(_chat.opened, ['Identity check']);
   });
 
   testWidgets('a draft after a retake keeps the accepted photo fixed', (

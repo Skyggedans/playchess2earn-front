@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
@@ -13,8 +14,8 @@ import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/cancel_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_status_dialog.dart'
-    show withdrawalSupportUri;
+
+import '../../support/fake_support_chat.dart';
 
 const _networks = [
   WalletNetworkInfo(
@@ -119,6 +120,7 @@ Future<void> _pump(
       key: UniqueKey(),
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => _networks),
+        supportChatBridgeProvider.overrideWithValue(_chat),
         // The first read is [withdrawals]; every read after it, such as the
         // one a cancel asks for, is [refreshed] when there is one.
         walletWithdrawalsProvider.overrideWith((ref) {
@@ -148,7 +150,11 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+late FakeSupportChat _chat;
+
 void main() {
+  setUp(() => _chat = FakeSupportChat());
+
   testWidgets('a filed request opens on the step it is actually on', (
     tester,
   ) async {
@@ -559,14 +565,18 @@ void main() {
     },
   );
 
-  test("the mail to a human goes to support under the withdrawal's number", () {
-    final t = AppLocale.en.buildSync().wallet.withdrawStatus;
-    final mail = withdrawalSupportUri(t.talkSubject(id: 12));
+  testWidgets(
+    "talking to a human opens the chat under the withdrawal's number",
+    (tester) async {
+      await _pump(tester, withdrawals: [_withdrawal(isUnderReview: true)]);
 
-    expect(mail.scheme, 'mailto');
-    expect(mail.path, 'info@playinchess.com');
-    expect(mail.queryParameters['subject'], 'Withdrawal #12');
-  });
+      await tester.ensureVisible(find.byKey(E2eKeys.withdrawTalkToHuman));
+      await tester.tap(find.byKey(E2eKeys.withdrawTalkToHuman));
+      await tester.pump();
+
+      expect(_chat.opened, ['Withdrawal #12']);
+    },
+  );
 
   testWidgets(
     'a cancelled request says it was cancelled by you and the money is back',

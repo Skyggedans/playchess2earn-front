@@ -589,6 +589,9 @@ abstract final class E2eKeys {
   /// The admin menu's way to the test-money page (EG-709).
   static const userMenuTestMoney = ValueKey<String>('e2e-user-menu-test-money');
 
+  /// The account menu's way to the support chat, on every page (EG-788).
+  static const userMenuSupport = ValueKey<String>('e2e-user-menu-support');
+
   /// The account menu's wallet rows: Add funds, Withdraw and History (EG-768).
   static const userMenuAddFunds = ValueKey<String>('e2e-user-menu-add-funds');
   static const userMenuWithdraw = ValueKey<String>('e2e-user-menu-withdraw');

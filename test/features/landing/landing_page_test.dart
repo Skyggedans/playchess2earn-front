@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -18,7 +19,11 @@ import 'package:playchess2earn/src/features/running_games/integration/providers.
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
+import '../../support/fake_support_chat.dart';
+
 const _member = User(id: 7, nickname: 'winged004');
+
+late FakeSupportChat _chat;
 
 class _Session extends AuthController {
   _Session(this._user);
@@ -76,6 +81,7 @@ Future<GoRouter> _pump(WidgetTester tester, {User? user}) async {
       retry: (_, _) => null,
       overrides: [
         routerProvider.overrideWithValue(router),
+        supportChatBridgeProvider.overrideWithValue(_chat),
         currentUserProvider.overrideWith((ref) async => user),
         authControllerProvider.overrideWith(() => _Session(user)),
         liveGamesProvider.overrideWith(
@@ -114,6 +120,8 @@ Finder _footer(String label) =>
 
 void main() {
   final start = t.landing.hero.ctaStart;
+
+  setUp(() => _chat = FakeSupportChat());
 
   testWidgets('a guest starting from the landing signs up', (tester) async {
     final router = await _pump(tester);
@@ -155,4 +163,12 @@ void main() {
       expect(router.routerDelegate.currentConfiguration.uri.path, path);
     });
   }
+
+  testWidgets("the footer's Contact opens the support chat", (tester) async {
+    await _pump(tester);
+
+    await _tap(tester, _footer('Contact'));
+
+    expect(_chat.opened, [null]);
+  });
 }

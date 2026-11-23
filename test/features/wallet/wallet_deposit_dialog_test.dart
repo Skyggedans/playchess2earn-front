@@ -4,11 +4,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/steps/deposit_outcome_steps.dart';
+
+import '../../support/fake_support_chat.dart';
 
 const _ethOnly = [
   WalletNetworkInfo(
@@ -97,6 +99,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         walletNetworksProvider.overrideWith((ref) async => networks),
+        supportChatBridgeProvider.overrideWithValue(_chat),
         walletDepositAddressProvider(
           WalletNetwork.eth,
         ).overrideWith((ref) async => _ethAddress),
@@ -122,7 +125,11 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+late FakeSupportChat _chat;
+
 void main() {
+  setUp(() => _chat = FakeSupportChat());
+
   testWidgets('offers only the networks the backend advertises', (
     tester,
   ) async {
@@ -425,17 +432,18 @@ void main() {
     expect(find.text('Contact support'), findsOneWidget);
   });
 
-  test(
-    "the mail about a rejected deposit goes to support under its number",
-    () {
-      final t = AppLocale.en.buildSync().wallet.deposit;
-      final mail = depositSupportUri(t.supportSubject(id: 7));
+  testWidgets("contacting support opens the chat under the deposit's number", (
+    tester,
+  ) async {
+    final intent = _intent(state: .rejected);
 
-      expect(mail.scheme, 'mailto');
-      expect(mail.path, 'info@playinchess.com');
-      expect(mail.queryParameters['subject'], 'Rejected deposit #7');
-    },
-  );
+    await _pump(tester, active: intent);
+
+    await tester.tap(find.text('Contact support'));
+    await tester.pump();
+
+    expect(_chat.opened, ['Rejected deposit #${intent.id}']);
+  });
 
   testWidgets('an underpayment offers to send the rest or keep what came', (
     tester,
