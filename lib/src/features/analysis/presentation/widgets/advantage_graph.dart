@@ -5,7 +5,6 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
-import 'package:playchess2earn/src/features/analysis/presentation/dialogs/ai_narrative_dialog.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
 
 /// The centipawn advantage curve over the game (white above the line, black
@@ -14,14 +13,10 @@ import 'package:playchess2earn/src/features/analysis/presentation/widgets/analys
 class AdvantageGraph extends StatelessWidget {
   const AdvantageGraph({
     super.key,
-    required this.gameId,
-    required this.round,
     required this.moves,
     required this.navigation,
   });
 
-  final String gameId;
-  final int round;
   final List<MoveAnalysis> moves;
   final AnalysisNavigation navigation;
 
@@ -45,25 +40,7 @@ class AdvantageGraph extends StatelessWidget {
                   Text(l10n.advantageTitle, style: AppText.captionStrong),
                 ],
               ),
-              Row(
-                spacing: 4,
-                children: [
-                  Text(l10n.advantageSubtitle, style: AppText.captionFaint),
-                  IconButton(
-                    icon: const Icon(Icons.auto_awesome, size: 16),
-                    color: Palette.yellow,
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    tooltip: l10n.aiAnalysisTooltip,
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) =>
-                          AiNarrativeDialog(gameId: gameId, round: round),
-                    ),
-                  ),
-                ],
-              ),
+              Text(l10n.advantageSubtitle, style: AppText.captionFaint),
             ],
           ),
           SizedBox(

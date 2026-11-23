@@ -8,13 +8,15 @@ import 'package:playchess2earn/src/features/analysis/presentation/widgets/accura
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/advantage_graph.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_moves.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_status_card.dart';
+import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_card.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/result_board.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
 
 /// The finished-game analysis column: the result scoreboard (available the
-/// instant the game ends) followed by the engine-derived panels (advantage
-/// graph, analysed moves, accuracy), which stream in once the deeper post-game
-/// pass completes. Game-specific data is supplied via [result] / [navigation]
+/// instant the game ends), the Coach card with the AI recap and the
+/// conversation about the game (EG-795), and the engine-derived panels
+/// (advantage graph, analysed moves, accuracy), which stream in once the
+/// deeper post-game pass completes. Game-specific data is supplied via [result] / [navigation]
 /// so this feature stays independent of the game feature.
 class AnalysisView extends ConsumerWidget {
   const AnalysisView({
@@ -25,6 +27,7 @@ class AnalysisView extends ConsumerWidget {
     required this.navigation,
     this.resultActions,
     this.variant,
+    this.onSignIn,
   });
 
   final String gameId;
@@ -39,6 +42,10 @@ class AnalysisView extends ConsumerWidget {
   /// The rules the engine's moves are read by — null reads them off the FEN.
   final GameVariant? variant;
 
+  /// Takes a signed-out viewer to sign in, to ask the coach — null leaves the
+  /// card saying that asking needs it.
+  final VoidCallback? onSignIn;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
@@ -48,6 +55,15 @@ class AnalysisView extends ConsumerWidget {
       spacing: AppSpacing.gap,
       children: [
         ResultBoard(result: result, actions: resultActions),
+        CoachCard(
+          gameId: gameId,
+          round: round,
+          moves: analysis?.status == GameAnalysisStatus.ready
+              ? analysis!.moves
+              : const [],
+          onSeek: navigation.onSeek,
+          onSignIn: onSignIn,
+        ),
         ..._enginePanels(analysis),
       ],
     );
@@ -64,12 +80,7 @@ class AnalysisView extends ConsumerWidget {
     }
 
     return [
-      AdvantageGraph(
-        gameId: gameId,
-        round: round,
-        moves: analysis.moves,
-        navigation: navigation,
-      ),
+      AdvantageGraph(moves: analysis.moves, navigation: navigation),
       AnalysisMoves(
         gameId: gameId,
         analysis: analysis,

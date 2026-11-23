@@ -66,6 +66,9 @@ class CoachChatState {
 class CoachChat extends _$CoachChat {
   static const _keptAway = Duration(minutes: 10);
 
+  /// The answer being read, let go if the conversation is.
+  StreamSubscription<CoachEvent>? _answer;
+
   @override
   CoachChatState build(String gameId, int round) {
     final link = ref.keepAlive();
@@ -73,7 +76,10 @@ class CoachChat extends _$CoachChat {
 
     ref.onCancel(() => release = Timer(_keptAway, link.close));
     ref.onResume(() => release?.cancel());
-    ref.onDispose(() => release?.cancel());
+    ref.onDispose(() {
+      release?.cancel();
+      _answer?.cancel();
+    });
 
     // Listened, not read at the call: an autoDispose repository with no one
     // listening would be disposed — and its request cancelled — mid-answer.
@@ -114,60 +120,79 @@ class CoachChat extends _$CoachChat {
       ),
     );
 
-    try {
-      await for (final event in answer) {
-        if (!ref.mounted) return false;
+    final settled = Completer<bool>();
+    late final StreamSubscription<CoachEvent> subscription;
 
-        switch (event) {
-          case CoachDelta(text: final delta):
-            state = CoachChatState(
-              turns: state.turns,
-              answer: '${state.answer ?? ''}$delta',
-              remainingFreeQuestions: remaining,
-            );
-          case CoachDone(:final remainingFreeQuestions):
-            state = CoachChatState(
-              turns: [
-                ...state.turns,
-                CoachTurn(role: .assistant, text: state.answer ?? ''),
-              ],
-              remainingFreeQuestions: remainingFreeQuestions ?? remaining,
-            );
+    // Listened rather than `await for`: an answer is over at its done or
+    // error, and the subscription is let go then without waiting on the
+    // cancel — the caller hears the outcome the moment it is known.
+    void settle({required bool isAnswered}) {
+      if (settled.isCompleted) return;
 
-            return true;
-          case CoachAnswerFailed(:final failure, :final remainingFreeQuestions):
-            _giveBack(
-              history,
-              issue: failure == .refused ? .refused : .failed,
-              remaining: remainingFreeQuestions ?? remaining,
-            );
-
-            return false;
-        }
-      }
-    } on CoachRejected catch (rejection) {
-      if (!ref.mounted) return false;
-
-      final issue = _issueOf(rejection.reason);
-
-      _giveBack(
-        history,
-        issue: issue,
-        remaining: issue == .quotaExceeded ? 0 : remaining,
-      );
-
-      return false;
-    } on Object {
-      if (!ref.mounted) return false;
-
-      _giveBack(history, issue: .failed, remaining: remaining);
-
-      return false;
+      settled.complete(isAnswered);
+      unawaited(subscription.cancel());
+      _answer = null;
     }
 
-    if (ref.mounted) _giveBack(history, issue: .failed, remaining: remaining);
+    void onEvent(CoachEvent event) {
+      if (!ref.mounted) return settle(isAnswered: false);
 
-    return false;
+      switch (event) {
+        case CoachDelta(text: final delta):
+          state = CoachChatState(
+            turns: state.turns,
+            answer: '${state.answer ?? ''}$delta',
+            remainingFreeQuestions: remaining,
+          );
+        case CoachDone(:final remainingFreeQuestions):
+          state = CoachChatState(
+            turns: [
+              ...state.turns,
+              CoachTurn(role: .assistant, text: state.answer ?? ''),
+            ],
+            remainingFreeQuestions: remainingFreeQuestions ?? remaining,
+          );
+
+          settle(isAnswered: true);
+        case CoachAnswerFailed(:final failure, :final remainingFreeQuestions):
+          _giveBack(
+            history,
+            issue: failure == .refused ? .refused : .failed,
+            remaining: remainingFreeQuestions ?? remaining,
+          );
+
+          settle(isAnswered: false);
+      }
+    }
+
+    void onError(Object error) {
+      if (ref.mounted) {
+        final issue = error is CoachRejected
+            ? _issueOf(error.reason)
+            : CoachIssue.failed;
+
+        _giveBack(
+          history,
+          issue: issue,
+          remaining: issue == .quotaExceeded ? 0 : remaining,
+        );
+      }
+
+      settle(isAnswered: false);
+    }
+
+    void onDone() {
+      if (ref.mounted && !settled.isCompleted) {
+        _giveBack(history, issue: .failed, remaining: remaining);
+      }
+
+      settle(isAnswered: false);
+    }
+
+    subscription = answer.listen(onEvent, onError: onError, onDone: onDone);
+    _answer = subscription;
+
+    return settled.future;
   }
 
   /// The question is taken back out of the conversation: it was not answered,

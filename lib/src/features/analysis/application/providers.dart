@@ -109,16 +109,6 @@ Stream<GameNarrative> gameNarrativeFeed(
   }
 }
 
-@riverpod
-Future<GameNarrative> gameNarrative(
-  Ref ref,
-  String gameId,
-  int round,
-  String lang,
-) => ref
-    .watch(getGameNarrativeUseCaseProvider(gameId))
-    .call(gameId: gameId, round: round, lang: lang);
-
 /// The coach answers signed-in players only, so it rides the authorized
 /// client — through the streaming copy of it, for the answer to appear as it
 /// is written on the web too.

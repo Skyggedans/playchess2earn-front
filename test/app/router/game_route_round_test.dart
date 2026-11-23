@@ -22,6 +22,8 @@ import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _gameId = 'g1';
 
 /// The game feed without a socket behind it: [_frames] are what the server
@@ -130,6 +132,7 @@ Future<Set<int>> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...quietCoachOverrides(_gameId),
         currentUserProvider.overrideWith((ref) async => null),
         gameStateFeedProvider(_gameId).overrideWith(
           () => _StubGameStateFeed(

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/analysis/integration/widgets.dart';
@@ -70,6 +71,10 @@ class AnalysisBlock extends ConsumerWidget {
               buttonKey: E2eKeys.gameBarRematch,
             ),
       variant: gameState.lobbyGame?.variant,
+      // Back to this game, on the round being read, once signed in.
+      onSignIn: () => SignInRoute(
+        from: GameRoute(_gameId, round: cursor.round).location,
+      ).go(context),
       navigation: AnalysisNavigation(
         currentPly: ply == 0 ? null : ply,
         variation: cursor.variation,

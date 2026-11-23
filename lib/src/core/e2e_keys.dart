@@ -186,6 +186,16 @@ abstract final class E2eKeys {
   /// the game is over and the result card is closed — on every tier (EG-799).
   static const gameBarRematch = ValueKey<String>('e2e-game-bar-rematch');
 
+  /// The Coach card in a finished game's analysis: the AI recap of the round
+  /// and the conversation with the coach about it (EG-795).
+  static const coachCard = ValueKey<String>('e2e-coach-card');
+
+  /// The coach card's question field — shown to a signed-in player only.
+  static const coachInput = ValueKey<String>('e2e-coach-input');
+
+  /// Sends the question typed into [coachInput].
+  static const coachSend = ValueKey<String>('e2e-coach-send');
+
   /// The cross at the top right of the result card shown once the game has
   /// ended; Escape and a tap on the dimmed page around it close it too.
   static const gameResultClose = ValueKey<String>('e2e-game-result-close');
