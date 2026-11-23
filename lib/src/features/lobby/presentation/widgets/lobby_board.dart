@@ -623,7 +623,7 @@ class _Header extends StatelessWidget {
             children: [
               title,
               const Padding(
-                padding: EdgeInsets.only(left: 20, top: 6),
+                padding: EdgeInsetsDirectional.only(start: 20, top: 6),
                 child: PlayersLiveCounts(isLinkingToBoard: true),
               ),
             ],
@@ -656,7 +656,7 @@ class _Header extends StatelessWidget {
               children: [
                 heading,
                 const SizedBox(height: 10),
-                Align(alignment: .centerLeft, child: tools),
+                Align(alignment: .centerStart, child: tools),
               ],
             ),
             wide: (_) => Row(
@@ -1004,7 +1004,7 @@ class _YourPositionStrip extends StatelessWidget {
                 crossAxisAlignment: .center,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsetsDirectional.only(end: 6),
                     child: rank,
                   ),
                   openBoard,
@@ -1049,7 +1049,7 @@ class _YourGameInfo extends StatelessWidget {
             children: [
               FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Row(
                   mainAxisSize: .min,
                   children: [
@@ -1155,8 +1155,8 @@ class _FilterButton extends ConsumerWidget {
                 color: active > 0 ? Palette.yellow : Palette.inkDim,
               ),
               if (active > 0)
-                Positioned(
-                  right: 4,
+                PositionedDirectional(
+                  end: 4,
                   top: 4,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 4),

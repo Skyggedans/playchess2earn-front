@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/players/presentation/widgets/players_cells.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
-
-final _decimal = NumberFormat.decimalPattern();
 
 /// Everything a row already knows about a player, laid out to be read rather
 /// than scanned.
@@ -105,7 +103,7 @@ class PlayerPreview extends StatelessWidget {
             Expanded(
               child: _Figure(
                 label: t.games,
-                value: _decimal.format(player.games),
+                value: appDecimal().format(player.games),
               ),
             ),
           ],
@@ -137,7 +135,7 @@ class PlayerPreview extends StatelessWidget {
           Text(t.noForm, style: AppText.caption.copyWith(color: Palette.inkDim))
         else
           Align(
-            alignment: .centerLeft,
+            alignment: .centerStart,
             child: StreakChips(streak: player.streak),
           ),
       ],

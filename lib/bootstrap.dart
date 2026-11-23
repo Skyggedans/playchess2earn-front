@@ -83,6 +83,8 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
+import 'package:playchess2earn/src/core/i18n/app_language.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/network/api/content_type_interceptor.dart';
 import 'package:playchess2earn/src/core/network/api/maintenance_interceptor.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
@@ -217,12 +219,16 @@ class ChessApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeData = ref.watch(themeDataProvider);
     final router = ref.watch(routerProvider);
+    // The player's language, not the translation's: a language whose files
+    // have not landed reads English strings, but its direction, its Material
+    // labels and its formats are already its own (EG-804).
+    final language = ref.watch(appLanguageProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => context.t.common.appTitle,
-      locale: TranslationProvider.of(context).flutterLocale,
-      supportedLocales: AppLocaleUtils.supportedLocales,
+      locale: language.locale,
+      supportedLocales: AppLanguage.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       theme: themeData,

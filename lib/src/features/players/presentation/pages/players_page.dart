@@ -127,7 +127,7 @@ class _Hero extends StatelessWidget {
               // the right edge the toggle below it ends on.
               const Expanded(
                 child: Align(
-                  alignment: .centerLeft,
+                  alignment: .centerStart,
                   child: PlayersLiveCounts(isShowingTotal: true),
                 ),
               ),
@@ -142,7 +142,7 @@ class _Hero extends StatelessWidget {
         return Column(
           crossAxisAlignment: .stretch,
           children: [
-            Align(alignment: .centerLeft, child: title),
+            Align(alignment: .centerStart, child: title),
             const SizedBox(height: 8),
             const PlayersLiveCounts(isShowingTotal: true),
             const SizedBox(height: 14),
@@ -228,7 +228,7 @@ class _Toolbar extends StatelessWidget {
           return Column(
             crossAxisAlignment: .stretch,
             children: [
-              Align(alignment: .centerRight, child: trailing),
+              Align(alignment: .centerEnd, child: trailing),
               const SizedBox(height: 10),
               const PlayersTypeBar(),
             ],

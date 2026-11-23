@@ -272,8 +272,8 @@ class PlayerAvatar extends StatelessWidget {
             alignment: Alignment.center,
             child: PieceMark.forSeed(seed: _name, size: _size * 0.6),
           ),
-          Positioned(
-            right: -2,
+          PositionedDirectional(
+            end: -2,
             bottom: -2,
             child: Container(
               width: 11,

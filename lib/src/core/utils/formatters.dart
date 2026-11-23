@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:money2/money2.dart';
-import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/i18n/app_language_settings.dart';
 
 /// What a figure reads as when the page does not know the number.
 ///
@@ -33,8 +33,8 @@ String formatCoinAmount(double amount) {
 String formatCoinAmountGrouped(double amount) {
   final magnitude = amount.abs();
   final pattern = magnitude == magnitude.roundToDouble()
-      ? NumberFormat.decimalPattern()
-      : (NumberFormat.decimalPattern()
+      ? appDecimal()
+      : (appDecimal()
           ..minimumFractionDigits = 2
           ..maximumFractionDigits = 2);
 
@@ -118,21 +118,27 @@ String formatCompactCount(int value) {
       : '${thousands.toStringAsFixed(1)}k';
 }
 
-/// The locale every date in the app is written in.
+/// The locale every date and number in the app is written in.
 ///
 /// `DateFormat` with no locale falls back to `Intl.defaultLocale` — whatever
 /// was set last, and nobody's choice in particular. Reading it off the app's
-/// own `LocaleSettings` instead means a date follows the language the rest of
-/// the page is in (EG-634).
+/// own language instead means a date follows the language the rest of the
+/// page is in (EG-634), the language the player picked rather than the one a
+/// translation happens to exist for (EG-804).
 ///
-/// **A second locale needs its data loaded first.** `intl` ships the symbols
-/// for one locale compiled in and reads the rest from a lazily-initialised
-/// table, so whoever adds `AppLocale` number two calls
-/// `initializeDateFormatting(<tag>)` from `package:intl/date_symbol_data_local.dart`
-/// before anything is drawn in it — a `DateFormat` built for a locale that
-/// has not been initialised throws rather than falling back, and it throws at
-/// the first date on the screen.
-String get appDateLocale => LocaleSettings.currentLocale.languageCode;
+/// Every locale's date symbols are loaded once in `main()` (and in the test
+/// config) by `initializeDateFormatting()` with no argument: a `DateFormat`
+/// built for a locale that has not been initialised throws rather than
+/// falling back, at the first date on the screen.
+String get appDateLocale => activeAppLanguage.code;
+
+/// A grouped decimal [NumberFormat] in the viewer's language: `1,234,567` in
+/// English, `1.234.567` in German.
+///
+/// Built at the call rather than kept in a file-level `final`: one of those is
+/// built once, in whichever language was on when it was first read, and does
+/// not follow a change of it.
+NumberFormat appDecimal() => NumberFormat.decimalPattern(appDateLocale);
 
 /// A [DateFormat] for [pattern], in the viewer's locale.
 ///

@@ -171,7 +171,7 @@ class MainScaffold extends ConsumerWidget {
         // pixels instead of overflowing.
         title: FittedBox(
           fit: .scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Row(
             mainAxisSize: .min,
             spacing: 24,

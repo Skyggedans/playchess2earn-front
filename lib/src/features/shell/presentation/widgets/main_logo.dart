@@ -41,7 +41,7 @@ class MainLogo extends ConsumerWidget {
               Flexible(
                 child: FittedBox(
                   fit: .scaleDown,
-                  alignment: .centerLeft,
+                  alignment: .centerStart,
                   child: Text.rich(
                     accentIndex < 0
                         ? TextSpan(text: title)

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 
@@ -69,10 +69,7 @@ class LobbyEmptyState extends StatelessWidget {
         _ => null,
       },
       footnote: !isFiltered && online > 0
-          ? board.playersOnline(
-              n: online,
-              count: NumberFormat.decimalPattern().format(online),
-            )
+          ? board.playersOnline(n: online, count: appDecimal().format(online))
           : null,
     );
   }

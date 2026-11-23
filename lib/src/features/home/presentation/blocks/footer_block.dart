@@ -213,7 +213,7 @@ class _Brand extends StatelessWidget {
                 alignment: .baseline,
                 baseline: .alphabetic,
                 child: Padding(
-                  padding: EdgeInsets.only(right: 8),
+                  padding: EdgeInsetsDirectional.only(end: 8),
                   child: BrandMark(size: 24),
                 ),
               ),

@@ -71,7 +71,7 @@ class PlayerCard extends ConsumerWidget {
                   if (hasMoney) ...[
                     const SizedBox(height: 10),
                     Align(
-                      alignment: .centerLeft,
+                      alignment: .centerStart,
                       child: EarnedCell(
                         earned: player.earned,
                         avgStake: player.avgStake,

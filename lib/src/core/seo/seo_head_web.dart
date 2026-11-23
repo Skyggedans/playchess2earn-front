@@ -83,3 +83,15 @@ void _setCanonical(web.Document document, String href) {
   link.setAttribute('href', href);
   document.head?.appendChild(link);
 }
+
+/// Says on the document which language the page is in, and which way it
+/// reads (EG-804): `<html lang="ar" dir="rtl">`, so a screen reader speaks it
+/// in the right voice, a browser offers to translate only what is not, and a
+/// crawler indexes the page under its language. Flutter draws the page itself,
+/// so `dir` mirrors nothing on its own — the app's `Directionality` does that.
+void writeDocumentLanguage(String lang, {required bool isRtl}) {
+  final root = web.document.documentElement;
+
+  root?.setAttribute('lang', lang);
+  root?.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+}

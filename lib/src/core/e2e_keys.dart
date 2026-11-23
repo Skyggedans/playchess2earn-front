@@ -612,6 +612,18 @@ abstract final class E2eKeys {
   /// The account menu's way to the support chat, on every page (EG-788).
   static const userMenuSupport = ValueKey<String>('e2e-user-menu-support');
 
+  /// The account menu's way to the language picker, naming the language the
+  /// site is in (EG-804).
+  static const userMenuLanguage = ValueKey<String>('e2e-user-menu-language');
+
+  /// Settings → Game's language control, which opens the picker (EG-804).
+  static const settingsLanguage = ValueKey<String>('e2e-settings-language');
+
+  /// One language in the picker, by its code (`ar`) — the label is the
+  /// language's own name, which a test should not have to spell (EG-804).
+  static ValueKey<String> languageOption(String code) =>
+      ValueKey<String>('e2e-language-option:$code');
+
   /// The account menu's wallet rows: Add funds, Withdraw and History (EG-768).
   static const userMenuAddFunds = ValueKey<String>('e2e-user-menu-add-funds');
   static const userMenuWithdraw = ValueKey<String>('e2e-user-menu-withdraw');

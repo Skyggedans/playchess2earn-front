@@ -42,12 +42,12 @@ class LobbyGameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(13, 13, 16, 13),
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 13, 16, 13),
       decoration: BoxDecoration(
         color: _game.mine ? Palette.yellowFill08 : Palette.navy3,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border(
-          left: _game.mine
+        border: BorderDirectional(
+          start: _game.mine
               ? const BorderSide(color: Palette.yellow, width: 3)
               : BorderSide.none,
         ),
@@ -149,7 +149,7 @@ class LobbyGameCard extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           Padding(
-            padding: const EdgeInsets.only(left: 24),
+            padding: const EdgeInsetsDirectional.only(start: 24),
             child: Wrap(
               spacing: 14,
               runSpacing: 6,

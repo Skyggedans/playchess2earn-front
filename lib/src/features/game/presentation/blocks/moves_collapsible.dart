@@ -65,7 +65,7 @@ class MovesCollapsible extends HookConsumerWidget {
         crossAxisAlignment: .stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
             child: Row(
               children: [
                 Expanded(

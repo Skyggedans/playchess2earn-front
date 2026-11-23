@@ -1,3 +1,21 @@
+# Translations (EG-804). English is the base and the only complete language;
+# every other one is a sibling file named by its bare language code beside the
+# English one — `lib/src/features/<feature>/i18n/<feature>_<code>.i18n.json`
+# (and `lib/i18n/common_<code>.i18n.json`) — with the codes
+#   zh (Simplified Chinese)  es  ar  pt (Brazilian Portuguese)  id  fr  ja  ru  de
+# exactly as `AppLanguage` in lib/src/core/i18n/app_language.dart spells them.
+#
+# A file may be partial: a key it leaves out reads the English string
+# (`fallback_strategy: base_locale`), and a language with no files at all is
+# still offered and reads English throughout. Keep the English keys, the
+# `{param}` names and the modifiers (`(param=n)`, `(map)`, `(context=…)`)
+# exactly as they are; only the values are translated.
+#
+# A `(param=n)` plural takes the CLDR forms of its language — see
+# lib/src/core/i18n/plural_rules.dart: one/other for en, es, de; one (0 and 1)
+# and other for fr, pt; one/few/many/other for ru; zero/one/two/few/many/other
+# for ar; other alone for zh, ja, id. A form left out reads `other`, and an
+# explicit `zero` wins at 0 in any language.
 base_locale: en
 fallback_strategy: base_locale
 input_directory: lib

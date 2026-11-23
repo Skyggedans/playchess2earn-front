@@ -212,5 +212,9 @@
   "ok": "OK",
   "seconds": "{count} sec",
   "send": "Send",
-  "white": "white"
+  "white": "white",
+  "language": {
+    "title": "Language",
+    "pickerTitle": "Choose your language"
+  }
 }

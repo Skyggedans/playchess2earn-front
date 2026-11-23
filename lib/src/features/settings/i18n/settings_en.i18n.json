@@ -61,7 +61,9 @@
     "layoutDesc": "On a phone or a tablet: both players in one header (stacked), or the opponent above the board and you below it (split). Auto picks split. Kept on this device.",
     "layoutAuto": "Auto",
     "layoutSplit": "Split",
-    "layoutStacked": "Stacked"
+    "layoutStacked": "Stacked",
+    "language": "Language",
+    "languageDesc": "The language the site is written in. Kept on this device."
   },
   "privacy": {
     "title": "Privacy",

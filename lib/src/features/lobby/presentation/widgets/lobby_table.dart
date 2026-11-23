@@ -208,7 +208,7 @@ class _TableHeader extends StatelessWidget {
           _HeaderCell(
             label: l10n.lobby.board.colAction,
             flex: _actionFlex,
-            align: TextAlign.right,
+            align: TextAlign.end,
           ),
         ],
       ),
@@ -229,7 +229,7 @@ class _HeaderCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTrailing = _align == TextAlign.right;
+    final isTrailing = _align == TextAlign.end;
 
     // The rows' gutter, so a heading stops where its cells do, and scaled
     // down rather than wrapped: REPUTATION is the widest word over the
@@ -237,10 +237,12 @@ class _HeaderCell extends StatelessWidget {
     return Expanded(
       flex: _flex,
       child: Padding(
-        padding: EdgeInsets.only(right: isTrailing ? 0 : _cellGutter),
+        padding: EdgeInsetsDirectional.only(end: isTrailing ? 0 : _cellGutter),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: isTrailing ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: isTrailing
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
           child: Text(
             _label.toUpperCase(),
             textAlign: _align,
@@ -283,7 +285,7 @@ class _TableRow extends StatelessWidget {
       // The yellow edge is a border, and a border insets what it holds: without
       // giving its width back here, every cell of your row sat to the right of
       // the same cell one row up.
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         _game.mine ? _rowInset - _mineEdgeWidth : _rowInset,
         12,
         _rowInset,
@@ -296,9 +298,9 @@ class _TableRow extends StatelessWidget {
                 stops: [0, .7],
               )
             : null,
-        border: Border(
+        border: BorderDirectional(
           bottom: const BorderSide(color: Palette.line),
-          left: _game.mine
+          start: _game.mine
               ? const BorderSide(color: Palette.yellow, width: _mineEdgeWidth)
               : BorderSide.none,
         ),
@@ -336,7 +338,7 @@ class _TableRow extends StatelessWidget {
               flex: _reputationFlex,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: ReputationPill(reputation: _game.reputation),
               ),
             ),
@@ -348,7 +350,7 @@ class _TableRow extends StatelessWidget {
             flex: _awaitingFlex,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: WaitCell(wait: _game.wait),
             ),
           ),
@@ -364,14 +366,14 @@ class _TableRow extends StatelessWidget {
             _RowCell(
               flex: _videoFlex,
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: VideoCell(rec: _game.rec),
               ),
             ),
           Expanded(
             flex: _actionFlex,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               // Your own row offers the action it is about. The strip above
               // has one too, but the row a boost moves was the one place that
               // offered nothing (`design/home-lobby.jsx:303-305`).
@@ -412,7 +414,7 @@ class _RowCell extends StatelessWidget {
     return Expanded(
       flex: _flex,
       child: Padding(
-        padding: const EdgeInsets.only(right: _cellGutter),
+        padding: const EdgeInsetsDirectional.only(end: _cellGutter),
         child: _child,
       ),
     );

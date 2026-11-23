@@ -207,7 +207,7 @@ class _TitleProgress extends StatelessWidget {
             child: ColoredBox(
               color: Palette.navy3,
               child: FractionallySizedBox(
-                alignment: .centerLeft,
+                alignment: .centerStart,
                 widthFactor: fraction,
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
@@ -262,7 +262,7 @@ class _ProgressCaption extends StatelessWidget {
         Flexible(
           child: Text(
             _right,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
             style: AppText.captionFaint.copyWith(
               color: _isRightHighlighted ? Palette.yellow : null,
@@ -292,8 +292,8 @@ class _AntiCheatCard extends ConsumerWidget {
     return _PerfCard(
       child: Stack(
         children: [
-          Positioned(
-            right: -12,
+          PositionedDirectional(
+            end: -12,
             bottom: -18,
             child: Opacity(
               opacity: .15,

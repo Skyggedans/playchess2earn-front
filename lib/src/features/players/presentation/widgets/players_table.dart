@@ -135,13 +135,13 @@ class _TableHeader extends ConsumerWidget {
               active: sorting.key,
               isAscending: sorting.isAscending,
               onTap: onSort,
-              align: .right,
+              align: .end,
             ),
           ),
           const SizedBox(width: _gap),
           SizedBox(
             width: _playWidth,
-            child: _HeaderLabel(board.colPlay, align: TextAlign.right),
+            child: _HeaderLabel(board.colPlay, align: TextAlign.end),
           ),
         ],
       ),
@@ -197,9 +197,9 @@ class _TableRow extends HookConsumerWidget {
           // 17 on the left, not 20: the gold hover edge below is always three
           // pixels wide and merely changes colour, so the row never shifts
           // under the pointer the way a border that appears would make it.
-          padding: EdgeInsets.only(
-            left: 17,
-            right: 20,
+          padding: EdgeInsetsDirectional.only(
+            start: 17,
+            end: 20,
             top: isCompact ? 7 : 12,
             bottom: isCompact ? 7 : 12,
           ),
@@ -209,10 +209,11 @@ class _TableRow extends HookConsumerWidget {
                 : isHovered.value
                 ? Palette.navy3
                 : null,
-            border: Border(
+            border: BorderDirectional(
               bottom: const BorderSide(color: Palette.line),
-              // `.pl-row:hover::before` — the mockup's gold left edge.
-              left: BorderSide(
+              // `.pl-row:hover::before` — the mockup's gold left edge, the
+              // start edge in a right-to-left language.
+              start: BorderSide(
                 color: isHovered.value ? Palette.yellow : Colors.transparent,
                 width: 3,
               ),

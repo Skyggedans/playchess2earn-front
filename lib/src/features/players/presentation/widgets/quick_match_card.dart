@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
@@ -80,7 +80,7 @@ class QuickMatchCard extends ConsumerWidget {
                 child: Text(
                   rail.quickOnline(
                     n: online ?? 0,
-                    count: NumberFormat.decimalPattern().format(online ?? 0),
+                    count: appDecimal().format(online ?? 0),
                   ),
                   overflow: .ellipsis,
                   style: AppText.captionStrong.copyWith(color: Palette.inkDim),

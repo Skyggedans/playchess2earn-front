@@ -247,12 +247,12 @@ class _LiveCardSkeleton extends StatelessWidget {
             child: SkeletonBone(height: double.infinity),
           ),
           FractionallySizedBox(
-            alignment: .centerLeft,
+            alignment: .centerStart,
             widthFactor: 0.7,
             child: SkeletonBone(height: 11),
           ),
           FractionallySizedBox(
-            alignment: .centerLeft,
+            alignment: .centerStart,
             widthFactor: 0.4,
             child: SkeletonBone(height: 9),
           ),

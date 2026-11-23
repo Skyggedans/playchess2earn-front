@@ -103,7 +103,7 @@ class _OutgoingChallengeRow extends HookConsumerWidget {
                 ),
                 FittedBox(
                   fit: .scaleDown,
-                  alignment: .centerLeft,
+                  alignment: .centerStart,
                   child: Row(
                     mainAxisSize: .min,
                     children: [

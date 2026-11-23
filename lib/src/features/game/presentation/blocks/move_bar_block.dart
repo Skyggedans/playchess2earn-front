@@ -46,7 +46,7 @@ class MoveBarBlock extends ConsumerWidget {
             crossAxisAlignment: .stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
                 child: MoveStrip(
                   gameId: _gameId,
                   history: gameState.history,

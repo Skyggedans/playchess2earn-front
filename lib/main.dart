@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/config/startup_configuration.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/zone_guard.dart';
+import 'package:playchess2earn/src/core/i18n/app_language_settings.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 
@@ -31,6 +32,11 @@ void main() {
     // outside one, or before the first frame, would not be covered: the PGN
     // export's filename is built in a provider. Once here, for all of them.
     await initializeDateFormatting();
+
+    // The language the first frame is drawn in: the one this device chose,
+    // else the browser's or the device's own when the site is offered in it,
+    // else English (EG-804). Before `runApp`, so nothing is drawn twice.
+    await bootAppLanguage();
 
     // Before anything is built or asked for: a build that cannot reach a
     // backend says so instead of booting an app whose every screen would wait

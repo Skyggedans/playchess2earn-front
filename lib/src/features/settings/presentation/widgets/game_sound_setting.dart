@@ -107,7 +107,7 @@ class _StackedSoundSetting extends StatelessWidget {
             style: AppText.caption.copyWith(color: Palette.inkDim),
           ),
           const SizedBox(height: 12),
-          FittedBox(fit: .scaleDown, alignment: .centerLeft, child: _sets),
+          FittedBox(fit: .scaleDown, alignment: .centerStart, child: _sets),
           const SizedBox(height: 12),
           Row(
             children: [

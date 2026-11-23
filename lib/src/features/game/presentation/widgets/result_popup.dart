@@ -330,9 +330,9 @@ class ResultPopup extends ConsumerWidget {
                                       ],
                                     ),
                                   ),
-                                  Positioned(
+                                  PositionedDirectional(
                                     top: 8,
-                                    right: 8,
+                                    end: 8,
                                     child: _CloseButton(onPressed: _onDismiss),
                                   ),
                                 ],

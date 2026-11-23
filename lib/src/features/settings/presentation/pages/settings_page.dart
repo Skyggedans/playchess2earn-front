@@ -169,8 +169,8 @@ class SettingsPage extends HookConsumerWidget {
               );
             },
           ),
-          Positioned(
-            right: 18,
+          PositionedDirectional(
+            end: 18,
             bottom: 18,
             child: SavedToast(
               isVisible: isToastVisible.value,

@@ -9,6 +9,8 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
+import 'package:playchess2earn/src/core/i18n/widgets/language_picker.dart';
 import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
@@ -103,7 +105,7 @@ class _AccountButton extends HookWidget {
         duration: const Duration(milliseconds: 150),
         padding: isPhone
             ? EdgeInsets.zero
-            : const EdgeInsets.fromLTRB(4, 4, 8, 4),
+            : const EdgeInsetsDirectional.fromSTEB(4, 4, 8, 4),
         decoration: BoxDecoration(
           color: isHovered.value ? Palette.navy3 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -152,6 +154,7 @@ class _UserMenuCard extends ConsumerWidget {
     final adminLocation = const AdminSponsorsRoute().location;
     final testMoneyLocation = const AdminTestMoneyRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
+    final language = ref.watch(appLanguageProvider);
 
     void close() => Navigator.of(context).pop();
 
@@ -235,6 +238,21 @@ class _UserMenuCard extends ConsumerWidget {
               },
             ),
           const _MenuDivider(),
+          // The language the site is in, named in itself, and the way to
+          // another (EG-804). The picker opens over the page, not the menu:
+          // the menu's own route is gone by then, so it is shown from the
+          // navigator's context, which outlives it.
+          _MenuRow(
+            key: E2eKeys.userMenuLanguage,
+            icon: Icons.translate,
+            label: '${menu.language} · ${language.nativeName}',
+            onTap: () {
+              final navigator = Navigator.of(context);
+
+              navigator.pop();
+              unawaited(showLanguagePicker(navigator.context));
+            },
+          ),
           // The chat from any page, the game included, where the floating
           // button is kept out of the way of the board.
           _MenuRow(

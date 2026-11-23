@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/players_filter.dart';
@@ -37,7 +37,7 @@ class PlayersLiveCounts extends ConsumerWidget {
     if (stats == null) return const SizedBox.shrink();
 
     final hero = context.t.players.hero;
-    final formatter = NumberFormat.decimalPattern();
+    final formatter = appDecimal();
     final gamesPlaying = stats.gamesPlaying;
     final lobbyOpen = stats.lobbyOpen;
 

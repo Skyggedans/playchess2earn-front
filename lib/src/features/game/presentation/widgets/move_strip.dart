@@ -46,7 +46,7 @@ class MoveStrip extends ConsumerWidget {
         children: [
           for (final (index, pair) in _history.slices(2).indexed) ...[
             Padding(
-              padding: const EdgeInsets.only(right: 2),
+              padding: const EdgeInsetsDirectional.only(end: 2),
               child: Text(
                 '${index + 1}.',
                 style: AppText.statusLabel.copyWith(fontSize: 12.5),

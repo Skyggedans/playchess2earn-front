@@ -31,7 +31,7 @@ class PlayerDetailPanel extends ConsumerWidget {
       children: [
         if (onClose != null)
           Align(
-            alignment: .topRight,
+            alignment: .topEnd,
             child: IconButton(
               onPressed: onClose,
               tooltip: t.close,

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/colors.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -36,8 +35,7 @@ String formatSponsorRate(double fraction) =>
     '${(fraction * 100).toStringAsFixed(1)}%';
 
 /// A count grouped the way [formatSponsorMoney] groups money: `8,420`.
-String formatSponsorCount(int count) =>
-    NumberFormat.decimalPattern().format(count);
+String formatSponsorCount(int count) => appDecimal().format(count);
 
 /// `23 min`, `1 h 5 min`, `2 h` — what is left until [endsAt].
 ///

@@ -9,12 +9,13 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/board_
 import 'package:playchess2earn/src/features/settings/presentation/widgets/board_theme_picker.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/game_layout_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/game_sound_setting.dart';
+import 'package:playchess2earn/src/features/settings/presentation/widgets/language_setting.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/piece_set_picker.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_card.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_status_cards.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/settings_toggle.dart';
 
-/// Settings → Game preferences: premove, promotion, confirmations, sounds,
+/// Settings → Game preferences: the site's language, premove, promotion, confirmations, sounds,
 /// whether spectators see the player in recorded games, plus the real
 /// chessground piece set and board theme (with a live preview board).
 class GameSection extends ConsumerWidget {
@@ -33,6 +34,9 @@ class GameSection extends ConsumerWidget {
           data: (settings) => SettingsCard(
             title: t.title,
             children: [
+              // The language first: it is the one row here that changes
+              // every other word on the page (EG-804).
+              const LanguageSetting(),
               SettingsRow(
                 label: t.premove,
                 description: t.premoveDesc,

@@ -125,8 +125,8 @@ class _PillBody extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: isPhone
-              ? const EdgeInsets.fromLTRB(12, 6, 6, 6)
-              : const EdgeInsets.fromLTRB(14, 4, 5, 4),
+              ? const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6)
+              : const EdgeInsetsDirectional.fromSTEB(14, 4, 5, 4),
           child: Row(
             mainAxisSize: .min,
             // The mockup closes the gaps up on a phone too (`homepage.css`

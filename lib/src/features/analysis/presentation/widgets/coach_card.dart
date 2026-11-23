@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/analysis/application/coach_chat.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
@@ -19,7 +20,7 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 ///
 /// The moves of the game the coach names are links that take the board to
 /// them through [onSeek].
-class CoachCard extends StatelessWidget {
+class CoachCard extends ConsumerWidget {
   const CoachCard({
     super.key,
     required this.gameId,
@@ -42,11 +43,12 @@ class CoachCard extends StatelessWidget {
   final VoidCallback? onSignIn;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.analysis.coach;
-    // Read through the translations, so a change of language rebuilds the
-    // card and asks in the new one.
-    final lang = TranslationProvider.of(context).locale.languageTag;
+    // The player's language, watched, so a change of it rebuilds the card and
+    // asks in the new one — the bare code the back is asked in (`zh`, `pt`),
+    // and the player's choice even before its translation lands (EG-804).
+    final lang = ref.watch(appLanguageProvider).code;
 
     return AnalysisCard(
       key: E2eKeys.coachCard,

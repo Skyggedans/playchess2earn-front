@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -15,8 +14,6 @@ import 'package:playchess2earn/src/features/shared/application/current_user_prov
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/navigation.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
-
-final _games = NumberFormat.decimalPattern();
 
 /// Avatar + name (links to the profile) + country / presence line.
 class PlayerIdentityCell extends StatelessWidget {
@@ -147,8 +144,8 @@ class _StatusAvatar extends StatelessWidget {
         clipBehavior: .none,
         children: [
           TileAvatar(name: name, imageUrl: imageUrl, size: size),
-          Positioned(
-            right: -2,
+          PositionedDirectional(
+            end: -2,
             bottom: -2,
             child: Container(
               width: dot,
@@ -281,7 +278,7 @@ class FormCell extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '· ${board.games(n: player.games, count: _games.format(player.games))}',
+                  '· ${board.games(n: player.games, count: appDecimal().format(player.games))}',
                   overflow: TextOverflow.ellipsis,
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
@@ -537,7 +534,7 @@ class EarnedCell extends StatelessWidget {
       children: [
         FittedBox(
           fit: .scaleDown,
-          alignment: .centerRight,
+          alignment: .centerEnd,
           child: CoinAmount(
             amount: formatCoinAmountGrouped(earned),
             size: 13,
@@ -553,7 +550,7 @@ class EarnedCell extends StatelessWidget {
           const SizedBox(height: 3),
           FittedBox(
             fit: .scaleDown,
-            alignment: .centerRight,
+            alignment: .centerEnd,
             child: Row(
               mainAxisSize: .min,
               children: [
