@@ -1,14 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/network/api/streaming_dio.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart';
 import 'package:playchess2earn/src/features/analysis/data/datasources/analysis_remote_datasource.dart';
+import 'package:playchess2earn/src/features/analysis/data/datasources/coach_remote_datasource.dart';
 import 'package:playchess2earn/src/features/analysis/data/repositories/analysis_repository_impl.dart';
+import 'package:playchess2earn/src/features/analysis/data/repositories/coach_repository_impl.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
 import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
+import 'package:playchess2earn/src/features/analysis/domain/repositories/coach_repository.dart';
+import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_analysis_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_narrative_use_case.dart';
+import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
@@ -63,15 +69,44 @@ class GameAnalysisFeed extends _$GameAnalysisFeed {
   }
 }
 
-/// AI narrative recap for a finished round, fetched on demand when the user
-/// opens the recap dialog. The server generates it once (slow — Gemini) and
-/// caches it, so subsequent opens resolve immediately. [lang] is the ISO
-/// language code the recap should be written in.
 @riverpod
 GetGameNarrativeUseCase getGameNarrativeUseCase(Ref ref, String gameId) {
   return GetGameNarrativeUseCase(
     repository: ref.watch(analysisRepositoryProvider(gameId)),
   );
+}
+
+/// The AI recap of a finished round, written in [lang] (a language tag), as
+/// the coach card shows it (EG-795). The server writes it once and keeps it,
+/// so the first read can take a while; `pending` means the engine analysis it
+/// is written from is not done yet, and it is asked again until it is.
+@riverpod
+Stream<GameNarrative> gameNarrativeFeed(
+  Ref ref,
+  String gameId,
+  int round,
+  String lang,
+) async* {
+  const pollInterval = Duration(seconds: 3);
+
+  final getNarrative = ref.watch(getGameNarrativeUseCaseProvider(gameId));
+  var isDisposed = false;
+
+  ref.onDispose(() => isDisposed = true);
+
+  while (!isDisposed) {
+    final narrative = await getNarrative(
+      gameId: gameId,
+      round: round,
+      lang: lang,
+    );
+
+    yield narrative;
+
+    if (narrative.status != .pending) break;
+
+    await Future<void>.delayed(pollInterval);
+  }
 }
 
 @riverpod
@@ -83,6 +118,31 @@ Future<GameNarrative> gameNarrative(
 ) => ref
     .watch(getGameNarrativeUseCaseProvider(gameId))
     .call(gameId: gameId, round: round, lang: lang);
+
+/// The coach answers signed-in players only, so it rides the authorized
+/// client — through the streaming copy of it, for the answer to appear as it
+/// is written on the web too.
+@riverpod
+CoachRepository coachRepository(Ref ref, String gameId) {
+  final cancelToken = CancelToken();
+
+  ref.onDispose(cancelToken.cancel);
+
+  return CoachRepositoryImpl(
+    remoteDataSource: CoachRemoteDataSource(
+      streamingDio(ref.watch(authorizedDioProvider)),
+      baseUrl: AppConfig.baseurl,
+      cancelToken: cancelToken,
+    ),
+  );
+}
+
+@riverpod
+AskCoachUseCase askCoachUseCase(Ref ref, String gameId) {
+  return AskCoachUseCase(
+    repository: ref.watch(coachRepositoryProvider(gameId)),
+  );
+}
 
 /// Whether the local evaluation is being shown.
 ///
