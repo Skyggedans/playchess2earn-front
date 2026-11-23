@@ -93,18 +93,27 @@ class AnticipateOwnMoveUseCase {
     }
   }
 
-  /// [base] with the mover's clock stopped where it stood at [now], and the
-  /// other side's running from [now]. The server adds any increment; its
-  /// echo brings the figure.
+  /// [base] with the mover's clock stopped where it stood at [now] plus the
+  /// increment, and the other side's running from [now].
+  ///
+  /// The server credits the increment to the clock the move stops, and only
+  /// a running clock (EG-805): crediting it here too means its echo confirms
+  /// the figure instead of jumping it up by the increment.
   GameState _clocksSwapped(GameState base, DateTime now) {
     // No clock runs until both sides have moved, as on the seat's plate.
     final isRunning = base.history.length >= 2;
     final spent = now.difference(base.timersUpdatedAt ?? base.receivedAt);
 
+    // The frames carry the increment on the lobby record only.
+    final increment = switch (base.lobbyGame) {
+      Game(timeLimit: .limited, :final timeIncrement) => timeIncrement,
+      _ => Duration.zero,
+    };
+
     Duration left(Duration time) {
       final remaining = time - spent;
 
-      return remaining.isNegative ? Duration.zero : remaining;
+      return (remaining.isNegative ? Duration.zero : remaining) + increment;
     }
 
     final stopped = switch (base.currentSide) {
