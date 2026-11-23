@@ -26,6 +26,14 @@
     "confirm": "Join and share",
     "cancel": "Not now"
   },
+  "outgoing": {
+    "title": "Waiting for an answer",
+    "to": "Challenge to {nickname}",
+    "waiting": "sent {wait} ago",
+    "cancel": "Cancel",
+    "cancelled": "Challenge to {nickname} cancelled",
+    "cancelError": "Couldn't cancel the challenge — it may have been answered already"
+  },
   "board": {
     "loadError": "Couldn’t load the lobby.",
     "gamesWaiting(param=count)": {

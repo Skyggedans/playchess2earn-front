@@ -453,6 +453,16 @@ class NotificationsController extends _$NotificationsController {
       refreshIncomingChallenges(ref);
     }
 
+    // The answer to one of the viewer's own challenges: it is no longer
+    // waiting, so it leaves "Waiting for an answer" and the players board.
+    if (arrivals.any(
+      (notification) =>
+          notification.type == .gameAccepted ||
+          notification.type == .gameDeclined,
+    )) {
+      refreshOutgoingChallenges(ref);
+    }
+
     // The appeal screen otherwise sits on "in review" once every vote is in,
     // and an upheld appeal's lifted lock stays up until a reload.
     if (arrivals.any(

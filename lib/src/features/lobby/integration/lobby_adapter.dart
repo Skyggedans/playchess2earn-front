@@ -30,6 +30,12 @@ Future<Game> createLobbyGame(Ref ref, Game game, {bool? screenCapable}) async {
   // lobby that showed them no place at all.
   container.read(lobbyListRevisionProvider.notifier).bump();
 
+  // A challenge is listed under "Waiting for an answer" and marks its player
+  // "Sent" on the players board, both read from the sender's outgoing list.
+  if (game.type == .challenge) {
+    container.invalidate(outgoingChallengesControllerProvider);
+  }
+
   return created;
 }
 

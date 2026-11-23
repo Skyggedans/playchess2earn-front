@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
@@ -17,6 +18,7 @@ import 'package:playchess2earn/src/features/lobby/domain/usecases/create_lobby_g
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_incoming_challenges_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_game_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/get_lobby_games_use_case.dart';
+import 'package:playchess2earn/src/features/lobby/domain/usecases/get_outgoing_challenges_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/merge_lobby_update_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/set_lobby_commission_use_case.dart';
 import 'package:playchess2earn/src/features/lobby/domain/usecases/watch_filtered_lobby_updates_use_case.dart';
@@ -134,6 +136,14 @@ CreateLobbyGameUseCase createLobbyGameUseCase(Ref ref) =>
 GetIncomingChallengesUseCase getIncomingChallengesUseCase(Ref ref) =>
     GetIncomingChallengesUseCase(repository: ref.read(lobbyRepositoryProvider));
 
+/// Watched, not read: the read runs on the data source's cancel token, and a
+/// repository nothing listens to would be disposed mid-request and cancel it.
+@riverpod
+GetOutgoingChallengesUseCase getOutgoingChallengesUseCase(Ref ref) =>
+    GetOutgoingChallengesUseCase(
+      repository: ref.watch(lobbyRepositoryProvider),
+    );
+
 /// Watched, not read: `getGameById` runs on the data source's cancel token, so
 /// a repository nothing listens to would be disposed mid-request and cancel it.
 @riverpod
@@ -227,6 +237,61 @@ class IncomingChallengesController extends _$IncomingChallengesController {
     return await ref.read(getIncomingChallengesUseCaseProvider).call();
   }
 }
+
+/// The signed-in user's own challenges still waiting for an answer, newest
+/// first (EG-800) — the lobby's "Waiting for an answer" list and the players
+/// board's "Sent" mark.
+///
+/// A challenge used to vanish for its sender the moment it was sent: the
+/// answer came only as a bell notification, and nothing listed it or offered
+/// to take it back. Kept fresh by a successful send (the lobby adapter), by
+/// the accept and decline notifications (the notifications feature), and by
+/// being read again whenever a screen showing it mounts.
+///
+/// Empty for a guest, who has sent nothing and whose request would be a 401.
+@riverpod
+class OutgoingChallengesController extends _$OutgoingChallengesController {
+  /// Withdraws [challenge]: cancels the underlying lobby game, refunding the
+  /// stake held for it. On failure the list refetches — the usual cause is a
+  /// challenge answered while the list showed it.
+  Future<void> cancel(Game challenge) async {
+    try {
+      await ref.read(cancelLobbyGameUseCaseProvider).call(id: challenge.id);
+
+      _remove(challenge.id);
+    } catch (_) {
+      ref.invalidateSelf();
+      rethrow;
+    }
+  }
+
+  void _remove(String id) {
+    final current = state.value;
+
+    if (current == null) return;
+
+    state = AsyncData(current.where((game) => game.id != id).toList());
+  }
+
+  @override
+  Future<List<Game>> build() async {
+    final isSignedIn = await ref.watch(
+      currentUserProvider.selectAsync((user) => user != null),
+    );
+
+    if (!isSignedIn) return const <Game>[];
+
+    return await ref.watch(getOutgoingChallengesUseCaseProvider).call();
+  }
+}
+
+/// The viewer's waiting challenge to [nickname], or null when there is none —
+/// what turns the players board's Challenge into "Sent".
+@riverpod
+Game? outgoingChallengeTo(Ref ref, String nickname) => ref
+    .watch(outgoingChallengesControllerProvider)
+    .value
+    ?.firstWhereOrNull((game) => game.nicknameToChallenge == nickname);
 
 @riverpod
 class LobbyController extends _$LobbyController {

@@ -164,6 +164,7 @@
     "challengeBalanceFailed": "Could not load your balance.",
     "challengeBalanceRetry": "Try again",
     "challengeSent": "Challenge sent to {nickname}",
+    "challengeAlreadyWaiting": "You already have a challenge waiting for {nickname}",
     "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
   },
   "marketing": {

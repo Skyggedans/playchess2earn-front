@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/create_game/domain/fair_play_default
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/responsible/integration/refusal_adapter.dart';
@@ -191,7 +192,11 @@ class ChallengeDialog extends HookConsumerWidget {
           say(
             fullTableHeldText(context, error) ??
                 responsibleRefusalText(context, error) ??
-                context.t.home.cg.challengeError,
+                (isChallengeAlreadySent(error)
+                    ? context.t.home.cg.challengeAlreadyWaiting(
+                        nickname: nickname,
+                      )
+                    : context.t.home.cg.challengeError),
           );
         }
       }

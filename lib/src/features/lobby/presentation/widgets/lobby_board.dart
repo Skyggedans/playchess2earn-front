@@ -36,6 +36,7 @@ import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_rat
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_skeleton.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_game_card.dart';
 import 'package:playchess2earn/src/features/lobby/presentation/widgets/lobby_table.dart';
+import 'package:playchess2earn/src/features/lobby/presentation/widgets/outgoing_challenges.dart';
 import 'package:playchess2earn/src/features/players/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
@@ -460,6 +461,9 @@ class LobbyBoard extends HookConsumerWidget {
             mainAxisSize: .min,
             children: [
               _Header(total: total, isBare: isBare),
+              // Above the viewer's own boards, and drawn even over a bare
+              // lobby: a challenge waits on one person, not on the list.
+              const OutgoingChallenges(),
               if (!isBare)
                 for (final row in mine) ...[
                   _YourPositionStrip(

@@ -20,6 +20,10 @@ abstract interface class LobbyRepository {
 
   Future<List<Game>> getIncomingChallenges();
 
+  /// The signed-in user's own challenges still waiting for an answer, newest
+  /// first.
+  Future<List<Game>> getOutgoingChallenges();
+
   Future<Lobby> getGames({
     LobbyStatus? status,
     String? owner,

@@ -37,6 +37,9 @@
     "colPlay": "Play",
     "avgStake": "avg stake",
     "challenge": "Challenge",
+    "sent": "Sent",
+    "cancelChallenge": "Cancel challenge",
+    "cancelChallengeError": "Couldn't cancel the challenge — it may have been answered already",
     "you": "You",
     "watch": "Watch",
     "games(param=n)": {

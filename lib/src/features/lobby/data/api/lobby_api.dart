@@ -44,6 +44,11 @@ abstract class LobbyApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  @GET('/lobby/challenges/outgoing')
+  Future<List<GameModel>> getOutgoingChallenges({
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/lobby')
   Future<GameModel> createGame({
     @Body() required CreateGameRequest request,

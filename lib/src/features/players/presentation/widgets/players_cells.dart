@@ -6,7 +6,10 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
+import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/player.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
@@ -379,6 +382,13 @@ class PlayerActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isSelf = ref.watch(currentUserProvider).value?.id == player.id;
+
+    // A challenge to this player still waiting for their answer (EG-800): a
+    // second one would only be refused, so the button says it went instead.
+    final pending = isSelf
+        ? null
+        : ref.watch(outgoingChallengeToProvider(player.nickname));
+
     final watchableGameId = player.presence == .playing
         ? player.currentGameId
         : null;
@@ -420,8 +430,12 @@ class PlayerActions extends ConsumerWidget {
             style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
           ),
         ],
+        if (pending != null) ...[
+          const SizedBox(width: 6),
+          _SentChallenge(challenge: pending),
+        ]
         // Challenge is gated by the player's challenge-privacy setting.
-        if (!isSelf && player.canChallenge) ...[
+        else if (!isSelf && player.canChallenge) ...[
           const SizedBox(width: 6),
           // Flexible so the label gives way rather than the row overflowing:
           // this column is the tightest on the board and the one that gained an
@@ -439,6 +453,53 @@ class PlayerActions extends ConsumerWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// "Sent" where Challenge was, with the way to take the challenge back: the
+/// viewer has already challenged this player and is waiting for an answer.
+class _SentChallenge extends ConsumerWidget {
+  const _SentChallenge({required this._challenge});
+
+  final Game _challenge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.t.players.board;
+
+    Future<void> cancel() async {
+      final snack = AppSnack.of(context);
+
+      try {
+        await ref
+            .read(outgoingChallengesControllerProvider.notifier)
+            .cancel(_challenge);
+      } catch (_) {
+        snack.error(strings.cancelChallengeError);
+      }
+    }
+
+    return Row(
+      mainAxisSize: .min,
+      children: [
+        Text(
+          strings.sent,
+          style: AppText.bodyStrong.copyWith(color: Palette.inkDim),
+        ),
+        Tooltip(
+          message: strings.cancelChallenge,
+          child: IconButton(
+            onPressed: cancel,
+            icon: const Icon(Icons.close_rounded, size: 18),
+            color: Palette.inkDim,
+            hoverColor: Palette.yellowFill08,
+            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+            padding: EdgeInsets.zero,
+            style: const ButtonStyle(tapTargetSize: .shrinkWrap),
+          ),
+        ),
       ],
     );
   }
