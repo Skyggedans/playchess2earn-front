@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
@@ -24,6 +26,15 @@ import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/r
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/rails/standings_rail.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
+/// The page's top padding, which the fitted board column leaves room for.
+const double _pageTop = 24;
+
+/// The least height the head, the board and the hint bar are given together.
+///
+/// Room for a board of about 280 — still playable — under a head and over a
+/// hint bar; a window shorter than this scrolls, as every window used to.
+const double _minBoardColumnHeight = 520;
+
 /// The solving screen for one session.
 class PuzzleSessionPage extends ConsumerWidget {
   const PuzzleSessionPage({super.key, required this._sessionId});
@@ -36,12 +47,20 @@ class PuzzleSessionPage extends ConsumerWidget {
 
     return ColoredBox(
       color: Palette.navy1,
-      child: SingleChildScrollView(
-        child: PageContent(
-          child: state.when(
-            loading: () => const _SolveLoading(),
-            error: (_, _) => const _SolveError(),
-            data: (data) => _SolveBody(state: data, sessionId: _sessionId),
+      // The height the page scrolls in is what the board is fitted to.
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: PageContent(
+            top: _pageTop,
+            child: state.when(
+              loading: () => const _SolveLoading(),
+              error: (_, _) => const _SolveError(),
+              data: (data) => _SolveBody(
+                state: data,
+                sessionId: _sessionId,
+                viewportHeight: constraints.maxHeight,
+              ),
+            ),
           ),
         ),
       ),
@@ -50,10 +69,17 @@ class PuzzleSessionPage extends ConsumerWidget {
 }
 
 class _SolveBody extends ConsumerWidget {
-  const _SolveBody({required this.state, required this.sessionId});
+  const _SolveBody({
+    required this.state,
+    required this.sessionId,
+    required this.viewportHeight,
+  });
 
   final PuzzleSolveState state;
   final String sessionId;
+
+  /// The height the page scrolls in.
+  final double viewportHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,77 +233,98 @@ class _SolveBody extends ConsumerWidget {
       }
     }
 
-    final board = Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        PuzzleSolveHead(
-          session: session,
-          onLeave: () async {
-            // Leaving a running tournament is the viewer's own finish
-            // (EG-781): the field plays on, so the viewer stays to wait for
-            // the standings rather than ending the session for everybody.
-            if (session.isFinishable) return finishEarly();
+    // The head, the board and the hint bar share the window: the board takes
+    // what the other two leave, so the whole problem is in view at once, as on
+    // the game page. On a phone the width binds first and nothing changes.
+    final columnHeight = math.max(
+      viewportHeight - _pageTop - AppSpacing.gap,
+      _minBoardColumnHeight,
+    );
 
-            await controller().leave();
+    final board = ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: columnHeight),
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          PuzzleSolveHead(
+            session: session,
+            onLeave: () async {
+              // Leaving a running tournament is the viewer's own finish
+              // (EG-781): the field plays on, so the viewer stays to wait for
+              // the standings rather than ending the session for everybody.
+              if (session.isFinishable) return finishEarly();
 
-            if (context.mounted) backToLobby();
-          },
-        ),
-        const SizedBox(height: 16),
-        // A wrong move shakes the board, which is the feedback the mockup gives
-        // — but it happens only once the server has said so.
-        ShakeableDialog(
-          child: _ShakeOnWrongMove(
-            sessionId: sessionId,
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: PuzzleBoard(
-                      fen: serve.fen,
-                      hintSquare: state.hintSquare,
-                      // Locked through the countdown too: the server refuses
-                      // an early move, so offering one would only invite a 425.
-                      // A finished player's board is frozen where they left
-                      // it; the server refuses their moves as well.
-                      isLocked:
-                          state.isSubmitting ||
-                          session.isCountingDown ||
-                          isFinished,
-                      onMove: submitMove,
+              await controller().leave();
+
+              if (context.mounted) backToLobby();
+            },
+          ),
+          const SizedBox(height: 16),
+          // A wrong move shakes the board, which is the feedback the mockup gives
+          // — but it happens only once the server has said so.
+          //
+          // Loose inside the room left, so the square is the largest that fits
+          // both the width and that height, and sits at the top of it.
+          Flexible(
+            child: Align(
+              alignment: .topCenter,
+              heightFactor: 1,
+              child: ShakeableDialog(
+                child: _ShakeOnWrongMove(
+                  sessionId: sessionId,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: PuzzleBoard(
+                            fen: serve.fen,
+                            hintSquare: state.hintSquare,
+                            // Locked through the countdown too: the server refuses
+                            // an early move, so offering one would only invite a 425.
+                            // A finished player's board is frozen where they left
+                            // it; the server refuses their moves as well.
+                            isLocked:
+                                state.isSubmitting ||
+                                session.isCountingDown ||
+                                isFinished,
+                            onMove: submitMove,
+                          ),
+                        ),
+                        if (state.lastResult case final result?)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: PuzzleMoveFeedback(
+                                key: ObjectKey(result),
+                                result: result,
+                                accent: session.mode.accent,
+                              ),
+                            ),
+                          ),
+                        if (session.isCountingDown)
+                          Positioned.fill(
+                            child: PuzzleCountdownVeil(session: session),
+                          ),
+                      ],
                     ),
                   ),
-                  if (state.lastResult case final result?)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: PuzzleMoveFeedback(
-                          key: ObjectKey(result),
-                          result: result,
-                          accent: session.mode.accent,
-                        ),
-                      ),
-                    ),
-                  if (session.isCountingDown)
-                    Positioned.fill(
-                      child: PuzzleCountdownVeil(session: session),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        PuzzleSolveFoot(
-          serve: serve,
-          isWrong: state.isWrong,
-          isSolved: state.isSolved,
-          hintSquare: state.hintSquare,
-          canHint:
-              state.hintSquare == null && !state.isSubmitting && !isFinished,
-          onHint: requestHint,
-        ),
-      ],
+          const SizedBox(height: 16),
+          PuzzleSolveFoot(
+            serve: serve,
+            isWrong: state.isWrong,
+            isSolved: state.isSolved,
+            hintSquare: state.hintSquare,
+            canHint:
+                state.hintSquare == null && !state.isSubmitting && !isFinished,
+            onHint: requestHint,
+          ),
+        ],
+      ),
     );
 
     final rail = switch (session.mode) {
