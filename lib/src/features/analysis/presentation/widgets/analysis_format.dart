@@ -31,3 +31,12 @@ String formatEvaluation({int? cp, int? mate}) {
 
   return pawns > 0 ? '+${pawns.toStringAsFixed(1)}' : pawns.toStringAsFixed(1);
 }
+
+/// A move as a reader names it: its number, the dots for Black's, and the
+/// move — `12. Nf3`, `12... Nxe4`.
+String moveLabel(MoveAnalysis move) {
+  final number = (move.ply + 1) ~/ 2;
+  final dots = move.side == .black ? '...' : '.';
+
+  return '$number$dots ${move.san ?? move.uci ?? ''}';
+}

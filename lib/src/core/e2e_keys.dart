@@ -186,12 +186,45 @@ abstract final class E2eKeys {
   /// the game is over and the result card is closed — on every tier (EG-799).
   static const gameBarRematch = ValueKey<String>('e2e-game-bar-rematch');
 
-  /// The Coach card in a finished game's analysis: the AI recap of the round
-  /// and the conversation with the coach about it (EG-795).
-  static const coachCard = ValueKey<String>('e2e-coach-card');
+  /// The summary row at the top of a finished game's review: the AI recap
+  /// of the round and the way into the thread about the whole game (EG-806).
+  static const reviewSummary = ValueKey<String>('e2e-review-summary');
 
-  /// The coach card's question field — shown to a signed-in player only.
+  /// Opens the thread about the whole game, in the summary row.
+  static const coachAskGame = ValueKey<String>('e2e-coach-ask-game');
+
+  /// Ask coach on the move at [ply]: beside a flagged move's better move, or
+  /// on a sound move once it is hovered or on the board.
+  static ValueKey<String> coachAsk(int ply) => ValueKey('e2e-coach-ask-$ply');
+
+  /// The open thread with the coach — about the move at [ply], or about the
+  /// whole game when null.
+  static ValueKey<String> coachThread(int? ply) =>
+      ValueKey('e2e-coach-thread-${ply ?? 'game'}');
+
+  /// The open thread's question field — shown to a signed-in player only.
   static const coachInput = ValueKey<String>('e2e-coach-input');
+
+  /// The offer to unlock more questions once none are left (EG-807).
+  static const coachUnlock = ValueKey<String>('e2e-coach-unlock');
+
+  /// The phone's review card under a finished game's board, and its
+  /// Review / Chat switch (`review`, `chat`).
+  static const gameReviewCard = ValueKey<String>('e2e-game-review-card');
+  static ValueKey<String> gameReviewTab(String tab) =>
+      ValueKey('e2e-game-review-tab-$tab');
+
+  /// The phone's info bar and board above the review card.
+  static const gameBoardSection = ValueKey<String>('e2e-game-board-section');
+
+  /// The small board stuck to the top of a phone's review once the big one
+  /// has scrolled away, and the board in it, which takes the page back up.
+  static const gameReviewStickyBoard = ValueKey<String>(
+    'e2e-game-review-sticky-board',
+  );
+  static const gameReviewStickyBoardTap = ValueKey<String>(
+    'e2e-game-review-sticky-board-tap',
+  );
 
   /// Sends the question typed into [coachInput].
   static const coachSend = ValueKey<String>('e2e-coach-send');

@@ -30,12 +30,17 @@ class CoachQuestion {
     required this.gameId,
     required this.question,
     this.round,
+    this.ply,
     this.lang,
     this.history = const [],
   });
 
   final String gameId;
   final int? round;
+
+  /// The move asked about, 1-based over the round's plies — null for a
+  /// question about the whole game (EG-806).
+  final int? ply;
 
   /// The language tag the answer should be written in.
   final String? lang;

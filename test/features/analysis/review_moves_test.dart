@@ -215,6 +215,10 @@ Finder _recap() => find.byKey(const ValueKey('coach-recap-text'));
 
 Finder _link(String move) => find.bySemanticsLabel(_l10n.showMove(move: move));
 
+/// The note's "… was best." — a span of its headline.
+Finder _best() =>
+    find.textContaining(_t.bestWas(move: 'b8c6'), findRichText: true);
+
 Finder _thread(int? ply) => find.byKey(E2eKeys.coachThread(ply));
 
 Finder _move(String san) =>
@@ -362,9 +366,7 @@ void main() {
 
       expect(ask, findsOneWidget, reason: 'always shown on a flagged move');
       expect(
-        (tester.getCenter(ask).dy -
-                tester.getCenter(find.text(_t.bestWas(move: 'b8c6'))).dy)
-            .abs(),
+        (tester.getCenter(ask).dy - tester.getCenter(_best()).dy).abs(),
         lessThan(24),
         reason: 'next to the engine\'s better move',
       );
@@ -379,9 +381,7 @@ void main() {
       );
       expect(
         tester.getRect(_thread(4)).top,
-        greaterThanOrEqualTo(
-          tester.getRect(find.text(_t.bestWas(move: 'b8c6'))).bottom,
-        ),
+        greaterThanOrEqualTo(tester.getRect(_best()).bottom),
       );
     });
 

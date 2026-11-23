@@ -31,6 +31,7 @@ class AskCoachUseCase {
       CoachQuestion(
         gameId: question.gameId,
         round: question.round,
+        ply: question.ply,
         lang: question.lang,
         question: _cut(question.question.trim(), maxQuestionLength),
         history: recent,

@@ -24,16 +24,25 @@ const double _evalBarReserve = analysisEvalBarReserve;
 bool _isFinished(GameStatus? status) => status?.isFinished ?? false;
 
 class BoardBlock extends ConsumerWidget {
-  const BoardBlock({super.key, required this._gameId});
+  const BoardBlock({
+    super.key,
+    required this._gameId,
+    this._isEvalBarUnder = false,
+  });
 
   final String _gameId;
+
+  /// Whether the finished game's evaluation bar runs under the board rather
+  /// than beside it — a phone's, so the board is as wide as the players'
+  /// strips around it (EG-806).
+  final bool _isEvalBarUnder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(gameStateFeedProvider(_gameId)).value?.status;
 
     return _isFinished(status)
-        ? _AnalysisBoard(gameId: _gameId)
+        ? _AnalysisBoard(gameId: _gameId, isEvalBarUnder: _isEvalBarUnder)
         : _LiveBoard(gameId: _gameId);
   }
 }
@@ -82,9 +91,10 @@ class _LiveBoard extends ConsumerWidget {
 /// analysis at the current cursor ply, with the evaluation bar alongside. Pure
 /// FEN rendering, so it works for any round without replaying moves.
 class _AnalysisBoard extends ConsumerWidget {
-  const _AnalysisBoard({required this.gameId});
+  const _AnalysisBoard({required this.gameId, required this.isEvalBarUnder});
 
   final String gameId;
+  final bool isEvalBarUnder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -115,6 +125,37 @@ class _AnalysisBoard extends ConsumerWidget {
         ? null
         : PositionEvaluation(cp: move.cp, mate: move.mate);
 
+    final isEngineShown = ref.watch(engineShownProvider(gameId));
+
+    if (isEvalBarUnder) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final boardSize = constraints.maxWidth;
+
+          return Column(
+            mainAxisSize: .min,
+            children: [
+              _BoardFrame(
+                size: boardSize,
+                fen: fen,
+                orientation: orientation,
+                lastMove: lastMove,
+                shapes: shapes,
+              ),
+              // Switched off means gone: the board keeps its size either way.
+              if (isEngineShown) ...[
+                const SizedBox(height: 6),
+                EvaluationBar.horizontal(
+                  evaluation: evaluation,
+                  length: boardSize,
+                ),
+              ],
+            ],
+          );
+        },
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final boardSize = constraints.maxWidth - _evalBarReserve;
@@ -127,7 +168,7 @@ class _AnalysisBoard extends ConsumerWidget {
             children: [
               // Switched off means gone, not greyed: the point of the switch
               // is to read the position without a number arguing with you.
-              if (ref.watch(engineShownProvider(gameId)))
+              if (isEngineShown)
                 EvaluationBar(evaluation: evaluation, height: boardSize)
               else
                 const SizedBox(width: _evalBarReserve - 8),

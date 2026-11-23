@@ -17,6 +17,7 @@ abstract class CoachRequestModel with _$CoachRequestModel {
   @JsonSerializable(explicitToJson: true, createFactory: false)
   const factory CoachRequestModel({
     @JsonKey(includeIfNull: false) int? round,
+    @JsonKey(includeIfNull: false) int? ply,
     @JsonKey(includeIfNull: false) String? lang,
     required String question,
     @Default(<CoachTurnModel>[]) List<CoachTurnModel> history,

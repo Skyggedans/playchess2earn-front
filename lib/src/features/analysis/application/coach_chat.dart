@@ -20,8 +20,42 @@ enum CoachIssue {
   analysisNotReady,
   unavailable,
 
-  /// Today's free questions are used.
+  /// No questions are left to ask (`COACH_QUOTA_EXCEEDED`).
   quotaExceeded,
+}
+
+/// What is left to ask the coach about one game, whichever thread asks: one
+/// figure for every thread of the game (EG-806).
+@immutable
+class CoachAllowanceState {
+  const CoachAllowanceState({this.remaining, this.isLocked = false});
+
+  /// What the server last said is left; null until it has said.
+  final int? remaining;
+
+  /// Nothing can be asked until more questions are given.
+  final bool isLocked;
+}
+
+/// The questions left on [gameId], as the threads about it last heard.
+///
+/// Today the server counts free questions a day; a game's review is to be
+/// bought per game instead (EG-807). Either way it is one figure the threads
+/// share, read in one place on screen.
+@riverpod
+class CoachAllowance extends _$CoachAllowance {
+  @override
+  CoachAllowanceState build(String gameId) => const CoachAllowanceState();
+
+  /// The server said [remaining] are left.
+  void report(int? remaining) => state = CoachAllowanceState(
+    remaining: remaining ?? state.remaining,
+    isLocked: remaining == 0,
+  );
+
+  /// The server refused a question as over the allowance.
+  void lock() =>
+      state = const CoachAllowanceState(remaining: 0, isLocked: true);
 }
 
 /// The conversation with the coach about one round.
@@ -56,7 +90,9 @@ class CoachChatState {
       issue == .quotaExceeded || remainingFreeQuestions == 0;
 }
 
-/// The player's conversation with the coach about [round] of [gameId].
+/// The player's conversation with the coach about [round] of [gameId] —
+/// about the whole of it, or about the move at [ply] alone, each a thread of
+/// its own (EG-806).
 ///
 /// The server remembers none of it, so the whole of it is sent with each
 /// question. It outlives the card for a while — a phone swaps the analysis tab
@@ -70,7 +106,7 @@ class CoachChat extends _$CoachChat {
   StreamSubscription<CoachEvent>? _answer;
 
   @override
-  CoachChatState build(String gameId, int round) {
+  CoachChatState build(String gameId, int round, {int? ply}) {
     final link = ref.keepAlive();
     Timer? release;
 
@@ -84,6 +120,8 @@ class CoachChat extends _$CoachChat {
     // Listened, not read at the call: an autoDispose repository with no one
     // listening would be disposed — and its request cancelled — mid-answer.
     ref.listen(askCoachUseCaseProvider(gameId), (_, _) {});
+    // Kept while any thread of the game is: the figure is theirs.
+    ref.listen(coachAllowanceProvider(gameId), (_, _) {});
 
     return const CoachChatState();
   }
@@ -94,7 +132,14 @@ class CoachChat extends _$CoachChat {
   Future<bool> ask(String question, {required String lang}) async {
     final text = question.trim();
 
-    if (text.isEmpty || state.isAsking || state.isOutOfQuestions) return false;
+    final allowance = ref.read(coachAllowanceProvider(gameId).notifier);
+
+    if (text.isEmpty ||
+        state.isAsking ||
+        state.isOutOfQuestions ||
+        ref.read(coachAllowanceProvider(gameId)).isLocked) {
+      return false;
+    }
 
     final history = state.turns;
     final remaining = state.remainingFreeQuestions;
@@ -114,6 +159,7 @@ class CoachChat extends _$CoachChat {
       CoachQuestion(
         gameId: gameId,
         round: round,
+        ply: ply,
         lang: lang,
         question: text,
         history: history,
@@ -152,6 +198,7 @@ class CoachChat extends _$CoachChat {
             ],
             remainingFreeQuestions: remainingFreeQuestions ?? remaining,
           );
+          allowance.report(remainingFreeQuestions);
 
           settle(isAnswered: true);
         case CoachAnswerFailed(:final failure, :final remainingFreeQuestions):
@@ -160,6 +207,7 @@ class CoachChat extends _$CoachChat {
             issue: failure == .refused ? .refused : .failed,
             remaining: remainingFreeQuestions ?? remaining,
           );
+          allowance.report(remainingFreeQuestions);
 
           settle(isAnswered: false);
       }
@@ -176,6 +224,8 @@ class CoachChat extends _$CoachChat {
           issue: issue,
           remaining: issue == .quotaExceeded ? 0 : remaining,
         );
+
+        if (issue == .quotaExceeded) allowance.lock();
       }
 
       settle(isAnswered: false);

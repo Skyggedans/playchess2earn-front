@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
@@ -25,6 +26,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/first_move
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_sound_effects.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/pocket_bar.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/result_popup.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/review_sticky_board.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -329,9 +331,13 @@ class _InfoBarSection extends StatelessWidget {
 /// in crazyhouse, a hand at each edge: outside the overlay, which covers the
 /// board alone.
 class _Board extends StatelessWidget {
-  const _Board({required this._gameId});
+  const _Board({required this._gameId, this._isEvalBarUnder = false});
 
   final String _gameId;
+
+  /// Whether a finished game's evaluation bar runs under the board — a
+  /// phone's, so the board is as wide as the strips around it (EG-806).
+  final bool _isEvalBarUnder;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +347,7 @@ class _Board extends StatelessWidget {
         BoardPocket(gameId: _gameId, edge: .top),
         Stack(
           children: [
-            BoardBlock(gameId: _gameId),
+            BoardBlock(gameId: _gameId, isEvalBarUnder: _isEvalBarUnder),
             // Under the overlay: a waiting room or a result covers it.
             FirstMoveCall(gameId: _gameId),
             Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
@@ -370,9 +376,10 @@ class _Board extends StatelessWidget {
 /// the seats with it — otherwise the clock under the board would belong to the
 /// pieces at the top of it.
 class _BoardSeats extends ConsumerWidget {
-  const _BoardSeats({required this._gameId});
+  const _BoardSeats({required this._gameId, this._isEvalBarUnder = false});
 
   final String _gameId;
+  final bool _isEvalBarUnder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -387,7 +394,7 @@ class _BoardSeats extends ConsumerWidget {
       crossAxisAlignment: .stretch,
       children: [
         BoardPlayerStrip(gameId: _gameId, side: seats.top, hasScoreChip: true),
-        _Board(gameId: _gameId),
+        _Board(gameId: _gameId, isEvalBarUnder: _isEvalBarUnder),
         BoardPlayerStrip(gameId: _gameId, side: seats.bottom),
       ],
     );
@@ -478,20 +485,21 @@ class _FittedBoard extends HookConsumerWidget {
 /// together into one navy surface (EG-799). The same surface and hairline as
 /// the side column's cards, so the page reads as three cards.
 class _BoardCard extends StatelessWidget {
-  const _BoardCard({required this._child});
-
-  static const double _padding = 8;
+  const _BoardCard({super.key, required this._child, this._padding = 8});
 
   /// How far in from the card's edge the board starts: the padding and the
   /// hairline around it.
-  static const double inset = _padding + 1;
+  static const double inset = 8 + 1;
 
   final Widget _child;
+
+  /// The one inset every side of the card's content keeps.
+  final double _padding;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(_padding),
+      padding: EdgeInsets.all(_padding),
       decoration: BoxDecoration(
         color: Palette.navy2,
         border: Border.all(color: Palette.line),
@@ -772,6 +780,13 @@ class _MobileLayout extends HookConsumerWidget {
     required this.isFinished,
   });
 
+  /// The one inset of the finished game's board card: the strips, the board
+  /// and the bar under it share both edges (EG-806).
+  static const double _boardCardPadding = 10;
+
+  /// Between the board card and the review card under it.
+  static const double _reviewGap = 18;
+
   final String gameId;
 
   /// Where the page opens; the bar moves freely from there.
@@ -783,14 +798,52 @@ class _MobileLayout extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = useState(initialTab);
+    final scroll = useScrollController();
+
+    // How far down the page the board ends, for the small board to take over
+    // once it has scrolled away.
+    final boardBottom = useValueNotifier<double>(0);
 
     final isSplit =
         resolveCompactLayout(ref.watch(gameLayoutControllerProvider)) == .split;
 
-    final section = switch (tab.value) {
+    final board = isSplit
+        ? _BoardSeats(gameId: gameId, isEvalBarUnder: isFinished)
+        : _Board(gameId: gameId, isEvalBarUnder: isFinished);
+
+    final section = switch ((isFinished, tab.value)) {
+      // Over: the board on a card of its own, then the review on another —
+      // the review or the chat, switched right above it (EG-806).
+      (true, final active) => Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          _SizeReporter(
+            onSize: (size) => boardBottom.value = size.height,
+            child: Column(
+              crossAxisAlignment: .stretch,
+              mainAxisSize: .min,
+              spacing: AppSpacing.gap,
+              children: [
+                _InfoBarSection(gameId: gameId),
+                _BoardCard(
+                  key: E2eKeys.gameBoardSection,
+                  padding: _boardCardPadding,
+                  child: board,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: _reviewGap),
+          _ReviewCard(
+            gameId: gameId,
+            active: active,
+            onChanged: (value) => tab.value = value,
+          ),
+        ],
+      ),
       // The mockup keeps the moves with the board — a player should not have
       // to open the chat tab to see the game or to resign.
-      _MobileTab.game => Column(
+      (false, _MobileTab.game) => Column(
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.gap,
         children: [
@@ -798,39 +851,33 @@ class _MobileLayout extends HookConsumerWidget {
           // Split: the players hug the board, opponent over, you under, each
           // with their own clock, and the bar drops its player rows so nobody
           // is drawn twice. Stacked: they sit in the bar instead.
-          if (isSplit) _BoardSeats(gameId: gameId) else _Board(gameId: gameId),
-          if (!isFinished) MoveBarBlock(gameId: gameId),
-          if (isFinished)
-            AnalysisBlock(gameId: gameId)
-          else if (isWaitingRoom)
+          board,
+          MoveBarBlock(gameId: gameId),
+          if (isWaitingRoom)
             WaitingRoomBlock(gameId: gameId)
           else
             SpectatorsBlock(gameId: gameId),
         ],
       ),
-      _MobileTab.chat => ChatBlock(gameId: gameId),
+      (false, _MobileTab.chat) => ChatBlock(gameId: gameId),
     };
 
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: GamePage._mobileMaxWidth,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GamePage._mobilePadding,
-                    AppSpacing.page,
-                    GamePage._mobilePadding,
-                    AppSpacing.page,
-                  ),
-                  child: section,
-                ),
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                controller: scroll,
+                child: _MobileColumn(child: section),
               ),
-            ),
+              if (isFinished && tab.value == _MobileTab.game)
+                _StickyReviewBoard(
+                  gameId: gameId,
+                  scroll: scroll,
+                  boardBottom: boardBottom,
+                ),
+            ],
           ),
         ),
         _MobileTabBar(
@@ -839,6 +886,205 @@ class _MobileLayout extends HookConsumerWidget {
           onChanged: (value) => tab.value = value,
         ),
       ],
+    );
+  }
+}
+
+/// The phone's column: centred, capped and inset like the rest of the page.
+class _MobileColumn extends StatelessWidget {
+  const _MobileColumn({required this._child, this._top = AppSpacing.page});
+
+  final Widget _child;
+  final double _top;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: GamePage._mobileMaxWidth),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            GamePage._mobilePadding,
+            _top,
+            GamePage._mobilePadding,
+            AppSpacing.page,
+          ),
+          child: _child,
+        ),
+      ),
+    );
+  }
+}
+
+/// A finished game's review on a phone (EG-806): a card of its own under the
+/// board, with the switch between the review and the chat right above what
+/// it shows. The same choice as the bottom bar's, so the two always agree.
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({
+    required this._gameId,
+    required this._active,
+    required this._onChanged,
+  });
+
+  final String _gameId;
+  final _MobileTab _active;
+  final ValueChanged<_MobileTab> _onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: E2eKeys.gameReviewCard,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Palette.navy1,
+        border: Border.all(color: Palette.lineStrong),
+        borderRadius: AppRadii.brMd,
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 10,
+        children: [
+          _ReviewSwitch(active: _active, onChanged: _onChanged),
+          switch (_active) {
+            // The page scrolls the review, under the small board.
+            _MobileTab.game => AnalysisBlock(
+              gameId: _gameId,
+              listMaxHeight: null,
+            ),
+            _MobileTab.chat => ChatBlock(gameId: _gameId),
+          },
+        ],
+      ),
+    );
+  }
+}
+
+/// Review · Chat, as two halves of one control.
+class _ReviewSwitch extends StatelessWidget {
+  const _ReviewSwitch({required this._active, required this._onChanged});
+
+  final _MobileTab _active;
+  final ValueChanged<_MobileTab> _onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: AppRadii.brMd,
+      ),
+      child: Row(
+        spacing: 3,
+        children: [
+          for (final (tab, slug, label) in [
+            (_MobileTab.game, 'review', context.t.analysis.review),
+            (_MobileTab.chat, 'chat', context.t.game.tabs.chat),
+          ])
+            Expanded(
+              child: _ReviewSwitchButton(
+                key: E2eKeys.gameReviewTab(slug),
+                label: label,
+                isSelected: _active == tab,
+                onTap: () => _onChanged(tab),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewSwitchButton extends StatelessWidget {
+  const _ReviewSwitchButton({
+    super.key,
+    required this._label,
+    required this._isSelected,
+    required this._onTap,
+  });
+
+  final String _label;
+  final bool _isSelected;
+  final VoidCallback _onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: _isSelected,
+      child: Material(
+        color: _isSelected ? Palette.yellow : Colors.transparent,
+        borderRadius: AppRadii.brSm,
+        child: InkWell(
+          onTap: _onTap,
+          borderRadius: AppRadii.brSm,
+          child: SizedBox(
+            height: 32,
+            child: Center(
+              child: Text(
+                _label,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: AppText.captionStrong.copyWith(
+                  color: _isSelected ? Palette.onPrimary : Palette.inkDim,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The small board at the top of the screen while the review is scrolled
+/// past the big one (EG-806). Listens to the scroll itself, so the page is
+/// not rebuilt on every pixel of it.
+class _StickyReviewBoard extends HookWidget {
+  const _StickyReviewBoard({
+    required this._gameId,
+    required this._scroll,
+    required this._boardBottom,
+  });
+
+  /// How much of the big board may still show before the small one comes.
+  static const double _overlap = 48;
+
+  final String _gameId;
+  final ScrollController _scroll;
+
+  /// How far down the page the big board ends, as last laid out.
+  final ValueListenable<double> _boardBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    useListenable(_scroll);
+
+    final boardBottom = useValueListenable(_boardBottom);
+
+    final isShown =
+        _scroll.hasClients &&
+        boardBottom > 0 &&
+        _scroll.offset > AppSpacing.page + boardBottom - _overlap;
+
+    if (!isShown) return const SizedBox.shrink();
+
+    return PositionedDirectional(
+      top: 0,
+      start: 0,
+      end: 0,
+      child: _MobileColumn(
+        top: 0,
+        child: ReviewStickyBoard(
+          gameId: _gameId,
+          onBackToBoard: () => _scroll.animateTo(
+            0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+          ),
+        ),
+      ),
     );
   }
 }

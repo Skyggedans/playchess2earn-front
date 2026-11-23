@@ -9,11 +9,30 @@ class EvaluationBar extends StatelessWidget {
     required this._evaluation,
     required this._height,
     this._width = 18,
-  });
+  }) : _isHorizontal = false;
+
+  /// A thin bar along the board's edge rather than beside it, White's share
+  /// from the start (EG-806): a phone gives the board the width a column
+  /// beside it would take.
+  const EvaluationBar.horizontal({
+    super.key,
+    required this._evaluation,
+    required double length,
+  }) : _height = length,
+       _width = horizontalThickness,
+       _isHorizontal = true;
+
+  /// How tall [EvaluationBar.horizontal] is, its label included.
+  static const horizontalThickness = 14.0;
 
   final PositionEvaluation? _evaluation;
+
+  /// The bar's length along the board.
   final double _height;
+
+  /// The bar's thickness.
   final double _width;
+  final bool _isHorizontal;
 
   static const _maxCp = 1000;
 
@@ -69,6 +88,50 @@ class EvaluationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = Text(
+      _label,
+      maxLines: 1,
+      overflow: TextOverflow.clip,
+      style: context.labelSmallTextStyle!.copyWith(
+        color: context.appColors.primarySwatch,
+        fontSize: 10,
+      ),
+    );
+
+    if (_isHorizontal) {
+      return SizedBox(
+        width: _height,
+        height: _width,
+        child: Row(
+          spacing: 6,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: SizedBox(
+                  height: 6,
+                  child: ColoredBox(
+                    color: Colors.grey.shade900,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AnimatedFractionallySizedBox(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        heightFactor: 1,
+                        widthFactor: _whiteRatio,
+                        child: ColoredBox(color: Colors.grey.shade300),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            label,
+          ],
+        ),
+      );
+    }
+
     return SizedBox(
       width: _width,
       height: _height,
@@ -96,15 +159,7 @@ class EvaluationBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            _label,
-            maxLines: 1,
-            overflow: TextOverflow.clip,
-            style: context.labelSmallTextStyle!.copyWith(
-              color: context.appColors.primarySwatch,
-              fontSize: 10,
-            ),
-          ),
+          label,
         ],
       ),
     );

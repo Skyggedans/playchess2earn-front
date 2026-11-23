@@ -168,7 +168,14 @@ class _AccuracyRow extends StatelessWidget {
                 height: 7,
                 decoration: BoxDecoration(color: color, shape: .circle),
               ),
-              Text(label, style: AppText.captionFaint),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: AppText.captionFaint,
+                ),
+              ),
             ],
           ),
         ),

@@ -7,6 +7,8 @@ import 'package:playchess2earn/src/features/analysis/domain/entities/game_analys
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_moves.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _afterE4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const _afterF6 = 'rnbqkbnr/ppppp1pp/5p2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 
@@ -43,12 +45,15 @@ Future<void> _pump(WidgetTester tester, GameAnalysis analysis) async {
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
+      // The summary row asks for the recap.
+      overrides: quietCoachOverrides('g1'),
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
           home: Scaffold(
             body: AnalysisMoves(
               gameId: 'g1',
+              round: 1,
               analysis: analysis,
               navigation: AnalysisNavigation(
                 currentPly: null,

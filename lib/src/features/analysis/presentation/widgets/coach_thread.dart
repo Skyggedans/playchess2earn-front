@@ -7,179 +7,111 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/analysis/application/coach_chat.dart';
-import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
-import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
+import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_allowance_line.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_text.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
-/// The Coach card of a finished round (EG-795): the AI recap of it on top,
-/// and under it a conversation with the coach about the game — for anyone
-/// signed in; a spectator reads the recap either way.
+/// One conversation with the coach, open in the review where it is about
+/// (EG-806): under the summary for the whole game, or right under a move —
+/// [ply] — for that move alone. What was said, the answer as it is written,
+/// the quick [prompts], the field and the questions left; or why nothing can
+/// be asked now.
 ///
 /// The moves of the game the coach names are links that take the board to
 /// them through [onSeek].
-class CoachCard extends ConsumerWidget {
-  const CoachCard({
+class CoachThread extends HookWidget {
+  const CoachThread({
     super.key,
-    required this.gameId,
-    required this.round,
-    required this.moves,
-    required this.onSeek,
-    this.onSignIn,
+    required this._gameId,
+    required this._round,
+    required this._moves,
+    required this._onSeek,
+    required this._prompts,
+    required this._hint,
+    this._ply,
+    this._onSignIn,
+    this._onUnlock,
   });
 
-  final String gameId;
-  final int round;
+  final String _gameId;
+  final int _round;
+  final int? _ply;
+  final List<MoveAnalysis> _moves;
+  final ValueChanged<int> _onSeek;
 
-  /// The game's moves, for the coach's text to link — empty while the
-  /// analysis is not in, and the text is then plain.
-  final List<MoveAnalysis> moves;
-  final ValueChanged<int> onSeek;
+  /// The questions offered with a tap.
+  final List<String> _prompts;
 
-  /// Takes a signed-out viewer to sign in — null where the caller cannot, and
-  /// the card then only says that asking needs it.
-  final VoidCallback? onSignIn;
+  /// What the field says while it is empty.
+  final String _hint;
+
+  /// Takes a signed-out viewer to sign in — null where the caller cannot.
+  final VoidCallback? _onSignIn;
+
+  /// Opens more questions once none are left — null while there is no way
+  /// to get them.
+  final VoidCallback? _onUnlock;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.t.analysis.coach;
-    // The player's language, watched, so a change of it rebuilds the card and
-    // asks in the new one — the bare code the back is asked in (`zh`, `pt`),
-    // and the player's choice even before its translation lands (EG-804).
-    final lang = ref.watch(appLanguageProvider).code;
+  Widget build(BuildContext context) {
+    // Opened at a move the list had scrolled near its edge: brought into view,
+    // its bottom first, where the field is.
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
 
-    return AnalysisCard(
-      key: E2eKeys.coachCard,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 200),
+          alignmentPolicy: .keepVisibleAtEnd,
+        );
+      });
+
+      return null;
+    }, const []);
+
+    return Container(
+      key: E2eKeys.coachThread(_ply),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: Palette.navy3.withValues(alpha: 0.6),
+        borderRadius: AppRadii.brSm,
+        border: const BorderDirectional(
+          start: BorderSide(color: Palette.yellow, width: 2),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: .stretch,
-        spacing: 12,
+        spacing: 10,
         children: [
-          Row(
-            spacing: 8,
-            children: [
-              const Icon(
-                Icons.school_outlined,
-                size: 16,
-                color: Palette.yellow,
-              ),
-              Text(l10n.title, style: AppText.captionStrong),
-              Expanded(
-                child: Text(
-                  l10n.subtitle,
-                  textAlign: .end,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: AppText.captionFaint,
-                ),
-              ),
-            ],
-          ),
-          _Recap(
-            gameId: gameId,
-            round: round,
-            lang: lang,
-            moves: moves,
-            onSeek: onSeek,
-          ),
-          Container(height: 1, color: Palette.line),
           _Conversation(
-            gameId: gameId,
-            round: round,
-            moves: moves,
-            onSeek: onSeek,
+            gameId: _gameId,
+            round: _round,
+            ply: _ply,
+            moves: _moves,
+            onSeek: _onSeek,
           ),
-          _Ask(gameId: gameId, round: round, lang: lang, onSignIn: onSignIn),
+          _Ask(
+            gameId: _gameId,
+            round: _round,
+            ply: _ply,
+            prompts: _prompts,
+            hint: _hint,
+            onSignIn: _onSignIn,
+            onUnlock: _onUnlock,
+          ),
         ],
       ),
     );
   }
 }
 
-/// The AI recap of the round, folded away on request.
-class _Recap extends HookConsumerWidget {
-  const _Recap({
-    required this._gameId,
-    required this._round,
-    required this._lang,
-    required this._moves,
-    required this._onSeek,
-  });
-
-  final String _gameId;
-  final int _round;
-  final String _lang;
-  final List<MoveAnalysis> _moves;
-  final ValueChanged<int> _onSeek;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.t.analysis.coach;
-    final isExpanded = useState(true);
-    final provider = gameNarrativeFeedProvider(_gameId, _round, _lang);
-    final narrative = ref.watch(provider);
-
-    void retry() => ref.invalidate(provider);
-
-    final body = switch (narrative) {
-      AsyncData(:final value) when value.status == .pending => _Status(
-        text: l10n.recapPending,
-        isBusy: true,
-      ),
-      AsyncData(:final value)
-          when value.status == .ready && (value.text?.isNotEmpty ?? false) =>
-        CoachText(
-          key: const ValueKey('coach-recap-text'),
-          text: value.text!,
-          moves: _moves,
-          onSeek: _onSeek,
-        ),
-      AsyncData() ||
-      AsyncError() => _Status(text: l10n.recapFailed, onRetry: retry),
-      _ => _Status(text: l10n.recapLoading, isBusy: true),
-    };
-
-    return Column(
-      crossAxisAlignment: .stretch,
-      spacing: 8,
-      children: [
-        Row(
-          spacing: 6,
-          children: [
-            const Icon(Icons.auto_awesome, size: 14, color: Palette.yellow),
-            Expanded(
-              child: Text(
-                l10n.recapTitle,
-                style: AppText.captionStrong.copyWith(color: Palette.inkDim),
-              ),
-            ),
-            IconButton(
-              key: const ValueKey('coach-recap-toggle'),
-              icon: Icon(
-                isExpanded.value ? Icons.expand_less : Icons.expand_more,
-                size: 18,
-              ),
-              color: Palette.inkDim,
-              visualDensity: .compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-              tooltip: isExpanded.value ? l10n.recapHide : l10n.recapShow,
-              onPressed: () => isExpanded.value = !isExpanded.value,
-            ),
-          ],
-        ),
-        if (isExpanded.value) body,
-      ],
-    );
-  }
-}
-
 /// A line saying where the recap or the coach stands, with a spinner while
 /// something is coming and a retry where asking again can help.
-class _Status extends StatelessWidget {
-  const _Status({
+class CoachStatusLine extends StatelessWidget {
+  const CoachStatusLine({
     super.key,
     required this._text,
     this._isBusy = false,
@@ -222,20 +154,22 @@ class _Conversation extends ConsumerWidget {
   const _Conversation({
     required this._gameId,
     required this._round,
+    required this._ply,
     required this._moves,
     required this._onSeek,
   });
 
-  static const _maxHeight = 360.0;
+  static const _maxHeight = 320.0;
 
   final String _gameId;
   final int _round;
+  final int? _ply;
   final List<MoveAnalysis> _moves;
   final ValueChanged<int> _onSeek;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chat = ref.watch(coachChatProvider(_gameId, _round));
+    final chat = ref.watch(coachChatProvider(_gameId, _round, ply: _ply));
 
     if (chat.turns.isEmpty && !chat.isAsking) return const SizedBox.shrink();
 
@@ -272,8 +206,8 @@ class _Conversation extends ConsumerWidget {
   }
 }
 
-/// One line of the conversation: the player's on the right, the coach's on
-/// the left.
+/// One line of the conversation: the player's at the end of the line, the
+/// coach's at its start.
 class _Bubble extends StatelessWidget {
   const _Bubble({
     super.key,
@@ -295,13 +229,18 @@ class _Bubble extends StatelessWidget {
     final l10n = context.t.analysis.coach;
 
     return Padding(
-      padding: EdgeInsets.only(left: _isUser ? 32 : 0, right: _isUser ? 0 : 24),
+      padding: EdgeInsetsDirectional.only(
+        start: _isUser ? 32 : 0,
+        end: _isUser ? 0 : 16,
+      ),
       child: Align(
-        alignment: _isUser ? .centerRight : .centerLeft,
+        alignment: _isUser
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: _isUser ? Palette.yellowFill12 : Palette.navy3,
+            color: _isUser ? Palette.yellowFill12 : Palette.navy2,
             border: Border.all(
               color: _isUser ? Palette.yellowFill20 : Palette.line,
             ),
@@ -337,27 +276,39 @@ class _Bubble extends StatelessWidget {
   }
 }
 
-/// Where a question is asked: the quick prompts, the field and the free
-/// questions left — or why none can be asked now.
+/// Where a question is asked: the quick prompts, the field and the questions
+/// left — or why none can be asked now.
 class _Ask extends HookConsumerWidget {
   const _Ask({
     required this._gameId,
     required this._round,
-    required this._lang,
+    required this._ply,
+    required this._prompts,
+    required this._hint,
     this._onSignIn,
+    this._onUnlock,
   });
 
   final String _gameId;
   final int _round;
-  final String _lang;
+  final int? _ply;
+  final List<String> _prompts;
+  final String _hint;
   final VoidCallback? _onSignIn;
+  final VoidCallback? _onUnlock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.analysis.coach;
     final controller = useTextEditingController();
     final isSignedIn = ref.watch(currentUserProvider).value != null;
-    final chat = ref.watch(coachChatProvider(_gameId, _round));
+    final provider = coachChatProvider(_gameId, _round, ply: _ply);
+    final chat = ref.watch(provider);
+    final allowance = ref.watch(coachAllowanceProvider(_gameId));
+    // The player's chosen language, watched so a change asks in the new one:
+    // the bare code the back accepts (`zh`, `pt`), even before that
+    // language's translation lands (EG-804).
+    final lang = ref.watch(appLanguageProvider).code;
 
     if (!isSignedIn || chat.issue == .signedOut) {
       return _SignInPrompt(onSignIn: _onSignIn);
@@ -369,8 +320,8 @@ class _Ask extends HookConsumerWidget {
       controller.clear();
 
       final isAnswered = await ref
-          .read(coachChatProvider(_gameId, _round).notifier)
-          .ask(question, lang: _lang);
+          .read(provider.notifier)
+          .ask(question, lang: lang);
 
       // Unanswered, the question is handed back to ask again — unless the
       // player has started typing another meanwhile.
@@ -391,35 +342,25 @@ class _Ask extends HookConsumerWidget {
       .signedOut || .quotaExceeded || null => null,
     };
 
-    final remaining = chat.remainingFreeQuestions;
+    final isLocked = allowance.isLocked || chat.isOutOfQuestions;
 
     return Column(
       crossAxisAlignment: .stretch,
       spacing: 10,
       children: [
         if (notice != null)
-          _Status(
+          CoachStatusLine(
             key: const ValueKey('coach-notice'),
             text: notice,
             color: issue == .refused ? Palette.inkDim : Palette.caution,
           ),
-        if (chat.isOutOfQuestions)
-          _Status(
-            key: const ValueKey('coach-quota'),
-            text: l10n.quotaExceeded,
-            color: Palette.caution,
-          )
-        else ...[
+        if (!isLocked) ...[
           if (!chat.isAsking)
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final prompt in [
-                  l10n.prompts.whereLost,
-                  l10n.prompts.bestPlay,
-                  l10n.prompts.biggestBlunder,
-                ])
+                for (final prompt in _prompts)
                   AppFilterChip(
                     label: prompt,
                     selected: false,
@@ -442,7 +383,7 @@ class _Ask extends HookConsumerWidget {
                   textInputAction: .send,
                   style: AppText.body.copyWith(fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: l10n.inputHint,
+                    hintText: _hint,
                     counterText: '',
                     isDense: true,
                   ),
@@ -455,13 +396,12 @@ class _Ask extends HookConsumerWidget {
               ),
             ],
           ),
-          if (remaining != null)
-            Text(
-              l10n.freeLeft(n: remaining),
-              key: const ValueKey('coach-free-left'),
-              style: AppText.captionFaint,
-            ),
         ],
+        CoachAllowanceLine(
+          remaining: allowance.remaining ?? chat.remainingFreeQuestions,
+          isLocked: isLocked,
+          onUnlock: _onUnlock,
+        ),
       ],
     );
   }
@@ -476,7 +416,7 @@ class _SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Palette.navy3,
+      color: Palette.navy2,
       borderRadius: AppRadii.brSm,
       child: InkWell(
         key: E2eKeys.coachSend,

@@ -1,6 +1,8 @@
 {
   "title": "Analysis",
   "viewAnalysis": "View analysis",
+  "review": "Review",
+  "backToBoard": "Show the big board",
   "engineTitle": "Local evaluation",
   "engineSwitch": "Local engine evaluation",
   "engineSwitchOn": "Local engine evaluation: on",
@@ -29,6 +31,11 @@
     "title": "Coach",
     "subtitle": "Ask about this game",
     "recapTitle": "AI game recap",
+    "summaryTitle": "Summary",
+    "askGame": "Ask about the game",
+    "askMove": "Ask coach",
+    "askMoveAbout": "Ask the coach about {move}",
+    "moveInputHint": "Ask about {move}",
     "recapShow": "Show the recap",
     "recapHide": "Hide the recap",
     "recapLoading": "Writing the recap…",
@@ -44,12 +51,18 @@
       "bestPlay": "What should I have played?",
       "biggestBlunder": "Explain my biggest blunder"
     },
+    "movePrompts": {
+      "whyMistake": "Why is this a mistake?",
+      "bestInstead": "What should I have played?",
+      "idea": "What was the idea?"
+    },
     "freeLeft(param=n)": {
       "zero": "No free questions left today",
       "one": "{n} free question left today",
       "other": "{n} free questions left today"
     },
     "quotaExceeded": "You've used today's 2 free questions — they come back at 00:00 UTC",
+    "unlock": "Unlock analysis",
     "unavailable": "The coach is unavailable right now. Try again in a little while.",
     "gameNotFinished": "The coach answers once the game is over.",
     "analysisNotReady": "The coach answers once the engine analysis is ready. Try again in a moment.",

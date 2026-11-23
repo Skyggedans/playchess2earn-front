@@ -30,17 +30,29 @@ class AdvantageGraph extends StatelessWidget {
         crossAxisAlignment: .stretch,
         spacing: 12,
         children: [
+          // Either half gives way on a narrow card rather than overflow it —
+          // the phone's review card is one inset narrower than the page.
           Row(
-            mainAxisAlignment: .spaceBetween,
+            spacing: 8,
             children: [
-              Row(
-                spacing: 8,
-                children: [
-                  const Icon(Icons.show_chart, size: 16, color: Palette.yellow),
-                  Text(l10n.advantageTitle, style: AppText.captionStrong),
-                ],
+              const Icon(Icons.show_chart, size: 16, color: Palette.yellow),
+              Expanded(
+                child: Text(
+                  l10n.advantageTitle,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: AppText.captionStrong,
+                ),
               ),
-              Text(l10n.advantageSubtitle, style: AppText.captionFaint),
+              Flexible(
+                child: Text(
+                  l10n.advantageSubtitle,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  textAlign: .end,
+                  style: AppText.captionFaint,
+                ),
+              ),
             ],
           ),
           SizedBox(

@@ -21,9 +21,17 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_co
 /// to any round) and hands the analysis view the plain inputs it needs, keeping
 /// `analysis` independent of `game`.
 class AnalysisBlock extends ConsumerWidget {
-  const AnalysisBlock({super.key, required this._gameId});
+  const AnalysisBlock({
+    super.key,
+    required this._gameId,
+    this._listMaxHeight = AnalysisView.defaultListMaxHeight,
+  });
 
   final String _gameId;
+
+  /// The most the review takes before it scrolls inside itself — null on a
+  /// phone, whose page scrolls it under a small board (EG-806).
+  final double? _listMaxHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,26 +42,9 @@ class AnalysisBlock extends ConsumerWidget {
     }
 
     final cursor = ref.watch(analysisCursorProvider(_gameId));
-    final round = cursor.round ?? gameState.currentRoundNumber;
     final rounds = ref.watch(gameRoundsProvider(_gameId)).value ?? const [];
-    final analysis = ref.watch(gameAnalysisFeedProvider(_gameId, round)).value;
-
-    final moveCount =
-        analysis != null && analysis.status == GameAnalysisStatus.ready
-        ? analysis.moves.length
-        : 0;
-
-    final ply = moveCount == 0
-        ? 0
-        : (cursor.ply ?? moveCount).clamp(1, moveCount);
-
-    final notifier = ref.read(analysisCursorProvider(_gameId).notifier);
-
-    void seek(int target) {
-      if (moveCount > 0) {
-        notifier.go(target.clamp(1, moveCount));
-      }
-    }
+    final review = watchReviewCursor(ref, _gameId, gameState);
+    final round = review.round;
 
     return AnalysisView(
       gameId: _gameId,
@@ -75,18 +66,11 @@ class AnalysisBlock extends ConsumerWidget {
       onSignIn: () => SignInRoute(
         from: GameRoute(_gameId, round: cursor.round).location,
       ).go(context),
-      navigation: AnalysisNavigation(
-        currentPly: ply == 0 ? null : ply,
-        variation: cursor.variation,
-        onExplore: (variation) => ref
-            .read(analysisCursorProvider(_gameId).notifier)
-            .explore(variation),
-        onSeek: seek,
-        onFirst: () => seek(1),
-        onPrevious: () => seek(ply - 1),
-        onNext: () => seek(ply + 1),
-        onLast: () => seek(moveCount),
-      ),
+      // A review is to be bought per game (EG-807); until it can be, a locked
+      // review says so with nothing to tap.
+      onUnlock: null,
+      listMaxHeight: _listMaxHeight,
+      navigation: review.navigation,
     );
   }
 
@@ -179,4 +163,47 @@ class AnalysisBlock extends ConsumerWidget {
       endingText: endingText,
     );
   }
+}
+
+/// Where the review of [gameState] stands: the round it reads, the move on
+/// the board (null at the start, or before the analysis is in), and the
+/// navigation that moves it — one cursor for the review, its pager and the
+/// phone's small board (EG-806). Watches, so it is for a build.
+({int round, MoveAnalysis? move, AnalysisNavigation navigation})
+watchReviewCursor(WidgetRef ref, String gameId, GameState gameState) {
+  final cursor = ref.watch(analysisCursorProvider(gameId));
+  final round = cursor.round ?? gameState.currentRoundNumber;
+  final analysis = ref.watch(gameAnalysisFeedProvider(gameId, round)).value;
+
+  final moves = analysis != null && analysis.status == GameAnalysisStatus.ready
+      ? analysis.moves
+      : const <MoveAnalysis>[];
+
+  final moveCount = moves.length;
+  final ply = moveCount == 0
+      ? 0
+      : (cursor.ply ?? moveCount).clamp(1, moveCount);
+  final notifier = ref.read(analysisCursorProvider(gameId).notifier);
+
+  void seek(int target) {
+    if (moveCount > 0) {
+      notifier.go(target.clamp(1, moveCount));
+    }
+  }
+
+  return (
+    round: round,
+    move: ply == 0 ? null : moves[ply - 1],
+    navigation: AnalysisNavigation(
+      currentPly: ply == 0 ? null : ply,
+      variation: cursor.variation,
+      onExplore: (variation) =>
+          ref.read(analysisCursorProvider(gameId).notifier).explore(variation),
+      onSeek: seek,
+      onFirst: () => seek(1),
+      onPrevious: () => seek(ply - 1),
+      onNext: () => seek(ply + 1),
+      onLast: () => seek(moveCount),
+    ),
+  );
 }
