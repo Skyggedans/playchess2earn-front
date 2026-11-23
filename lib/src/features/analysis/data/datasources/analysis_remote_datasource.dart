@@ -3,6 +3,13 @@ import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart'
 import 'package:playchess2earn/src/features/analysis/data/models/game_analysis_model.dart';
 import 'package:playchess2earn/src/features/analysis/data/models/game_narrative_model.dart';
 
+/// How long the recap request waits for its answer.
+///
+/// The server writes a recap with Claude on its first read (EG-794) — 22 s on
+/// the stand for a 30-move game — so the client's 30 s default would turn a
+/// longer game's recap into FAILED while the server is still writing it.
+const Duration narrativeReceiveTimeout = Duration(seconds: 120);
+
 class AnalysisRemoteDataSource {
   AnalysisRemoteDataSource(this._api, {this._cancelToken});
 
@@ -27,6 +34,7 @@ class AnalysisRemoteDataSource {
       round: round,
       lang: lang,
       cancelToken: _cancelToken,
+      options: Options(receiveTimeout: narrativeReceiveTimeout),
     );
   }
 }

@@ -22,5 +22,6 @@ abstract class AnalysisApi {
     @Query('round') int? round,
     @Query('lang') String? lang,
     @CancelRequest() CancelToken? cancelToken,
+    @DioOptions() Options? options,
   });
 }
