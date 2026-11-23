@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
 import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
@@ -29,4 +30,17 @@ class _WrittenRecap implements AnalysisRepository {
     int round,
     String lang,
   ) async => const GameNarrative(status: .ready, text: 'A short game.');
+
+  @override
+  Future<AnalysisUnlock> getUnlock(String gameId, int round) async =>
+      const AnalysisUnlock(
+        isUnlocked: true,
+        questionsLeft: 10,
+        creditBalance: 0,
+        questionsPerCredit: 10,
+      );
+
+  @override
+  Future<AnalysisUnlock> unlock(String gameId, int round) =>
+      getUnlock(gameId, round);
 }

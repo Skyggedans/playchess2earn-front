@@ -235,9 +235,10 @@ void main() {
 
     expect(await reasonOf(400), CoachRejectionReason.invalid);
     expect(await reasonOf(401), CoachRejectionReason.signedOut);
+    expect(await reasonOf(402, 'ANALYSIS_LOCKED'), CoachRejectionReason.locked);
     expect(
-      await reasonOf(402, 'COACH_QUOTA_EXCEEDED'),
-      CoachRejectionReason.quotaExceeded,
+      await reasonOf(402, 'ANALYSIS_QUESTIONS_EXHAUSTED'),
+      CoachRejectionReason.questionsExhausted,
     );
     expect(await reasonOf(404), CoachRejectionReason.notFound);
     expect(
@@ -261,7 +262,7 @@ void main() {
         statusCode: 402,
         contentType: 'application/json',
         chunks: [
-          '{"error":"COACH_QUOTA_EXCEEDED","message":"Come back'
+          '{"error":"ANALYSIS_LOCKED","message":"Come back'
               ' tomorrow"}',
         ],
       ),

@@ -6,7 +6,9 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/user/integration/providers.dart';
+import 'package:playchess2earn/src/features/wallet/application/analysis_credits_provider.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/analysis_credits.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/balance_tab.dart';
 
@@ -47,6 +49,13 @@ Future<void> _pump(
       retry: (_, _) => null,
       overrides: [
         walletBalanceProvider.overrideWith((ref) async => _balance),
+        analysisCreditsProvider.overrideWith(
+          (ref) async => const AnalysisCredits(
+            balance: 1,
+            questionsPerCredit: 10,
+            packs: [],
+          ),
+        ),
         walletTransactionsProvider.overrideWith(
           (ref) async =>
               isHistoryFailing ? throw Exception('offline') : transactions,

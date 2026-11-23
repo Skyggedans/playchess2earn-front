@@ -2,11 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/features/analysis/application/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/application/coach_chat.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/coach.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
+import 'package:playchess2earn/src/features/analysis/domain/repositories/analysis_repository.dart';
 import 'package:playchess2earn/src/features/analysis/domain/repositories/coach_repository.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// A coach whose every answer the test writes by hand, one event at a time.
 class _FakeCoach implements CoachRepository {
@@ -34,11 +41,41 @@ class _FakeCoach implements CoachRepository {
   void end() => unawaited(_answer!.close());
 }
 
+/// The round unlocked with ten questions, as the server holds it (EG-807).
+class _UnlockedRound implements AnalysisRepository {
+  @override
+  Future<AnalysisUnlock> getUnlock(String gameId, int round) async =>
+      const AnalysisUnlock(
+        isUnlocked: true,
+        questionsLeft: 10,
+        creditBalance: 1,
+        questionsPerCredit: 10,
+      );
+
+  @override
+  Future<AnalysisUnlock> unlock(String gameId, int round) =>
+      getUnlock(gameId, round);
+
+  @override
+  Future<GameAnalysis> getAnalysis(String gameId, int round) =>
+      throw UnimplementedError();
+
+  @override
+  Future<GameNarrative> getNarrative(String gameId, int round, String lang) =>
+      throw UnimplementedError();
+}
+
 ({ProviderContainer container, _FakeCoach coach}) _setUp() {
   final coach = _FakeCoach();
 
   final container = ProviderContainer(
-    overrides: [coachRepositoryProvider('g1').overrideWithValue(coach)],
+    overrides: [
+      coachRepositoryProvider('g1').overrideWithValue(coach),
+      analysisRepositoryProvider('g1').overrideWithValue(_UnlockedRound()),
+      currentUserProvider.overrideWith(
+        (ref) async => const User(id: 1, nickname: 'me'),
+      ),
+    ],
   );
 
   addTearDown(container.dispose);
@@ -158,8 +195,8 @@ void main() {
     expect(container.read(coachChatProvider('g1', 1)).turns, isEmpty);
   });
 
-  test('a refusal before the answer names why, and the used quota stops '
-      'further questions', () async {
+  test('a refusal before the answer names why, and a locked or used-up '
+      'round stops further questions', () async {
     final (:container, :coach) = _setUp();
     final chat = container.read(coachChatProvider('g1', 1).notifier);
 
@@ -169,7 +206,7 @@ void main() {
       (CoachRejectionReason.gameNotFinished, CoachIssue.gameNotFinished),
       (CoachRejectionReason.signedOut, CoachIssue.signedOut),
       (CoachRejectionReason.invalid, CoachIssue.failed),
-      (CoachRejectionReason.quotaExceeded, CoachIssue.quotaExceeded),
+      (CoachRejectionReason.questionsExhausted, CoachIssue.questionsExhausted),
     ]) {
       final asked = chat.ask('Why?', lang: 'en');
 
@@ -192,9 +229,11 @@ void main() {
     expect(coach.questions, hasLength(6));
   });
 
-  test('the last free question answered leaves none to ask', () async {
+  test('the round\'s last question answered leaves none to ask', () async {
     final (:container, :coach) = _setUp();
     final chat = container.read(coachChatProvider('g1', 1).notifier);
+
+    await container.read(analysisUnlockControllerProvider('g1', 1).future);
 
     final asked = chat.ask('Why?', lang: 'en');
 
@@ -202,7 +241,8 @@ void main() {
     coach.write(const CoachDone(remainingFreeQuestions: 0));
     await asked;
 
-    expect(container.read(coachChatProvider('g1', 1)).isOutOfQuestions, isTrue);
+    expect(container.read(coachAllowanceProvider('g1', 1)).isLocked, isTrue);
+    expect(await chat.ask('One more?', lang: 'en'), isFalse);
   });
 
   test('a question about a move goes with its ply, and each move keeps a '
@@ -231,9 +271,13 @@ void main() {
     expect(container.read(coachChatProvider('g1', 1)).turns, hasLength(2));
   });
 
-  test('what is left is one figure for the game, and used up in one thread '
-      'it locks them all', () async {
+  test('what is left is one figure for the round, read from its unlock, and '
+      'used up in one thread it locks them all', () async {
     final (:container, :coach) = _setUp();
+
+    await container.read(analysisUnlockControllerProvider('g1', 1).future);
+
+    expect(container.read(coachAllowanceProvider('g1', 1)).remaining, 10);
 
     container.listen(coachChatProvider('g1', 1, ply: 4), (_, _) {});
 
@@ -246,17 +290,17 @@ void main() {
     coach.write(const CoachDone(remainingFreeQuestions: 1));
     await first;
 
-    expect(container.read(coachAllowanceProvider('g1')).remaining, 1);
-    expect(container.read(coachAllowanceProvider('g1')).isLocked, isFalse);
+    expect(container.read(coachAllowanceProvider('g1', 1)).remaining, 1);
+    expect(container.read(coachAllowanceProvider('g1', 1)).isLocked, isFalse);
 
     final second = move.ask('Why?', lang: 'en');
 
     await Future<void>.delayed(Duration.zero);
-    coach.reject(.quotaExceeded);
+    coach.reject(.questionsExhausted);
     await second;
 
-    expect(container.read(coachAllowanceProvider('g1')).remaining, 0);
-    expect(container.read(coachAllowanceProvider('g1')).isLocked, isTrue);
+    expect(container.read(coachAllowanceProvider('g1', 1)).remaining, 0);
+    expect(container.read(coachAllowanceProvider('g1', 1)).isLocked, isTrue);
     expect(await game.ask('One more?', lang: 'en'), isFalse);
     expect(coach.questions, hasLength(2));
   });

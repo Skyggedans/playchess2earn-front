@@ -9,6 +9,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
+import 'package:playchess2earn/src/features/analysis/domain/entities/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/coach.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_narrative.dart';
@@ -43,10 +44,31 @@ const _analysis = GameAnalysis(status: .ready, moves: _moves);
 
 /// Recaps handed out in turn, the last one repeated.
 class _FakeAnalysis implements AnalysisRepository {
-  _FakeAnalysis(this.narratives);
+  _FakeAnalysis(this.narratives, this.unlockState);
 
   final List<GameNarrative> narratives;
   final List<String> langs = [];
+
+  /// The player's unlock of the round, as the server holds it (EG-807).
+  AnalysisUnlock unlockState;
+  int spends = 0;
+
+  @override
+  Future<AnalysisUnlock> getUnlock(String gameId, int round) async =>
+      unlockState;
+
+  /// A credit spent: unlocked, or ten more once they are used.
+  @override
+  Future<AnalysisUnlock> unlock(String gameId, int round) async {
+    spends += 1;
+
+    return unlockState = AnalysisUnlock(
+      isUnlocked: true,
+      questionsLeft: 10,
+      creditBalance: unlockState.creditBalance - 1,
+      questionsPerCredit: 10,
+    );
+  }
 
   @override
   Future<GameAnalysis> getAnalysis(String gameId, int round) async => _analysis;
@@ -165,16 +187,25 @@ class _Host extends HookWidget {
   }
 }
 
+/// Unlocked, with every question still to ask.
+const _unlocked = AnalysisUnlock(
+  isUnlocked: true,
+  questionsLeft: 10,
+  creditBalance: 1,
+  questionsPerCredit: 10,
+);
+
 Future<({_FakeCoach coach, _FakeAnalysis analysis, List<int> seeks})> _pump(
   WidgetTester tester, {
   bool isSignedIn = true,
   List<GameNarrative> narratives = const [_ready],
+  AnalysisUnlock unlock = _unlocked,
   VoidCallback? onSignIn,
   VoidCallback? onUnlock,
   bool isInView = false,
 }) async {
   final coach = _FakeCoach();
-  final analysis = _FakeAnalysis(List.of(narratives));
+  final analysis = _FakeAnalysis(List.of(narratives), unlock);
   final seeks = <int>[];
 
   await tester.pumpWidget(
@@ -530,19 +561,24 @@ void main() {
   });
 
   group('the questions left', () {
-    testWidgets('are said once an answer is in', (tester) async {
+    testWidgets('are the round\'s, and an answer says how many are left', (
+      tester,
+    ) async {
       final (:coach, analysis: _, seeks: _) = await _pump(tester);
 
       await _tapAndPump(tester, find.byKey(E2eKeys.coachAsk(4)));
+
+      expect(find.text(_l10n.questionsLeft(n: 10)), findsOneWidget);
+
       await _ask(tester, 'Why?');
       coach.answer('Because.');
       await tester.pump();
 
-      expect(find.text(_l10n.freeLeft(n: 1)), findsOneWidget);
+      expect(find.text(_l10n.questionsLeft(n: 1)), findsOneWidget);
     });
 
-    testWidgets('used up, every thread is locked, with the unlock offer where '
-        'there is one, and nothing left to ask with', (tester) async {
+    testWidgets('used up, every thread is locked, offering ten more for a '
+        'credit, with nothing left to ask with', (tester) async {
       var unlocks = 0;
       final (:coach, analysis: _, seeks: _) = await _pump(
         tester,
@@ -551,11 +587,12 @@ void main() {
 
       await _tapAndPump(tester, find.byKey(E2eKeys.coachAsk(4)));
       await _tapAndPump(tester, find.text(_l10n.movePrompts.whyMistake));
-      coach.reject(.quotaExceeded);
+      coach.reject(.questionsExhausted);
       await tester.pump();
       await tester.pump();
 
-      expect(find.text(_l10n.quotaExceeded), findsOneWidget);
+      expect(find.text(_l10n.questionsExhausted), findsOneWidget);
+      expect(find.text(_l10n.moreQuestions(n: 10)), findsOneWidget);
       expect(find.byKey(E2eKeys.coachInput), findsNothing);
       expect(find.byKey(E2eKeys.coachSend), findsNothing);
       expect(find.text(_l10n.movePrompts.idea), findsNothing);
@@ -566,23 +603,142 @@ void main() {
 
       await _tapAndPump(tester, find.byKey(E2eKeys.coachAskGame));
 
-      expect(find.text(_l10n.quotaExceeded), findsOneWidget);
+      expect(find.text(_l10n.questionsExhausted), findsOneWidget);
       expect(find.byKey(E2eKeys.coachInput), findsNothing);
     });
 
-    testWidgets('used up with nowhere to unlock, there is no unlock offer', (
-      tester,
-    ) async {
-      final (:coach, analysis: _, seeks: _) = await _pump(tester);
+    testWidgets('a credit spent from one thread opens every thread of the '
+        'round again with the questions it bought', (tester) async {
+      final (:coach, :analysis, seeks: _) = await _pump(tester);
 
       await _tapAndPump(tester, find.byKey(E2eKeys.coachAskGame));
       await _tapAndPump(tester, find.text(_l10n.prompts.whereLost));
-      coach.reject(.quotaExceeded);
+      coach.reject(.questionsExhausted);
+      await tester.pump();
+      await tester.pump();
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachAsk(4)));
+
+      // The move's thread never asked, and is locked all the same.
+      expect(find.text(_l10n.questionsExhausted), findsOneWidget);
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachUnlock));
+      await tester.pump();
+
+      expect(analysis.spends, 1);
+      expect(find.text(_l10n.questionsLeft(n: 10)), findsOneWidget);
+      expect(find.byKey(E2eKeys.coachInput), findsOneWidget);
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachAskGame));
+
+      expect(find.text(_l10n.questionsExhausted), findsNothing);
+      expect(find.byKey(E2eKeys.coachInput), findsOneWidget);
+    });
+
+    testWidgets('a round not unlocked locks the threads with the unlock for a '
+        'credit, and the coach\'s ANALYSIS_LOCKED does the same', (
+      tester,
+    ) async {
+      final (:coach, :analysis, seeks: _) = await _pump(tester);
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachAsk(4)));
+      await _tapAndPump(tester, find.text(_l10n.movePrompts.whyMistake));
+      coach.reject(.locked);
       await tester.pump();
       await tester.pump();
 
-      expect(find.text(_l10n.quotaExceeded), findsOneWidget);
-      expect(find.byKey(E2eKeys.coachUnlock), findsNothing);
+      expect(find.text(_l10n.locked), findsOneWidget);
+      expect(find.text(_l10n.unlock), findsOneWidget);
+      expect(find.byKey(E2eKeys.coachInput), findsNothing);
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachUnlock));
+      await tester.pump();
+
+      expect(analysis.spends, 1);
+      expect(find.byKey(E2eKeys.coachInput), findsOneWidget);
+    });
+
+    testWidgets('with no credit, the locked line offers the packs', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        unlock: const AnalysisUnlock(
+          isUnlocked: false,
+          questionsLeft: 0,
+          creditBalance: 0,
+          questionsPerCredit: 10,
+        ),
+      );
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachAsk(4)));
+
+      expect(find.text(_l10n.locked), findsOneWidget);
+      expect(find.text(_l10n.buyCredits), findsOneWidget);
+    });
+  });
+
+  group('the summary, paid since EG-807', () {
+    testWidgets('not unlocked, the unlock takes the recap\'s place, and once '
+        'a credit is spent the recap is read again and shown', (tester) async {
+      final (:analysis, coach: _, seeks: _) = await _pump(
+        tester,
+        narratives: const [
+          GameNarrative(status: .locked, reason: .unlock),
+          _ready,
+        ],
+        unlock: const AnalysisUnlock(
+          isUnlocked: false,
+          questionsLeft: 0,
+          creditBalance: 2,
+          questionsPerCredit: 10,
+        ),
+      );
+
+      await tester.pump();
+
+      expect(_recap(), findsNothing);
+      expect(find.byKey(E2eKeys.analysisUnlock), findsOneWidget);
+
+      await tester.tap(find.byKey(E2eKeys.analysisUnlockSpend));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump();
+
+      expect(analysis.spends, 1);
+      expect(_recap(), findsOneWidget);
+      expect(analysis.langs, hasLength(2));
+    });
+
+    testWidgets('an earlier round of a series still being played says it is '
+        'available when the match ends, and offers nothing to buy', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        narratives: const [
+          GameNarrative(status: .locked, reason: .gameNotFinished),
+        ],
+      );
+
+      expect(find.text(_l10n.recapGameNotFinished), findsOneWidget);
+      expect(find.byKey(E2eKeys.analysisUnlock), findsNothing);
+    });
+
+    testWidgets('a guest\'s locked recap asks them to sign in', (tester) async {
+      var signIns = 0;
+
+      await _pump(
+        tester,
+        isSignedIn: false,
+        onSignIn: () => signIns++,
+        narratives: const [GameNarrative(status: .locked, reason: .signIn)],
+      );
+
+      expect(find.text(_t.unlock.signIn), findsOneWidget);
+
+      await tester.tap(find.text(_t.unlock.signInAction));
+
+      expect(signIns, 1);
     });
   });
 
