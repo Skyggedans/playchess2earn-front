@@ -1,0 +1,110 @@
+{
+  "title": "プレイヤー",
+  "hero": {
+    "players(param=n)": {
+      "other": "{count}人のプレイヤー"
+    },
+    "online": "{count}人がオンライン",
+    "playing(param=n)": {
+      "other": "{count}局が進行中"
+    },
+    "inLobby": "ロビーに{count}人",
+    "showOnline": "オンラインのプレイヤーを表示"
+  },
+  "density": {
+    "comfortable": "標準",
+    "compact": "コンパクト"
+  },
+  "categories": {
+    "all": "すべて",
+    "classic": "クラシック",
+    "crazyhouse": "クレイジーハウス",
+    "chess960": "Chess960",
+    "bullet": "ブレット",
+    "blitz": "ブリッツ",
+    "rapid": "ラピッド"
+  },
+  "board": {
+    "loadError": "プレイヤーを読み込めませんでした。",
+    "emptyTitle": "条件に合うプレイヤーはいません",
+    "emptySubtitle": "レーティングの範囲を広げるか、フィルターを解除してください。",
+    "colRank": "#",
+    "colPlayer": "プレイヤー",
+    "colRating": "レーティング",
+    "colRatingIn": "{type}レーティング",
+    "colForm": "最近の調子",
+    "formTooltip": "{wins}勝 · {draws}分 · {losses}敗",
+    "streakWin": "勝",
+    "streakDraw": "分",
+    "streakLoss": "敗",
+    "colEarned": "獲得賞金",
+    "colPlay": "プレイ",
+    "avgStake": "平均ステーク",
+    "challenge": "挑戦する",
+    "sent": "送信済み",
+    "cancelChallenge": "挑戦をキャンセル",
+    "cancelChallengeError": "挑戦をキャンセルできませんでした — すでに返答された可能性があります",
+    "you": "あなた",
+    "watch": "観戦",
+    "games(param=n)": {
+      "other": "{count}局"
+    },
+    "statusOnline": "オンライン",
+    "statusPlaying": "対局中",
+    "statusIdle": "待機中",
+    "statusOffline": "オフライン",
+    "memberSince": "{year}年から",
+    "showing": "{total}人中 {from}–{to}人を表示",
+    "nextPage": "次のページ",
+    "sortLabel": "並べ替え",
+    "sortEarned": "獲得賞金",
+    "sortRating": "レーティング",
+    "sortWinPct": "勝率",
+    "sortGames": "対局数が多い順",
+    "sortNewest": "新しい順",
+    "searchHint": "名前でプレイヤーを検索…",
+    "filtersButton": "フィルター"
+  },
+  "filters": {
+    "sortBy": "並べ替え",
+    "title": "フィルター",
+    "reset": "リセット",
+    "status": "ステータス",
+    "statusAll": "すべて",
+    "statusOnline": "オンライン",
+    "statusPlaying": "対局中",
+    "rating": "レーティング",
+    "titleLabel": "タイトル",
+    "timeControl": "持ち時間",
+    "stake": "ステークの水準",
+    "country": "国",
+    "countryHint": "すべての国"
+  },
+  "rail": {
+    "quickTitle": "今すぐ対戦相手を探す",
+    "quickSub": "リストを見なくても大丈夫。あなたのレーティングとステークに合う相手と数秒でマッチングします。",
+    "quickOnline(param=n)": {
+      "other": "現在{count}人のプレイヤーがオンライン"
+    },
+    "quickCta": "クイックマッチ",
+    "earnersTitle": "獲得賞金ランキング",
+    "earnersPeriod": "今週",
+    "earnersSub": "{cc} · 勝率 {winPct}%",
+    "earnersEmpty": "今週プラスのプレイヤーはまだいません。"
+  },
+  "preview": {
+    "wins": "勝ち",
+    "draws": "引き分け",
+    "losses": "負け",
+    "games": "対局",
+    "winRate": "勝率",
+    "rating": "レーティング",
+    "noRating": "このカテゴリーではレーティングなし",
+    "recentForm": "最近の調子",
+    "noForm": "終了した対局はまだありません",
+    "joined": "{year}年に参加",
+    "viewProfile": "プロフィールを見る",
+    "close": "閉じる",
+    "selectHint": "プレイヤーを選ぶと、ここにカードが表示されます"
+  }
+}

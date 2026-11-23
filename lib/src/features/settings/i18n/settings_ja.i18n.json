@@ -1,0 +1,192 @@
+{
+  "title": "設定",
+  "autosaveHint": "変更は自動的に保存されます",
+  "savedToast": "保存しました",
+  "saveFailedToast": "保存できませんでした — もう一度お試しください",
+  "loadFailed": "設定を読み込めません",
+  "comingSoon": "近日公開",
+  "nav": {
+    "profile": "プロフィール",
+    "game": "対局設定",
+    "privacy": "プライバシー",
+    "notifications": "通知",
+    "payments": "支払い",
+    "responsiblePlay": "責任あるプレー",
+    "security": "セキュリティ",
+    "closeAccount": "アカウント削除"
+  },
+  "profile": {
+    "title": "プロフィール",
+    "hint": "他のプレイヤーに表示されます",
+    "changeAvatar": "アバターを変更",
+    "uploadingAvatar": "アップロード中…",
+    "avatarTooBig": "この画像は {size} MB です。上限は {limit} MB です。",
+    "avatarTooLarge": "この画像は一辺が {limit}px を超えています。縮小してもう一度お試しください。",
+    "avatarWrongType": "ファイル名に関係なく、このファイルは読み込める画像ではありません。JPEG または PNG を選んでください。",
+    "avatarHeic": "iPhone の写真は HEIC 形式のため読み込めません。設定 → カメラ → フォーマット → 互換性優先 にしてから撮り直してください。",
+    "avatarWebp": "WebP 画像はここでは読み込めません。JPEG または PNG で保存して選んでください。",
+    "avatarRejected": "この画像は受け付けられませんでした。別の画像をお試しください。",
+    "avatarFailed": "アップロードできませんでした — もう一度お試しください。",
+    "removeAvatar": "削除",
+    "username": "ユーザー名",
+    "usernameLocked": "ユーザー名は変更できません",
+    "firstName": "名",
+    "lastName": "姓",
+    "country": "国",
+    "countryHint": "未設定",
+    "aboutMe": "自己紹介"
+  },
+  "game": {
+    "title": "対局設定",
+    "premove": "プレムーブ",
+    "premoveDesc": "相手の手番中に次の手を予約します。",
+    "autoQueen": "自動でクイーンに昇格",
+    "autoQueenDesc": "昇格時の駒の選択を省略します。",
+    "confirmResign": "投了とドロー提案を確認",
+    "confirmResignDesc": "もう一度タップが必要になり、誤操作からステークを守ります。",
+    "sounds": "サウンド",
+    "soundsDesc": "駒を動かす・取る・チェックするとき、そして対局終了時の盤面の音です。このデバイスに保存されます。",
+    "soundsClassic": "クラシック",
+    "soundsWood": "木製",
+    "soundsMinimal": "ミニマル",
+    "soundsOff": "オフ",
+    "soundsVolume": "音量",
+    "soundsPreview": "試聴",
+    "showToSpectators": "観戦者に表示する",
+    "showToSpectatorsDesc": "録画される対局では、観戦者があなたのカメラ、マイク、画面をライブで視聴します。オフの場合、あなたを見られるのは対戦相手と録画のみです。対局中にも変更できます。",
+    "pieceSet": "駒のセット",
+    "boardTheme": "盤面テーマ",
+    "boardThemeDesc": "対局、パズル、プレビューなどすべてに適用されます。",
+    "layout": "対局画面のレイアウト",
+    "layoutDesc": "スマートフォンやタブレットで、両プレイヤーを 1 つのヘッダーにまとめる（スタック）か、相手を盤面の上・自分を下に表示する（分割）かを選びます。自動では分割になります。このデバイスに保存されます。",
+    "layoutAuto": "自動",
+    "layoutSplit": "分割",
+    "layoutStacked": "スタック",
+    "language": "言語",
+    "languageDesc": "サイトの表示言語です。このデバイスに保存されます。"
+  },
+  "privacy": {
+    "title": "プライバシー",
+    "blocked": {
+      "title": "ブロック中のプレイヤー",
+      "desc": "ブロックした相手はあなたにメッセージ、フレンド申請、挑戦を送れず、相手のチャットメッセージはあなたに表示されません。",
+      "empty": "ブロックしている人はいません。",
+      "loadError": "ブロック中のプレイヤーを読み込めませんでした",
+      "unblock": "ブロック解除"
+    },
+    "challenge": "挑戦を受け付ける相手",
+    "challengeDesc": "フレンドはいつでもカジュアル（ステークなし）対局を挑戦できます。",
+    "message": "メッセージを受け付ける相手",
+    "online": "オンライン状態の公開範囲",
+    "onlineDesc": "範囲外の人には状態が一切表示されず、最終ログイン時刻も表示されません。",
+    "showRatings": "公開プロフィールにレーティングを表示",
+    "showRatingsDesc": "対局履歴は表示されたままです — レーティングを非表示にするとグラフがぼかされるだけです。",
+    "audience": {
+      "everyone": "全員",
+      "friends": "フレンド",
+      "nobody": "なし"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "previewCenter": "通知センターをプレビュー →",
+    "push": "プッシュ",
+    "email": "メール",
+    "types": {
+      "yourMove": {
+        "label": "あなたの手番",
+        "desc": "通信対局で相手が指したとき、またはあなたの時計が動いているとき。"
+      },
+      "friendChallenges": {
+        "label": "フレンドからの挑戦",
+        "desc": "ステーク付きの対局への招待。通知から承諾できます。"
+      },
+      "friendsSocial": {
+        "label": "フレンドとソーシャル",
+        "desc": "フレンド申請、承認された申請、新しいフォロワー。"
+      },
+      "tournamentStarting": {
+        "label": "トーナメント開始",
+        "desc": "参加したトーナメントの 10 分前にお知らせします。"
+      },
+      "pairings": {
+        "label": "組み合わせ",
+        "desc": "参加したトーナメントのラウンドごとの組み合わせ。"
+      },
+      "stakeSettled": {
+        "label": "ステーク精算",
+        "desc": "勝敗と、手数料を差し引いた正確な金額。"
+      },
+      "depositsWithdrawals": {
+        "label": "入出金",
+        "desc": "残高への入金と残高からの出金。"
+      },
+      "tribunal": {
+        "label": "審査",
+        "desc": "あなたの報告への判定、返金、あなたに割り当てられた案件。"
+      }
+    },
+    "weeklyDigest": "週間ダイジェスト",
+    "weeklyDigestDesc": "メールのみ — あなたの成績、レーティングの変動、フレンドのハイライト。"
+  },
+  "payments": {
+    "title": "支払い",
+    "autoWithdraw": "自動出金",
+    "autoWithdrawDesc": "残高が ${threshold} を超えるたびに出金リクエストを申請します。リクエストは送金前に審査されます。",
+    "autoWithdrawNeedsHistory": "初回の出金完了後に利用できます — 自動出金は使用済みのアドレスにしか送金できません。",
+    "autoWithdrawDestinationUnavailable": "保存された送金先は現在受け付けられていません。新しい送金先は、そのアドレスへの出金が完了した後にここで選択できるようになります。",
+    "autoWithdrawDestinationUnavailableWhileOn": "その間は何も送金されません。ここで自動出金をオフにできます。",
+    "destination": "送金先",
+    "threshold": "しきい値（USD）",
+    "thresholdMin": "最低しきい値は ${amount} です。",
+    "thresholdInvalid": "有効なしきい値を入力してください。",
+    "autoWithdrawFee": "申請ごとに ${fee} のネットワーク手数料が差し引かれます。",
+    "autoWithdrawSaveFailed": "自動出金を保存できませんでした",
+    "limitsTitle": "上限",
+    "limitsHint": "責任あるプレー",
+    "limits": "入金・ステーク・損失の上限",
+    "limitsDesc": "タイムアウト、自己排除、リアリティチェックとあわせて「責任あるプレー」にあります。",
+    "openResponsiblePlay": "責任あるプレーを開く"
+  },
+  "responsiblePlay": {
+    "title": "責任あるプレー"
+  },
+  "security": {
+    "title": "セキュリティ",
+    "twoFa": "二段階認証",
+    "twoFaDesc": "高額の出金時に必要になります。",
+    "password": "パスワード",
+    "passwordDesc": "新しいパスワードを設定するためのリンクをメールでお送りします。",
+    "changePassword": "パスワードを変更",
+    "sessions": "アクティブなセッション",
+    "thisDevice": "このデバイス",
+    "revoke": "無効化",
+    "revokeTitle": "このセッションを無効化しますか？",
+    "revokeBody": "このデバイスは次のリクエスト時にログアウトされます。",
+    "cancel": "キャンセル",
+    "unknownDevice": "不明なデバイス",
+    "sessionsEmpty": "他にアクティブなセッションはありません。",
+    "justNow": "たった今",
+    "minutesAgo": "{minutes}分前",
+    "hoursAgo": "{hours}時間前",
+    "daysAgo": "{days}日前"
+  },
+  "danger": {
+    "title": "アカウント削除",
+    "withdrawFirst": "先に残高を出金してください",
+    "withdrawFirstDesc": "アカウントを削除する前に資金を出金する必要があります。",
+    "withdrawFirstDescAmount": "残高は {balance} です。アカウントを削除する前に資金を出金する必要があります。",
+    "withdrawFirstDescFrozen": "残高は {balance}（+{frozen} 凍結中）です。アカウントを削除する前に資金を出金する必要があります。",
+    "goToBalance": "残高へ",
+    "close": "アカウントを完全に削除",
+    "closeDesc": "対局と審査の記録は公開されたままです（規約により監査記録が必要です）。プロフィールと個人データは 30 日以内に削除されます。",
+    "closeButton": "アカウントを削除…",
+    "dialog": {
+      "title": "アカウントを削除しますか？",
+      "body": "アカウントが無効化され、ログアウトされます。対局と監査記録は公開されたままです。アプリからは元に戻せません。",
+      "cancel": "キャンセル",
+      "confirm": "アカウントを削除",
+      "failed": "アカウントを削除できませんでした — もう一度お試しください"
+    }
+  }
+}

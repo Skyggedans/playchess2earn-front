@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "進行中 {count}件",
+    "empty": "進行中の対局はありません",
+    "title": "マイ対局"
+  },
+  "runningGameTile": {
+    "madeMove": "相手が指しました"
+  }
+}

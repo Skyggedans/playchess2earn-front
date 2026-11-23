@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "対局はクローズされました",
+    "awaySubtitle": "離席中だったため、対局はロビーから外れ、誰も参加できなくなりました。ステークは残高に戻っています。",
+    "title": "この対局はクローズされています",
+    "subtitle": "現在は参加できません。"
+  },
+  "boardWaiting": {
+    "title": "対戦相手の参加を待っています…",
+    "subtitle": "両プレイヤーの準備が整うと、盤面のロックが解除され時計が動き始めます。"
+  },
+  "chatWaiting": "対戦相手が参加するとチャットが使えます。",
+  "checkmate": "チェックメイト",
+  "draw": "引き分け",
+  "gameAborted": "対局は中止されました",
+  "gameControls": {
+    "offerDraw": "ドロー提案",
+    "offerRevertMove": "待ったを申し込む",
+    "resign": "投了",
+    "revertMoveOfferReceived": "対戦相手が待ったを申し込んでいます"
+  },
+  "gameHistory": {
+    "collapse": "折りたたむ",
+    "expand": "展開",
+    "itsYourTurn": "あなたの手番です！",
+    "youPlayPieces(context = SideContext)": {
+      "white": "あなたは白番です",
+      "black": "あなたは黒番です"
+    },
+    "moves": "棋譜",
+    "noMovesYet": "まだ手はありません",
+    "noMovesYetWaiting": "まだ手はありません — 両者の準備が整うと対局開始です"
+  },
+  "gamePage": {
+    "gameNotFoundError": "対局が見つかりません"
+  },
+  "gameRating": {
+    "blitz": "ブリッツ",
+    "bullet": "ブレット",
+    "rapid": "ラピッド",
+    "ultraBullet": "ウルトラブレット"
+  },
+  "gameStats": {
+    "playingNow": "レート戦、対局中",
+    "requirements": "参加条件",
+    "spectators": "観戦者"
+  },
+  "gameVariant": {
+    "antiChess": "アンチチェス",
+    "atomic": "アトミック",
+    "chess960": "Chess960",
+    "classic": "クラシックチェス",
+    "crazyHouse": "クレイジーハウス",
+    "horde": "ホード",
+    "kingOfTheHill": "キング・オブ・ザ・ヒル",
+    "racingKings": "レーシングキングス",
+    "threeCheck": "スリーチェック"
+  },
+  "drawOffer": {
+    "accept": "引き分けに同意",
+    "decline": "拒否",
+    "sentSubtitle": "{nickname} の返答を待っています。",
+    "sentTitle": "ドロー提案を送信しました",
+    "stakeBackLead": "両者のステークが返還されます — ",
+    "stakeBackTail": " ずつ。",
+    "title": "{nickname} がドローを提案しています",
+    "withdraw": "提案を取り消す"
+  },
+  "h2h": {
+    "allMeetings": "全対戦",
+    "annulled": "無効 · フェアプレー",
+    "empty": "この 2 人の終了した対局はまだありません。",
+    "thisMatch": "このマッチ",
+    "title": "対戦成績"
+  },
+  "infoBar": {
+    "black": "黒",
+    "cancel": "キャンセル",
+    "casual": "カジュアル",
+    "finished": "終了",
+    "matchingSub": "同じレベルのプレイヤーとマッチング中",
+    "noLimit": "時間制限なし",
+    "offerDraw": "ドロー提案",
+    "playingNow": "対局中",
+    "proposeMoveBack": "待ったを申し込む",
+    "rated": "レート戦",
+    "ready": "準備完了",
+    "notShared": "未共有",
+    "resign": "投了",
+    "flipBoard": "盤面を反転",
+    "resignConfirm": "投了しますか？",
+    "resignConfirmYes": "はい、投了します",
+    "timeControl": "{minutes}分+{seconds}秒",
+    "toMove": "の手番",
+    "watchingLive": "ライブ観戦中",
+    "spectators": "観戦者",
+    "followers": "フォロワー",
+    "prizePool": "賞金プール",
+    "stakeEach": "ステーク 各 {amount}",
+    "waiting": "開始待ち",
+    "waitingForOpponent": "対戦相手を待っています…",
+    "white": "白",
+    "winner": "勝者",
+    "reconnecting": "再接続中…",
+    "opponentOffline": "相手がオフライン"
+  },
+  "rematch": "再戦",
+  "rematchAccept": "再戦に応じる",
+  "rematchOfferSent": "再戦を申し込みました",
+  "rematchOffered": "対戦相手があなたとの再戦を希望しています",
+  "rematchWithdraw": "申し込みを取り消す",
+  "rematchWithStake": "再戦 · ${stake}",
+  "result": {
+    "gameOver": "対局終了",
+    "youLost": "あなたの負けです",
+    "youWon": "あなたの勝ちです！",
+    "forfeitTitle": "不戦敗 — 接続タイムアウト",
+    "forfeitSubtitle": "猶予時間 {grace} の間ずっとオフライン · 負けとして扱われます",
+    "opponentForfeitSubtitle": "{opponent} は猶予時間 {grace} 以内に戻りませんでした",
+    "abandonmentTitle": "相手の放棄によりあなたの勝ちです",
+    "captureLostTitle": "不戦敗 — 録画が停止しました",
+    "captureLostSubtitle": "カメラ、マイク、画面のいずれかが 30 秒間オフのままでした · 負けとして扱われます",
+    "captureWonTitle": "あなたの勝ちです — 相手の録画が停止しました",
+    "opponentCaptureLostSubtitle": "{opponent} は 30 秒以内に録画を再開しませんでした",
+    "refund": "返金",
+    "noRatingChange": "レーティングは変わりません",
+    "analyze": "対局を解析",
+    "findNewGame": "新しい対局を探す",
+    "sharePgn": "共有 · PGN をダウンロード",
+    "pgnEmpty": "この対局にはエクスポートする手がありません",
+    "pgnFailed": "対局をダウンロードできませんでした"
+  },
+  "playerWins": "{nickname} の勝ち",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "白の勝ち",
+    "black": "黒の勝ち"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "白が投了しました",
+    "black": "黒が投了しました"
+  },
+  "spectators": {
+    "title": "観戦者",
+    "watching": "観戦中",
+    "note": "この対局をライブで観戦し、一手一手を見守っている人がいます。",
+    "empty": "まだ観戦者はいません。",
+    "guestsOnly": "ログイン中の観戦者はいません — 上の人数には名前のないゲストが含まれます。",
+    "live": "ライブ",
+    "you(nickname)": "{nickname}（あなた）"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "白の時間切れ",
+    "black": "黒の時間切れ"
+  },
+  "stalemate": "ステイルメイト",
+  "tabs": {
+    "analysis": "解析",
+    "game": "対局",
+    "chat": "チャット"
+  },
+  "thanksForTheGame": "対局ありがとうございました",
+  "waitingRoom": {
+    "title": "待合室",
+    "tableOpen": "募集中",
+    "matching": "レーティング {rating} 前後の対戦相手とマッチング中…",
+    "matchingUnrated": "対戦相手とマッチング中…",
+    "inviteLabel": "代わりに友達を招待",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "share": "招待を共有",
+    "shareSubject": "PlayInChess で対局しよう",
+    "cameraReady": "カメラとマイクの準備完了",
+    "screenReady": "画面キャプチャを許可済み",
+    "screenUnavailable": "このデバイスは画面を共有できません — カメラとマイクのみ",
+    "captureMissing": "カメラ、マイク、画面が共有されていません",
+    "captureMissingNoScreen": "カメラとマイクが共有されていません",
+    "captureMissingHint": "再読み込みで共有が解除されました。対戦相手が着席する前に再度共有しないと、対局は負けになります。",
+    "shareAgain": "再度共有してロビーに残る",
+    "recordingReady": "この対局は録画されます",
+    "recordingOff": "この対局は録画されていません",
+    "spectatorsNote": "対局が始まると観戦者がライブで観戦できます",
+    "spectatorsWatching": "すでに {count} 人が観戦中 — 対局開始と同時に見られます"
+  },
+  "welcomeMessage": "こんにちは、{name} さん。対局して賞金を獲得しましょう！",
+  "connection": {
+    "lost": {
+      "title": "接続が切れました",
+      "escrowLead": "あなたの ",
+      "escrowTail": " のステークはエスクローで安全に保管されています。",
+      "escrowNote": " 再接続中は何も精算されません — 対局の状態はサーバーに保存されています。",
+      "escrowCasual": "再接続中は何も精算されません — 対局の状態はサーバーに保存されています。",
+      "untilForfeit": "不戦敗まで",
+      "untilFlagFalls": "時間切れまで",
+      "reconnecting": "再接続中 — {attempt} 回目 · 次の再試行まで {seconds} 秒",
+      "settling": "猶予時間終了 — 対局を精算しています…",
+      "retryNow": "今すぐ再試行",
+      "rule": "オフライン中もあなたの時計は進み続けます — 対戦相手が切断したときも同じルールがあなたを守ります。猶予時間 {grace} が終わるか時計がゼロになるか、早い方で不戦敗になります。",
+      "ruleNoGrace": "オフライン中もあなたの時計は進み続けます — 対戦相手が切断したときも同じルールがあなたを守ります。時計がゼロになると負けになります。"
+    },
+    "restored": {
+      "lead": "オンラインに復帰しました — あなたの ",
+      "leadTail": " のステークは一切動いていません。",
+      "leadCasual": "オンラインに復帰しました — 再び盤面に戻りました。",
+      "offlineFor": "{duration} の間オフラインでした。その間も時計は進んでいました（現在 {clock}）。",
+      "offlineForNoClock": "{duration} の間オフラインでした。離れている間に動きはありませんでした。",
+      "opponentNotified": " {opponent} にはその間ずっと「再接続中」の通知が表示されていました。",
+      "gotIt": "OK",
+      "opponentBack": "{opponent} が盤面に戻りました。"
+    },
+    "opponentOffline": {
+      "lead": "あなたの ",
+      "leadTail": " のステークは安全です — {opponent} がオフラインの間、あなたが負けることはありません。",
+      "leadCasual": "{opponent} はオフラインです — 相手が離れている間、あなたが負けることはありません。",
+      "rule": "相手の時計は進み続けます。あなたと同じルールです。",
+      "winIn": " {time} 以内に再接続しなければ、相手の放棄によりあなたの勝ちになります。",
+      "winInWithAmount": " {time} 以内に再接続しなければ、相手の放棄によりあなたの勝ちになり、{amount} が残高に入金されます。",
+      "settling": " 猶予時間が終了しました — 対局を精算しています…",
+      "noDeadline": " 相手の時計が先に切れれば、相手の不戦敗です。",
+      "claimAvailableIn": "{time} 後に勝利を請求できます",
+      "claimWin": "勝利を請求"
+    },
+    "captureLapse": {
+      "title": "画面共有を再開してください",
+      "countdown": "カメラ、マイク、画面を再度共有しないと、{time} 後に対局は負けになります。",
+      "countdownNoScreen": "カメラとマイクを再度共有しないと、{time} 後に対局は負けになります。",
+      "notShared": "対局中はずっとカメラ、マイク、画面を共有しておく必要があります。今すぐ再度共有してください。共有しないと 30 秒のカウントダウンが始まります。",
+      "notSharedNoScreen": "対局中はずっとカメラとマイクを共有しておく必要があります。今すぐ再度共有してください。共有しないと 30 秒のカウントダウンが始まります。",
+      "settling": "時間切れ — 対局を精算しています…",
+      "opponentTitle": "対戦相手の録画が停止しました",
+      "opponentCountdown": "{time} 以内に再開されなければ、相手の不戦敗であなたの勝ちになります。",
+      "opponentSettling": "相手の時間が切れました — 対局を精算しています…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "白が切断しました",
+    "black": "黒が切断しました"
+  },
+  "ending": {
+    "checkmate": "チェックメイト",
+    "youResigned": "あなたが投了しました",
+    "opponentResigned": "{nickname} が投了しました",
+    "youTimedOut": "あなたの時間切れです",
+    "opponentTimedOut": "{nickname} の時間切れです",
+    "youDisconnected": "あなたの接続が切れました",
+    "opponentDisconnected": "{nickname} の接続が切れました",
+    "youLostCapture": "あなたの録画が停止し、時間内に再開されませんでした",
+    "opponentLostCapture": "{nickname} の録画が停止し、時間内に再開されませんでした",
+    "bothLostCapture": "両者の録画が停止しました — このラウンドは無効です",
+    "youMissedFirstMove": "時間内に最初の一手を指しませんでした",
+    "opponentMissedFirstMove": "{nickname} が時間内に最初の一手を指しませんでした",
+    "drawByAgreement": "合意による引き分け",
+    "drawByStalemate": "ステイルメイト",
+    "drawByFiftyMove": "50 手ルールによる引き分け",
+    "drawByInsufficientMaterial": "引き分け — どちらもメイトできません",
+    "youTimedOutNoMate": "あなたの時間切れですが、{nickname} にはメイトする駒がないため引き分けです",
+    "opponentTimedOutNoMate": "{nickname} の時間切れですが、メイトされる可能性がないため引き分けです",
+    "drawByTimeoutNoMate": "時間切れですが、相手側にはメイトする駒がないため引き分けです",
+    "aborted": "対局は終了前に中止されました",
+    "rated": "レート戦",
+    "casual": "カジュアル"
+  },
+  "dispute": {
+    "link": "こちらの不具合だと思いますか？異議を申し立ててください — サーバーログを確認します。",
+    "title": "この結果に異議を申し立てる",
+    "body": "何が起きたかを教えてください。この対局のすべての手と接続についてサーバーの記録を保管しており、あなたの説明と照らし合わせて確認します。",
+    "hint": "何が問題でしたか？",
+    "send": "異議を申し立てる",
+    "filed": "受け付けました — この対局のサーバー記録を確認します。",
+    "failed": "異議を申し立てられませんでした"
+  },
+  "firstMoveCall": {
+    "title": "最初の一手を指してください"
+  },
+  "turnBanner": {
+    "yourMove": "あなたの手番",
+    "thinking": "{nickname} が考慮中…",
+    "spectating": "{nickname} の手番 · ライブ",
+    "yourFirstMove": "最初の一手まで残り {time}",
+    "theirFirstMove": "{nickname} の最初の一手まで残り {time}"
+  },
+  "controls": {
+    "abort": "中止",
+    "addTime": "15秒",
+    "addTimeOffer": "+15 秒を提供",
+    "more": "その他の操作"
+  },
+  "payout": {
+    "yourStake": "あなたのステーク",
+    "opponentStake": "{opponent} のステーク",
+    "pot": "賞金プール",
+    "rake": "プラットフォーム手数料",
+    "rakePercent": "プラットフォーム手数料（獲得賞金の {percent}%）",
+    "paidToOpponent": "{opponent} に支払い",
+    "creditedToBalance": "残高に入金",
+    "refunded": "ステーク返還",
+    "balanceNow": "現在の残高 {balance}",
+    "notSettled": "残高に変動はありません — この環境では精算が無効になっています。",
+    "symmetry": "対戦相手があなたとの対局を放棄した場合も、同じ計算があなたに有利に働きます。",
+    "symmetryWin": "放棄による精算はサーバーが行います — 請求はそれを早めるだけです。同じ猶予時間が最後の 1 秒まで {opponent} を守っていました。"
+  },
+  "unavailable": "この対局を読み込めませんでした",
+  "retry": "もう一度お試しください",
+  "stakeRefusal": {
+    "mine": "現在、この再戦に {amount} をステークできません。",
+    "opponent": "対戦相手が現在 {amount} をステークできないため、再戦を開始できません。"
+  },
+  "rematchStake": {
+    "needMore": "再戦にはあと {amount} 必要です",
+    "needMoreShort": "あと {amount} 必要",
+    "paused": "マネープレーは一時停止中です — 休止期間が終わるまで再戦は待機できます",
+    "pausedShort": "マネープレー停止中"
+  },
+  "refusal": {
+    "moveRejected": "その手は反映されませんでした。盤面は対局の局面に戻りました。",
+    "stale": "反映される前に対局の状態が変わりました。必要ならもう一度お試しください。",
+    "offerPending": "すでに返答待ちの提案があります。",
+    "offerReplaced": "あなたの返答が届く前にその提案は取り消されました。現在の提案は新しいものです。",
+    "ownOffer": "自分の提案には返答できません。",
+    "notAPlayer": "この操作は対局中の 2 人のプレイヤーのみ可能です。",
+    "cannotAbort": "この対局はもう中止できません。",
+    "cannotConfirm": "現在この盤面ではその操作はできません。",
+    "cannotTakeBack": "その手は待ったできません。",
+    "noClock": "時間を追加できる動いている時計がありません。",
+    "gameGone": "この対局はもう利用できません。",
+    "generic": "反映されませんでした。"
+  },
+  "pocket": {
+    "white": "白の持ち駒",
+    "black": "黒の持ち駒",
+    "slot": "{piece}：持ち駒 {count}",
+    "pieces": {
+      "pawn": "ポーン",
+      "knight": "ナイト",
+      "bishop": "ビショップ",
+      "rook": "ルーク",
+      "queen": "クイーン"
+    }
+  }
+}

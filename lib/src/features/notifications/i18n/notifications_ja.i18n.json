@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "すべての通知設定 ↗",
+    "empty": "新しい通知はありません",
+    "emptyCta": "対局を探す",
+    "emptySub": "指し手、挑戦、精算されたステーク、トーナメントのお知らせがここに届きます。",
+    "loadError": "通知を読み込めませんでした",
+    "loadMore": "以前の通知を読み込む",
+    "markAllRead": "すべて既読にする",
+    "newCount": "{count}件の新着",
+    "retry": "再試行",
+    "settingsTooltip": "通知設定",
+    "title": "通知"
+  },
+  "groups": {
+    "earlier": "以前",
+    "today": "今日"
+  },
+  "time": {
+    "days": "{days}日",
+    "hours": "{hours}時間",
+    "minutes": "{minutes}分",
+    "now": "たった今",
+    "yesterday": "昨日"
+  },
+  "priority": {
+    "actNow": "要対応",
+    "fyi": "お知らせ",
+    "money": "お金"
+  },
+  "notificationTile": {
+    "acceptError": "承諾できませんでした — 挑戦が取り下げられた可能性があります。",
+    "accepted": "がこの対局に参加しました",
+    "friendAccepted": "がフレンド申請を承諾しました",
+    "friendDeclined": "がフレンド申請を辞退しました",
+    "friendRemoved": "とはフレンドではなくなりました",
+    "friendRequested": "からフレンド申請が届きました",
+    "followed": "があなたをフォローしました",
+    "directMessage": "からメッセージが届きました",
+    "gameDeclined": "が挑戦を辞退しました",
+    "invited": "から対局に招待されました",
+    "yourMove": "が指しました — あなたの手番です",
+    "autoWithdrawalFiled": "自動出金を申請しました",
+    "autoWithdrawalApproved": "自動出金が承認されました",
+    "autoWithdrawalPaused": "自動出金が一時停止されました",
+    "depositCredited": "入金が反映されました",
+    "gameStakeLost": "ステークが精算されました",
+    "gameStakeWon": "賞金プールを獲得しました",
+    "tournamentGameReady": "対局の準備ができました",
+    "tournamentPrizeWon": "賞金を獲得しました",
+    "tournamentStarting": "トーナメントが始まります",
+    "tribunalVerdict": "トリビュナルの判定",
+    "tribunalCaseOpened": "審査すべき新しいトリビュナル案件",
+    "tribunalAppealDecided": "異議申し立ての結果が出ました",
+    "fairPlayRefundPaid": "フェアプレー — ステークが戻りました",
+    "fairPlayVerdictOverturned": "フェアプレー — 異議申し立てにより判定が覆りました",
+    "responsibleLimitRaised": "上限が変更されました",
+    "responsibleBreakEnded": "休止期間が終了しました",
+    "sponsorInvite": "ブランドのチームに加わりました",
+    "sponsorshipSettled": "スポンサー付きトーナメントが精算されました",
+    "kycApproved": "本人確認が完了しました",
+    "kycRejected": "書類の一つが承認されませんでした",
+    "lobbyGameOutbid": "ロビーでの対局の順位が下がりました",
+    "unknown": "新しい通知"
+  },
+  "row": {
+    "startsIn": "{time}後に開始",
+    "timeLeft": "残り{time}",
+    "cta": {
+      "makeMove": "指す →",
+      "playGame": "プレイ →",
+      "openTournament": "ロビーへ →"
+    }
+  },
+  "settingsPanel": {
+    "title": "通知設定",
+    "back": "通知に戻る",
+    "note": "週間ダイジェストやその他の通知設定は次の場所にあります：",
+    "moreLink": "設定 ↗"
+  },
+  "destination": {
+    "opens": "開く · {destination} ↗",
+    "lobby": "ロビー",
+    "game": "対局",
+    "tournament": "トーナメント",
+    "wallet": "ウォレット",
+    "withdrawal": "出金状況",
+    "tribunal": "トリビュナル",
+    "appeal": "異議申し立て",
+    "profile": "プロフィール",
+    "settings": "設定",
+    "brand": "ブランドダッシュボード",
+    "messages": "メッセージ"
+  },
+  "fairPlayToast": {
+    "title": "フェアプレー — ステークが戻りました",
+    "cta": "対局を見る →"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "title": "解析",
+  "viewAnalysis": "解析を見る",
+  "review": "振り返り",
+  "backToBoard": "大きな盤面を表示",
+  "engineTitle": "ローカル評価",
+  "engineSwitch": "ローカルエンジン評価",
+  "engineSwitchOn": "ローカルエンジン評価：オン",
+  "engineSwitchOff": "ローカルエンジン評価：オフ",
+  "engineDepth": "深さ {depth}",
+  "phases": {
+    "opening": "序盤",
+    "middlegame": "中盤",
+    "endgame": "終盤"
+  },
+  "advantageTitle": "対局全体の形勢",
+  "advantageSubtitle": "白 対 黒",
+  "accuracy": "精度",
+  "inaccuracies": "疑問手",
+  "mistakes": "悪手",
+  "blunders": "大悪手",
+  "avgCentipawnLoss": "平均センチポーン損失",
+  "analyzing": "対局を解析しています…",
+  "analyzingSubtitle": "エンジンですべての手を再確認しています。すぐに終わります。",
+  "unavailable": "解析を利用できません",
+  "unavailableSubtitle": "この対局を解析できませんでした。",
+  "bestWas": "最善手は {move} でした。",
+  "showBestMove": "{move} を盤面に表示",
+  "showLineMove": "{move} の後の局面を表示",
+  "coach": {
+    "title": "コーチ",
+    "subtitle": "この対局について質問",
+    "recapTitle": "AI による対局の振り返り",
+    "summaryTitle": "まとめ",
+    "askGame": "対局について質問",
+    "askMove": "コーチに質問",
+    "askMoveAbout": "{move} についてコーチに質問",
+    "moveInputHint": "{move} について質問",
+    "recapShow": "振り返りを表示",
+    "recapHide": "振り返りを隠す",
+    "recapLoading": "振り返りを作成しています…",
+    "recapPending": "エンジンがすべての手を確認すると振り返りが作成されます。",
+    "recapFailed": "振り返りを作成できませんでした。",
+    "retry": "再試行",
+    "you": "あなた",
+    "coachName": "コーチ",
+    "inputHint": "この対局についてコーチに質問",
+    "send": "送信",
+    "prompts": {
+      "whereLost": "どこで負けましたか？",
+      "bestPlay": "何を指すべきでしたか？",
+      "biggestBlunder": "一番の大悪手を説明して"
+    },
+    "movePrompts": {
+      "whyMistake": "なぜこれが悪手なのですか？",
+      "bestInstead": "何を指すべきでしたか？",
+      "idea": "狙いは何でしたか？"
+    },
+    "freeLeft(param=n)": {
+      "zero": "本日の無料質問は残っていません",
+      "other": "本日の無料質問 残り {n} 回"
+    },
+    "quotaExceeded": "本日の無料質問 2 回を使い切りました — 00:00 UTC に回復します",
+    "unlock": "解析をアンロック",
+    "unavailable": "コーチは現在利用できません。しばらくしてからもう一度お試しください。",
+    "gameNotFinished": "コーチは対局終了後に回答します。",
+    "analysisNotReady": "コーチはエンジン解析の完了後に回答します。しばらくしてからもう一度お試しください。",
+    "notFound": "この対局またはラウンドが見つかりませんでした。",
+    "refused": "その質問にはコーチは回答できません。この対局の手、プラン、ミスについて質問してください。",
+    "failed": "コーチが回答できませんでした。質問回数には数えられていません — もう一度お試しください。",
+    "signedOut": "ログインしてこの対局についてコーチに質問しましょう。",
+    "signIn": "ログイン",
+    "showMove": "{move} を盤面に表示"
+  },
+  "quality": {
+    "inaccuracy": "疑問手",
+    "mistake": "悪手",
+    "blunder": "大悪手"
+  }
+}

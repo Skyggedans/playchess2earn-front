@@ -1,0 +1,216 @@
+{
+  "hero": {
+    "eyebrow": "パズル · 賞金をかけてプレー",
+    "title": "鋭く解いて、",
+    "titleAccent": "さらに鋭く稼ごう。",
+    "subtitle": "本物のステークで挑むタクティクス — ライバルとのデュエル、トーナメント、連勝へのベット、ライブレース。実力が報われます。",
+    "ratingLabel": "パズルレーティング",
+    "streakLabel": "連続日数",
+    "earnedLabel": "今週の獲得額"
+  },
+  "free": {
+    "tag": "無料デイリーパズル",
+    "title": "ウォームアップ — ステークなし",
+    "subtitle": "連続記録を保ち、有料アリーナに向けて感覚を磨きましょう。",
+    "streak": "{count} 日連続",
+    "streakHint": "今日解いて記録を継続",
+    "noStreak": "まだ連続記録はありません",
+    "noStreakHint": "今日解いて記録を始めよう",
+    "cta": "無料パズルを解く",
+    "taken": "今日は解きました — また明日",
+    "playAnyway": "もう 1 問解く"
+  },
+  "resume": {
+    "title": "ステーク付きセッションが待っています",
+    "body": "途中で離れたセッションがあります。ステークは精算までエスクローで保管されています — 続きから再開しましょう。"
+  },
+  "fairPlay": {
+    "title": "フェアプレー保護。",
+    "body": "すべての手はサーバーで確認され、解答がブラウザに届くことはなく、時間はサーバーの時計で管理されます。",
+    "link": "仕組み"
+  },
+  "modes": {
+    "sectionTitle": "アリーナを選ぶ",
+    "sectionLede": "4 つの稼ぎ方",
+    "stakes": "ステーク",
+    "soon": "近日",
+    "play": "プレー",
+    "popular": "人気",
+    "free": {
+      "name": "無料パズル",
+      "tagline": "ステークなし · 連続記録を継続",
+      "blurb": "1 日 1 問のレート付きパズル。ウォームアップになり、パズルレーティングを調整します。"
+    },
+    "rush": {
+      "name": "ラッシュベット",
+      "tagline": "連勝にベット · 目標達成で確定",
+      "blurb": "時間と勝負して解きます。3 回ミスで終了。目標に到達すると倍率分を獲得します。"
+    },
+    "duel": {
+      "name": "パズルデュエル",
+      "tagline": "1 対 1 · 最速の正解者が賞金を獲得",
+      "blurb": "両プレイヤーが同じパズルで競います。最初に正解した方が賞金を獲得します。"
+    },
+    "race": {
+      "name": "パズルレース",
+      "tagline": "ライブレース · 上位 3 人で賞金を分配",
+      "blurb": "全員が同じ問題を時間内に解きます。上位 3 人が賞金プールを分け合います。"
+    },
+    "tournament": {
+      "name": "パズルトーナメント",
+      "tagline": "上位スコアで賞金を分配",
+      "blurb": "制限時間内にできるだけ多くのパズルを解きます。高スコアの人が賞金を分け合います。"
+    }
+  },
+  "stats": {
+    "title": "パズル成績",
+    "subtitle": "全期間",
+    "solved": "正解数",
+    "winRate": "勝率",
+    "bestStreak": "最高連勝",
+    "netEarned": "純獲得額"
+  },
+  "leaderboard": {
+    "title": "獲得額ランキング",
+    "subtitle": "今週",
+    "solved": "{count} 問正解",
+    "you": "あなた",
+    "empty": "今週精算された有料セッションはまだありません。"
+  },
+  "solve": {
+    "leave": "退出",
+    "pot": "賞金",
+    "practice": "練習",
+    "whiteToMove": "白の手番",
+    "blackToMove": "黒の手番",
+    "findTheWin": "勝ち筋を探そう",
+    "wrong": "違います — もう一度",
+    "wrongPaid": "違います",
+    "correct": "正解",
+    "solved": "正解！",
+    "hint": "ヒント",
+    "hintCost": "得点半減",
+    "moveCount": "{count} 手を見つける",
+    "oneMove": "1 手を見つける",
+    "tactics": "タクティクス",
+    "resume": "セッションを再開",
+    "timeLeft": "残り時間",
+    "go": "GO",
+    "matching": "公平な対戦相手を探しています…",
+    "matchingRace": "参加者を集めています…",
+    "matchingHint": "レーティングでマッチング · ステークはエスクロー済み",
+    "leaveQueue": "待機列から退出",
+    "seatsTaken": "{seats} 席中 {taken} 席"
+  },
+  "result": {
+    "freeWin": "見事な正解！",
+    "freeLoss": "よく頑張りました",
+    "win": "あなたの勝ちです！",
+    "loss": "配当なし",
+    "refundedTitle": "ステーク返還",
+    "refund": "返金",
+    "refundedToBalance": "残高に返金されました",
+    "solved": "正解数",
+    "points": "得点",
+    "placed": "順位",
+    "payout": "配当",
+    "stake": "ステーク",
+    "lost": "損失",
+    "playAgain": "もう一度プレー"
+  },
+  "errors": {
+    "noPuzzles": "現在利用できるパズルはありません。しばらくしてからもう一度お試しください。",
+    "sessionGone": "そのセッションはもう利用できません。",
+    "moveFailed": "その手を送信できませんでした。もう一度お試しください。",
+    "hintFailed": "ヒントを取得できませんでした。もう一度お試しください。",
+    "generic": "問題が発生しました。もう一度お試しください。"
+  },
+  "entry": {
+    "stakeLabel": "ステークを選択",
+    "entry": "参加費",
+    "targetPayout": "目標配当",
+    "winnerTakes": "勝者の獲得額",
+    "prizePot": "賞金プール（{count} 人）",
+    "prizeFund": "賞金総額（{count} 人）",
+    "balance": "あなたの残高",
+    "notEnough": "残高が不足しています — 先に入金してください。",
+    "balanceFailed": "残高を読み込めませんでした。",
+    "balanceRetry": "再試行",
+    "addFunds": "入金する",
+    "escrow": "はセッション精算までエスクローで保管されます。",
+    "start": "スタート",
+    "findOpponent": "対戦相手を探す",
+    "joinRace": "レースに参加",
+    "enterTournament": "トーナメントに参加",
+    "multiplier": "{value}×",
+    "cancel": "キャンセル",
+    "fairPlay": "フェアプレー保護 · ステークはエスクロー · 即時配当",
+    "failed": "セッションを開始できませんでした。もう一度お試しください。",
+    "tableGone": "そのテーブルはもう募集していません。別のテーブルを選んでください。"
+  },
+  "rails": {
+    "rush": {
+      "points": "得点",
+      "solvedCount": "{count} 問正解",
+      "combo": "×{count} コンボ",
+      "target": "目標 {count} 問正解",
+      "targetHit": "目標達成 — いつでも確定できます",
+      "targetPending": "目標を達成して勝利",
+      "multiplier": "({value}×)",
+      "cashOut": "確定",
+      "cashOutFailed": "確定できませんでした。もう一度お試しください。"
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "あなた",
+      "solving": "解答中…",
+      "solved": "正解",
+      "out": "脱落",
+      "title": "最初の正解者が勝利",
+      "body": "あなたと対戦相手が同じパズルで競います。先に正しい手を指せば賞金はあなたのものです。",
+      "winnerTakes": "勝者の獲得額",
+      "ratedWinnerTakes": "相手のレーティング {rating} · 勝者の獲得額"
+    },
+    "race": {
+      "title": "ライブレース · {count} 点先取",
+      "place": "{place}位",
+      "splits": "上位 3 人で賞金を分配 — 1 位 50% · 2 位 30% · 3 位 20%",
+      "splitsOf": "上位 3 人で賞金を分配 — {shares}",
+      "share(ordinal)": {
+        "other": "{n} 位 {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "順位表",
+      "prize": "賞金",
+      "place": "{field} 人中 {place} 位",
+      "points": "{count} 点",
+      "finishEarly": "早めに終了",
+      "finished": "終了 — 他の参加者を待っています",
+      "finishedHint": "スコアは確定しました。全員が終了するか時間切れになると賞金が分配されます。",
+      "finishTitle": "今すぐ終了しますか？",
+      "finishBody": "スコアは {score} 点で確定し、これ以上手を指せなくなります。全員が終了するか時間切れになると賞金が分配されます。",
+      "finishConfirm": "終了",
+      "finishCancel": "続けて解く",
+      "finishFailed": "終了できませんでした。もう一度お試しください。"
+    }
+  },
+  "live": {
+    "title": "開催中",
+    "subtitle": "空席 {count}",
+    "join": "参加",
+    "rated": "レート戦",
+    "stake": "ステーク",
+    "seats": "{taken}/{seats} 席"
+  },
+  "warmUp": {
+    "title": "パズルでウォームアップ",
+    "prompt": "最善手を探そう",
+    "solved": "正解",
+    "wrong": "違います — もう一度",
+    "streak": "{count} 連続正解",
+    "next": "次のパズル",
+    "skip": "スキップ →"
+  }
+}

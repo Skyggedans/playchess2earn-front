@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "プレイ",
+    "puzzles": "パズル",
+    "players": "プレイヤー",
+    "tournaments": "トーナメント",
+    "watch": "観戦",
+    "about": "概要",
+    "notifications": "通知",
+    "messages": "メッセージ",
+    "runningGames": "マイ対局",
+    "profile": "プロフィール"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "このマスは盤の外です。",
+    "message": "リンクが壊れているか、ページが移動しました。残高、進行中の対局、履歴はすべてそのままです。",
+    "lobby": "ロビーへ",
+    "myGames": "マイ対局",
+    "support": "何度もこのページが表示されますか？たどったリンクを添えてサポートにお知らせください。",
+    "supportSubject": "PlayInChess のリンク切れ",
+    "supportBody": "たどったリンク：\n\n表示されると思っていた内容："
+  }
+}

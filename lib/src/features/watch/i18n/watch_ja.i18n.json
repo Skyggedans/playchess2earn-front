@@ -1,0 +1,84 @@
+{
+  "titleLead": "ライブ",
+  "titleAccent": "観戦",
+  "subtitle": "賞金がかかった対局を盤面中心でライブ配信。注目のレート戦を追いかけよう — どの対局も賞金をかけた真剣勝負です。",
+  "liveCount": "ライブ中の盤面 {count}",
+  "watching": "{count} 人が観戦中",
+  "filters": {
+    "all": "すべて",
+    "poolLabel": "賞金",
+    "poolAny": "すべて",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "レーティング",
+    "ratingAny": "すべて",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "{total} 面中 {shown} 面を表示"
+  },
+  "featured": {
+    "flag": "注目の盤面 · ライブ",
+    "move": "{count} 手目",
+    "stake": "ステーク {amount}",
+    "viewers": "{count} 人が観戦中",
+    "prizeLabel": "賞金プール",
+    "prizeNote": "勝者総取り · レート戦の賞金対局",
+    "chatTitle": "ライブチャット",
+    "watch": "ライブ観戦"
+  },
+  "error": {
+    "title": "ライブの盤面を読み込めませんでした",
+    "subtitle": "ライブフィードが応答しませんでした。対局自体には問題ありません。",
+    "retry": "再試行"
+  },
+  "grid": {
+    "empty": "現在、この条件に一致するライブの盤面はありません。",
+    "idle": "現在ライブの盤面はありません — プレイヤーがオンラインになると再び増えます。",
+    "reset": "フィルターをリセット"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "other": "閑散時間 — ライブ中の賞金対局は {count} 面のみ"
+    },
+    "body": "対局が最も盛んなのは 12:00–02:00 UTC で、プレイヤーがオンラインになると盤面は再び増えます。その間に次の予定をご覧ください — リマインダーを設定するとお知らせします。",
+    "utc": "UTC",
+    "buyIn": "参加費",
+    "entryOpen": "制限なし",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "{max} まで",
+    "remind": "リマインド",
+    "reminded": "設定済み",
+    "reminderSet": "リマインダーを設定しました — {name} の 10 分前にお知らせします",
+    "reminderFailed": "リマインダーを変更できませんでした。しばらくしてからもう一度お試しください。",
+    "remindSignIn": "ログインすると開始前にお知らせします。",
+    "nothingScheduled": "今後 24 時間に他の予定はありません。",
+    "unavailable": "スケジュールを更新中です。"
+  },
+  "rail": {
+    "poolsTitle": "本日の最高賞金",
+    "poolsSub": "過去 24 時間で最大の賞金プール",
+    "poolsEmpty": "本日の賞金対局はまだありません。",
+    "earnersTitle": "本日の獲得額ランキング",
+    "earnersSub": "00:00 UTC 以降の賞金対局で最も多く獲得したプレイヤー",
+    "earnersEmpty": "本日プラスのプレイヤーはまだいません。",
+    "record": "{count} 局 · 勝率 {percent}%",
+    "live": "LIVE",
+    "liveNow": "ライブ中",
+    "finished": "終了",
+    "unavailable": "順位を更新中です。"
+  },
+  "tweaks": {
+    "title": "レイアウト",
+    "open": "レイアウト",
+    "densityLabel": "カード密度",
+    "densityGrid": "コンパクト",
+    "densityFeed": "ゆったり",
+    "layoutLabel": "レイアウト",
+    "featured": "注目の盤面",
+    "rail": "右サイドバー",
+    "brandLabel": "アクセント",
+    "done": "完了"
+  }
+}

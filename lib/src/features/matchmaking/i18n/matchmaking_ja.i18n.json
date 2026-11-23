@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "対戦相手を探しています…",
+    "stake": "ステーク",
+    "poolBoth": "このステークで{count}人が検索中 · 平均待ち時間 {wait}秒",
+    "poolCountOnly": "このステークで{count}人が検索中",
+    "poolAlone": "このステークではあなたが最初です — お待ちください",
+    "cancel": "検索をキャンセル",
+    "timeLeft": "{time}後に終了"
+  },
+  "noOpponent": {
+    "title": "対戦相手が見つかりませんでした",
+    "body": "{seconds}秒以内にこの条件で参加する人はいませんでした。もう一度検索するか、ロビーから対局を選んでください。",
+    "searchAgain": "もう一度検索",
+    "browseLobby": "ロビーを見る"
+  },
+  "found": {
+    "tag": "対戦相手が見つかりました",
+    "bothStake": "双方のステーク",
+    "winnerTakes": "勝者の獲得額",
+    "expiresIn": "{time}後に自動辞退",
+    "decline": "辞退",
+    "accept": "承諾 · ステーク",
+    "opponentAccepted": "{nickname}さんはすでに承諾しています"
+  },
+  "terms": {
+    "rated": "レート戦",
+    "casual": "カジュアル"
+  },
+  "escrow": {
+    "title": "ステークをエスクローで保管",
+    "subtitle": "あなたのステークは安全に保管されています。{nickname}さんが同額を出した瞬間に対局が始まります。",
+    "waiting": "{nickname}さんのステーク確認を待っています…",
+    "cancel": "キャンセルして返金"
+  },
+  "entry": {
+    "quickPair": "対戦相手を探す",
+    "searching": "検索中…"
+  },
+  "errors": {
+    "signIn": "ステーク対局にはログインが必要です",
+    "expired": "マッチの提案が期限切れになりました — 再検索しています",
+    "failed": "問題が発生しました。もう一度お試しください。",
+    "stalled": "マッチングが応答しません。接続を確認して、もう一度お試しください。",
+    "retry": "再試行",
+    "leave": "退出",
+    "captureNeeded": "録画付きの検索はフォームから開始してください — 先にカメラ、マイク、画面の許可を求められます。"
+  }
+}

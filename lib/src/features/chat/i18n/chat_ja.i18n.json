@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "観戦者"
+  },
+  "chatTimeline": {
+    "empty": "まだメッセージはありません",
+    "wishAGoodGame": "対戦相手に「よろしくお願いします」と伝えましょう！",
+    "spectatorsEmpty": "最初にこの対局へコメントしましょう",
+    "arenaEmpty": "アリーナにあいさつしましょう",
+    "loadOlder": "以前のメッセージを読み込む",
+    "reply": "返信",
+    "you": "あなた",
+    "directEmpty": "まだメッセージはありません。話しかけてみましょう。",
+    "quickReactions": {
+      "goodLuck": "幸運を",
+      "haveFun": "楽しもう",
+      "niceMove": "ナイス",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "メッセージを入力…",
+    "replyingTo": "返信先",
+    "mention": "メンション"
+  },
+  "system": {
+    "waitingForOpponent": "対戦相手の参加を待っています…"
+  },
+  "errors": {
+    "empty": "メッセージを入力してください",
+    "tooLong": "メッセージが長すぎます",
+    "rateLimited": "投稿が速すぎます。少し待ってください",
+    "muted": "ミュート中のため投稿できません",
+    "dmNotAllowed": "このプレイヤーはあなたからのメッセージを受け付けていません。",
+    "replyUnavailable": "このメッセージにはもう返信できません"
+  },
+  "report": {
+    "action": "通報",
+    "title": "このメッセージを通報",
+    "reasonLabel": "何が問題ですか？（任意）",
+    "cancel": "キャンセル",
+    "confirm": "通報",
+    "sent": "通報しました。この先はトリビュナルが対応します。",
+    "failed": "通報を送信できませんでした"
+  },
+  "disabled": {
+    "signIn": "ログインして会話に参加",
+    "muted": "{until}までミュート中です",
+    "mutedPermanently": "ミュート中です"
+  }
+}
