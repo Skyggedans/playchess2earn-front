@@ -6,10 +6,11 @@ import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 void main() {
   test(
-    'the variants guide, careers and the blog have addresses of their own',
+    'the variants guide, careers, contact and the blog have addresses of their own',
     () {
       expect(const VariantsGuideRoute().location, '/variants');
       expect(const CareersRoute().location, '/careers');
+      expect(const ContactRoute().location, '/contact');
       expect(const BlogRoute().location, '/blog');
       expect(
         const BlogPostRoute('how-playinchess-was-built').location,
@@ -22,6 +23,8 @@ void main() {
     for (final location in const [
       '/variants',
       '/careers',
+      '/contact',
+      '/contact',
       '/blog',
       '/blog/how-playinchess-was-built',
     ]) {
@@ -36,6 +39,7 @@ void main() {
   for (final location in const [
     '/variants',
     '/careers',
+    '/contact',
     '/blog',
     '/blog/how-playinchess-was-built',
   ]) {

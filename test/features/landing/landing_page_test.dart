@@ -53,6 +53,7 @@ GoRouter _buildRouter() => GoRouter(
       '/eligible-jurisdictions',
       '/terms',
       '/privacy',
+      '/contact',
       '/settings/:section',
       '/tournaments',
       '/watch',
@@ -164,11 +165,13 @@ void main() {
     });
   }
 
-  testWidgets("the footer's Contact opens the support chat", (tester) async {
-    await _pump(tester);
+  testWidgets("the footer's Contact leads to the contact page, not straight "
+      'into the chat', (tester) async {
+    final router = await _pump(tester);
 
     await _tap(tester, _footer('Contact'));
 
-    expect(_chat.opened, [null]);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/contact');
+    expect(_chat.opened, isEmpty);
   });
 }

@@ -129,22 +129,26 @@ void main() {
     );
   });
 
-  test('the variants guide, careers and the blog carry heads of their own', () {
-    final pages = {
-      '/variants': 'variants',
-      '/careers': 'careers',
-      '/blog': 'blog',
-    };
+  test(
+    'the variants guide, careers, contact and the blog carry heads of their own',
+    () {
+      final pages = {
+        '/variants': 'variants',
+        '/careers': 'careers',
+        '/contact': 'contact',
+        '/blog': 'blog',
+      };
 
-    for (final MapEntry(key: path, value: word) in pages.entries) {
-      final meta = resolveSeoMeta(Uri.parse(path), origin: origin);
+      for (final MapEntry(key: path, value: word) in pages.entries) {
+        final meta = resolveSeoMeta(Uri.parse(path), origin: origin);
 
-      expect(meta.title.toLowerCase(), contains(word), reason: path);
-      expect(meta.title, isNot(contains('Live chess game')), reason: path);
-      expect(meta.description, isNotEmpty, reason: path);
-      expect(meta.canonicalUrl, '$origin$path', reason: path);
-    }
-  });
+        expect(meta.title.toLowerCase(), contains(word), reason: path);
+        expect(meta.title, isNot(contains('Live chess game')), reason: path);
+        expect(meta.description, isNotEmpty, reason: path);
+        expect(meta.canonicalUrl, '$origin$path', reason: path);
+      }
+    },
+  );
 
   test('a blog post is an article titled by its slug', () {
     final meta = resolveSeoMeta(

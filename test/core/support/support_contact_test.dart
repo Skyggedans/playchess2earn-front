@@ -49,4 +49,11 @@ void main() {
   test('a mail without a subject carries no empty fields', () {
     expect(supportMailto().toString(), 'mailto:info@playinchess.com');
   });
+
+  test('a brand writes about sponsorship to info@ — the one mailbox there is — '
+      'with the subject filled in', () {
+    expect(sponsorshipMailto.scheme, 'mailto');
+    expect(sponsorshipMailto.path, 'info@playinchess.com');
+    expect(sponsorshipMailto.queryParameters['subject'], 'Sponsorship');
+  });
 }
