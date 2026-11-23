@@ -249,4 +249,67 @@ void main() {
       });
     });
   });
+
+  group('the retired Balance tab (EG-813)', () {
+    test('/@me/balance forwards to the Wallet tab it was merged into', () {
+      expect(
+        resolveRedirect(
+          location: '/@me/balance',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        '/@me/wallet',
+      );
+    });
+
+    test('the forward keeps the query the link carried', () {
+      expect(
+        resolveRedirect(
+          location: '/@me/balance',
+          uri: '/@me/balance?from=push',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        '/@me/wallet?from=push',
+      );
+    });
+
+    test('a guest is forwarded first and then caught by the wallet gate', () {
+      expect(
+        resolveRedirect(
+          location: '/@me/balance',
+          isLoading: false,
+          isSignedIn: false,
+          needsOnboarding: false,
+        ),
+        '/@me/wallet',
+      );
+    });
+
+    test('an own profile reached by nickname is forwarded the same way', () {
+      expect(
+        resolveRedirect(
+          location: '/@zoe/balance',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        '/@zoe/wallet',
+      );
+    });
+
+    test('the Wallet tab itself stays where it is', () {
+      expect(
+        resolveRedirect(
+          location: '/@me/wallet',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        isNull,
+      );
+    });
+  });
 }

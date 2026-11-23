@@ -13,13 +13,17 @@ import 'package:playchess2earn/src/features/auth/application/providers.dart';
 import 'package:playchess2earn/src/features/auth/presentation/widgets/user_account_button.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
-/// The account menu's wallet rows, as `ui.jsx`'s UserMenu draws them under
-/// its first divider: Add funds, Withdraw and History, each opening its modal
-/// over the page the menu was opened on.
+/// The account menu's way to the money (EG-813): one Wallet row in place of
+/// the Add funds, Withdraw and History rows it used to carry, opening the
+/// profile's Wallet tab — whose balance card has both money actions and whose
+/// cards hold the whole history.
 class _SignedIn extends AuthController {
   @override
   FutureOr<User?> build() => const User(id: 7, nickname: 'zoe');
 }
+
+/// The Wallet row's key, as `E2eKeys` publishes it to Patrol.
+const _walletRow = ValueKey<String>('e2e-user-menu-wallet');
 
 Future<GoRouter> _openMenu(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1440, 1400);
@@ -37,16 +41,8 @@ Future<GoRouter> _openMenu(WidgetTester tester) async {
         ),
       ),
       GoRoute(
-        path: '/wallet/deposit',
-        builder: (_, _) => page('the deposit modal'),
-      ),
-      GoRoute(
-        path: '/wallet/withdraw',
-        builder: (_, _) => page('the withdraw modal'),
-      ),
-      GoRoute(
-        path: '/wallet/history',
-        builder: (_, _) => page('the history modal'),
+        path: '/@me/:tab',
+        builder: (_, state) => page('the ${state.pathParameters['tab']} tab'),
       ),
     ],
   );
@@ -78,40 +74,47 @@ Future<GoRouter> _openMenu(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the menu offers Add funds, Withdraw and History', (
+  testWidgets('the menu offers one Wallet row and no separate money rows', (
     tester,
   ) async {
     await _openMenu(tester);
 
-    for (final key in [
-      E2eKeys.userMenuAddFunds,
-      E2eKeys.userMenuWithdraw,
-      E2eKeys.userMenuWalletHistory,
-    ]) {
-      final row = find.byKey(key);
+    final row = find.byKey(_walletRow);
 
-      expect(row, findsOneWidget);
-      expect(tester.getSize(row).height, greaterThan(0));
-    }
+    expect(row, findsOneWidget);
+    expect(tester.getSize(row).height, greaterThan(0));
+    expect(
+      find.descendant(of: row, matching: find.text('Wallet')),
+      findsOneWidget,
+    );
 
-    expect(find.text('Add funds'), findsOneWidget);
-    expect(find.text('Withdraw'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
+    expect(find.text('Add funds'), findsNothing);
+    expect(find.text('Withdraw'), findsNothing);
+    expect(find.text('History'), findsNothing);
   });
 
-  for (final (key, location, text) in [
-    (E2eKeys.userMenuAddFunds, '/wallet/deposit', 'the deposit modal'),
-    (E2eKeys.userMenuWithdraw, '/wallet/withdraw', 'the withdraw modal'),
-    (E2eKeys.userMenuWalletHistory, '/wallet/history', 'the history modal'),
-  ]) {
-    testWidgets('choosing ${key.value} opens $location', (tester) async {
-      await _openMenu(tester);
+  testWidgets('the Wallet row sits between Settings and Language', (
+    tester,
+  ) async {
+    await _openMenu(tester);
 
-      await tester.tap(find.byKey(key));
-      await tester.pumpAndSettle();
+    final wallet = tester.getRect(find.byKey(_walletRow));
 
-      expect(find.text(text), findsOneWidget);
-      expect(find.byKey(key), findsNothing);
-    });
-  }
+    expect(tester.getRect(find.text('Settings')).top, lessThan(wallet.top));
+    expect(
+      tester.getRect(find.byKey(E2eKeys.userMenuLanguage)).top,
+      greaterThan(wallet.top),
+    );
+  });
+
+  testWidgets("choosing Wallet opens the profile's Wallet tab", (tester) async {
+    final router = await _openMenu(tester);
+
+    await tester.tap(find.byKey(_walletRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('the wallet tab'), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/@me/wallet');
+    expect(find.byKey(_walletRow), findsNothing);
+  });
 }

@@ -9,6 +9,9 @@ void main() {
     '/g42': .game,
     '/tournament/t1': .tournament,
     '/@me/wallet': .wallet,
+    // The Balance tab was merged into the Wallet tab (EG-813); a link the
+    // server composed before that still opens the wallet.
+    '/@me/balance': .wallet,
     '/wallet/withdraw/9': .withdrawal,
     '/@me/tribunal': .tribunal,
     '/@me/tribunal?case=12': .tribunal,
