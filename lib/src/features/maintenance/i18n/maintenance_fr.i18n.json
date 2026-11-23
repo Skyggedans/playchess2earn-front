@@ -1,0 +1,39 @@
+{
+  "scheduled": {
+    "tag": "Maintenance programmée",
+    "backAt": "Retour à {time}",
+    "backSoon": "Retour dès que possible",
+    "eta": " — environ {minutes} min",
+    "etaImminent": " — d'un instant à l'autre"
+  },
+  "unreachable": {
+    "tag": "Service indisponible",
+    "title": "Impossible de joindre PlayInChess",
+    "body": "Plusieurs requêtes d'affilée sont restées sans réponse. Cela peut venir de nos serveurs ou de votre connexion — dans tous les cas, rien de ce qui suit n'a changé.",
+    "retry": "Réessayer"
+  },
+  "money": {
+    "title": "Votre argent est intact.",
+    "body": "Les soldes, les mises sous séquestre et les retraits en attente reposent sur une infrastructure séparée et ne sont pas affectés par cette intervention."
+  },
+  "games": {
+    "title": "Ce qu'il advient des parties en cours",
+    "pausedTitle": "En pause, pas perdues.",
+    "pausedBody": "Chaque partie en direct s'est figée à la seconde où nous nous sommes déconnectés — la position et les pendules sont enregistrées sur le serveur.",
+    "resumesTitle": "Reprise exactement là où elle s'est arrêtée.",
+    "resumesBody": "À notre retour, votre partie rouvre avec la même position et le même temps aux deux pendules.",
+    "guaranteeTitle": "Garantie 24 heures.",
+    "guaranteeBody": "Si une partie ne peut pas reprendre dans les 24 heures, elle est annulée : les deux mises sont intégralement remboursées et la partie n'est pas classée."
+  },
+  "yourGame": {
+    "versus": "Votre partie contre {opponent}",
+    "versusUnknown": "Votre partie",
+    "pausedAtMove": " — en pause au coup {move}",
+    "clocks": "pendules figées à {white} / {black}",
+    "stake": "sous séquestre",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "Questions :"
+  }
+}

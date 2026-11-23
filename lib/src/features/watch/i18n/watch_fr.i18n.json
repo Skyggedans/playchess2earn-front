@@ -1,0 +1,85 @@
+{
+  "titleLead": "Regarder",
+  "titleAccent": "en direct",
+  "subtitle": "Des parties à enjeu en direct, l'échiquier au premier plan. Suivez les échiquiers classés qui comptent — chaque partie est une vraie bataille pour le pot.",
+  "liveCount": "{count} échiquiers en direct",
+  "watching": "{count} spectateurs",
+  "filters": {
+    "all": "Tous",
+    "poolLabel": "Pot",
+    "poolAny": "Tous",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Classement",
+    "ratingAny": "Tous",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "{shown} échiquiers sur {total}"
+  },
+  "featured": {
+    "flag": "Échiquier à la une · en direct",
+    "move": "coup {count}",
+    "stake": "Mise de {amount}",
+    "viewers": "{count} spectateurs",
+    "prizeLabel": "Cagnotte",
+    "prizeNote": "Le gagnant rafle tout · partie classée à enjeu",
+    "chatTitle": "Chat en direct",
+    "watch": "Regarder en direct"
+  },
+  "error": {
+    "title": "Impossible de charger les échiquiers en direct",
+    "subtitle": "Le flux en direct n'a pas répondu. Les parties elles-mêmes ne sont pas affectées.",
+    "retry": "Réessayer"
+  },
+  "grid": {
+    "empty": "Aucun échiquier en direct ne correspond à ces filtres pour le moment.",
+    "idle": "Aucun échiquier en direct pour le moment — ils se remplissent à mesure que les joueurs se connectent.",
+    "reset": "Réinitialiser les filtres"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "one": "Heures creuses — seulement {count} échiquier à enjeu en direct",
+      "other": "Heures creuses — seulement {count} échiquiers à enjeu en direct"
+    },
+    "body": "L'essentiel de l'action a lieu de 12:00 à 02:00 UTC, et les échiquiers se remplissent à mesure que les joueurs se connectent. En attendant, voici ce qui est prévu — activez un rappel et nous vous préviendrons.",
+    "utc": "UTC",
+    "buyIn": "entrée",
+    "entryOpen": "libre",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "jusqu'à {max}",
+    "remind": "Me rappeler",
+    "reminded": "Activé",
+    "reminderSet": "Rappel activé — nous vous préviendrons 10 minutes avant {name}",
+    "reminderFailed": "Impossible de modifier ce rappel. Réessayez dans un instant.",
+    "remindSignIn": "Connectez-vous et nous vous préviendrons avant le début.",
+    "nothingScheduled": "Rien d'autre n'est prévu dans les 24 prochaines heures.",
+    "unavailable": "Le programme se met à jour."
+  },
+  "rail": {
+    "poolsTitle": "Plus gros pots du jour",
+    "poolsSub": "Les plus grosses cagnottes des parties à enjeu sur les dernières 24 h",
+    "poolsEmpty": "Aucun échiquier à enjeu aujourd'hui pour l'instant.",
+    "earnersTitle": "Top gains du jour",
+    "earnersSub": "Les joueurs aux plus gros gains en parties à enjeu depuis 00:00 UTC",
+    "earnersEmpty": "Personne n'est encore gagnant aujourd'hui.",
+    "record": "{count} parties · {percent} % de victoires",
+    "live": "LIVE",
+    "liveNow": "en direct",
+    "finished": "terminée",
+    "unavailable": "Le classement se met à jour."
+  },
+  "tweaks": {
+    "title": "Affichage",
+    "open": "Affichage",
+    "densityLabel": "Densité des cartes",
+    "densityGrid": "Compact",
+    "densityFeed": "Aéré",
+    "layoutLabel": "Disposition",
+    "featured": "Échiquier à la une",
+    "rail": "Panneau droit",
+    "brandLabel": "Accent",
+    "done": "Terminé"
+  }
+}

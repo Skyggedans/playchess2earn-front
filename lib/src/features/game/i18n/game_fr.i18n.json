@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "Votre partie a été fermée",
+    "awaySubtitle": "Vous étiez absent, elle a donc quitté le salon et personne ne peut la rejoindre. Votre mise est revenue sur votre solde.",
+    "title": "Cette partie est fermée",
+    "subtitle": "Elle n'est plus ouverte."
+  },
+  "boardWaiting": {
+    "title": "En attente de l'adversaire…",
+    "subtitle": "L'échiquier se débloque et les pendules démarrent quand les deux joueurs sont prêts."
+  },
+  "chatWaiting": "Le chat s'ouvre quand votre adversaire arrive.",
+  "checkmate": "Échec et mat",
+  "draw": "Nulle",
+  "gameAborted": "Partie annulée",
+  "gameControls": {
+    "offerDraw": "Proposer la nulle",
+    "offerRevertMove": "Proposer d'annuler le coup",
+    "resign": "Abandonner",
+    "revertMoveOfferReceived": "Votre adversaire propose d'annuler le coup"
+  },
+  "gameHistory": {
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "itsYourTurn": "À vous de jouer !",
+    "youPlayPieces(context = SideContext)": {
+      "white": "Vous jouez les Blancs",
+      "black": "Vous jouez les Noirs"
+    },
+    "moves": "Coups",
+    "noMovesYet": "Aucun coup pour l'instant",
+    "noMovesYetWaiting": "Aucun coup pour l'instant — la partie commence quand les deux sont prêts"
+  },
+  "gamePage": {
+    "gameNotFoundError": "Partie introuvable"
+  },
+  "gameRating": {
+    "blitz": "Blitz",
+    "bullet": "Bullet",
+    "rapid": "Rapide",
+    "ultraBullet": "Ultra Bullet"
+  },
+  "gameStats": {
+    "playingNow": "Classée, en cours",
+    "requirements": "Conditions",
+    "spectators": "Spectateurs"
+  },
+  "gameVariant": {
+    "antiChess": "Antichess",
+    "atomic": "Atomique",
+    "chess960": "Chess960",
+    "classic": "Échecs classiques",
+    "crazyHouse": "Crazyhouse",
+    "horde": "Horde",
+    "kingOfTheHill": "Roi de la colline",
+    "racingKings": "Course de rois",
+    "threeCheck": "Trois échecs"
+  },
+  "drawOffer": {
+    "accept": "Accepter la nulle",
+    "decline": "Refuser",
+    "sentSubtitle": "En attente de la réponse de {nickname}.",
+    "sentTitle": "Nulle proposée",
+    "stakeBackLead": "Les deux mises sont rendues — ",
+    "stakeBackTail": " chacune.",
+    "title": "{nickname} propose la nulle",
+    "withdraw": "Retirer l'offre"
+  },
+  "h2h": {
+    "allMeetings": "Toutes les rencontres",
+    "annulled": "Annulée · fair-play",
+    "empty": "Aucune partie terminée entre ces deux joueurs pour l'instant.",
+    "thisMatch": "Ce match",
+    "title": "Face-à-face"
+  },
+  "infoBar": {
+    "black": "Noirs",
+    "cancel": "Annuler",
+    "casual": "Amicale",
+    "finished": "terminée",
+    "matchingSub": "Recherche d'un joueur de votre niveau",
+    "noLimit": "Sans limite de temps",
+    "offerDraw": "Proposer la nulle",
+    "playingNow": "en cours",
+    "proposeMoveBack": "Demander d'annuler le coup",
+    "rated": "Classée",
+    "ready": "prêt",
+    "notShared": "non partagé",
+    "resign": "Abandonner",
+    "flipBoard": "Retourner l'échiquier",
+    "resignConfirm": "Abandonner la partie ?",
+    "resignConfirmYes": "Oui, abandonner",
+    "timeControl": "{minutes} min+{seconds} s",
+    "toMove": "au trait",
+    "watchingLive": "regardent en direct",
+    "spectators": "Spectateurs",
+    "followers": "Abonnés",
+    "prizePool": "Cagnotte",
+    "stakeEach": "Mise de {amount} chacun",
+    "waiting": "en attente du début",
+    "waitingForOpponent": "En attente de l'adversaire…",
+    "white": "Blancs",
+    "winner": "gagnant",
+    "reconnecting": "reconnexion…",
+    "opponentOffline": "adversaire hors ligne"
+  },
+  "rematch": "Revanche",
+  "rematchAccept": "Accepter la revanche",
+  "rematchOfferSent": "Revanche proposée",
+  "rematchOffered": "Votre adversaire veut rejouer une partie avec vous",
+  "rematchWithdraw": "Retirer l'offre",
+  "rematchWithStake": "Revanche · ${stake}",
+  "result": {
+    "gameOver": "Partie terminée",
+    "youLost": "Vous avez perdu",
+    "youWon": "Vous avez gagné !",
+    "forfeitTitle": "Forfait — connexion expirée",
+    "forfeitSubtitle": "Hors ligne pendant tout le délai de grâce de {grace} · compté comme une défaite",
+    "opponentForfeitSubtitle": "{opponent} n'est pas revenu dans le délai de grâce de {grace}",
+    "abandonmentTitle": "Vous gagnez par abandon",
+    "captureLostTitle": "Forfait — enregistrement interrompu",
+    "captureLostSubtitle": "Votre caméra, micro ou écran est resté coupé pendant 30 secondes · compté comme une défaite",
+    "captureWonTitle": "Vous gagnez — son enregistrement s'est arrêté",
+    "opponentCaptureLostSubtitle": "{opponent} n'a pas rétabli son enregistrement dans les 30 secondes",
+    "refund": "remboursement",
+    "noRatingChange": "Votre classement ne change pas",
+    "analyze": "Analyser la partie",
+    "findNewGame": "Nouvelle partie",
+    "sharePgn": "Partager · Télécharger le PGN",
+    "pgnEmpty": "Cette partie n'a aucun coup à exporter",
+    "pgnFailed": "Impossible de télécharger la partie"
+  },
+  "playerWins": "{nickname} gagne",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "Les Blancs gagnent",
+    "black": "Les Noirs gagnent"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "Les Blancs ont abandonné",
+    "black": "Les Noirs ont abandonné"
+  },
+  "spectators": {
+    "title": "Spectateurs",
+    "watching": "regardent",
+    "note": "Des gens regardent cette partie en direct et suivent chaque coup.",
+    "empty": "Aucun spectateur pour l'instant.",
+    "guestsOnly": "Aucun utilisateur connecté ne regarde — le total ci-dessus inclut des invités, qui n'ont pas de nom à afficher.",
+    "live": "en direct",
+    "you(nickname)": "{nickname} (vous)"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "Temps écoulé pour les Blancs",
+    "black": "Temps écoulé pour les Noirs"
+  },
+  "stalemate": "Pat",
+  "tabs": {
+    "analysis": "Analyse",
+    "game": "Partie",
+    "chat": "Chat"
+  },
+  "thanksForTheGame": "Merci pour la partie",
+  "waitingRoom": {
+    "title": "Salle d'attente",
+    "tableOpen": "Table ouverte",
+    "matching": "Recherche d'un adversaire autour de {rating}…",
+    "matchingUnrated": "Recherche d'un adversaire…",
+    "inviteLabel": "Ou invitez un ami",
+    "copy": "Copier",
+    "copied": "Copié",
+    "share": "Partager l'invitation",
+    "shareSubject": "Jouez contre moi sur PlayInChess",
+    "cameraReady": "Caméra et micro prêts",
+    "screenReady": "Capture d'écran autorisée",
+    "screenUnavailable": "Cet appareil ne peut pas partager l'écran — caméra et micro uniquement",
+    "captureMissing": "Caméra, micro et écran non partagés",
+    "captureMissingNoScreen": "Caméra et micro non partagés",
+    "captureMissingHint": "Le rechargement les a coupés. Partagez-les à nouveau avant qu'un adversaire s'installe, sinon la partie sera perdue.",
+    "shareAgain": "Partagez à nouveau pour rester dans le salon",
+    "recordingReady": "Cette partie sera enregistrée",
+    "recordingOff": "Cette partie n'est pas enregistrée",
+    "spectatorsNote": "Les spectateurs pourront regarder en direct dès le début de la partie",
+    "spectatorsWatching": "{count} regardent déjà — ils verront la partie dès qu'elle commence"
+  },
+  "welcomeMessage": "Bonjour {name}. Jouons et gagnons de l'argent !",
+  "connection": {
+    "lost": {
+      "title": "Connexion perdue",
+      "escrowLead": "Votre mise de ",
+      "escrowTail": " est en sécurité, bloquée sous séquestre.",
+      "escrowNote": " Rien n'est réglé pendant la reconnexion — l'état de la partie est conservé sur le serveur.",
+      "escrowCasual": "Rien n'est réglé pendant la reconnexion — l'état de la partie est conservé sur le serveur.",
+      "untilForfeit": "avant le forfait",
+      "untilFlagFalls": "avant la chute du drapeau",
+      "reconnecting": "Reconnexion — tentative {attempt} · nouvel essai dans {seconds} s",
+      "settling": "Délai de grâce écoulé — règlement de la partie…",
+      "retryNow": "Réessayer",
+      "rule": "Votre pendule continue de tourner quand vous êtes hors ligne — la même règle vous protège quand votre adversaire se déconnecte. Vous perdez par forfait à la fin du délai de grâce de {grace} ou quand votre pendule atteint zéro, selon ce qui arrive en premier.",
+      "ruleNoGrace": "Votre pendule continue de tourner quand vous êtes hors ligne — la même règle vous protège quand votre adversaire se déconnecte. Vous perdez quand votre pendule atteint zéro."
+    },
+    "restored": {
+      "lead": "De retour en ligne — votre mise de ",
+      "leadTail": " n'a pas bougé.",
+      "leadCasual": "De retour en ligne — vous êtes à nouveau devant l'échiquier.",
+      "offlineFor": "Vous avez été hors ligne pendant {duration} ; votre pendule a tourné pendant ce temps (maintenant {clock}).",
+      "offlineForNoClock": "Vous avez été hors ligne pendant {duration}. Rien n'a bougé pendant votre absence.",
+      "opponentNotified": " {opponent} a vu un avis « reconnexion » pendant tout ce temps.",
+      "gotIt": "Compris",
+      "opponentBack": "{opponent} est de retour devant l'échiquier."
+    },
+    "opponentOffline": {
+      "lead": "Votre mise de ",
+      "leadTail": " est en sécurité — vous ne pouvez pas perdre tant que {opponent} est hors ligne.",
+      "leadCasual": "{opponent} est hors ligne — vous ne pouvez pas perdre pendant son absence.",
+      "rule": "Sa pendule continue de tourner, même règle que pour vous.",
+      "winIn": " S'il ne se reconnecte pas d'ici {time}, vous gagnez par abandon.",
+      "winInWithAmount": " S'il ne se reconnecte pas d'ici {time}, vous gagnez par abandon — {amount} crédités sur votre solde.",
+      "settling": " Le délai de grâce est écoulé — règlement de la partie…",
+      "noDeadline": " Il perd par forfait si son drapeau tombe en premier.",
+      "claimAvailableIn": "Réclamation possible dans {time}",
+      "claimWin": "Réclamer la victoire"
+    },
+    "captureLapse": {
+      "title": "Rétablissez le partage d'écran",
+      "countdown": "La partie sera perdue dans {time} si votre caméra, votre micro et votre écran ne sont pas partagés à nouveau.",
+      "countdownNoScreen": "La partie sera perdue dans {time} si votre caméra et votre micro ne sont pas partagés à nouveau.",
+      "notShared": "Votre caméra, votre micro et votre écran doivent rester partagés pendant toute la partie. Partagez-les à nouveau maintenant, sinon un compte à rebours de 30 secondes démarre.",
+      "notSharedNoScreen": "Votre caméra et votre micro doivent rester partagés pendant toute la partie. Partagez-les à nouveau maintenant, sinon un compte à rebours de 30 secondes démarre.",
+      "settling": "Temps écoulé — règlement de la partie…",
+      "opponentTitle": "L'enregistrement de votre adversaire s'est arrêté",
+      "opponentCountdown": "S'il ne reprend pas d'ici {time}, vous gagnez par forfait.",
+      "opponentSettling": "Son temps est écoulé — règlement de la partie…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "Blancs déconnectés",
+    "black": "Noirs déconnectés"
+  },
+  "ending": {
+    "checkmate": "Échec et mat",
+    "youResigned": "Vous avez abandonné",
+    "opponentResigned": "{nickname} a abandonné",
+    "youTimedOut": "Votre temps est écoulé",
+    "opponentTimedOut": "Le temps de {nickname} est écoulé",
+    "youDisconnected": "Vous avez perdu la connexion",
+    "opponentDisconnected": "{nickname} a perdu la connexion",
+    "youLostCapture": "Votre enregistrement s'est arrêté et n'a pas été rétabli à temps",
+    "opponentLostCapture": "L'enregistrement de {nickname} s'est arrêté et n'a pas été rétabli à temps",
+    "bothLostCapture": "Les deux enregistrements se sont arrêtés — la ronde a été annulée",
+    "youMissedFirstMove": "Vous n'avez pas joué votre premier coup à temps",
+    "opponentMissedFirstMove": "{nickname} n'a pas joué son premier coup à temps",
+    "drawByAgreement": "Nulle par accord mutuel",
+    "drawByStalemate": "Pat",
+    "drawByFiftyMove": "Nulle par la règle des cinquante coups",
+    "drawByInsufficientMaterial": "Nulle — aucun camp ne peut mater",
+    "youTimedOutNoMate": "Votre temps est écoulé, mais {nickname} ne pouvait pas mater — nulle",
+    "opponentTimedOutNoMate": "Le temps de {nickname} est écoulé, mais il ne pouvait pas être maté — nulle",
+    "drawByTimeoutNoMate": "Le temps est écoulé, mais l'autre camp ne pouvait pas mater — nulle",
+    "aborted": "La partie a été annulée avant la fin",
+    "rated": "classée",
+    "casual": "amicale"
+  },
+  "dispute": {
+    "link": "Vous pensez que c'est notre faute ? Ouvrez une contestation — nous vérifions les journaux du serveur.",
+    "title": "Contester ce résultat",
+    "body": "Dites-nous ce qui s'est passé. Nous conservons l'historique serveur de chaque coup et de chaque connexion de cette partie, et nous le comparerons à votre description.",
+    "hint": "Qu'est-ce qui n'a pas marché ?",
+    "send": "Contester",
+    "filed": "Envoyée — nous allons examiner l'historique serveur de cette partie.",
+    "failed": "Impossible d'ouvrir la contestation"
+  },
+  "firstMoveCall": {
+    "title": "Jouez votre premier coup"
+  },
+  "turnBanner": {
+    "yourMove": "À vous",
+    "thinking": "{nickname} réfléchit…",
+    "spectating": "{nickname} au trait · en direct",
+    "yourFirstMove": "{time} pour jouer votre premier coup",
+    "theirFirstMove": "{nickname} a {time} pour jouer le premier coup"
+  },
+  "controls": {
+    "abort": "Annuler",
+    "addTime": "15 s",
+    "addTimeOffer": "Offrir +15 secondes",
+    "more": "Plus d'actions"
+  },
+  "payout": {
+    "yourStake": "Votre mise",
+    "opponentStake": "Mise de {opponent}",
+    "pot": "Pot",
+    "rake": "Commission de la plateforme",
+    "rakePercent": "Commission de la plateforme ({percent}% des gains)",
+    "paidToOpponent": "Versé à {opponent}",
+    "creditedToBalance": "Crédité sur le solde",
+    "refunded": "Mises remboursées",
+    "balanceNow": "Solde actuel {balance}",
+    "notSettled": "Rien n'a bougé sur votre solde — le règlement est désactivé dans cet environnement.",
+    "symmetry": "Le même calcul joue en votre faveur quand un adversaire abandonne une partie contre vous.",
+    "symmetryWin": "L'abandon est réglé par le serveur — réclamer ne fait que l'accélérer. Le même délai de grâce a protégé {opponent} jusqu'à la dernière seconde."
+  },
+  "unavailable": "Impossible de charger cette partie",
+  "retry": "Réessayer",
+  "stakeRefusal": {
+    "mine": "Vous ne pouvez pas miser {amount} sur cette revanche pour le moment.",
+    "opponent": "Votre adversaire ne peut pas miser {amount} pour le moment, la revanche ne peut donc pas commencer."
+  },
+  "rematchStake": {
+    "needMore": "Il vous manque {amount} pour jouer la revanche",
+    "needMoreShort": "Il manque {amount}",
+    "paused": "Le jeu d'argent est en pause — la revanche peut attendre la fin de votre pause",
+    "pausedShort": "Jeu d'argent en pause"
+  },
+  "refusal": {
+    "moveRejected": "Ce coup n'est pas passé. L'échiquier est revenu à la position de la partie.",
+    "stale": "La partie a changé avant que cela passe. Réessayez si vous le souhaitez toujours.",
+    "offerPending": "Une offre attend déjà une réponse.",
+    "offerReplaced": "Cette offre a été retirée avant l'arrivée de votre réponse. L'offre affichée maintenant est nouvelle.",
+    "ownOffer": "Vous ne pouvez pas répondre à votre propre offre.",
+    "notAPlayer": "Seuls les deux joueurs peuvent faire cela.",
+    "cannotAbort": "La partie ne peut plus être annulée.",
+    "cannotConfirm": "Impossible de faire cela sur cet échiquier pour le moment.",
+    "cannotTakeBack": "Ce coup ne peut pas être annulé.",
+    "noClock": "Aucune pendule en marche à laquelle ajouter du temps.",
+    "gameGone": "Cette partie n'est plus disponible.",
+    "generic": "L'action n'a pas abouti."
+  },
+  "pocket": {
+    "white": "Pièces en réserve des Blancs",
+    "black": "Pièces en réserve des Noirs",
+    "slot": "{piece} : {count} en réserve",
+    "pieces": {
+      "pawn": "Pion",
+      "knight": "Cavalier",
+      "bishop": "Fou",
+      "rook": "Tour",
+      "queen": "Dame"
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "Tous les réglages de notification ↗",
+    "empty": "Vous êtes à jour",
+    "emptyCta": "Trouver une partie",
+    "emptySub": "Coups, défis, mises réglées et alertes de tournoi arriveront ici.",
+    "loadError": "Impossible de charger vos notifications",
+    "loadMore": "Plus anciennes",
+    "markAllRead": "Tout marquer lu",
+    "newCount": "{count} nouvelles",
+    "retry": "Réessayer",
+    "settingsTooltip": "Réglages des notifications",
+    "title": "Notifications"
+  },
+  "groups": {
+    "earlier": "Plus tôt",
+    "today": "Aujourd'hui"
+  },
+  "time": {
+    "days": "{days} jours",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min",
+    "now": "maintenant",
+    "yesterday": "Hier"
+  },
+  "priority": {
+    "actNow": "Urgent",
+    "fyi": "Info",
+    "money": "Argent"
+  },
+  "notificationTile": {
+    "acceptError": "Impossible d'accepter — le défi a peut-être été retiré.",
+    "accepted": "a rejoint cette partie",
+    "friendAccepted": "a accepté votre demande d'ami",
+    "friendDeclined": "a refusé votre demande d'ami",
+    "friendRemoved": "n'est plus votre ami",
+    "friendRequested": "vous a envoyé une demande d'ami",
+    "followed": "a commencé à vous suivre",
+    "directMessage": "vous a envoyé un message",
+    "gameDeclined": "a refusé votre défi",
+    "invited": "vous a invité à la partie",
+    "yourMove": "a joué — à vous de jouer",
+    "autoWithdrawalFiled": "Retrait automatique demandé",
+    "autoWithdrawalApproved": "Retrait automatique approuvé",
+    "autoWithdrawalPaused": "Retrait automatique suspendu",
+    "depositCredited": "Dépôt crédité",
+    "gameStakeLost": "Mise réglée",
+    "gameStakeWon": "Vous avez remporté le pot",
+    "tournamentGameReady": "Votre partie est prête",
+    "tournamentPrizeWon": "Vous avez gagné un prix",
+    "tournamentStarting": "Le tournoi commence",
+    "tribunalVerdict": "Verdict du Tribunal",
+    "tribunalCaseOpened": "Nouveau dossier du Tribunal à examiner",
+    "tribunalAppealDecided": "Votre recours a été tranché",
+    "fairPlayRefundPaid": "Fair-play — votre mise est rendue",
+    "fairPlayVerdictOverturned": "Fair-play — verdict annulé en recours",
+    "responsibleLimitRaised": "Votre limite a changé",
+    "responsibleBreakEnded": "Votre pause est terminée",
+    "sponsorInvite": "Vous êtes dans l'équipe d'une marque",
+    "sponsorshipSettled": "Un tournoi sponsorisé a été réglé",
+    "kycApproved": "Vous êtes vérifié",
+    "kycRejected": "Un de vos documents a été refusé",
+    "lobbyGameOutbid": "Votre partie a reculé dans le salon",
+    "unknown": "Nouvelle notification"
+  },
+  "row": {
+    "startsIn": "Débute dans {time}",
+    "timeLeft": "Encore {time}",
+    "cta": {
+      "makeMove": "À vous de jouer →",
+      "playGame": "Jouer →",
+      "openTournament": "Aller au salon →"
+    }
+  },
+  "settingsPanel": {
+    "title": "Réglages des notifications",
+    "back": "Retour aux notifications",
+    "note": "Le résumé hebdomadaire et vos autres réglages de notification se trouvent dans",
+    "moreLink": "Paramètres ↗"
+  },
+  "destination": {
+    "opens": "ouvre · {destination} ↗",
+    "lobby": "Salon",
+    "game": "Partie",
+    "tournament": "Tournoi",
+    "wallet": "Portefeuille",
+    "withdrawal": "Statut du retrait",
+    "tribunal": "Tribunal",
+    "appeal": "Recours",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "brand": "Espace marque",
+    "messages": "Messages"
+  },
+  "fairPlayToast": {
+    "title": "Fair-play — votre mise est rendue",
+    "cta": "Voir la partie →"
+  }
+}

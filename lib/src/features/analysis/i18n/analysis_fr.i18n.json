@@ -1,0 +1,81 @@
+{
+  "title": "Analyse",
+  "viewAnalysis": "Voir l'analyse",
+  "review": "Revue",
+  "backToBoard": "Afficher le grand échiquier",
+  "engineTitle": "Évaluation locale",
+  "engineSwitch": "Évaluation du moteur local",
+  "engineSwitchOn": "Évaluation du moteur local : activée",
+  "engineSwitchOff": "Évaluation du moteur local : désactivée",
+  "engineDepth": "profondeur {depth}",
+  "phases": {
+    "opening": "Ouverture",
+    "middlegame": "Milieu de partie",
+    "endgame": "Finale"
+  },
+  "advantageTitle": "Avantage au fil de la partie",
+  "advantageSubtitle": "Blancs vs Noirs",
+  "accuracy": "Précision",
+  "inaccuracies": "Imprécisions",
+  "mistakes": "Erreurs",
+  "blunders": "Gaffes",
+  "avgCentipawnLoss": "Perte moy. en centipions",
+  "analyzing": "Analyse de la partie…",
+  "analyzingSubtitle": "Chaque coup est revérifié par le moteur. Cela ne prend qu'un instant.",
+  "unavailable": "Analyse indisponible",
+  "unavailableSubtitle": "Nous n'avons pas pu analyser cette partie.",
+  "bestWas": "{move} était le meilleur coup.",
+  "showBestMove": "Afficher {move} sur l'échiquier",
+  "showLineMove": "Afficher la position après {move}",
+  "coach": {
+    "title": "Coach",
+    "subtitle": "Posez une question sur cette partie",
+    "recapTitle": "Récap IA de la partie",
+    "summaryTitle": "Résumé",
+    "askGame": "Questionner sur la partie",
+    "askMove": "Demander au coach",
+    "askMoveAbout": "Demander au coach à propos de {move}",
+    "moveInputHint": "Question sur {move}",
+    "recapShow": "Afficher le récap",
+    "recapHide": "Masquer le récap",
+    "recapLoading": "Rédaction du récap…",
+    "recapPending": "Le récap est rédigé une fois que le moteur a vérifié chaque coup.",
+    "recapFailed": "Impossible de rédiger le récap.",
+    "retry": "Réessayer",
+    "you": "Vous",
+    "coachName": "Coach",
+    "inputHint": "Interrogez le coach sur cette partie",
+    "send": "Envoyer",
+    "prompts": {
+      "whereLost": "Où ai-je perdu ?",
+      "bestPlay": "Qu'aurais-je dû jouer ?",
+      "biggestBlunder": "Expliquez ma plus grosse gaffe"
+    },
+    "movePrompts": {
+      "whyMistake": "Pourquoi est-ce une erreur ?",
+      "bestInstead": "Qu'aurais-je dû jouer ?",
+      "idea": "Quelle était l'idée ?"
+    },
+    "freeLeft(param=n)": {
+      "zero": "Plus de question gratuite aujourd'hui",
+      "one": "{n} question gratuite restante aujourd'hui",
+      "other": "{n} questions gratuites restantes aujourd'hui"
+    },
+    "quotaExceeded": "Vous avez utilisé vos 2 questions gratuites du jour — elles reviennent à 00:00 UTC",
+    "unlock": "Débloquer l'analyse",
+    "unavailable": "Le coach est indisponible pour le moment. Réessayez un peu plus tard.",
+    "gameNotFinished": "Le coach répond une fois la partie terminée.",
+    "analysisNotReady": "Le coach répond une fois l'analyse du moteur prête. Réessayez dans un instant.",
+    "notFound": "Cette partie ou cette ronde est introuvable.",
+    "refused": "Le coach ne peut pas répondre à cela. Posez une question sur cette partie — ses coups, ses plans et ses erreurs.",
+    "failed": "Le coach n'a pas pu répondre. La question n'a pas été décomptée — réessayez.",
+    "signedOut": "Connectez-vous pour interroger le coach sur cette partie.",
+    "signIn": "Se connecter",
+    "showMove": "Afficher {move} sur l'échiquier"
+  },
+  "quality": {
+    "inaccuracy": "Imprécision",
+    "mistake": "Erreur",
+    "blunder": "Gaffe"
+  }
+}

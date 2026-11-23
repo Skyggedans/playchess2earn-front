@@ -1,0 +1,98 @@
+{
+  "shell": {
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
+    "stepOf": "Étape {n} sur {total}",
+    "skip": "Passer",
+    "back": "Retour",
+    "continue": "Continuer"
+  },
+  "finish": {
+    "error": "Nous n'avons pas pu terminer la configuration de votre compte.",
+    "retry": "Réessayer"
+  },
+  "strength": {
+    "title": "Quel est votre niveau ?",
+    "subtitle": "Cela fixe votre classement de départ. Il s'ajuste vite — après quelques parties, il reflète votre jeu, pas cette estimation.",
+    "levels": {
+      "newcomer": {
+        "name": "Débutant",
+        "band": "nouveau aux échecs",
+        "desc": "Vous apprenez la marche des pièces, ou presque."
+      },
+      "casual": {
+        "name": "Occasionnel",
+        "band": "< 1200 en ligne",
+        "desc": "Vous jouez de temps en temps — entre amis ou sur des applis."
+      },
+      "club": {
+        "name": "Joueur de club",
+        "band": "1200–1900 en ligne",
+        "desc": "Vous étudiez les ouvertures et jouez régulièrement."
+      },
+      "titled": {
+        "name": "Titré / expert",
+        "band": "1900+ ou titré",
+        "desc": "Expérience des tournois, classement FIDE ou national."
+      }
+    },
+    "startAt": "Départ à ~{rating}",
+    "importTitle": "Déjà classé ailleurs ?",
+    "importSub": "Liez votre compte et évitez les approximations — un classement vérifié remplace le choix ci-dessus.",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "Connecter Lichess",
+    "connecting": "Connexion…",
+    "usernameHint": "Votre pseudo chess.com",
+    "getCode": "Obtenir le code",
+    "codeStep": "Ajoutez ce code au Nom ou à la Localisation de votre profil chess.com, puis vérifiez :",
+    "verify": "C'est fait — vérifier",
+    "verifying": "Vérification…",
+    "notYet": "Nous ne trouvons pas encore le code. Ajoutez-le à votre profil et réessayez.",
+    "verifiedChip": "{username} sur {platform} · {speed} {rating} → vous commencerez à {seed}",
+    "emptyImport": "{username} sur {platform} est lié, mais compte trop peu de parties classées pour importer un classement — choisissez plutôt votre niveau ci-dessus.",
+    "linkFailed": "Impossible de lier ce compte. Veuillez réessayer."
+  },
+  "money": {
+    "title": "Où va l'argent",
+    "subtitle": "Chaque partie avec mise fonctionne de la même façon. Aucune banque ne parie contre vous — la plateforme prélève seulement de petits frais sur les parties décidées.",
+    "stakeTag": "Mise",
+    "stakeAmount": "{stake} + {stake}",
+    "stakeSub": "Votre adversaire et vous engagez la même mise.",
+    "escrowTag": "Séquestre",
+    "escrowAmount": "{pot}",
+    "escrowSub": "Bloqué jusqu'à la fin de la partie. Aucun des deux ne peut y toucher.",
+    "payoutTag": "Gain",
+    "payoutAmount": "{payout}",
+    "payoutSub": "Versé au solde du gagnant dès la fin de la partie.",
+    "payoutFee": "− {fee} de frais de plateforme ({percent} % des gains)",
+    "pointDraw": "Nulle ? Les deux mises sont rendues intégralement — sans frais.",
+    "pointWithdraw": "Les gains arrivent sur votre solde dès la fin de la partie. Chaque retrait est contrôlé avant l'envoi.",
+    "pointEscrow": "Jamais de pair à pair. L'argent passe par un séquestre, pas par votre adversaire."
+  },
+  "fairPlay": {
+    "title": "Le fair-play, appliqué",
+    "subtitle": "L'argent réel ne fonctionne que si le jeu est honnête. Voici comment nous y veillons — et ce que vous y gagnez.",
+    "recordingTitle": "Enregistrement — désactivé ou complet, le créateur décide",
+    "recordingDesc": "Désactivé n'enregistre rien. Complet enregistre la caméra, le micro et l'écran des deux joueurs pendant toute la partie — vous les autorisez avant de vous installer, et l'enregistrement est conservé 30 jours en cas de contestation d'un résultat. Masquer la vidéo sur votre écran ne l'arrête jamais.",
+    "spectators": "Les spectateurs peuvent me voir",
+    "spectatorsHint": "Désactivé par défaut — seuls votre adversaire et l'enregistrement vous voient. Les streamers l'activent.",
+    "catchTitle": "Comment les tricheurs sont pris",
+    "catchDesc": "Chaque partie avec mise est analysée pour détecter des schémas proches d'un moteur. Tout cas suspect passe en revue humaine — personne n'est banni par un algorithme seul, et chaque décision peut faire l'objet d'un recours.",
+    "guaranteeTitle": "Garantie de remboursement",
+    "guaranteeDesc": "Si une revue confirme que votre adversaire a triché, votre mise vous est rendue intégralement — frais compris. Les tricheurs avérés perdent leur solde et leur compte."
+  },
+  "start": {
+    "title": "Choisissez votre premier coup",
+    "subtitle": "Aucune pression — deux de ces options sont entièrement gratuites, et les trois restent disponibles dans le salon.",
+    "puzzleTitle": "Résoudre un problème gratuit",
+    "puzzleDesc": "Classé — aide à calibrer votre niveau de départ.",
+    "freeGameTitle": "Jouer une partie gratuite",
+    "freeGameDesc": "Non classée, sans mise. Juste les échecs.",
+    "depositTitle": "Faire un dépôt",
+    "depositDesc": "Mise dès 1 $ · les gains arrivent sur votre solde à la fin de la partie.",
+    "note": "Vous pourrez tout faire plus tard — rien ici n'est une offre unique.",
+    "explore": "Je vais explorer seul →"
+  }
+}

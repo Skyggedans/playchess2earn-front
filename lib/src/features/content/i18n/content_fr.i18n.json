@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "title": "Guide des variantes",
+    "lede": "Neuf façons de jouer, sur le même échiquier et avec les mêmes pendules. Voici comment chaque variante commence, ce qui change dans ses règles et comment on la gagne.",
+    "timeControls": {
+      "title": "Cadences",
+      "note": "Chaque variante est proposée à toutes les cadences. Choisissez l'un de ces préréglages en créant une partie, fixez votre propre temps de base en minutes et l'incrément en secondes, ou jouez sans pendule.",
+      "playedAt": "Se joue à toutes les cadences"
+    },
+    "diagramCaption": "Position de départ",
+    "diagramCaption960": "L'une des 960 positions de départ",
+    "rulesLabel": "Règles",
+    "winLabel": "Comment gagner",
+    "classic": {
+      "rules": "Les échecs classiques selon les règles de la FIDE : roque, prise en passant et promotion, exactement comme vous les connaissez.",
+      "win": "Mettez le roi adverse échec et mat. Une partie peut aussi se terminer à la pendule, par abandon ou par la nulle."
+    },
+    "crazyHouse": {
+      "rules": "Les échecs classiques avec un ajout : une pièce que vous capturez change de couleur et passe dans votre réserve. À chaque tour, au lieu de jouer un coup, vous pouvez parachuter une pièce de votre réserve sur une case vide. Les pions ne peuvent pas être parachutés sur la première ni sur la dernière rangée.",
+      "win": "Échec et mat, comme aux échecs classiques."
+    },
+    "chess960": {
+      "rules": "La première rangée est mélangée avant la partie, avec les fous sur des cases de couleurs opposées et le roi quelque part entre les tours, et les Noirs reflètent les Blancs. Les pions sont à leur place habituelle, et le roque place toujours le roi et la tour sur leurs cases de roque habituelles.",
+      "win": "Échec et mat, comme aux échecs classiques."
+    },
+    "kingOfTheHill": {
+      "rules": "Les échecs classiques avec une seconde façon de gagner : amenez votre roi sur l'une des quatre cases centrales, d4, e4, d5 ou e5.",
+      "win": "Échec et mat, ou amenez votre roi sain et sauf sur une case centrale."
+    },
+    "threeCheck": {
+      "rules": "Les échecs classiques, mais chaque échec compte. L'échiquier tient le compte des échecs donnés par chaque camp.",
+      "win": "Donnez trois fois échec, ou faites échec et mat."
+    },
+    "atomic": {
+      "rules": "Chaque prise est une explosion : la pièce qui prend, la pièce prise et toutes les pièces autres que les pions sur les huit cases autour sont retirées. Un roi ne peut pas prendre, et deux rois côte à côte ne peuvent pas se mettre en échec.",
+      "win": "Faites exploser le roi adverse, ou mettez-le échec et mat."
+    },
+    "antiChess": {
+      "rules": "Qui perd gagne. Les prises sont obligatoires : quand vous pouvez prendre, vous devez le faire, en choisissant parmi elles s'il y en a plusieurs. Le roi est une pièce ordinaire : il n'y a ni échec ni roque, et un pion peut être promu en roi.",
+      "win": "Perdez toutes vos pièces, ou retrouvez-vous sans coup légal."
+    },
+    "horde": {
+      "rules": "Les Blancs n'ont pas d'armée, seulement trente-six pions ; les Noirs ont le jeu habituel. Les pions blancs de la première rangée peuvent aussi avancer de deux cases.",
+      "win": "Les Blancs gagnent par échec et mat. Les Noirs gagnent en prenant tous les pions et pièces blancs."
+    },
+    "racingKings": {
+      "rules": "Les deux camps commencent côte à côte sur les deux premières rangées, sans pions. Personne ne peut donner échec : un coup qui met l'un des rois en échec est illégal.",
+      "win": "Soyez le premier à amener votre roi sur la huitième rangée. Si les Blancs y arrivent et que les Noirs peuvent l'atteindre au coup suivant, la partie est nulle."
+    }
+  },
+  "careers": {
+    "title": "Carrières",
+    "lede": "Les personnes derrière PlayInChess, notre façon de le construire et comment nous joindre.",
+    "who": {
+      "title": "Qui sommes-nous",
+      "body": "PlayInChess est une petite équipe qui construit un lieu où le talent aux échecs se joue pour de vraies mises : équitablement, chaque partie avec mise étant enregistrée et chaque cas de fair-play tranché par un comité d'examen. Nous travaillons sur le jeu, l'argent qui le soutient et les outils qui le gardent honnête."
+    },
+    "how": {
+      "title": "Notre façon de travailler",
+      "points": [
+        "À distance et par écrit : chaque changement commence par un ticket et arrive sous forme de commit relu.",
+        "Les tests d'abord : un test qui échoue arrive avant le changement qui le fait passer.",
+        "Un seul trunk, de petits pas et une suite qui reste au vert avant tout push.",
+        "Des textes honnêtes : un écran ne dit que ce que le système fait vraiment."
+      ]
+    },
+    "openings": {
+      "title": "Aucun poste ouvert pour le moment",
+      "body": "Nous ne recrutons pas en ce moment. Si vous aimeriez travailler avec nous quand ce sera le cas, dites-nous qui vous êtes et ce que vous aimeriez construire."
+    },
+    "write": "Écrire à"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "Actualités et notes de l'équipe qui construit PlayInChess.",
+    "read": "Lire l'article",
+    "published": "Publié le {date}"
+  },
+  "contact": {
+    "title": "Nous contacter",
+    "lede": "Une question sur une partie, votre portefeuille ou votre compte ? Une personne de notre équipe lit chaque message.",
+    "chat": {
+      "title": "Chat en direct",
+      "body": "Le moyen le plus rapide de nous joindre : posez votre question dans le chat de ce site et nous vous y répondons.",
+      "cta": "Ouvrir le chat"
+    },
+    "email": {
+      "title": "E-mail",
+      "body": "Écrivez-nous à tout moment : nous répondons par e-mail.",
+      "copy": "Copier",
+      "copied": "Copié"
+    },
+    "sponsorship": {
+      "title": "Marques et sponsoring",
+      "body": "Vous voulez votre marque sur nos tournois et devant nos joueurs ? Découvrez ce que comprend un sponsoring, ou écrivez-nous à ce sujet.",
+      "see": "Voir le sponsoring",
+      "write": "Écrire au sujet du sponsoring"
+    }
+  }
+}

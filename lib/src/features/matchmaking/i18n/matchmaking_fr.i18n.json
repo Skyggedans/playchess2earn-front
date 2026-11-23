@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "Recherche d'un adversaire…",
+    "stake": "Mise",
+    "poolBoth": "{count} en recherche à cette mise · attente moy. {wait} s",
+    "poolCountOnly": "{count} en recherche à cette mise",
+    "poolAlone": "Vous êtes le premier à cette mise — patientez",
+    "cancel": "Annuler la recherche",
+    "timeLeft": "Abandon dans {time}"
+  },
+  "noOpponent": {
+    "title": "Aucun adversaire trouvé",
+    "body": "Personne n'a accepté ces conditions en {seconds} secondes. Relancez la recherche ou choisissez une partie dans le salon.",
+    "searchAgain": "Relancer",
+    "browseLobby": "Voir le salon"
+  },
+  "found": {
+    "tag": "Adversaire trouvé",
+    "bothStake": "Chacun mise",
+    "winnerTakes": "le gagnant remporte",
+    "expiresIn": "refus auto dans {time}",
+    "decline": "Refuser",
+    "accept": "Accepter · miser",
+    "opponentAccepted": "{nickname} a déjà accepté"
+  },
+  "terms": {
+    "rated": "classée",
+    "casual": "amicale"
+  },
+  "escrow": {
+    "title": "Mise sous séquestre",
+    "subtitle": "Votre mise est en sécurité. La partie commence dès que {nickname} la suit.",
+    "waiting": "En attente de la confirmation de mise de {nickname}…",
+    "cancel": "Annuler et rembourser"
+  },
+  "entry": {
+    "quickPair": "Trouver un adversaire",
+    "searching": "Recherche…"
+  },
+  "errors": {
+    "signIn": "Connectez-vous pour jouer avec mise",
+    "expired": "Cette proposition a expiré — nouvelle recherche",
+    "failed": "Une erreur s'est produite. Réessayez.",
+    "stalled": "L'appariement ne répond pas. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "leave": "Quitter",
+    "captureNeeded": "Lancez une recherche enregistrée depuis le formulaire — il demande d'abord votre caméra, votre micro et votre écran."
+  }
+}

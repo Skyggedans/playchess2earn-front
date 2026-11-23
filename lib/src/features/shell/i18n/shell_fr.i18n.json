@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "Jouer",
+    "puzzles": "Problèmes",
+    "players": "Joueurs",
+    "tournaments": "Tournois",
+    "watch": "Regarder",
+    "about": "À propos",
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "runningGames": "Mes parties",
+    "profile": "Profil"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Cette case est hors de l'échiquier.",
+    "message": "Le lien est cassé ou la page a été déplacée. Votre solde, vos parties en cours et votre historique sont exactement là où vous les avez laissés.",
+    "lobby": "Aller au salon",
+    "myGames": "Mes parties",
+    "support": "Vous atterrissez souvent ici ? Prévenez le support en indiquant le lien suivi.",
+    "supportSubject": "Lien cassé sur PlayInChess",
+    "supportBody": "Le lien que j'ai suivi :\n\nCe que je m'attendais à voir :"
+  }
+}

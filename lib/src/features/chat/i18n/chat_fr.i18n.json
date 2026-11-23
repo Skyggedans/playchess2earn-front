@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "Spectateurs"
+  },
+  "chatTimeline": {
+    "empty": "Aucun message pour l'instant",
+    "wishAGoodGame": "Souhaitez une bonne partie à votre adversaire !",
+    "spectatorsEmpty": "Soyez le premier à commenter la partie",
+    "arenaEmpty": "Dites bonjour à l'arène",
+    "loadOlder": "Charger les messages plus anciens",
+    "reply": "Répondre",
+    "you": "vous",
+    "directEmpty": "Aucun message pour l'instant — lancez la conversation.",
+    "quickReactions": {
+      "goodLuck": "Bonne chance",
+      "haveFun": "Amusez-vous",
+      "niceMove": "Joli coup",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "Écrivez…",
+    "replyingTo": "En réponse à",
+    "mention": "Mentionner"
+  },
+  "system": {
+    "waitingForOpponent": "En attente d'un adversaire…"
+  },
+  "errors": {
+    "empty": "Écrivez d'abord quelque chose",
+    "tooLong": "Ce message est trop long",
+    "rateLimited": "Vous écrivez trop vite — patientez un instant",
+    "muted": "Vous êtes réduit au silence et ne pouvez pas écrire",
+    "dmNotAllowed": "Ce joueur n'accepte pas vos messages.",
+    "replyUnavailable": "Vous ne pouvez plus répondre à ce message"
+  },
+  "report": {
+    "action": "Signaler",
+    "title": "Signaler ce message",
+    "reasonLabel": "Quel est le problème ? (facultatif)",
+    "cancel": "Annuler",
+    "confirm": "Signaler",
+    "sent": "Signalé. Le Tribunal prend le relais.",
+    "failed": "Impossible d'envoyer le signalement"
+  },
+  "disabled": {
+    "signIn": "Connectez-vous pour rejoindre la conversation",
+    "muted": "Vous êtes réduit au silence jusqu'à {until}",
+    "mutedPermanently": "Vous êtes réduit au silence"
+  }
+}

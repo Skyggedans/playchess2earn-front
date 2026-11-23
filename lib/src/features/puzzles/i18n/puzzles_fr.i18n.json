@@ -1,0 +1,217 @@
+{
+  "hero": {
+    "eyebrow": "Problèmes · Jouez pour de l'argent",
+    "title": "Résolvez juste.",
+    "titleAccent": "Encaissez plus.",
+    "subtitle": "De la tactique avec de vraies mises : affrontez un adversaire, grimpez dans un tournoi, misez votre série ou lancez-vous dans une course en direct. Le talent paie.",
+    "ratingLabel": "Classement problèmes",
+    "streakLabel": "Série de jours",
+    "earnedLabel": "Gagné cette semaine"
+  },
+  "free": {
+    "tag": "Problème du jour gratuit",
+    "title": "Échauffement, sans mise",
+    "subtitle": "Gardez votre série et restez affûté pour les arènes payantes.",
+    "streak": "Série de {count} jours",
+    "streakHint": "résolvez aujourd'hui pour la garder",
+    "noStreak": "Pas encore de série",
+    "noStreakHint": "résolvez aujourd'hui pour en lancer une",
+    "cta": "Résoudre le problème gratuit",
+    "taken": "Résolu aujourd'hui : revenez demain",
+    "playAnyway": "En résoudre un autre"
+  },
+  "resume": {
+    "title": "Une session avec mise vous attend",
+    "body": "Vous avez quitté une session en cours. Votre mise reste bloquée jusqu'au règlement : reprenez là où vous en étiez."
+  },
+  "fairPlay": {
+    "title": "Protégé par le fair-play.",
+    "body": "Chaque coup est vérifié sur nos serveurs, la solution n'atteint jamais votre navigateur et le temps est tenu par l'horloge du serveur.",
+    "link": "Comment ça marche"
+  },
+  "modes": {
+    "sectionTitle": "Choisissez votre arène",
+    "sectionLede": "4 façons de gagner",
+    "stakes": "mises",
+    "soon": "Bientôt",
+    "play": "Jouer",
+    "popular": "Populaire",
+    "free": {
+      "name": "Problème gratuit",
+      "tagline": "Sans mise · gardez votre série",
+      "blurb": "Un problème classé par jour. Il vous échauffe et calibre votre classement problèmes."
+    },
+    "rush": {
+      "name": "Rush Bet",
+      "tagline": "Misez votre série · atteignez l'objectif pour encaisser",
+      "blurb": "Résolvez contre la montre. Trois erreurs mettent fin à la partie. Atteignez l'objectif pour gagner le multiplicateur."
+    },
+    "duel": {
+      "name": "Duel de problèmes",
+      "tagline": "1 contre 1 · le plus rapide rafle la cagnotte",
+      "blurb": "Les deux joueurs s'affrontent sur le même problème. La première bonne solution remporte la cagnotte."
+    },
+    "race": {
+      "name": "Course de problèmes",
+      "tagline": "Course en direct · le podium se partage la cagnotte",
+      "blurb": "Tout le monde résout la même série contre la montre. Le podium se partage la cagnotte."
+    },
+    "tournament": {
+      "name": "Tournoi de problèmes",
+      "tagline": "Les meilleurs se partagent la cagnotte",
+      "blurb": "Résolvez autant de problèmes que possible dans le temps imparti. Les meilleurs scores se partagent la cagnotte."
+    }
+  },
+  "stats": {
+    "title": "Vos statistiques",
+    "subtitle": "depuis toujours",
+    "solved": "Résolus",
+    "winRate": "% victoires",
+    "bestStreak": "Meilleure série",
+    "netEarned": "Gain net"
+  },
+  "leaderboard": {
+    "title": "Meilleurs gains",
+    "subtitle": "cette semaine",
+    "solved": "{count} résolus",
+    "you": "Vous",
+    "empty": "Aucune session payante réglée cette semaine pour l'instant."
+  },
+  "solve": {
+    "leave": "Quitter",
+    "pot": "cagnotte",
+    "practice": "entraînement",
+    "whiteToMove": "Trait aux Blancs",
+    "blackToMove": "Trait aux Noirs",
+    "findTheWin": "trouvez le gain",
+    "wrong": "Raté, réessayez",
+    "wrongPaid": "Raté",
+    "correct": "Correct",
+    "solved": "Résolu !",
+    "hint": "Indice",
+    "hintCost": "moitié des points",
+    "moveCount": "{count} coups à trouver",
+    "oneMove": "1 coup à trouver",
+    "tactics": "Tactique",
+    "resume": "Reprendre la session",
+    "timeLeft": "Temps restant",
+    "go": "GO",
+    "matching": "Recherche d'un adversaire équitable…",
+    "matchingRace": "Remplissage de la course…",
+    "matchingHint": "appariement par classement · mise bloquée",
+    "leaveQueue": "Quitter la file",
+    "seatsTaken": "{taken} places sur {seats}"
+  },
+  "result": {
+    "freeWin": "Bien résolu !",
+    "freeLoss": "Bel effort",
+    "win": "Vous avez gagné !",
+    "loss": "Pas de gain",
+    "refundedTitle": "Mise remboursée",
+    "refund": "remboursement",
+    "refundedToBalance": "remboursé sur votre solde",
+    "solved": "Résolus",
+    "points": "Points",
+    "placed": "Place",
+    "payout": "gain",
+    "stake": "mise",
+    "lost": "perdu",
+    "playAgain": "Rejouer"
+  },
+  "errors": {
+    "noPuzzles": "Aucun problème disponible pour le moment. Réessayez dans un instant.",
+    "sessionGone": "Cette session n'est plus disponible.",
+    "moveFailed": "Impossible d'envoyer ce coup. Réessayez.",
+    "hintFailed": "Impossible d'obtenir un indice. Réessayez.",
+    "generic": "Une erreur est survenue. Réessayez."
+  },
+  "entry": {
+    "stakeLabel": "Choisissez votre mise",
+    "entry": "Entrée",
+    "targetPayout": "Gain visé",
+    "winnerTakes": "Le gagnant remporte",
+    "prizePot": "Cagnotte ({count} joueurs)",
+    "prizeFund": "Dotation ({count} joueurs)",
+    "balance": "Votre solde",
+    "notEnough": "Solde insuffisant : ajoutez d'abord des fonds.",
+    "balanceFailed": "Impossible de charger votre solde.",
+    "balanceRetry": "Réessayer",
+    "addFunds": "Ajouter des fonds",
+    "escrow": "sera bloqué jusqu'au règlement de la session.",
+    "start": "Lancer",
+    "findOpponent": "Trouver un adversaire",
+    "joinRace": "Rejoindre",
+    "enterTournament": "S'inscrire",
+    "multiplier": "{value}×",
+    "cancel": "Annuler",
+    "fairPlay": "Fair-play · mise bloquée · paiement immédiat",
+    "failed": "Impossible de lancer la session. Réessayez.",
+    "tableGone": "Cette table n'est plus ouverte. Choisissez-en une autre."
+  },
+  "rails": {
+    "rush": {
+      "points": "points",
+      "solvedCount": "{count} résolus",
+      "combo": "combo ×{count}",
+      "target": "Objectif : {count} résolus",
+      "targetHit": "Objectif atteint : encaissez quand vous voulez",
+      "targetPending": "Atteignez l'objectif pour gagner",
+      "multiplier": "({value}×)",
+      "cashOut": "Encaisser",
+      "cashOutFailed": "Impossible d'encaisser. Réessayez."
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "Vous",
+      "solving": "Résout…",
+      "solved": "Résolu",
+      "out": "Éliminé",
+      "title": "Le premier juste gagne",
+      "body": "Vous et votre adversaire résolvez le même problème. Envoyez le bon coup en premier et la cagnotte est à vous.",
+      "winnerTakes": "Le gagnant remporte",
+      "ratedWinnerTakes": "Classement adverse {rating} · le gagnant remporte"
+    },
+    "race": {
+      "title": "Course en direct · jusqu'à {count} pts",
+      "place": "P{place}",
+      "splits": "Le podium se partage la cagnotte : 1er 50 % · 2e 30 % · 3e 20 %",
+      "splitsOf": "Le podium se partage la cagnotte : {shares}",
+      "share(ordinal)": {
+        "one": "{n}er {share}",
+        "other": "{n}e {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "Classement",
+      "prize": "gain",
+      "place": "#{place} sur {field}",
+      "points": "{count} pts",
+      "finishEarly": "Terminer",
+      "finished": "Terminé : en attente des autres",
+      "finishedHint": "Votre score est figé. La dotation est répartie quand tout le monde a terminé ou que le temps est écoulé.",
+      "finishTitle": "Terminer maintenant ?",
+      "finishBody": "Votre score sera figé à {score} points et vous ne pourrez plus jouer de coups. La dotation est répartie quand tout le monde a terminé ou que le temps est écoulé.",
+      "finishConfirm": "Terminer",
+      "finishCancel": "Continuer",
+      "finishFailed": "Impossible de terminer. Réessayez."
+    }
+  },
+  "live": {
+    "title": "En direct",
+    "subtitle": "{count} places libres",
+    "join": "Rejoindre",
+    "rated": "classé",
+    "stake": "mise",
+    "seats": "{taken}/{seats} places"
+  },
+  "warmUp": {
+    "title": "Échauffement",
+    "prompt": "Trouvez le coup",
+    "solved": "Résolu",
+    "wrong": "Pas celui-là, réessayez",
+    "streak": "{count} d'affilée",
+    "next": "Problème suivant",
+    "skip": "Passer →"
+  }
+}

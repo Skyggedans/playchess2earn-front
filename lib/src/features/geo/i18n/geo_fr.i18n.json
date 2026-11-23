@@ -1,0 +1,35 @@
+{
+  "block": {
+    "pill": "Disponibilité du service",
+    "title": "Pas encore disponible dans votre région",
+    "bodyKnown": "Vous semblez vous connecter depuis {country}, où les jeux d'adresse en argent réel ne sont pas encore autorisés. Nous n'opérons que là où c'est permis — cela fait partie du fair-play.",
+    "bodyUnknown": "Nous n'avons pas pu confirmer votre région, et les jeux d'adresse en argent réel ne sont pas autorisés partout. Nous n'opérons que là où c'est permis — cela fait partie du fair-play.",
+    "eligibleLink": "Voir la liste des juridictions éligibles",
+    "emailHint": "vous@exemple.com",
+    "notifyCta": "Me prévenir",
+    "notifyHint": "Un seul e-mail à notre lancement dans votre région. Rien d'autre.",
+    "notifyDone": "Vous êtes sur la liste. Nous vous écrirons une seule fois.",
+    "invalidEmail": "Saisissez un e-mail valide",
+    "legal": "18+ · Jouez de façon responsable",
+    "terms": "Conditions",
+    "privacy": "Confidentialité"
+  },
+  "free": {
+    "pill": "Ouvert pour une durée limitée",
+    "title": "Le jeu gratuit est disponible dans votre région",
+    "body": "Parties d'entraînement, problèmes et parties non classées — sans mise ni dépôt.",
+    "cta": "Jouer gratuitement",
+    "stakeLabel": "Jeu gratuit",
+    "stakeNote": "Les mises ne sont pas disponibles dans votre région — cette partie est pour l'entraînement."
+  },
+  "jurisdictions": {
+    "title": "Où PlayInChess est disponible",
+    "subtitle": "Le jeu en argent réel n'est proposé que là où les jeux d'adresse sont autorisés. Cette liste reflète le déploiement actuel.",
+    "allowedHeading": "Jeu en argent réel",
+    "freeHeading": "Jeu gratuit uniquement",
+    "blockedHeading": "Non disponible",
+    "openByDefault": "Le jeu en argent réel est ouvert partout, sauf dans les régions listées ci-dessous.",
+    "empty": "Aucune région n'est restreinte pour le moment.",
+    "cantLoad": "Impossible de charger la liste pour le moment."
+  }
+}
