@@ -88,7 +88,10 @@ Future<void> _pump(
         userRatingSeriesProvider(_userId).overrideWith(answer),
         // The detailed panel behind the "All stats" toggle asks the server for
         // itself. Its own tests cover it; here it must only not interfere.
-        profileStatsProvider(_userId).overrideWith((ref) async => _noStats),
+        profileStatsProvider.overrideWith((ref, args) async => _noStats),
+        profileDailyActivityProvider.overrideWith(
+          (ref, args) async => const [],
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -156,29 +159,24 @@ void main() {
     expect(find.textContaining('1500'), findsNothing);
   });
 
-  testWidgets('a mode nobody has played reads as dashes, not as the word null', (
+  testWidgets('a mode nobody has played is no tab, but is named on request', (
     tester,
   ) async {
-    // The stats summary used to interpolate three nullable ints straight into
-    // strings, so selecting a tab for a mode with no games printed "null" three
-    // times over — the same lie as the flat 1500 it replaced, only less
-    // convincing. The panel that replaced it must not find a new way to do it.
+    // Every unplayed mode used to be a tab reading "1500 · not played" and a
+    // dashed line across the chart at 1500 (EG-812). They are one chip now.
     await _pump(
       tester,
       (ref) async => [_series(speed: GameSpeedClass.blitz, games: 42)],
     );
 
-    // Bullet is in the tab strip and this account has no bullet series at all.
-    await tester.ensureVisible(find.text('Bullet'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Bullet'));
-    await tester.pumpAndSettle();
-
-    // A mode with nothing played says so, in as many words, and prints no
-    // number it does not have.
+    expect(find.text('Bullet'), findsNothing);
     expect(find.textContaining('null'), findsNothing);
-    expect(find.text('No finished games yet'), findsOneWidget);
+    expect(find.textContaining('not played ·'), findsNothing);
+
+    await tester.tap(find.text('11 variants not played'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bullet'), findsOneWidget);
   });
 
   testWidgets('a real history is charted, and names no mode nobody can play', (
@@ -196,7 +194,7 @@ void main() {
     expect(find.textContaining('ultra'), findsNothing);
   });
 
-  /// The mockup's header reads "Rating 1847 ↑12": the headline rating and how
+  /// The header reads "Rating 1847 ▲12": the headline rating and how
   /// far it has moved over the window the chart shows (EG-774).
   group('the header trend', () {
     UserRatingSeries blitz({required int current, required List<int> past}) {
@@ -237,13 +235,13 @@ void main() {
         rating: 1847,
       );
 
-      expect(find.text('↑12'), findsOneWidget);
+      expect(find.text('▲12'), findsOneWidget);
 
       await tester.tap(find.text('30 days'));
       await tester.pumpAndSettle();
 
-      expect(find.text('↑6'), findsOneWidget);
-      expect(find.text('↑12'), findsNothing);
+      expect(find.text('▲6'), findsOneWidget);
+      expect(find.text('▲12'), findsNothing);
     });
 
     testWidgets('a fall is stated as one', (tester) async {
@@ -255,7 +253,7 @@ void main() {
         rating: 1820,
       );
 
-      expect(find.text('↓15'), findsOneWidget);
+      expect(find.text('▼15'), findsOneWidget);
     });
 
     testWidgets('no move is no arrow', (tester) async {
@@ -267,8 +265,8 @@ void main() {
         rating: 1841,
       );
 
-      expect(find.textContaining('↑'), findsNothing);
-      expect(find.textContaining('↓'), findsNothing);
+      expect(find.textContaining('▲'), findsNothing);
+      expect(find.textContaining('▼'), findsNothing);
     });
   });
 }

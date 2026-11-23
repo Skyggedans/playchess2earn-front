@@ -2,9 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_stats.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_card.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
@@ -15,8 +17,8 @@ const int _userId = 7;
 
 /// The width the Rating card really gets: the page column caps at
 /// `AppLayout.contentMaxWidth` 1344, and the overview rail takes 320 of it
-/// plus a 22 gap. No window makes it wider — which is why the thirteen tabs,
-/// 1668 logical pixels of them, are clipped on every screen there is.
+/// plus a 22 gap. No window makes it wider — which is why a player with all
+/// thirteen tabs has them clipped on every screen there is.
 const double _cardWidth = 1344 - 320 - 22;
 
 /// The last tab in the strip, and the one furthest out of reach.
@@ -44,27 +46,34 @@ const ProfileStats _noStats = ProfileStats(
   worstDefeats: [],
 );
 
-/// One played category, so the card draws its tabs rather than the never-rated
-/// empty state. Every other mode still gets a tab, unplayed.
-UserRatingSeries get _blitz => UserRatingSeries(
-  rating: UserRating(
-    variant: .classic,
-    speed: .blitz,
-    rating: 1620,
-    rd: 60,
-    gamesCount: 42,
-    peak: 1660,
-    lowest: 1530,
-    lastPlayedAt: DateTime(2026, 8, 20),
-  ),
-  history: List.generate(
-    6,
-    (i) => RatingHistoryPoint(
-      rating: 1600 + i * 5,
-      at: DateTime(2026, 7, 1).add(Duration(days: i * 7)),
-    ),
-  ),
-);
+/// A player with games in every mode, so the strip carries all twelve tabs.
+/// Only played modes get a tab (EG-812), and this is the most the strip can
+/// ever hold.
+List<UserRatingSeries> get _everyMode => [
+  for (final speed in GameSpeedClass.values) _series(.classic, speed),
+  for (final variant in profileVariantModes) _series(variant, .blitz),
+];
+
+UserRatingSeries _series(GameVariant variant, GameSpeedClass speed) =>
+    UserRatingSeries(
+      rating: UserRating(
+        variant: variant,
+        speed: speed,
+        rating: 1620,
+        rd: 60,
+        gamesCount: 42,
+        peak: 1660,
+        lowest: 1530,
+        lastPlayedAt: DateTime(2026, 8, 20),
+      ),
+      history: List.generate(
+        6,
+        (i) => RatingHistoryPoint(
+          rating: 1600 + i * 5,
+          at: DateTime(2026, 7, 1).add(Duration(days: i * 7)),
+        ),
+      ),
+    );
 
 Future<void> _pump(WidgetTester tester) => pumpAtArea(
   tester,
@@ -73,8 +82,9 @@ Future<void> _pump(WidgetTester tester) => pumpAtArea(
   isScrollable: true,
   scope: (shell) => ProviderScope(
     overrides: [
-      userRatingSeriesProvider(_userId).overrideWith((ref) async => [_blitz]),
-      profileStatsProvider(_userId).overrideWith((ref) async => _noStats),
+      userRatingSeriesProvider(_userId).overrideWith((ref) async => _everyMode),
+      profileStatsProvider.overrideWith((ref, args) async => _noStats),
+      profileDailyActivityProvider.overrideWith((ref, args) async => const []),
     ],
     child: shell,
   ),
