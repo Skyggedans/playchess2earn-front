@@ -24,16 +24,19 @@ class _Speaker implements GameSoundOutput {
 /// that volume — or nothing at all for Off.
 void main() {
   group('GameSoundLocalDataSource', () {
-    test('nothing stored reads as the classic set at full volume', () async {
-      SharedPreferences.setMockInitialValues({});
+    test(
+      'nothing stored reads as the minimal set at full volume, the owner\'s pick',
+      () async {
+        SharedPreferences.setMockInitialValues({});
 
-      expect(
-        await const GameSoundLocalDataSource().read(),
-        const GameSoundPreference(),
-      );
-      expect(const GameSoundPreference().soundSet, GameSoundSet.classic);
-      expect(const GameSoundPreference().volume, 1.0);
-    });
+        expect(
+          await const GameSoundLocalDataSource().read(),
+          const GameSoundPreference(),
+        );
+        expect(const GameSoundPreference().soundSet, GameSoundSet.minimal);
+        expect(const GameSoundPreference().volume, 1.0);
+      },
+    );
 
     test('a stored set and volume come back', () async {
       SharedPreferences.setMockInitialValues({});
@@ -58,7 +61,7 @@ void main() {
 
         expect(
           await const GameSoundLocalDataSource().read(),
-          const GameSoundPreference(soundSet: .classic, volume: 1.0),
+          const GameSoundPreference(soundSet: .minimal, volume: 1.0),
         );
       },
     );
@@ -68,7 +71,7 @@ void main() {
     'the controller takes up the stored choice and keeps a change',
     () async {
       SharedPreferences.setMockInitialValues({
-        'game_sound_set': 'minimal',
+        'game_sound_set': 'wood',
         'game_sound_volume': 0.25,
       });
 
@@ -78,14 +81,14 @@ void main() {
 
       expect(
         container.read(gameSoundControllerProvider).soundSet,
-        GameSoundSet.classic,
+        GameSoundSet.minimal,
       );
 
       await pumpEventQueue();
 
       expect(
         container.read(gameSoundControllerProvider),
-        const GameSoundPreference(soundSet: .minimal, volume: 0.25),
+        const GameSoundPreference(soundSet: .wood, volume: 0.25),
       );
 
       container.read(gameSoundControllerProvider.notifier)
@@ -117,7 +120,7 @@ void main() {
 
       await player.play(.capture);
 
-      preference = const GameSoundPreference();
+      preference = const GameSoundPreference(soundSet: .classic);
 
       await player.play(.check);
 
