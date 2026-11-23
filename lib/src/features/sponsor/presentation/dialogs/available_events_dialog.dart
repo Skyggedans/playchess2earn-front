@@ -28,11 +28,15 @@ Future<void> showAvailableEventsDialog(
   required SponsorCampaign campaign,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => _AvailableEventsDialog(slug: slug, campaignId: campaign.id),
+  builder: (_) => AvailableEventsDialog(slug: slug, campaignId: campaign.id),
 );
 
-class _AvailableEventsDialog extends HookConsumerWidget {
-  const _AvailableEventsDialog({required this.slug, required this.campaignId});
+class AvailableEventsDialog extends HookConsumerWidget {
+  const AvailableEventsDialog({
+    super.key,
+    required this.slug,
+    required this.campaignId,
+  });
 
   final String slug;
   final int campaignId;

@@ -16,7 +16,14 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// surfaces cannot drift apart. The gear swaps the feed for a second panel,
 /// the push/email matrix from Settings (mockup `NotifSettings`), and back.
 class NotificationsCard extends HookConsumerWidget {
-  const NotificationsCard({super.key});
+  const NotificationsCard({super.key, required this.onOpenSettings});
+
+  /// Where the full settings page lives.
+  ///
+  /// The card draws in the bell's overlay, which is mounted in the root view
+  /// outside the shell's inherited widgets (Flutter 3.44) — no [GoRouter] to
+  /// ask, so the page that owns the bell supplies the way there.
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,8 +40,8 @@ class NotificationsCard extends HookConsumerWidget {
     }
 
     void openSettingsPage() {
-      context.go('/settings/notifications');
       closeDropdown();
+      onOpenSettings();
     }
 
     return ConstrainedBox(

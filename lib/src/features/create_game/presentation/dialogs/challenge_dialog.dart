@@ -22,9 +22,19 @@ Future<void> showChallengeDialog(
   BuildContext context, {
   required String nickname,
 }) {
+  // The dialog mounts in the root view, outside the shell's inherited widgets
+  // (Flutter 3.44), so what it needs to talk to the app comes from the context
+  // that opens it.
+  final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.of(context);
+
   return showDialog<void>(
     context: context,
-    builder: (context) => ChallengeDialog(nickname: nickname),
+    builder: (_) => ChallengeDialog(
+      nickname: nickname,
+      messenger: messenger,
+      router: router,
+    ),
   );
 }
 
@@ -43,9 +53,16 @@ Future<void> showChallengeDialog(
 /// has no account to challenge from: Send takes them to sign-in, which brings
 /// them back to the page underneath, before the browser is asked for anything.
 class ChallengeDialog extends HookConsumerWidget {
-  const ChallengeDialog({super.key, required this.nickname});
+  const ChallengeDialog({
+    super.key,
+    required this.nickname,
+    required this.messenger,
+    required this.router,
+  });
 
   final String nickname;
+  final ScaffoldMessengerState messenger;
+  final GoRouter router;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,7 +108,7 @@ class ChallengeDialog extends HookConsumerWidget {
 
       Navigator.of(context).pop();
 
-      WalletDepositRoute(amount: prefill).push<void>(context);
+      router.push<void>(WalletDepositRoute(amount: prefill).location);
     }
 
     // Until fair play is chosen, Full turns on as a stake is set and off as it
@@ -105,20 +122,17 @@ class ChallengeDialog extends HookConsumerWidget {
       draft.value = game;
     }
 
-    void say(String message) => ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    void say(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
 
     // Like the deposit modal, sign-in opens on the shell navigator, so the
     // dialog closes first. It returns the guest to the page under the dialog.
     void signIn() {
-      final from = GoRouter.of(
-        context,
-      ).routerDelegate.currentConfiguration.uri.toString();
+      final from = router.routerDelegate.currentConfiguration.uri.toString();
 
       Navigator.of(context).pop();
 
-      SignInRoute(from: from).go(context);
+      router.go(SignInRoute(from: from).location);
     }
 
     Future<void> submit() async {

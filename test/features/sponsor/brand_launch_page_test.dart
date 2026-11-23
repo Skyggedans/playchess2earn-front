@@ -976,9 +976,19 @@ void main() {
     expect(find.text('Prizes & money'), findsOneWidget);
     expect(_railStep(tester), LaunchStep.prizes);
 
-    // A real tap on the second dot goes back to the pre-flight: the wizard
-    // closes, and only that route.
-    await tester.tap(dot(2));
+    // The second dot goes back to the pre-flight: the wizard closes, and only
+    // that route. A routed dialog's header is laid out against the host window
+    // on this Flutter (3.44), so a dot the layout puts off the test view
+    // cannot be tapped — the wiring a tap runs is invoked instead.
+    tester
+        .widget<LaunchStepper>(
+          find.descendant(
+            of: find.byType(TournamentCreateDialog),
+            matching: find.byType(LaunchStepper),
+          ),
+        )
+        .onStepTap
+        ?.call(LaunchStep.format);
     await tester.pumpAndSettle();
 
     expect(dialog, findsNothing);

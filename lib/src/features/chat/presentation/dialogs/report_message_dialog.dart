@@ -14,15 +14,23 @@ import 'package:playchess2earn/src/features/chat/domain/entities/chat_message.da
 Future<void> showReportMessageDialog(
   BuildContext context, {
   required ChatMessage message,
-}) => showDialog<void>(
-  context: context,
-  builder: (context) => _ReportMessageDialog(message: message),
-);
+}) {
+  // The dialog mounts in the root view, outside the shell's inherited widgets
+  // (Flutter 3.44), so the messenger comes from the context that opens it.
+  final messenger = ScaffoldMessenger.of(context);
+
+  return showDialog<void>(
+    context: context,
+    builder: (_) =>
+        _ReportMessageDialog(message: message, messenger: messenger),
+  );
+}
 
 class _ReportMessageDialog extends HookConsumerWidget {
-  const _ReportMessageDialog({required this.message});
+  const _ReportMessageDialog({required this.message, required this.messenger});
 
   final ChatMessage message;
+  final ScaffoldMessengerState messenger;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,15 +55,11 @@ class _ReportMessageDialog extends HookConsumerWidget {
         // Popped on the builder context: the dialog sits on the root navigator
         // while the page behind it is on the shell one.
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.sent)));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.sent)));
       } catch (_) {
         if (!context.mounted) return;
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.failed)));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.failed)));
       } finally {
         if (context.mounted) isBusy.value = false;
       }

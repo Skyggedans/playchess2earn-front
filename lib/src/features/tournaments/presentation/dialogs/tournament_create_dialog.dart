@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
@@ -60,15 +62,22 @@ Future<String?> showTournamentCreateDialog(
   bool closesOnCreate = false,
   ValueChanged<TournamentWizardStep>? onStepChanged,
   WizardHeaderBuilder? headerBuilder,
-}) => showDialog<String>(
-  context: context,
-  barrierColor: Palette.overlayScrim,
-  builder: (_) => TournamentCreateDialog(
-    closesOnCreate: closesOnCreate,
-    onStepChanged: onStepChanged,
-    headerBuilder: headerBuilder,
-  ),
-);
+}) {
+  // The wizard mounts in the root view, outside the shell's inherited widgets
+  // (Flutter 3.44), so the router comes from the context that opens it.
+  final router = GoRouter.maybeOf(context);
+
+  return showDialog<String>(
+    context: context,
+    barrierColor: Palette.overlayScrim,
+    builder: (_) => TournamentCreateDialog(
+      closesOnCreate: closesOnCreate,
+      onStepChanged: onStepChanged,
+      headerBuilder: headerBuilder,
+      router: router,
+    ),
+  );
+}
 
 /// Format → prizes → sponsorship → rules → review, then the created event.
 ///
@@ -79,12 +88,18 @@ class TournamentCreateDialog extends HookConsumerWidget {
   const TournamentCreateDialog({
     super.key,
     this.closesOnCreate = false,
+    this.router,
     this._onStepChanged,
     this._headerBuilder,
   });
 
   /// Pop with the new tournament's id instead of drawing the created step.
   final bool closesOnCreate;
+
+  /// The app's router, taken from the context that opened the wizard: a
+  /// dialog's own context reaches no [GoRouter] (Flutter 3.44). Null when the
+  /// host has none at all, as in a widget test that pages by hand.
+  final GoRouter? router;
 
   /// Told which step the wizard is on: the first as soon as it opens, then
   /// every change, the created step included.
@@ -125,6 +140,32 @@ class TournamentCreateDialog extends HookConsumerWidget {
 
       return null;
     }, [step.value]);
+
+    // `maybePop` from inside a dialog does nothing on this Flutter (3.44): the
+    // route it would ask is not the one on screen. Pop the app's own.
+    void close() {
+      if (!isBusy.value) Navigator.of(context, rootNavigator: true).pop();
+    }
+
+    // This Flutter (3.44) mounts a dialog outside the app's shortcut tree, so
+    // Escape never reaches the route and no dialog closes on it. Bind it here,
+    // while the wizard is up, with the same lock as every other way out.
+    useEffect(() {
+      bool onKey(KeyEvent event) {
+        if (event is! KeyDownEvent ||
+            event.logicalKey != LogicalKeyboardKey.escape) {
+          return false;
+        }
+
+        close();
+
+        return true;
+      }
+
+      HardwareKeyboard.instance.addHandler(onKey);
+
+      return () => HardwareKeyboard.instance.removeHandler(onKey);
+    }, const []);
 
     void goTo(TournamentWizardStep next) {
       error.value = null;
@@ -229,7 +270,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
               (next) {
                 if (!isBusy.value) goTo(next);
               },
-              () => Navigator.of(context).maybePop(),
+              () => close(),
             ),
           ),
         Expanded(
@@ -240,7 +281,7 @@ class TournamentCreateDialog extends HookConsumerWidget {
                     tournament: created.value!,
                     onOpen: () {
                       Navigator.of(context).pop(created.value!.id);
-                      TournamentRoute(created.value!.id).go(context);
+                      router?.go(TournamentRoute(created.value!.id).location);
                     },
                   )
                 : _StepBody(step: step.value),

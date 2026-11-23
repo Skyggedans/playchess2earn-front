@@ -164,7 +164,7 @@ void main() {
         availableEventFixture('ccc333'),
       ];
 
-    await _pump(tester, repository);
+    await _pump(tester, repository, inRoute: true);
 
     await tester.tap(find.byKey(E2eKeys.availableEventRow('aaa111')));
     await tester.tap(find.byKey(E2eKeys.availableEventRow('ccc333')));
@@ -298,6 +298,7 @@ Future<void> _pump(
   WidgetTester tester,
   FakeSponsorRepository repository, {
   double height = 1600,
+  bool inRoute = false,
 }) async {
   tester.view.physicalSize = Size(900, height);
   tester.view.devicePixelRatio = 1;
@@ -307,6 +308,38 @@ Future<void> _pump(
     SponsorCampaign(id: 7, name: 'Spring arenas', status: .draft),
   ];
 
+  // Laid out at the size under test by default: on this Flutter (3.44) a
+  // routed dialog is laid out against the host window rather than the view the
+  // test sets. A test that checks the dialog closing itself needs the route,
+  // and does not look at any measured width.
+  final Widget surface = inRoute
+      ? Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showAvailableEventsDialog(
+                  context,
+                  slug: 'nordwing',
+                  campaign: repository.nextCampaigns.single,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        )
+      : Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 900,
+              height: height,
+              child: AvailableEventsDialog(
+                slug: 'nordwing',
+                campaignId: repository.nextCampaigns.single.id,
+              ),
+            ),
+          ),
+        );
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [sponsorRepositoryProvider.overrideWith((ref) => repository)],
@@ -315,25 +348,15 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () => showAvailableEventsDialog(
-                    context,
-                    slug: 'nordwing',
-                    campaign: repository.nextCampaigns.single,
-                  ),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
+          home: surface,
         ),
       ),
     ),
   );
 
-  await tester.tap(find.text('open'));
+  if (inRoute) {
+    await tester.tap(find.text('open'));
+  }
+
   await tester.pumpAndSettle();
 }

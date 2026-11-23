@@ -92,8 +92,11 @@ Future<void> _pump(WidgetTester tester, {required int count}) async {
           supportedLocales: AppLocaleUtils.supportedLocales,
           // The bell's overlay is laid out loose against the top of the
           // window, exactly as `FlexibleDropdown` places it.
-          home: const Scaffold(
-            body: Align(alignment: .topLeft, child: NotificationsCard()),
+          home: Scaffold(
+            body: Align(
+              alignment: .topLeft,
+              child: NotificationsCard(onOpenSettings: () {}),
+            ),
           ),
         ),
       ),

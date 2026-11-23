@@ -47,7 +47,9 @@ class NotificationsButton extends HookConsumerWidget {
           animationAlignment: Alignment.topRight,
           barrierShape: .headerTrans,
           duration: const Duration(milliseconds: 200),
-          overlayChild: const NotificationsCard(),
+          overlayChild: NotificationsCard(
+            onOpenSettings: () => context.go('/settings/notifications'),
+          ),
           // FlexibleDropdown owns the tap on this branch, hence the no-op
           // handler and the IgnorePointer around it.
           child: IgnorePointer(

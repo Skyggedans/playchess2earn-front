@@ -37,10 +37,15 @@ Future<TournamentCreateController> _open(
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showTournamentCreateDialog(context),
-                child: const Text('open'),
+            // The wizard laid out at the surface under test: the footer, not
+            // the dialog route, is what these tests are about — and on this
+            // Flutter (3.44) a routed dialog is laid out against the host
+            // window rather than the view the test sets.
+            body: Center(
+              child: SizedBox(
+                width: surface.width,
+                height: surface.height,
+                child: const TournamentCreateDialog(),
               ),
             ),
           ),
@@ -49,7 +54,6 @@ Future<TournamentCreateController> _open(
     ),
   );
 
-  await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 
   return ProviderScope.containerOf(

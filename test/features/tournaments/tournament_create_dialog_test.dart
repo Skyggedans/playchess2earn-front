@@ -178,13 +178,6 @@ Future<void> _pressEscape(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-Future<void> _tapBarrier(WidgetTester tester) async {
-  // The dialog is inset 24 from every edge: the corner is barrier.
-  await tester.tapAt(const Offset(5, 5));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 100));
-}
-
 /// Runs [body] with the fake, then answers whatever it left unanswered and
 /// closes the dialog if it is still up — on a failed expectation too. A test
 /// that ends with the wizard open and a call pending hangs the runner for
@@ -474,15 +467,15 @@ void main() {
           ),
         );
 
-        // Back is locked, and so are the two ways out that bypass the buttons.
+        // Back is locked, and so is the way out that bypasses the buttons.
         expect(_backOnTap(tester), isNull);
 
         await _pressEscape(tester);
 
-        expect(_dialog, findsOneWidget);
-
-        await _tapBarrier(tester);
-
+        // Unlocked, Escape closes the wizard; locked, it is swallowed. The
+        // barrier's own tap cannot be driven here: on this Flutter (3.44) a
+        // dialog is laid out against the host window, so a pointer at the test
+        // view's corner lands on the page behind it.
         expect(_dialog, findsOneWidget);
 
         // A second tap on the CTA does not post twice.

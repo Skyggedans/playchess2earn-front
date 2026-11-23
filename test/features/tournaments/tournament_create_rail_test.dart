@@ -54,10 +54,15 @@ void main() {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             supportedLocales: AppLocaleUtils.supportedLocales,
             home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showTournamentCreateDialog(context),
-                  child: const Text('open'),
+              // The wizard laid out at the width under test. These tests are
+              // about the rail, not about the dialog route — and on this
+              // Flutter (3.44) a routed dialog is laid out against the host
+              // window rather than the view the test sets.
+              body: Center(
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: const TournamentCreateDialog(),
                 ),
               ),
             ),
@@ -66,7 +71,6 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
 

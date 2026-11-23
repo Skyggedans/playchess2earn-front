@@ -75,7 +75,9 @@ Future<({StubSettingsRepository settings, List<String> visited})> _pump(
   final settings = StubSettingsRepository();
   final visited = <String>[];
 
-  final router = GoRouter(
+  late final GoRouter router;
+
+  router = GoRouter(
     initialLocation: '/',
     routes: [
       GoRoute(
@@ -87,9 +89,14 @@ Future<({StubSettingsRepository settings, List<String> visited})> _pump(
             builder: (context) => TextButton(
               onPressed: () => showDialog<void>(
                 context: context,
-                builder: (_) => const Align(
+                builder: (_) => Align(
                   alignment: .topLeft,
-                  child: Material(child: NotificationsCard()),
+                  child: Material(
+                    child: NotificationsCard(
+                      onOpenSettings: () =>
+                          router.go('/settings/notifications'),
+                    ),
+                  ),
                 ),
               ),
               child: const Text('bell'),
