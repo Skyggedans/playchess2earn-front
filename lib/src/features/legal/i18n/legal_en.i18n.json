@@ -1,7 +1,7 @@
 {
   "draftTitle": "Draft — pending legal review",
   "draftBody": "This document is a working draft written to describe how PlayInChess works today. It has not yet been reviewed by counsel and may change before it becomes binding.",
-  "lastUpdated": "Last updated 2026-11-17",
+  "lastUpdated": "Last updated 2026-11-24",
   "terms": {
     "title": "Terms of Service",
     "intro": "These terms govern your use of PlayInChess: the website, the apps and every game, puzzle, tournament and payment made through them. By creating an account or playing, you agree to them. If you do not agree, please do not use the service.",
@@ -68,41 +68,50 @@
         ]
       },
       {
-        "heading": "9. Recording, live video and chat",
+        "heading": "9. AI game analysis",
+        "body": [
+          "PlayInChess can write an AI analysis of a finished game: a summary of how it went and a coach you can ask about the game or about any of its moves. It is never available while a game is being played.",
+          "AI analysis is paid with analysis credits, bought in packs from your PlayInChess balance: 10 credits for $1, 50 credits for $4 and 200 credits for $12. One credit unlocks the analysis of one game for your account, including its summary and up to 10 questions to the coach; one more credit adds 10 more questions to that game. A new account receives one credit to try it.",
+          "Credits are not refundable, cannot be withdrawn or transferred, and are used only for AI analysis. A question the AI fails to answer is not charged. If we change the prices, credits you already hold keep their value.",
+          "The analysis is written by an AI model from the chess engine's evaluation of the game. It is meant to help you learn; it may contain mistakes and is not a ruling on fair play, results or payouts."
+        ]
+      },
+      {
+        "heading": "10. Recording, live video and chat",
         "body": [
           "Some games can be played with camera and microphone on, and may be streamed live to your opponent and to spectators. You choose whether to play a recorded game, and the game shows clearly when recording is active. In a game that requires camera and microphone, letting a required source stay off past the time the game allows loses the game, as a disconnection would.",
           "In chat and on video, be respectful. Harassment, hate speech, threats, sharing other people's personal information, spam and advertising are not allowed. Reports go to the Tribunal."
         ]
       },
       {
-        "heading": "10. Responsible play",
+        "heading": "11. Responsible play",
         "body": [
           "Playing for money should stay fun. In Settings you can set deposit, stake and loss limits, take a timeout or self-exclude for a longer period or for good. A timeout or self-exclusion cannot be ended early, by you or by support.",
           "While a limit, timeout or self-exclusion is active, deposits and money games are restricted as described in the app. Withdrawals stay open."
         ]
       },
       {
-        "heading": "11. Closing your account",
+        "heading": "12. Closing your account",
         "body": [
           "You can close your account at any time from Settings, once your remaining balance has been withdrawn. We may suspend or close an account that breaks these terms, and will return any balance that is not subject to a confirmed violation or a legal hold.",
           "Games and Tribunal records stay public after an account is closed, because the rules require an audit trail. How we handle your personal data is described in the Privacy Policy."
         ]
       },
       {
-        "heading": "12. Liability",
+        "heading": "13. Liability",
         "body": [
           "We work to keep the service available and fair, but we provide it as it is and cannot promise it will never be interrupted. If a technical failure on our side prevents a game from being completed fairly, we will void it and return the stakes.",
           "To the extent the law allows, we are not liable for losses caused by your own devices or connection, by blockchain networks, or by events outside our reasonable control. Nothing in these terms limits any right you have that cannot be limited by law."
         ]
       },
       {
-        "heading": "13. Changes to these terms",
+        "heading": "14. Changes to these terms",
         "body": [
           "We may update these terms as the service changes. We will show the date of the latest version at the top of this page and tell you in advance of any material change. Continuing to use the service after a change takes effect means you accept it."
         ]
       },
       {
-        "heading": "14. Contact",
+        "heading": "15. Contact",
         "body": [
           "For any question about these terms, write to info@playinchess.com."
         ]
@@ -125,6 +134,7 @@
           "Account data: your nickname, e-mail address, password (stored only as a secure hash), the sign-in method you use, your profile details and your settings.",
           "Wallet data: the blockchain addresses you deposit from and withdraw to, your transaction history and your balance. If you sign in with a crypto wallet, the wallet's public address.",
           "Game data: your games and their moves, ratings, puzzle and tournament results, chat messages, reports and Tribunal cases. Games are public by design.",
+          "AI analysis data: when you unlock the AI analysis of a finished game, its moves, the engine's evaluation of them and both players' nicknames and ratings are sent to our AI provider to write the summary; when you ask the coach a question, your question and the earlier messages of that conversation are sent as well. We record your purchases of analysis credits and which games you unlocked; we do not store your conversations with the coach.",
           "Verification data: when an identity check is required, a photo of your ID document and a selfie, and the outcome of the review.",
           "Recording data: when you turn recording on for a game, your camera and microphone are streamed live through our video provider to your opponent and to spectators.",
           "Device and connection data: your IP address, the country it resolves to, browser and device type and session information. We use these to decide which services are available in your region, to keep your account secure and to detect fraud."
@@ -134,6 +144,7 @@
         "heading": "3. Why we use it",
         "body": [
           "To run your account and the games you play, settle stakes and process deposits and withdrawals.",
+          "To explain your finished games to you: the AI analysis summary and the coach's answers to your questions. Neither is available while a game is being played.",
           "To meet our legal obligations, including age and region checks, anti-money-laundering rules and identity verification.",
           "To keep play fair: screening games for engine assistance, investigating reports and deciding appeals.",
           "To enforce the responsible-play limits, timeouts and self-exclusions you set.",
@@ -150,7 +161,7 @@
       {
         "heading": "5. Who we share it with",
         "body": [
-          "Service providers that run parts of the platform for us, under contract: hosting, the live-video service used for recorded games, push notifications (Firebase Cloud Messaging) and e-mail delivery.",
+          "Service providers that run parts of the platform for us, under contract: hosting, the live-video service used for recorded games, push notifications (Firebase Cloud Messaging) and e-mail delivery, and the AI provider that writes game summaries and coach answers (Anthropic). Anthropic receives only the game and conversation data described above — not your e-mail, wallet or identity documents — and under its commercial terms does not use it to train its models.",
           "Blockchain networks: deposits and withdrawals are public on the network they use, by the nature of the technology.",
           "Other players and spectators see your nickname, profile, games, ratings and, when you turn it on, your video.",
           "Authorities, when the law requires it or to protect players from fraud."
@@ -160,6 +171,7 @@
         "heading": "6. How long we keep it",
         "body": [
           "We keep account data while your account is open. When you close your account, your profile and personal data are removed within 30 days.",
+          "AI analysis summaries are stored with the game's analysis for as long as the game is kept. Your credit purchases and the games you unlocked are part of your wallet history and are kept as financial records.",
           "Games, Tribunal records and the financial records the law requires us to keep are retained after closure, as needed for the audit trail and for the periods the applicable rules set."
         ]
       },
