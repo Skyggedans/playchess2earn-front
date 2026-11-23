@@ -1,6 +1,7 @@
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/reputation.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/profile_game_conclusion_reason.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 
 /// A [ProfileUser] for the widget tests, ported from `design/profile-data.jsx`.
@@ -61,22 +62,39 @@ ProfileGame profileGameFixture({
   bool isAnnulled = false,
   double money = 10,
   int ratingDelta = 8,
+  double stake = 10,
+  bool isRated = true,
+  GameVariant variant = .classic,
+  GameSpeedClass speed = .blitz,
+  int timeBase = 300000,
+  int timeIncrement = 0,
+  int? opponentRating = 1300,
+  String? opponentTitle,
+  String? finalFen,
+  String? lastMove,
+  int moveCount = 0,
+  ProfileGameConclusionReason? conclusionReason,
 }) => ProfileGame(
   id: id,
-  variant: .classic,
-  speed: .blitz,
-  timeBase: 300000,
-  timeIncrement: 0,
+  variant: variant,
+  speed: speed,
+  timeBase: timeBase,
+  timeIncrement: timeIncrement,
   opponentNickname: opponent,
-  opponentRating: 1300,
+  opponentRating: opponentRating,
   side: side,
   winnerSide: winnerSide,
   ratingDelta: ratingDelta,
-  stake: 10,
+  stake: stake,
   money: money,
-  isRated: true,
+  isRated: isRated,
   playedAt: playedAt,
   roundNumber: roundNumber,
   roundCount: roundCount,
   isAnnulled: isAnnulled,
+  opponentTitle: opponentTitle,
+  finalFen: finalFen,
+  lastMove: lastMove,
+  moveCount: moveCount,
+  conclusionReason: conclusionReason,
 );
