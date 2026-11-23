@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "كل إعدادات الإشعارات ↗",
+    "empty": "لا جديد لديك",
+    "emptyCta": "ابحث عن مباراة",
+    "emptySub": "ستظهر هنا النقلات والتحديات والرهانات المسوّاة وتنبيهات البطولات.",
+    "loadError": "تعذّر تحميل إشعاراتك",
+    "loadMore": "تحميل الأقدم",
+    "markAllRead": "تعليم الكل كمقروء",
+    "newCount": "{count} جديد",
+    "retry": "أعد المحاولة",
+    "settingsTooltip": "إعدادات الإشعارات",
+    "title": "الإشعارات"
+  },
+  "groups": {
+    "earlier": "سابقًا",
+    "today": "اليوم"
+  },
+  "time": {
+    "days": "{days} يوم",
+    "hours": "{hours} س",
+    "minutes": "{minutes} د",
+    "now": "الآن",
+    "yesterday": "أمس"
+  },
+  "priority": {
+    "actNow": "تصرّف الآن",
+    "fyi": "للعلم",
+    "money": "المال"
+  },
+  "notificationTile": {
+    "acceptError": "تعذّر القبول، ربما سُحب التحدي.",
+    "accepted": "انضم إلى هذه المباراة",
+    "friendAccepted": "قبل طلب صداقتك",
+    "friendDeclined": "رفض طلب صداقتك",
+    "friendRemoved": "لم يعد صديقك",
+    "friendRequested": "أرسل إليك طلب صداقة",
+    "followed": "بدأ متابعتك",
+    "directMessage": "أرسل إليك رسالة",
+    "gameDeclined": "رفض تحدّيك",
+    "invited": "دعاك إلى المباراة",
+    "yourMove": "لعب نقلته، والدور لك",
+    "autoWithdrawalFiled": "تم طلب السحب التلقائي",
+    "autoWithdrawalApproved": "تمت الموافقة على السحب التلقائي",
+    "autoWithdrawalPaused": "تم إيقاف السحب التلقائي مؤقتًا",
+    "depositCredited": "أُضيف الإيداع إلى رصيدك",
+    "gameStakeLost": "تمت تسوية الرهان",
+    "gameStakeWon": "ربحت مجموع الرهان",
+    "tournamentGameReady": "مباراتك جاهزة",
+    "tournamentPrizeWon": "ربحت جائزة",
+    "tournamentStarting": "البطولة تبدأ",
+    "tribunalVerdict": "حكم المحكمة",
+    "tribunalCaseOpened": "قضية جديدة في المحكمة للمراجعة",
+    "tribunalAppealDecided": "صدر قرار بشأن استئنافك",
+    "fairPlayRefundPaid": "اللعب النظيف: عاد رهانك",
+    "fairPlayVerdictOverturned": "اللعب النظيف: أُلغي الحكم بعد الاستئناف",
+    "responsibleLimitRaised": "تغيّر حدّك",
+    "responsibleBreakEnded": "انتهت استراحتك",
+    "sponsorInvite": "أنت في فريق علامة تجارية",
+    "sponsorshipSettled": "تمت تسوية بطولة مرعية",
+    "kycApproved": "تم التحقق من هويتك",
+    "kycRejected": "لم يُقبل أحد مستنداتك",
+    "lobbyGameOutbid": "تراجعت مباراتك في الردهة",
+    "unknown": "إشعار جديد"
+  },
+  "row": {
+    "startsIn": "تبدأ خلال {time}",
+    "timeLeft": "متبقٍّ {time}",
+    "cta": {
+      "makeMove": "العب نقلتك ←",
+      "playGame": "العب ←",
+      "openTournament": "اذهب إلى الردهة ←"
+    }
+  },
+  "settingsPanel": {
+    "title": "إعدادات الإشعارات",
+    "back": "العودة إلى الإشعارات",
+    "note": "الملخص الأسبوعي وبقية إعدادات الإشعارات موجودة في",
+    "moreLink": "الإعدادات ↗"
+  },
+  "destination": {
+    "opens": "يفتح · {destination} ↗",
+    "lobby": "الردهة",
+    "game": "المباراة",
+    "tournament": "البطولة",
+    "wallet": "المحفظة",
+    "withdrawal": "حالة السحب",
+    "tribunal": "المحكمة",
+    "appeal": "الاستئناف",
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات",
+    "brand": "لوحة العلامة التجارية",
+    "messages": "الرسائل"
+  },
+  "fairPlayToast": {
+    "title": "اللعب النظيف: عاد رهانك",
+    "cta": "شاهد المباراة ←"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "title": "اللاعبون",
+  "hero": {
+    "players(param=n)": {
+      "zero": "لا يوجد لاعبون",
+      "one": "لاعب واحد",
+      "two": "لاعبان",
+      "few": "{count} لاعبين",
+      "many": "{count} لاعبًا",
+      "other": "{count} لاعب"
+    },
+    "online": "{count} متصل",
+    "playing(param=n)": {
+      "zero": "لا توجد مباريات جارية",
+      "one": "مباراة واحدة جارية",
+      "two": "مباراتان جاريتان",
+      "few": "{count} مباريات جارية",
+      "many": "{count} مباراة جارية",
+      "other": "{count} مباراة جارية"
+    },
+    "inLobby": "{count} في الردهة",
+    "showOnline": "اعرض المتصلين"
+  },
+  "density": {
+    "comfortable": "مريح",
+    "compact": "مضغوط"
+  },
+  "categories": {
+    "all": "الكل",
+    "classic": "كلاسيكي",
+    "crazyhouse": "كريزي هاوس",
+    "chess960": "Chess960",
+    "bullet": "رصاصي",
+    "blitz": "خاطف",
+    "rapid": "سريع"
+  },
+  "board": {
+    "loadError": "تعذّر تحميل اللاعبين.",
+    "emptyTitle": "لا يوجد لاعبون يطابقون هذه الفلاتر",
+    "emptySubtitle": "جرّب توسيع نطاق التصنيف أو إزالة أحد الفلاتر.",
+    "colRank": "#",
+    "colPlayer": "اللاعب",
+    "colRating": "التصنيف",
+    "colRatingIn": "تصنيف {type}",
+    "colForm": "الأداء الأخير",
+    "formTooltip": "{wins} فوز · {draws} تعادل · {losses} خسارة",
+    "streakWin": "فاز",
+    "streakDraw": "تعادل",
+    "streakLoss": "خسر",
+    "colEarned": "إجمالي الأرباح",
+    "colPlay": "اللعب",
+    "avgStake": "متوسط الرهان",
+    "challenge": "تحدٍّ",
+    "sent": "أُرسل",
+    "cancelChallenge": "إلغاء التحدي",
+    "cancelChallengeError": "تعذّر إلغاء التحدي، ربما تم الرد عليه بالفعل",
+    "you": "أنت",
+    "watch": "شاهد",
+    "games(param=n)": {
+      "zero": "لا مباريات",
+      "one": "مباراة واحدة",
+      "two": "مباراتان",
+      "few": "{count} مباريات",
+      "many": "{count} مباراة",
+      "other": "{count} مباراة"
+    },
+    "statusOnline": "متصل",
+    "statusPlaying": "في مباراة",
+    "statusIdle": "خامل",
+    "statusOffline": "غير متصل",
+    "memberSince": "منذ {year}",
+    "showing": "عرض {from}–{to} من {total}",
+    "nextPage": "الصفحة التالية",
+    "sortLabel": "الترتيب",
+    "sortEarned": "إجمالي الأرباح",
+    "sortRating": "التصنيف",
+    "sortWinPct": "نسبة الفوز",
+    "sortGames": "الأكثر نشاطًا",
+    "sortNewest": "الأحدث",
+    "searchHint": "ابحث عن لاعب بالاسم…",
+    "filtersButton": "الفلاتر"
+  },
+  "filters": {
+    "sortBy": "رتّب حسب",
+    "title": "الفلاتر",
+    "reset": "إعادة ضبط",
+    "status": "الحالة",
+    "statusAll": "الكل",
+    "statusOnline": "متصل",
+    "statusPlaying": "في مباراة",
+    "rating": "التصنيف",
+    "titleLabel": "اللقب",
+    "timeControl": "التحكم في الوقت",
+    "stake": "مستوى الرهان",
+    "country": "الدولة",
+    "countryHint": "كل الدول"
+  },
+  "rail": {
+    "quickTitle": "ابحث عن خصم الآن",
+    "quickSub": "تخطَّ القائمة، سنجد لك خلال ثوانٍ لاعبًا بتصنيفك ورهانك.",
+    "quickOnline(param=n)": {
+      "zero": "لا يوجد لاعبون متصلون الآن",
+      "one": "لاعب واحد متصل الآن",
+      "two": "لاعبان متصلان الآن",
+      "few": "{count} لاعبين متصلين الآن",
+      "many": "{count} لاعبًا متصلًا الآن",
+      "other": "{count} لاعب متصل الآن"
+    },
+    "quickCta": "مباراة سريعة",
+    "earnersTitle": "الأعلى ربحًا",
+    "earnersPeriod": "هذا الأسبوع",
+    "earnersSub": "{cc} · نسبة الفوز {winPct}%",
+    "earnersEmpty": "لم يحقق أحد ربحًا هذا الأسبوع بعد."
+  },
+  "preview": {
+    "wins": "انتصارات",
+    "draws": "تعادلات",
+    "losses": "هزائم",
+    "games": "المباريات",
+    "winRate": "نسبة الفوز",
+    "rating": "التصنيف",
+    "noRating": "غير مصنَّف في هذه الفئة",
+    "recentForm": "الأداء الأخير",
+    "noForm": "لا توجد مباريات منتهية بعد",
+    "joined": "انضم في {year}",
+    "viewProfile": "عرض الملف الكامل",
+    "close": "إغلاق",
+    "selectHint": "اختر لاعبًا لترى بطاقته هنا"
+  }
+}

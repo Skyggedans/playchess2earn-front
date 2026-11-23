@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "المشاهدون"
+  },
+  "chatTimeline": {
+    "empty": "لا توجد رسائل بعد",
+    "wishAGoodGame": "تمنَّ لخصمك مباراة ممتعة!",
+    "spectatorsEmpty": "كن أول من يعلّق على المباراة",
+    "arenaEmpty": "ألقِ التحية على الأرينا",
+    "loadOlder": "تحميل الرسائل الأقدم",
+    "reply": "رد",
+    "you": "أنت",
+    "directEmpty": "لا توجد رسائل بعد، اكتب شيئًا.",
+    "quickReactions": {
+      "goodLuck": "حظًا موفقًا",
+      "haveFun": "استمتع",
+      "niceMove": "نقلة رائعة",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "ابدأ الكتابة…",
+    "replyingTo": "رد على",
+    "mention": "إشارة"
+  },
+  "system": {
+    "waitingForOpponent": "في انتظار انضمام خصم…"
+  },
+  "errors": {
+    "empty": "اكتب شيئًا أولًا",
+    "tooLong": "الرسالة طويلة جدًا",
+    "rateLimited": "أنت تنشر بسرعة كبيرة، تمهّل قليلًا",
+    "muted": "أنت مكتوم ولا يمكنك النشر",
+    "dmNotAllowed": "هذا اللاعب لا يقبل رسائل منك.",
+    "replyUnavailable": "لم يعد بإمكانك الرد على تلك الرسالة"
+  },
+  "report": {
+    "action": "إبلاغ",
+    "title": "الإبلاغ عن هذه الرسالة",
+    "reasonLabel": "ما المشكلة فيها؟ (اختياري)",
+    "cancel": "إلغاء",
+    "confirm": "إبلاغ",
+    "sent": "تم الإبلاغ. ستتولى المحكمة الأمر من هنا.",
+    "failed": "تعذّر إرسال البلاغ"
+  },
+  "disabled": {
+    "signIn": "سجّل الدخول للانضمام إلى المحادثة",
+    "muted": "أنت مكتوم حتى {until}",
+    "mutedPermanently": "أنت مكتوم"
+  }
+}

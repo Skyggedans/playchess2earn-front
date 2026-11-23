@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "النشطة: {count}",
+    "empty": "لا توجد مباريات جارية",
+    "title": "مبارياتي"
+  },
+  "runningGameTile": {
+    "madeMove": "لعب الخصم نقلته"
+  }
+}

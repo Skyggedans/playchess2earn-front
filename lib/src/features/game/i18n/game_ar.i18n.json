@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "أُغلقت مباراتك",
+    "awaySubtitle": "كنت غائبًا، لذا غادرت الردهة ولا يمكن لأحد الانضمام إليها. عاد أي رهان إلى رصيدك.",
+    "title": "هذه المباراة مغلقة",
+    "subtitle": "لم تعد مفتوحة للانضمام."
+  },
+  "boardWaiting": {
+    "title": "في انتظار انضمام الخصم…",
+    "subtitle": "تُفتح الرقعة وتبدأ الساعات عندما يكون اللاعبان مستعدين."
+  },
+  "chatWaiting": "تُفتح الدردشة عندما ينضم خصمك.",
+  "checkmate": "كش مات",
+  "draw": "تعادل",
+  "gameAborted": "أُلغيت المباراة",
+  "gameControls": {
+    "offerDraw": "اعرض التعادل",
+    "offerRevertMove": "اطلب التراجع عن النقلة",
+    "resign": "استسلام",
+    "revertMoveOfferReceived": "يقترح خصمك التراجع عن نقلة"
+  },
+  "gameHistory": {
+    "collapse": "طي",
+    "expand": "توسيع",
+    "itsYourTurn": "إنه دورك!",
+    "youPlayPieces(context = SideContext)": {
+      "white": "أنت تلعب بالقطع البيضاء",
+      "black": "أنت تلعب بالقطع السوداء"
+    },
+    "moves": "النقلات",
+    "noMovesYet": "لا نقلات بعد",
+    "noMovesYetWaiting": "لا نقلات بعد، وتبدأ المباراة عندما يستعد الطرفان"
+  },
+  "gamePage": {
+    "gameNotFoundError": "المباراة غير موجودة"
+  },
+  "gameRating": {
+    "blitz": "خاطف",
+    "bullet": "رصاصي",
+    "rapid": "سريع",
+    "ultraBullet": "رصاصي فائق"
+  },
+  "gameStats": {
+    "playingNow": "مصنَّفة، جارية الآن",
+    "requirements": "المتطلبات",
+    "spectators": "المشاهدون"
+  },
+  "gameVariant": {
+    "antiChess": "الشطرنج المعاكس",
+    "atomic": "الشطرنج الذري",
+    "chess960": "Chess960",
+    "classic": "الشطرنج الكلاسيكي",
+    "crazyHouse": "كريزي هاوس",
+    "horde": "الحشد",
+    "kingOfTheHill": "ملك التل",
+    "racingKings": "سباق الملوك",
+    "threeCheck": "الكش الثلاثي"
+  },
+  "drawOffer": {
+    "accept": "قبول التعادل",
+    "decline": "رفض",
+    "sentSubtitle": "في انتظار رد {nickname}.",
+    "sentTitle": "أُرسل عرض التعادل",
+    "stakeBackLead": "يعود الرهانان: ",
+    "stakeBackTail": " لكل لاعب.",
+    "title": "{nickname} يعرض التعادل",
+    "withdraw": "سحب العرض"
+  },
+  "h2h": {
+    "allMeetings": "كل المواجهات",
+    "annulled": "ملغاة · اللعب النظيف",
+    "empty": "لا توجد مباريات منتهية بين هذين اللاعبين بعد.",
+    "thisMatch": "هذه المباراة",
+    "title": "المواجهات المباشرة"
+  },
+  "infoBar": {
+    "black": "الأسود",
+    "cancel": "إلغاء",
+    "casual": "ودية",
+    "finished": "انتهت",
+    "matchingSub": "جارٍ البحث عن لاعب بمستواك",
+    "noLimit": "بلا حد زمني",
+    "offerDraw": "اقترح التعادل",
+    "playingNow": "جارية الآن",
+    "proposeMoveBack": "اطلب التراجع عن نقلة",
+    "rated": "مصنَّفة",
+    "ready": "جاهز",
+    "notShared": "غير مُشارَك",
+    "resign": "استسلام",
+    "flipBoard": "اقلب الرقعة",
+    "resignConfirm": "الاستسلام في المباراة؟",
+    "resignConfirmYes": "نعم، أستسلم",
+    "timeControl": "{minutes} د + {seconds} ث",
+    "toMove": "الدور",
+    "watchingLive": "يشاهدون مباشرةً",
+    "spectators": "المشاهدون",
+    "followers": "المتابعون",
+    "prizePool": "مجموع الجوائز",
+    "stakeEach": "رهان {amount} لكل لاعب",
+    "waiting": "في انتظار البدء",
+    "waitingForOpponent": "في انتظار الخصم…",
+    "white": "الأبيض",
+    "winner": "الفائز",
+    "reconnecting": "جارٍ إعادة الاتصال…",
+    "opponentOffline": "الخصم غير متصل"
+  },
+  "rematch": "مباراة ثأرية",
+  "rematchAccept": "قبول المباراة الثأرية",
+  "rematchOfferSent": "أُرسل عرض المباراة الثأرية",
+  "rematchOffered": "يريد خصمك لعب مباراة جديدة معك",
+  "rematchWithdraw": "سحب العرض",
+  "rematchWithStake": "مباراة ثأرية · ${stake}",
+  "result": {
+    "gameOver": "انتهت المباراة",
+    "youLost": "خسرت",
+    "youWon": "لقد فزت!",
+    "forfeitTitle": "خسارة: انتهت مهلة الاتصال",
+    "forfeitSubtitle": "غير متصل طوال مهلة السماح البالغة {grace} · تُحتسب خسارة",
+    "opponentForfeitSubtitle": "لم يعد {opponent} خلال مهلة السماح البالغة {grace}",
+    "abandonmentTitle": "فزت لانسحاب الخصم",
+    "captureLostTitle": "خسارة: توقف التسجيل",
+    "captureLostSubtitle": "بقيت الكاميرا أو الميكروفون أو الشاشة مُطفأة طوال 30 ثانية · تُحتسب خسارة",
+    "captureWonTitle": "فزت: توقف تسجيل خصمك",
+    "opponentCaptureLostSubtitle": "لم يستعد {opponent} تسجيله خلال 30 ثانية",
+    "refund": "استرداد",
+    "noRatingChange": "لم يتغير تصنيفك",
+    "analyze": "حلّل المباراة",
+    "findNewGame": "ابحث عن مباراة جديدة",
+    "sharePgn": "مشاركة · تنزيل PGN",
+    "pgnEmpty": "لا تحتوي هذه المباراة على نقلات للتصدير",
+    "pgnFailed": "تعذّر تنزيل المباراة"
+  },
+  "playerWins": "{nickname} يفوز",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "الأبيض منتصر",
+    "black": "الأسود منتصر"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "استسلم الأبيض",
+    "black": "استسلم الأسود"
+  },
+  "spectators": {
+    "title": "المشاهدون",
+    "watching": "يشاهدون",
+    "note": "يتابع أشخاص هذه المباراة مباشرةً، نقلة بنقلة.",
+    "empty": "لا يوجد مشاهدون بعد.",
+    "guestsOnly": "لا يشاهد أي مستخدم مسجَّل الدخول، فالعدد أعلاه يشمل زوارًا بلا أسماء تُعرض.",
+    "live": "مباشر",
+    "you(nickname)": "{nickname} (أنت)"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "نفد وقت الأبيض",
+    "black": "نفد وقت الأسود"
+  },
+  "stalemate": "جمود",
+  "tabs": {
+    "analysis": "التحليل",
+    "game": "المباراة",
+    "chat": "الدردشة"
+  },
+  "thanksForTheGame": "شكرًا على المباراة",
+  "waitingRoom": {
+    "title": "غرفة الانتظار",
+    "tableOpen": "الطاولة مفتوحة",
+    "matching": "جارٍ البحث عن خصم قريب من {rating}…",
+    "matchingUnrated": "جارٍ البحث عن خصم…",
+    "inviteLabel": "أو ادعُ صديقًا",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "share": "شارك الدعوة",
+    "shareSubject": "العب ضدي على PlayInChess",
+    "cameraReady": "الكاميرا والميكروفون جاهزان",
+    "screenReady": "التقاط الشاشة مسموح",
+    "screenUnavailable": "لا يستطيع هذا الجهاز مشاركة الشاشة، الكاميرا والميكروفون فقط",
+    "captureMissing": "الكاميرا والميكروفون والشاشة غير مُشارَكة",
+    "captureMissingNoScreen": "الكاميرا والميكروفون غير مُشارَكين",
+    "captureMissingHint": "أوقفت إعادة التحميل المشاركة. شارك مجددًا قبل أن يجلس خصم، وإلا ستُخسر المباراة.",
+    "shareAgain": "شارك مجددًا لتبقى في الردهة",
+    "recordingReady": "ستُسجَّل هذه المباراة",
+    "recordingOff": "هذه المباراة غير مسجَّلة",
+    "spectatorsNote": "يمكن للمشاهدين المتابعة مباشرةً بمجرد بدء المباراة",
+    "spectatorsWatching": "يشاهد {count} بالفعل، وسيرون المباراة لحظة بدئها"
+  },
+  "welcomeMessage": "مرحبًا {name}. هيا نلعب ونربح المال!",
+  "connection": {
+    "lost": {
+      "title": "انقطع الاتصال",
+      "escrowLead": "رهانك البالغ ",
+      "escrowTail": " آمن في الضمان.",
+      "escrowNote": " لا تُسوّى أي مبالغ أثناء إعادة الاتصال، فحالة المباراة محفوظة على الخادم.",
+      "escrowCasual": "لا تُسوّى أي مبالغ أثناء إعادة الاتصال، فحالة المباراة محفوظة على الخادم.",
+      "untilForfeit": "حتى الخسارة",
+      "untilFlagFalls": "حتى سقوط رايتك",
+      "reconnecting": "جارٍ إعادة الاتصال: المحاولة {attempt} · التالية خلال {seconds} ث",
+      "settling": "انتهت مهلة السماح، جارٍ تسوية المباراة…",
+      "retryNow": "أعد المحاولة الآن",
+      "rule": "تستمر ساعتك في العمل وأنت غير متصل، والقاعدة نفسها تحميك عندما ينقطع اتصال خصمك. تخسر عند انتهاء مهلة السماح البالغة {grace} أو عند وصول ساعتك إلى الصفر، أيهما أسبق.",
+      "ruleNoGrace": "تستمر ساعتك في العمل وأنت غير متصل، والقاعدة نفسها تحميك عندما ينقطع اتصال خصمك. تخسر عندما تصل ساعتك إلى الصفر."
+    },
+    "restored": {
+      "lead": "عدت متصلًا، ورهانك البالغ ",
+      "leadTail": " لم يتحرك.",
+      "leadCasual": "عدت متصلًا، وأنت على الرقعة مجددًا.",
+      "offlineFor": "كنت غير متصل لمدة {duration}، وكانت ساعتك تعمل خلالها (الآن {clock}).",
+      "offlineForNoClock": "كنت غير متصل لمدة {duration}. لم يتغير شيء أثناء غيابك.",
+      "opponentNotified": " رأى {opponent} إشعار «جارٍ إعادة الاتصال» طوال الوقت.",
+      "gotIt": "فهمت",
+      "opponentBack": "عاد {opponent} إلى الرقعة."
+    },
+    "opponentOffline": {
+      "lead": "رهانك البالغ ",
+      "leadTail": " آمن، ولا يمكنك الخسارة ما دام {opponent} غير متصل.",
+      "leadCasual": "{opponent} غير متصل، ولا يمكنك الخسارة أثناء غيابه.",
+      "rule": "تستمر ساعته في العمل، وهي القاعدة نفسها المطبَّقة عليك.",
+      "winIn": " إذا لم يُعِد الاتصال خلال {time}، تفوز لانسحابه.",
+      "winInWithAmount": " إذا لم يُعِد الاتصال خلال {time}، تفوز لانسحابه ويُضاف {amount} إلى رصيدك.",
+      "settling": " انتهت مهلة السماح، جارٍ تسوية المباراة…",
+      "noDeadline": " يخسر إذا سقطت رايته أولًا.",
+      "claimAvailableIn": "يمكن المطالبة بالفوز خلال {time}",
+      "claimWin": "طالب بالفوز"
+    },
+    "captureLapse": {
+      "title": "استعد مشاركة شاشتك",
+      "countdown": "ستُخسر المباراة خلال {time} ما لم تُشارَك الكاميرا والميكروفون والشاشة مجددًا.",
+      "countdownNoScreen": "ستُخسر المباراة خلال {time} ما لم تُشارَك الكاميرا والميكروفون مجددًا.",
+      "notShared": "يجب أن تبقى الكاميرا والميكروفون والشاشة مُشارَكة طوال المباراة. شارك مجددًا الآن، وإلا يبدأ عدّ تنازلي مدته 30 ثانية.",
+      "notSharedNoScreen": "يجب أن تبقى الكاميرا والميكروفون مُشارَكين طوال المباراة. شارك مجددًا الآن، وإلا يبدأ عدّ تنازلي مدته 30 ثانية.",
+      "settling": "انتهى الوقت، جارٍ تسوية المباراة…",
+      "opponentTitle": "توقف تسجيل خصمك",
+      "opponentCountdown": "إن لم يعد خلال {time}، تفوز لانسحابه.",
+      "opponentSettling": "انتهى وقته، جارٍ تسوية المباراة…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "انقطع اتصال الأبيض",
+    "black": "انقطع اتصال الأسود"
+  },
+  "ending": {
+    "checkmate": "كش مات",
+    "youResigned": "استسلمت",
+    "opponentResigned": "استسلم {nickname}",
+    "youTimedOut": "نفد وقتك",
+    "opponentTimedOut": "نفد وقت {nickname}",
+    "youDisconnected": "انقطع اتصالك",
+    "opponentDisconnected": "انقطع اتصال {nickname}",
+    "youLostCapture": "توقف تسجيلك ولم يُستعد في الوقت المناسب",
+    "opponentLostCapture": "توقف تسجيل {nickname} ولم يُستعد في الوقت المناسب",
+    "bothLostCapture": "توقف التسجيلان، وأُلغيت الجولة",
+    "youMissedFirstMove": "لم تلعب نقلتك الأولى في الوقت المحدد",
+    "opponentMissedFirstMove": "لم يلعب {nickname} نقلته الأولى في الوقت المحدد",
+    "drawByAgreement": "تعادل بالاتفاق",
+    "drawByStalemate": "جمود",
+    "drawByFiftyMove": "تعادل بقاعدة الخمسين نقلة",
+    "drawByInsufficientMaterial": "تعادل: لا يستطيع أي طرف فرض كش مات",
+    "youTimedOutNoMate": "نفد وقتك، لكن {nickname} لم يكن قادرًا على فرض كش مات، فالنتيجة تعادل",
+    "opponentTimedOutNoMate": "نفد وقت {nickname}، لكن لا يمكن إيقاعه في كش مات، فالنتيجة تعادل",
+    "drawByTimeoutNoMate": "نفد الوقت، لكن الطرف الآخر لم يكن قادرًا على فرض كش مات، فالنتيجة تعادل",
+    "aborted": "أُلغيت المباراة قبل انتهائها",
+    "rated": "مصنَّفة",
+    "casual": "ودية"
+  },
+  "dispute": {
+    "link": "تظن أن الخطأ منا؟ قدّم اعتراضًا وسنفحص سجلات الخادم.",
+    "title": "الاعتراض على هذه النتيجة",
+    "body": "أخبرنا بما حدث. نحتفظ بسجل الخادم لكل نقلة وكل اتصال في هذه المباراة، وسنقارنه بما تصفه.",
+    "hint": "ما الذي حدث خطأ؟",
+    "send": "قدّم الاعتراض",
+    "filed": "تم التقديم، وسنراجع سجل الخادم لهذه المباراة.",
+    "failed": "تعذّر تقديم الاعتراض"
+  },
+  "firstMoveCall": {
+    "title": "العب نقلتك الأولى"
+  },
+  "turnBanner": {
+    "yourMove": "دورك",
+    "thinking": "{nickname} يفكر…",
+    "spectating": "دور {nickname} · مباشر",
+    "yourFirstMove": "{time} للعب نقلتك الأولى",
+    "theirFirstMove": "أمام {nickname} {time} للعب النقلة الأولى"
+  },
+  "controls": {
+    "abort": "إلغاء",
+    "addTime": "15 ث",
+    "addTimeOffer": "امنح +15 ثانية",
+    "more": "إجراءات أخرى"
+  },
+  "payout": {
+    "yourStake": "رهانك",
+    "opponentStake": "رهان {opponent}",
+    "pot": "مجموع الرهان",
+    "rake": "عمولة المنصة",
+    "rakePercent": "عمولة المنصة ({percent}% من الأرباح)",
+    "paidToOpponent": "دُفع إلى {opponent}",
+    "creditedToBalance": "أُضيف إلى الرصيد",
+    "refunded": "رُدّت الرهانات",
+    "balanceNow": "الرصيد الآن {balance}",
+    "notSettled": "لم يتغير رصيدك، فالتسوية معطّلة في هذه البيئة.",
+    "symmetry": "الحساب نفسه يعمل لصالحك عندما ينسحب خصم من مباراة ضدك.",
+    "symmetryWin": "يسوّي الخادم الانسحاب، والمطالبة تسرّع ذلك فقط. مهلة السماح نفسها حمت {opponent} حتى آخر ثانية."
+  },
+  "unavailable": "تعذّر تحميل هذه المباراة",
+  "retry": "أعد المحاولة",
+  "stakeRefusal": {
+    "mine": "لا يمكنك المراهنة بـ{amount} على هذه المباراة الثأرية الآن.",
+    "opponent": "لا يستطيع خصمك المراهنة بـ{amount} الآن، لذا لا يمكن بدء المباراة الثأرية."
+  },
+  "rematchStake": {
+    "needMore": "تحتاج إلى {amount} إضافية للعب المباراة الثأرية",
+    "needMoreShort": "تحتاج إلى {amount} إضافية",
+    "paused": "اللعب على المال متوقف، ويمكن أن تنتظر المباراة الثأرية حتى تنتهي استراحتك",
+    "pausedShort": "اللعب على المال متوقف"
+  },
+  "refusal": {
+    "moveRejected": "لم تُقبل تلك النقلة. عادت الرقعة إلى وضعية المباراة.",
+    "stale": "تغيرت المباراة قبل تنفيذ ذلك. أعد المحاولة إن كنت لا تزال تريد.",
+    "offerPending": "هناك عرض بانتظار الرد بالفعل.",
+    "offerReplaced": "سُحب ذلك العرض قبل وصول ردك. العرض الحالي على الرقعة عرض جديد.",
+    "ownOffer": "لا يمكنك الرد على عرضك.",
+    "notAPlayer": "لا يستطيع ذلك إلا اللاعبان.",
+    "cannotAbort": "لم يعد بالإمكان إلغاء المباراة.",
+    "cannotConfirm": "لا يمكن فعل ذلك على هذه الرقعة الآن.",
+    "cannotTakeBack": "لا يمكن التراجع عن تلك النقلة.",
+    "noClock": "لا توجد ساعة تعمل لمنحها وقتًا.",
+    "gameGone": "هذه المباراة لم تعد متاحة.",
+    "generic": "لم ينجح ذلك."
+  },
+  "pocket": {
+    "white": "قطع الأبيض في اليد",
+    "black": "قطع الأسود في اليد",
+    "slot": "{piece}: {count} في اليد",
+    "pieces": {
+      "pawn": "بيدق",
+      "knight": "حصان",
+      "bishop": "فيل",
+      "rook": "رخ",
+      "queen": "وزير"
+    }
+  }
+}
