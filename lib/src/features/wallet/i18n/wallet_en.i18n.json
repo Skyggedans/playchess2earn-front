@@ -28,6 +28,7 @@
     "addFunds": "Add funds",
     "withdraw": "Withdraw",
     "historyTitle": "Deposits & withdrawals",
+    "chainHistoryTitle": "Crypto deposits & withdrawals",
     "filterAll": "All",
     "filterDeposits": "Deposits",
     "filterWithdrawals": "Withdrawals",
@@ -243,7 +244,7 @@
     "addFunds": "Add funds",
     "withdraw": "Withdraw",
     "inFlight": "Withdrawal {amount} — {status}",
-    "fullHistory": "Full history — Profile → Balance",
+    "fullHistory": "Full history — Profile → Wallet",
     "cantLoad": "Couldn't load your balance"
   },
   "withdrawStatus": {

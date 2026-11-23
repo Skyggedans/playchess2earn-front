@@ -56,6 +56,31 @@ bool _isAuthFlowLocation(String location) =>
     location.startsWith('/reset-password/') ||
     location.startsWith('/emailconfirm/');
 
+/// Profile tabs that were merged into another, by the tab that took them over.
+///
+/// The Balance tab became part of the Wallet tab (EG-813). Its address is kept
+/// working because it was shipped: bookmarks, old notifications and the links
+/// people pasted all still carry `/@me/balance`.
+const _retiredProfileTabs = {'balance': 'wallet'};
+
+/// Where a profile tab that no longer exists now lives — `/@me/balance` to
+/// `/@me/wallet`, `/@zoe/balance` to `/@zoe/wallet` — with the query [uri]
+/// carried, or null for every other address.
+String? _retiredTabForward(String location, String? uri) {
+  final segments = Uri.parse(location).pathSegments;
+
+  if (segments.length != 2 || !segments.first.startsWith('@')) return null;
+
+  final successor = _retiredProfileTabs[segments.last];
+
+  if (successor == null) return null;
+
+  final query = uri == null ? '' : Uri.parse(uri).query;
+  final path = '/${segments.first}/$successor';
+
+  return query.isEmpty ? path : '$path?$query';
+}
+
 /// The pure redirect decision, factored out of [router] so it can be unit
 /// tested without building a [GoRouter]. Returns the location to redirect to,
 /// or null to stay put.
@@ -76,6 +101,12 @@ String? resolveRedirect({
   required bool needsOnboarding,
   String? uri,
 }) {
+  // A retired address forwards whatever the session is: it names no page of
+  // its own, so where it leads does not wait for auth to settle.
+  final forwarded = _retiredTabForward(location, uri);
+
+  if (forwarded != null) return forwarded;
+
   if (isLoading) return null;
 
   // Onboarding gate. A signed-in user who hasn't finished the wizard is funneled

@@ -6,5 +6,4 @@ export 'package:playchess2earn/src/features/wallet/presentation/widgets/analysis
     show AnalysisCreditsSection;
 export 'package:playchess2earn/src/features/wallet/presentation/widgets/balance_popover.dart'
     show BalancePopover, balancePopoverWidth;
-export 'package:playchess2earn/src/features/wallet/presentation/widgets/balance_tab.dart';
 export 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_tab.dart';

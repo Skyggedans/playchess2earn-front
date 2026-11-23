@@ -81,10 +81,10 @@ void main() {
         );
         expect(sentence, isNot(contains('Accuracy 0%')));
 
-        // The Balance tab, which is where the ledger rows are: /@me/wallet is
-        // the crypto side (addresses, deposits, withdrawals).
+        // The Wallet tab, which holds the ledger rows since the Balance tab
+        // was merged into it (EG-813).
         logStep('and the same money is named in the ledger');
-        await openPath($, '/@me/balance');
+        await openPath($, '/@me/wallet');
 
         await waitUntil(
           $,

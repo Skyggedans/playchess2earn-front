@@ -50,7 +50,7 @@ class DangerSection extends ConsumerWidget {
           label: t.withdrawFirst,
           description: _withdrawFirstDescription(context, balance),
           control: GhostButton(
-            onPressed: () => const MyProfileTabRoute('balance').go(context),
+            onPressed: () => const MyProfileTabRoute('wallet').go(context),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Text(t.goToBalance, style: AppText.captionStrong),
           ),

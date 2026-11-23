@@ -9,7 +9,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/providers/file_saver.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_tab.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_movements_section.dart';
 
 const _networks = [
   WalletNetworkInfo(
@@ -120,7 +120,7 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: WalletTab(userId: 1)),
+          home: const Scaffold(body: WalletMovementsSection()),
         ),
       ),
     ),

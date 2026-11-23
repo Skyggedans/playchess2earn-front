@@ -22,9 +22,6 @@ class _SignedIn extends AuthController {
   FutureOr<User?> build() => const User(id: 7, nickname: 'zoe');
 }
 
-/// The Wallet row's key, as `E2eKeys` publishes it to Patrol.
-const _walletRow = ValueKey<String>('e2e-user-menu-wallet');
-
 Future<GoRouter> _openMenu(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1440, 1400);
   tester.view.devicePixelRatio = 1;
@@ -79,7 +76,7 @@ void main() {
   ) async {
     await _openMenu(tester);
 
-    final row = find.byKey(_walletRow);
+    final row = find.byKey(E2eKeys.userMenuWallet);
 
     expect(row, findsOneWidget);
     expect(tester.getSize(row).height, greaterThan(0));
@@ -98,7 +95,7 @@ void main() {
   ) async {
     await _openMenu(tester);
 
-    final wallet = tester.getRect(find.byKey(_walletRow));
+    final wallet = tester.getRect(find.byKey(E2eKeys.userMenuWallet));
 
     expect(tester.getRect(find.text('Settings')).top, lessThan(wallet.top));
     expect(
@@ -110,11 +107,11 @@ void main() {
   testWidgets("choosing Wallet opens the profile's Wallet tab", (tester) async {
     final router = await _openMenu(tester);
 
-    await tester.tap(find.byKey(_walletRow));
+    await tester.tap(find.byKey(E2eKeys.userMenuWallet));
     await tester.pumpAndSettle();
 
     expect(find.text('the wallet tab'), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/@me/wallet');
-    expect(find.byKey(_walletRow), findsNothing);
+    expect(find.byKey(E2eKeys.userMenuWallet), findsNothing);
   });
 }

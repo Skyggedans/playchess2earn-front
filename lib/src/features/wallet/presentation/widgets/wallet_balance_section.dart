@@ -17,21 +17,16 @@ import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.da
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/analysis_credits_section.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/csv_export_button.dart';
 
-/// The Balance tab: the money ledger — available balance and escrow, a
-/// winnings/losses breakdown, a 30-day curve, and the full transaction list.
-/// Own-profile only; shows a sign-in hint to a signed-out visitor of `/@me`.
-class BalanceTab extends ConsumerWidget {
-  const BalanceTab({super.key, required this.userId});
-
-  final int? userId;
+/// The money half of the Wallet tab (EG-813, once the Balance tab): the
+/// available balance and escrow with both money actions, the winnings / losses
+/// / refunds / referral figures, the AI analysis credits, a 30-day curve and
+/// the full transaction ledger. Own-profile only — `WalletTab` decides that.
+class WalletBalanceSection extends ConsumerWidget {
+  const WalletBalanceSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
-
-    if (userId == null) {
-      return _Status(child: PfMuted(t.balanceTab.signIn));
-    }
 
     return ref
         .watch(walletBalanceProvider)
@@ -51,7 +46,7 @@ class _Status extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 40),
+      padding: const EdgeInsets.symmetric(vertical: 40),
       child: Center(child: child),
     );
   }
@@ -71,45 +66,39 @@ class _BalanceView extends ConsumerWidget {
     // A load that failed is not an empty ledger: sums over nothing are not
     // zeros, so neither the totals nor the chart are drawn (EG-712).
     if (history.hasError && !history.hasValue) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 18),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            _BalanceHero(balance: balance),
-            const SizedBox(height: 18),
-            PfError(
-              context.t.wallet.balanceTab.loadFailed,
-              onRetry: () => ref.invalidate(walletTransactionsProvider),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(
+      return Column(
         crossAxisAlignment: .stretch,
         children: [
           _BalanceHero(balance: balance),
           const SizedBox(height: 18),
           const AnalysisCreditsSection(),
           const SizedBox(height: 18),
-          _BreakdownGrid(transactions: transactions),
-          if (curve.length >= 2) ...[
-            const SizedBox(height: 18),
-            _BalanceChartCard(series: curve),
-          ],
-          const SizedBox(height: 18),
-          _TransactionsCard(
-            transactions: transactions,
-            isLoaded: history.hasValue,
+          PfError(
+            context.t.wallet.balanceTab.loadFailed,
+            onRetry: () => ref.invalidate(walletTransactionsProvider),
           ),
-          const SizedBox(height: 18),
-          const _Disclaimer(),
         ],
-      ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        _BalanceHero(balance: balance),
+        const SizedBox(height: 18),
+        _BreakdownGrid(transactions: transactions),
+        const SizedBox(height: 18),
+        const AnalysisCreditsSection(),
+        if (curve.length >= 2) ...[
+          const SizedBox(height: 18),
+          _BalanceChartCard(series: curve),
+        ],
+        const SizedBox(height: 18),
+        _TransactionsCard(
+          transactions: transactions,
+          isLoaded: history.hasValue,
+        ),
+      ],
     );
   }
 }
@@ -172,8 +161,11 @@ class _BalanceHero extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Row(
+          // A wrap, so on a narrow phone the second action takes a line of its
+          // own rather than running off the card.
+          Wrap(
             spacing: 10,
+            runSpacing: 10,
             children: [
               GhostButton(
                 onPressed: () =>
@@ -240,19 +232,34 @@ class _BreakdownGrid extends ConsumerWidget {
       builder: (context, constraints) {
         final columns = constraints.isNarrowerThan(Breakpoints.phone) ? 2 : 4;
 
-        return GridView.count(
-          crossAxisCount: columns,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 2.4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
+        // Rows of cells as tall as their tallest, rather than a grid of a
+        // fixed aspect ratio: on a phone a label that wraps to two lines
+        // pushed the figure out of a cell whose height was set by its width.
+        final rows = List.generate(
+          (cells.length / columns).ceil(),
+          (row) => cells.skip(row * columns).take(columns).toList(),
+        );
+
+        return Column(
+          crossAxisAlignment: .stretch,
+          spacing: 10,
           children: [
-            for (final cell in cells)
-              _BreakdownCell(
-                label: cell.label,
-                value: cell.value,
-                color: cell.color,
+            for (final row in rows)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: .stretch,
+                  spacing: 10,
+                  children: [
+                    for (final cell in row)
+                      Expanded(
+                        child: _BreakdownCell(
+                          label: cell.label,
+                          value: cell.value,
+                          color: cell.color,
+                        ),
+                      ),
+                  ],
+                ),
               ),
           ],
         );
@@ -275,6 +282,7 @@ class _BreakdownCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 76),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Palette.navy2,
@@ -553,18 +561,6 @@ class _FilterChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Disclaimer extends StatelessWidget {
-  const _Disclaimer();
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      context.t.wallet.balanceTab.disclaimer,
-      style: AppText.caption.copyWith(color: Palette.inkFaint, height: 1.5),
     );
   }
 }

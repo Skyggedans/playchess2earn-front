@@ -192,7 +192,7 @@ class _HistoryLink extends StatelessWidget {
     return TextButton(
       onPressed: () {
         onDismiss();
-        const MyProfileTabRoute('balance').go(context);
+        const MyProfileTabRoute('wallet').go(context);
       },
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 8),

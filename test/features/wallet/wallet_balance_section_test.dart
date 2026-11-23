@@ -10,7 +10,7 @@ import 'package:playchess2earn/src/features/wallet/application/analysis_credits_
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/analysis_credits.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
-import 'package:playchess2earn/src/features/wallet/presentation/widgets/balance_tab.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_balance_section.dart';
 
 const _balance = WalletBalance(
   availableUsd: 86.5,
@@ -78,7 +78,7 @@ Future<void> _pump(
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
           home: const Scaffold(
-            body: SingleChildScrollView(child: BalanceTab(userId: 7)),
+            body: SingleChildScrollView(child: WalletBalanceSection()),
           ),
         ),
       ),

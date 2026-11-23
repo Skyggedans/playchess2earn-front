@@ -151,6 +151,7 @@ class _UserMenuCard extends ConsumerWidget {
     final menu = context.t.auth.userMenu;
     final profileLocation = const MyProfileRoute().location;
     final settingsLocation = const SettingsRoute().location;
+    final walletLocation = const MyProfileTabRoute('wallet').location;
     final adminLocation = const AdminSponsorsRoute().location;
     final testMoneyLocation = const AdminTestMoneyRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
@@ -206,37 +207,19 @@ class _UserMenuCard extends ConsumerWidget {
               },
             ),
           const _MenuDivider(),
-          // The wallet's modals, opened over the page the menu was opened on
-          // — pushed, so closing one goes back to it.
-          for (final (key, icon, label, location) in [
-            (
-              E2eKeys.userMenuAddFunds,
-              Icons.add,
-              menu.addFunds,
-              const WalletDepositRoute().location,
-            ),
-            (
-              E2eKeys.userMenuWithdraw,
-              Icons.north_east,
-              menu.withdraw,
-              const WalletWithdrawRoute().location,
-            ),
-            (
-              E2eKeys.userMenuWalletHistory,
-              Icons.schedule,
-              menu.walletHistory,
-              const WalletHistoryRoute().location,
-            ),
-          ])
-            _MenuRow(
-              key: key,
-              icon: icon,
-              label: label,
-              onTap: () {
-                close();
-                router.push<void>(location);
-              },
-            ),
+          // One way to the money (EG-813): the Wallet tab, whose balance card
+          // carries Add funds and Withdraw and whose cards hold the history.
+          // It replaced three rows that opened those modals one by one.
+          _MenuRow(
+            key: E2eKeys.userMenuWallet,
+            icon: Icons.account_balance_wallet,
+            label: menu.wallet,
+            active: location == walletLocation,
+            onTap: () {
+              close();
+              router.go(walletLocation);
+            },
+          ),
           const _MenuDivider(),
           // The language the site is in, named in itself, and the way to
           // another (EG-804). The picker opens over the page, not the menu:

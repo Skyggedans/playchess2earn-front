@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/utils/csv.dart';
+import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/csv_export_button.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_history_list.dart';
+
+/// The on-chain half of the Wallet tab (EG-813): the crypto deposits and
+/// withdrawals across every network, filterable and exportable, and the
+/// withdrawal limit of a player who has not verified their identity.
+class WalletMovementsSection extends ConsumerWidget {
+  const WalletMovementsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet;
+
+    final depositsAsync = ref.watch(walletDepositsProvider);
+    final withdrawalsAsync = ref.watch(walletWithdrawalsProvider);
+    final networksAsync = ref.watch(walletNetworksProvider);
+    final isLoading =
+        depositsAsync.asData == null &&
+        withdrawalsAsync.asData == null &&
+        (depositsAsync.isLoading || withdrawalsAsync.isLoading);
+    final isFailed =
+        (depositsAsync.hasError && !depositsAsync.hasValue) ||
+        (withdrawalsAsync.hasError && !withdrawalsAsync.hasValue);
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        // A half of the history that failed to load is not an empty half: the
+        // whole card says so rather than show the other half as complete
+        // (EG-712).
+        if (isFailed)
+          PfError(
+            t.walletTab.loadFailed,
+            onRetry: () => ref
+              ..invalidate(walletDepositsProvider)
+              ..invalidate(walletWithdrawalsProvider),
+          )
+        else
+          _HistoryCard(
+            deposits: depositsAsync.asData?.value ?? const [],
+            withdrawals: withdrawalsAsync.asData?.value ?? const [],
+            networks: networksAsync.asData?.value ?? const [],
+            isLoading: isLoading,
+          ),
+        const SizedBox(height: 18),
+        const _NoKycLimitRow(),
+      ],
+    );
+  }
+}
+
+/// The withdrawal limit of a player who has not verified their identity, as
+/// the mockup's Wallet tab states it under the history: how much may leave
+/// without a check, how much of it has, what is left, and the way to lift it.
+///
+/// Draws nothing until the quote says an allowance is in force — a verified
+/// player, a deployment that does not enforce one and a read still on its way
+/// all look the same, and none of them has a limit to state.
+class _NoKycLimitRow extends ConsumerWidget {
+  const _NoKycLimitRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.wallet.walletTab;
+
+    final limits = ref.watch(walletWithdrawalLimitsProvider).asData?.value;
+    final allowance = limits?.unverifiedAllowanceUsd;
+
+    if (limits == null || allowance == null || !limits.areWithdrawalsEnabled) {
+      return const SizedBox.shrink();
+    }
+
+    final used = limits.unverifiedUsedUsd ?? 0;
+    final left = limits.unverifiedRemainingUsd ?? (allowance - used);
+    final isInReview = limits.verificationStatus == .inReview;
+    final style = AppText.caption.copyWith(
+      color: Palette.inkFaint,
+      height: 1.5,
+    );
+
+    final strong = style.copyWith(color: Palette.ink, fontWeight: .w700);
+
+    TextSpan amount(double value) =>
+        TextSpan(text: walletAmount(value, isCompact: true), style: strong);
+
+    return Padding(
+      key: E2eKeys.walletNoKycLimit,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: .center,
+        children: [
+          Text.rich(
+            t.noKycLimit(
+              cap: amount(allowance),
+              used: amount(used),
+              left: amount(left < 0 ? 0 : left),
+            ),
+            style: style,
+          ),
+          if (isInReview)
+            Text(t.noKycInReview, style: style)
+          else
+            TextButton(
+              key: E2eKeys.walletNoKycVerify,
+              onPressed: () => const VerificationRoute().go(context),
+              style: TextButton.styleFrom(
+                tapTargetSize: .shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: Size.zero,
+              ),
+              child: Text(
+                t.noKycVerify,
+                style: AppText.captionStrong.copyWith(color: Palette.yellow),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryCard extends HookWidget {
+  const _HistoryCard({
+    required this.deposits,
+    required this.withdrawals,
+    required this.networks,
+    required this.isLoading,
+  });
+
+  final List<WalletDeposit> deposits;
+  final List<WalletWithdrawal> withdrawals;
+
+  /// Chain facts the rows need — how many confirmations count as done, and
+  /// where a transaction can be looked at.
+  final List<WalletNetworkInfo> networks;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.wallet;
+    final filter = useState(WalletHistoryFilter.all);
+
+    final rows = walletHistoryRows(
+      context,
+      deposits: deposits,
+      withdrawals: withdrawals,
+      networks: networks,
+    ).where(filter.value.matches).toList();
+
+    return PfCard(
+      title: t.walletTab.chainHistoryTitle,
+      action: CsvExportButton(
+        label: t.walletTab.exportCsv,
+        failedLabel: t.walletTab.exportFailed,
+        filename: _csvFilename,
+        csv: () => _historyCsv(context, rows),
+        isEnabled: !isLoading && rows.isNotEmpty,
+      ),
+      isPadded: false,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(
+              t.walletTab.historySubtitle,
+              style: AppText.caption.copyWith(color: Palette.inkFaint),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: WalletHistoryFilterChips(
+              value: filter.value,
+              onChanged: (option) => filter.value = option,
+            ),
+          ),
+          if (isLoading)
+            const PfCardSpinner()
+          else if (rows.isEmpty)
+            PfMuted(t.walletTab.empty)
+          else
+            WalletHistoryTable(rows: rows),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// The file the export is saved under.
+const _csvFilename = 'wallet-history.csv';
+
+/// The rows the card shows — its filter applied — as a CSV file.
+String _historyCsv(BuildContext context, List<WalletHistoryRow> rows) {
+  final t = context.t.wallet;
+
+  final header = [
+    'Date',
+    'Type',
+    'Network',
+    'Token',
+    'Amount (USD)',
+    'Status',
+    'Tx hash',
+    'Note',
+  ];
+
+  final lines = rows.map(
+    (row) => <String>[
+      row.at?.toUtc().toIso8601String() ?? '',
+      walletHistoryTypeLabel(context, row),
+      switch (row.network) {
+        .eth => t.networkName.eth,
+        .trx => t.networkName.trx,
+      },
+      row.token == .usdt ? t.token.usdt : t.token.usdc,
+      row.signedAmount.toStringAsFixed(2),
+      walletHistoryStatusText(row),
+      row.txHash ?? '',
+      row.note ?? '',
+    ],
+  );
+
+  return csvOf([header, ...lines]);
+}

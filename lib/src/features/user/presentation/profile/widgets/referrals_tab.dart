@@ -1288,7 +1288,7 @@ class _RefRewardsCard extends StatelessWidget {
           _DarkButton(
             label: summary.available > 0 ? t.openBalance : t.nothingToWithdraw,
             onPressed: summary.available > 0
-                ? () => const MyProfileTabRoute('balance').go(context)
+                ? () => const MyProfileTabRoute('wallet').go(context)
                 : null,
             isExpanded: true,
           ),

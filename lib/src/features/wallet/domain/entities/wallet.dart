@@ -8,7 +8,7 @@ enum WalletNetwork { eth, trx }
 /// A stablecoin we accept, both USD-pegged 1:1.
 enum WalletToken { usdt, usdc }
 
-/// The kind of a ledger movement, for grouping in the Balance tab.
+/// The kind of a ledger movement, for grouping in the Wallet tab's ledger.
 enum WalletTxType {
   cryptoDeposit,
   cryptoWithdrawal,

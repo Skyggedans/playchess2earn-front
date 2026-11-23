@@ -302,7 +302,8 @@ class _ProfileScaffold extends ConsumerWidget {
         count: user.reputation?.toString(),
       ),
       if (isOwn) ...[
-        (key: 'balance', label: tabs.balance, count: null),
+        // One tab for the money (EG-813): the balance, its ledger, the
+        // credits and the on-chain history. `/@me/balance` forwards here.
         (key: 'wallet', label: tabs.wallet, count: null),
         // Own-profile only: the invite list is private ("only you see this").
         (key: 'referrals', label: tabs.referrals, count: null),
@@ -398,10 +399,6 @@ class _TabBody extends StatelessWidget {
       return TribunalTab(initialCaseId: initialCaseId);
     }
 
-    if (tab == 'balance' && isOwn) {
-      return BalanceTab(userId: userId);
-    }
-
     if (tab == 'wallet' && isOwn) {
       return WalletTab(userId: userId);
     }
@@ -425,7 +422,6 @@ class _ComingSoon extends StatelessWidget {
       'trophies' => tabs.trophies,
       'friends' => tabs.friends,
       'reputation' => tabs.reputation,
-      'balance' => tabs.balance,
       'wallet' => tabs.wallet,
       'referrals' => tabs.referrals,
       'tribunal' => tabs.tribunal,

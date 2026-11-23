@@ -51,7 +51,11 @@ enum NotificationDestination {
     final [root, ...rest] = segments;
 
     return switch (root) {
-      '@me' when rest.firstOrNull == 'wallet' => .wallet,
+      // `balance` is the tab merged into the Wallet tab (EG-813); a link
+      // composed before that still forwards there.
+      '@me'
+          when rest.firstOrNull == 'wallet' || rest.firstOrNull == 'balance' =>
+        .wallet,
       '@me' when rest.firstOrNull == 'tribunal' => .tribunal,
       _ when root.startsWith('@') => .profile,
       'tournament' || 'tournaments' => .tournament,

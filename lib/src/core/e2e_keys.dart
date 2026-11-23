@@ -701,12 +701,16 @@ abstract final class E2eKeys {
   static ValueKey<String> languageOption(String code) =>
       ValueKey<String>('e2e-language-option:$code');
 
-  /// The account menu's wallet rows: Add funds, Withdraw and History (EG-768).
-  static const userMenuAddFunds = ValueKey<String>('e2e-user-menu-add-funds');
-  static const userMenuWithdraw = ValueKey<String>('e2e-user-menu-withdraw');
-  static const userMenuWalletHistory = ValueKey<String>(
-    'e2e-user-menu-wallet-history',
-  );
+  /// The account menu's Wallet row, opening the profile's Wallet tab (EG-813).
+  /// It took the place of the Add funds, Withdraw and History rows (EG-768):
+  /// a flow that opened one of those modals from the menu now opens the tab
+  /// and takes the action from its balance card, or from the header pill's +.
+  static const userMenuWallet = ValueKey<String>('e2e-user-menu-wallet');
+
+  /// The header balance pill's two targets (EG-813): the amount, opening the
+  /// Wallet tab, and the "+" (not drawn on a phone), opening the popover.
+  static const balancePillAmount = ValueKey<String>('e2e-balance-pill-amount');
+  static const balancePillAdd = ValueKey<String>('e2e-balance-pill-add');
 
   /// The test-money page's nickname, amount and submit (EG-709).
   static const adminTestMoneyNickname = ValueKey<String>(
