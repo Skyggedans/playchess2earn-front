@@ -74,6 +74,10 @@ class StompClientChannel with StreamChannelMixin<dynamic> {
 
   bool get isConnected => _client.isConnected;
 
+  /// Whether the owner has closed the sink: the channel is on its way out,
+  /// and the drop that closing schedules lands a microtask later.
+  bool get isClosing => _txController.isClosed;
+
   /// Asks the server for the current state of the destination again: the
   /// backend re-publishes it per SUBSCRIBE frame, so dropping and retaking the
   /// subscription is the cheapest way to a fresh snapshot — no reconnect, and
@@ -262,13 +266,23 @@ class ChanneledStompClient {
   /// the current state per SUBSCRIBE frame, so a consumer that needs that
   /// snapshot (e.g. the game page) must not share a subscription with one that
   /// already consumed it (e.g. a live-game card).
+  ///
+  /// A cached channel whose owner has closed it is never handed out again: a
+  /// provider disposed and built again in one frame asks for the destination
+  /// before the close is handled, and the drop that follows would take the
+  /// subscription out from under the new owner (EG-805). The new owner gets a
+  /// channel of its own, and the drop takes back only the closed one.
   StompClientChannel getChannelFor(
     String destination, {
     bool subscribe = true,
     String key = '',
   }) {
+    final cacheKey = '$destination#$key';
+
+    if (_channels[cacheKey]?.isClosing ?? false) _channels.remove(cacheKey);
+
     final channel = _channels.putIfAbsent(
-      '$destination#$key',
+      cacheKey,
       () => StompClientChannel(this, destination),
     );
 
