@@ -59,7 +59,8 @@ class CoachRepositoryImpl implements CoachRepository {
       switch ((failure.statusCode, failure.body?.error)) {
         (400, _) => .invalid,
         (401, _) => .signedOut,
-        (402, _) => .quotaExceeded,
+        (402, 'ANALYSIS_QUESTIONS_EXHAUSTED') => .questionsExhausted,
+        (402, _) => .locked,
         (404, _) => .notFound,
         (409, 'COACH_GAME_NOT_FINISHED') => .gameNotFinished,
         (409, 'COACH_ANALYSIS_NOT_READY') => .analysisNotReady,

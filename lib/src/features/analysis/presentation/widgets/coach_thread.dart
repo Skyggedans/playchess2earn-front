@@ -6,12 +6,14 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/analysis/application/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/application/coach_chat.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_allowance_line.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_text.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/wallet/integration/dialogs.dart';
 
 /// One conversation with the coach, open in the review where it is about
 /// (EG-806): under the summary for the whole game, or right under a move —
@@ -304,7 +306,9 @@ class _Ask extends HookConsumerWidget {
     final isSignedIn = ref.watch(currentUserProvider).value != null;
     final provider = coachChatProvider(_gameId, _round, ply: _ply);
     final chat = ref.watch(provider);
-    final allowance = ref.watch(coachAllowanceProvider(_gameId));
+    final allowance = ref.watch(coachAllowanceProvider(_gameId, _round));
+    final unlock = analysisUnlockControllerProvider(_gameId, _round);
+    final isSpending = ref.watch(unlock).value?.isSpending ?? false;
     // The player's chosen language, watched so a change asks in the new one:
     // the bare code the back accepts (`zh`, `pt`), even before that
     // language's translation lands (EG-804).
@@ -330,6 +334,20 @@ class _Ask extends HookConsumerWidget {
       }
     }
 
+    // A credit spent on the round, or the packs when there is none (EG-807):
+    // the caller's own way where it gives one.
+    Future<void> spendOrBuy() async {
+      if (allowance.creditBalance > 0) {
+        await ref.read(unlock.notifier).spend();
+
+        return;
+      }
+
+      await showAnalysisCreditPacks(context);
+
+      ref.invalidate(unlock);
+    }
+
     final issue = chat.issue;
 
     final notice = switch (issue) {
@@ -339,10 +357,10 @@ class _Ask extends HookConsumerWidget {
       .gameNotFinished => l10n.gameNotFinished,
       .analysisNotReady => l10n.analysisNotReady,
       .unavailable => l10n.unavailable,
-      .signedOut || .quotaExceeded || null => null,
+      .signedOut || .locked || .questionsExhausted || null => null,
     };
 
-    final isLocked = allowance.isLocked || chat.isOutOfQuestions;
+    final isLocked = allowance.isLocked;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -400,7 +418,11 @@ class _Ask extends HookConsumerWidget {
         CoachAllowanceLine(
           remaining: allowance.remaining ?? chat.remainingFreeQuestions,
           isLocked: isLocked,
-          onUnlock: _onUnlock,
+          isUnlocked: allowance.isUnlocked,
+          creditBalance: allowance.creditBalance,
+          questionsPerCredit: allowance.questionsPerCredit,
+          isSpending: isSpending,
+          onUnlock: _onUnlock ?? spendOrBuy,
         ),
       ],
     );

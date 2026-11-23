@@ -13,6 +13,9 @@ const _gameNarrativeConverters = [
   TypeConverter<GameNarrativeModelStatus, GameNarrativeStatus>(
     gameNarrativeModelStatusToGameNarrativeStatus,
   ),
+  TypeConverter<GameNarrativeModelLockReason, GameNarrativeLockReason>(
+    gameNarrativeModelLockReasonToGameNarrativeLockReason,
+  ),
 ];
 
 GameNarrativeStatus gameNarrativeModelStatusToGameNarrativeStatus(
@@ -21,6 +24,15 @@ GameNarrativeStatus gameNarrativeModelStatusToGameNarrativeStatus(
   .PENDING => .pending,
   .READY => .ready,
   .FAILED => .failed,
+  .LOCKED => .locked,
+};
+
+GameNarrativeLockReason gameNarrativeModelLockReasonToGameNarrativeLockReason(
+  GameNarrativeModelLockReason source,
+) => switch (source) {
+  .SIGN_IN => .signIn,
+  .UNLOCK => .unlock,
+  .GAME_NOT_FINISHED => .gameNotFinished,
 };
 
 GameNarrative gameNarrativeModelToGameNarrative(GameNarrativeModel source) =>

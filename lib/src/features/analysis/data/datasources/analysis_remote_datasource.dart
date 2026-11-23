@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart';
+import 'package:playchess2earn/src/features/analysis/data/models/analysis_unlock_model.dart';
 import 'package:playchess2earn/src/features/analysis/data/models/game_analysis_model.dart';
 import 'package:playchess2earn/src/features/analysis/data/models/game_narrative_model.dart';
 
@@ -35,6 +36,22 @@ class AnalysisRemoteDataSource {
       lang: lang,
       cancelToken: _cancelToken,
       options: Options(receiveTimeout: narrativeReceiveTimeout),
+    );
+  }
+
+  Future<AnalysisUnlockModel> getUnlock(String gameId, int round) {
+    return _api.getUnlock(
+      gameId: gameId,
+      round: round,
+      cancelToken: _cancelToken,
+    );
+  }
+
+  Future<AnalysisUnlockModel> unlock(String gameId, int round) {
+    return _api.unlock(
+      gameId: gameId,
+      body: AnalysisUnlockRequestModel(round: round),
+      cancelToken: _cancelToken,
     );
   }
 }

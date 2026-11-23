@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_unlock_panel.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_text.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_thread.dart';
 
@@ -57,6 +58,21 @@ class ReviewSummary extends HookConsumerWidget {
         text: l10n.recapPending,
         isBusy: true,
       ),
+      // Paid since EG-807. An earlier round of a series still being played
+      // waits for the series to end; otherwise the unlock takes the recap's
+      // place — sign in, unlock for a credit, or buy credits.
+      AsyncData(:final value)
+          when value.status == .locked && value.reason == .gameNotFinished =>
+        CoachStatusLine(
+          key: const ValueKey('coach-recap-game-not-finished'),
+          text: l10n.recapGameNotFinished,
+        ),
+      AsyncData(:final value) when value.status == .locked =>
+        AnalysisUnlockPanel(
+          gameId: _gameId,
+          round: _round,
+          onSignIn: _onSignIn,
+        ),
       AsyncData(:final value)
           when value.status == .ready && (value.text?.isNotEmpty ?? false) =>
         CoachText(

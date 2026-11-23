@@ -229,6 +229,29 @@ abstract final class E2eKeys {
   /// Sends the question typed into [coachInput].
   static const coachSend = ValueKey<String>('e2e-coach-send');
 
+  /// The AI analysis unlock panel of a finished round (EG-807).
+  static const analysisUnlock = ValueKey<String>('e2e-analysis-unlock');
+
+  /// Spends a credit on the round: unlocks it, or adds ten questions.
+  static const analysisUnlockSpend = ValueKey<String>(
+    'e2e-analysis-unlock-spend',
+  );
+
+  /// Opens the credit packs from the unlock panel.
+  static const analysisUnlockBuy = ValueKey<String>('e2e-analysis-unlock-buy');
+
+  /// The wallet's AI analysis credits section (EG-807).
+  static const analysisCredits = ValueKey<String>('e2e-analysis-credits');
+
+  /// Buys one credit pack — keyed by the pack's id.
+  static ValueKey<String> analysisCreditPackBuy(String packId) =>
+      ValueKey<String>('e2e-analysis-credit-pack-$packId');
+
+  /// Confirms a credit pack purchase.
+  static const analysisCreditPurchaseConfirm = ValueKey<String>(
+    'e2e-analysis-credit-purchase-confirm',
+  );
+
   /// The cross at the top right of the result card shown once the game has
   /// ended; Escape and a tap on the dimmed page around it close it too.
   static const gameResultClose = ValueKey<String>('e2e-game-result-close');

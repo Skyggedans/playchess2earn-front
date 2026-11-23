@@ -129,7 +129,12 @@ enum CoachRejectionReason {
   gameNotFinished,
   analysisNotReady,
   unavailable,
-  quotaExceeded,
+
+  /// The round's AI analysis is not unlocked (EG-807).
+  locked,
+
+  /// The round's questions are all used (EG-807).
+  questionsExhausted,
   unknown,
 }
 

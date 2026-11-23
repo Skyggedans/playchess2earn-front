@@ -229,6 +229,7 @@
     "cancelPenalty": "Cancel penalty",
     "fairPlayClawbackReturn": "Fair play — returned on appeal",
     "moderatorFee": "Tribunal review fee",
+    "aiAnalysisPurchase": "AI analysis credits",
     "unknown": "Other"
   },
   "popover": {
@@ -314,5 +315,36 @@
     "badAmount": "A positive amount, at most 10000, whole cents",
     "unavailable": "Test money is switched off on this server",
     "failed": "Could not credit. Try again"
+  },
+  "analysisCredits": {
+    "title": "AI analysis credits",
+    "balance(param=n)": {
+      "zero": "No credits",
+      "one": "{n} credit",
+      "other": "{n} credits"
+    },
+    "explainer(param=n)": {
+      "one": "1 credit unlocks the AI summary of one finished game and {n} coach question about it.",
+      "other": "1 credit unlocks the AI summary of one finished game and {n} coach questions about it."
+    },
+    "packCredits(param=n)": {
+      "one": "{n} credit",
+      "other": "{n} credits"
+    },
+    "buy": "Buy",
+    "loadFailed": "Couldn't load your AI analysis credits.",
+    "retry": "Try again",
+    "confirmTitle": "Buy {credits}?",
+    "confirmBody": "{price} will be taken from your balance. Credits are not refundable.",
+    "confirm": "Buy for {price}",
+    "cancel": "Cancel",
+    "bought": "Added {credits}. You now have {balance}.",
+    "insufficientFunds": "Not enough money on your balance for this pack.",
+    "addFunds": "Add funds",
+    "paused": "Purchases are paused while your timeout or self-exclusion is on.",
+    "accountLocked": "Your account is locked, so nothing can be bought.",
+    "packUnavailable": "This pack is no longer on sale. Pick another one.",
+    "failed": "The purchase didn't go through. Try again — one purchase is never charged twice.",
+    "close": "Close"
   }
 }

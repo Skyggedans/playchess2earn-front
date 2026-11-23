@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:playchess2earn/src/features/analysis/application/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/coach.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -20,42 +21,80 @@ enum CoachIssue {
   analysisNotReady,
   unavailable,
 
-  /// No questions are left to ask (`COACH_QUOTA_EXCEEDED`).
-  quotaExceeded,
+  /// The round's AI analysis is not unlocked (`ANALYSIS_LOCKED`, EG-807).
+  locked,
+
+  /// The round's questions are all used (`ANALYSIS_QUESTIONS_EXHAUSTED`).
+  questionsExhausted,
 }
 
-/// What is left to ask the coach about one game, whichever thread asks: one
-/// figure for every thread of the game (EG-806).
+/// What is left to ask the coach about one round, whichever thread asks: one
+/// figure for every thread of it (EG-806).
 @immutable
 class CoachAllowanceState {
-  const CoachAllowanceState({this.remaining, this.isLocked = false});
+  const CoachAllowanceState({
+    this.remaining,
+    this.isLocked = false,
+    this.isUnlocked = false,
+    this.creditBalance = 0,
+    this.questionsPerCredit = 10,
+  });
 
   /// What the server last said is left; null until it has said.
   final int? remaining;
 
-  /// Nothing can be asked until more questions are given.
+  /// Nothing can be asked until a credit is spent on the round: it is not
+  /// unlocked, or its questions are all used.
   final bool isLocked;
+
+  /// The round's AI analysis is unlocked (EG-807).
+  final bool isUnlocked;
+
+  /// The player's AI analysis credits.
+  final int creditBalance;
+  final int questionsPerCredit;
 }
 
-/// The questions left on [gameId], as the threads about it last heard.
+/// The questions left on [round] of [gameId], read from the player's unlock
+/// of it (EG-807): a credit unlocks the round for ten questions, and one more
+/// adds ten once they are used.
 ///
-/// Today the server counts free questions a day; a game's review is to be
-/// bought per game instead (EG-807). Either way it is one figure the threads
-/// share, read in one place on screen.
+/// Derived from [analysisUnlockControllerProvider], the one source the
+/// summary's unlock and every thread share, so a spend anywhere shows
+/// everywhere at once; what an answer reports is written back there too.
 @riverpod
 class CoachAllowance extends _$CoachAllowance {
   @override
-  CoachAllowanceState build(String gameId) => const CoachAllowanceState();
+  CoachAllowanceState build(String gameId, int round) {
+    final view = ref
+        .watch(analysisUnlockControllerProvider(gameId, round))
+        .value;
+
+    if (view == null) return const CoachAllowanceState();
+
+    final unlock = view.unlock;
+
+    return CoachAllowanceState(
+      remaining: unlock.isUnlocked ? unlock.questionsLeft : null,
+      isLocked: !unlock.isUnlocked || unlock.areQuestionsExhausted,
+      isUnlocked: unlock.isUnlocked,
+      creditBalance: unlock.creditBalance,
+      questionsPerCredit: unlock.questionsPerCredit,
+    );
+  }
+
+  AnalysisUnlockController get _unlock =>
+      ref.read(analysisUnlockControllerProvider(gameId, round).notifier);
 
   /// The server said [remaining] are left.
-  void report(int? remaining) => state = CoachAllowanceState(
-    remaining: remaining ?? state.remaining,
-    isLocked: remaining == 0,
-  );
+  void report(int? remaining) {
+    if (remaining != null) _unlock.reportQuestionsLeft(remaining);
+  }
 
-  /// The server refused a question as over the allowance.
-  void lock() =>
-      state = const CoachAllowanceState(remaining: 0, isLocked: true);
+  /// The server refused a question: the round is not unlocked, or
+  /// [isExhausted], its questions are all used.
+  void lock({required bool isExhausted}) =>
+      isExhausted ? _unlock.reportQuestionsLeft(0) : _unlock.reportLocked();
 }
 
 /// The conversation with the coach about one round.
@@ -76,8 +115,8 @@ class CoachChatState {
   /// otherwise.
   final String? answer;
 
-  /// What the server last said is left of today's free questions; null until
-  /// it has said.
+  /// What the server last said is left of the round's questions (EG-807);
+  /// null until it has said.
   final int? remainingFreeQuestions;
 
   /// Why the last question went unanswered; null once one is.
@@ -85,9 +124,9 @@ class CoachChatState {
 
   bool get isAsking => answer != null;
 
-  /// No question can be asked until the free ones come back.
-  bool get isOutOfQuestions =>
-      issue == .quotaExceeded || remainingFreeQuestions == 0;
+  /// The round needs a credit before this thread can ask again. Whether one
+  /// was spent since is the shared [CoachAllowance]'s to say.
+  bool get isOutOfQuestions => issue == .locked || issue == .questionsExhausted;
 }
 
 /// The player's conversation with the coach about [round] of [gameId] —
@@ -120,8 +159,8 @@ class CoachChat extends _$CoachChat {
     // Listened, not read at the call: an autoDispose repository with no one
     // listening would be disposed — and its request cancelled — mid-answer.
     ref.listen(askCoachUseCaseProvider(gameId), (_, _) {});
-    // Kept while any thread of the game is: the figure is theirs.
-    ref.listen(coachAllowanceProvider(gameId), (_, _) {});
+    // Kept while any thread of the round is: the figure is theirs.
+    ref.listen(coachAllowanceProvider(gameId, round), (_, _) {});
 
     return const CoachChatState();
   }
@@ -132,12 +171,11 @@ class CoachChat extends _$CoachChat {
   Future<bool> ask(String question, {required String lang}) async {
     final text = question.trim();
 
-    final allowance = ref.read(coachAllowanceProvider(gameId).notifier);
+    final allowance = ref.read(coachAllowanceProvider(gameId, round).notifier);
 
     if (text.isEmpty ||
         state.isAsking ||
-        state.isOutOfQuestions ||
-        ref.read(coachAllowanceProvider(gameId)).isLocked) {
+        ref.read(coachAllowanceProvider(gameId, round)).isLocked) {
       return false;
     }
 
@@ -222,10 +260,12 @@ class CoachChat extends _$CoachChat {
         _giveBack(
           history,
           issue: issue,
-          remaining: issue == .quotaExceeded ? 0 : remaining,
+          remaining: issue == .questionsExhausted ? 0 : remaining,
         );
 
-        if (issue == .quotaExceeded) allowance.lock();
+        if (issue == .locked || issue == .questionsExhausted) {
+          allowance.lock(isExhausted: issue == .questionsExhausted);
+        }
       }
 
       settle(isAnswered: false);
@@ -263,7 +303,8 @@ class CoachChat extends _$CoachChat {
     .gameNotFinished => .gameNotFinished,
     .analysisNotReady => .analysisNotReady,
     .unavailable => .unavailable,
-    .quotaExceeded => .quotaExceeded,
+    .locked => .locked,
+    .questionsExhausted => .questionsExhausted,
     .invalid || .unknown => .failed,
   };
 }

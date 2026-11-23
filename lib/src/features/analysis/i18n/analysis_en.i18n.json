@@ -41,6 +41,7 @@
     "recapLoading": "Writing the recap…",
     "recapPending": "The recap is written once the engine has checked every move.",
     "recapFailed": "Couldn't write the recap.",
+    "recapGameNotFinished": "Available when the match ends.",
     "retry": "Try again",
     "you": "You",
     "coachName": "Coach",
@@ -56,13 +57,19 @@
       "bestInstead": "What should I have played?",
       "idea": "What was the idea?"
     },
-    "freeLeft(param=n)": {
-      "zero": "No free questions left today",
-      "one": "{n} free question left today",
-      "other": "{n} free questions left today"
+    "questionsLeft(param=n)": {
+      "zero": "No questions left for this game",
+      "one": "{n} question left for this game",
+      "other": "{n} questions left for this game"
     },
-    "quotaExceeded": "You've used today's 2 free questions — they come back at 00:00 UTC",
-    "unlock": "Unlock analysis",
+    "locked": "Unlock the AI analysis of this game to ask the coach.",
+    "questionsExhausted": "You've used this game's coach questions.",
+    "unlock": "Unlock — 1 credit",
+    "moreQuestions(param=n)": {
+      "one": "+{n} question — 1 credit",
+      "other": "+{n} questions — 1 credit"
+    },
+    "buyCredits": "Buy credits",
     "unavailable": "The coach is unavailable right now. Try again in a little while.",
     "gameNotFinished": "The coach answers once the game is over.",
     "analysisNotReady": "The coach answers once the engine analysis is ready. Try again in a moment.",
@@ -77,5 +84,38 @@
     "inaccuracy": "Inaccuracy",
     "mistake": "Mistake",
     "blunder": "Blunder"
+  },
+  "unlock": {
+    "title": "AI analysis",
+    "pitch(param=n)": {
+      "one": "The AI summary of this game and {n} coach question about it.",
+      "other": "The AI summary of this game and {n} coach questions about it."
+    },
+    "unlock": "Unlock AI analysis — 1 credit",
+    "youHave(param=n)": {
+      "zero": "You have no credits",
+      "one": "You have {n} credit",
+      "other": "You have {n} credits"
+    },
+    "moreQuestions(param=n)": {
+      "one": "+{n} question — 1 credit",
+      "other": "+{n} questions — 1 credit"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "No questions left for this game",
+      "one": "{n} question left for this game",
+      "other": "{n} questions left for this game"
+    },
+    "buyCredits": "Buy credits",
+    "signIn": "Sign in to unlock the AI analysis of this game.",
+    "signInAction": "Sign in",
+    "loadFailed": "Couldn't check the AI analysis of this game.",
+    "retry": "Try again",
+    "noCredits": "You have no credits left. Buy a pack to unlock.",
+    "gameNotFinished": "Available when the match ends.",
+    "analysisNotReady": "The AI analysis opens once the engine has checked every move. Try again in a moment.",
+    "unavailable": "The AI analysis is unavailable right now. Try again in a little while.",
+    "notFound": "This game or round could not be found.",
+    "failed": "That didn't go through. Try again."
   }
 }

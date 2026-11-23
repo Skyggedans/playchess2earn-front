@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/api/streaming_dio.dart';
-import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/analysis/data/api/analysis_api.dart';
 import 'package:playchess2earn/src/features/analysis/data/datasources/analysis_remote_datasource.dart';
 import 'package:playchess2earn/src/features/analysis/data/datasources/coach_remote_datasource.dart';
@@ -13,12 +12,17 @@ import 'package:playchess2earn/src/features/analysis/domain/repositories/analysi
 import 'package:playchess2earn/src/features/analysis/domain/repositories/coach_repository.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_analysis_use_case.dart';
+import 'package:playchess2earn/src/features/analysis/domain/usecases/get_analysis_unlock_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/get_game_narrative_use_case.dart';
+import 'package:playchess2earn/src/features/analysis/domain/usecases/unlock_analysis_use_case.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'providers.g.dart';
 
+/// On the authorized client since EG-807: the recap is served only to a
+/// signed-in viewer who unlocked the round, so it has to know who asks. A
+/// guest's request carries no token and reads `LOCKED`.
 @riverpod
 AnalysisRepository analysisRepository(Ref ref, String gameId) {
   final cancelToken = CancelToken();
@@ -27,7 +31,7 @@ AnalysisRepository analysisRepository(Ref ref, String gameId) {
 
   return AnalysisRepositoryImpl(
     remoteDataSource: AnalysisRemoteDataSource(
-      AnalysisApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+      AnalysisApi(ref.watch(authorizedDioProvider), baseUrl: AppConfig.baseurl),
       cancelToken: cancelToken,
     ),
   );
@@ -107,6 +111,20 @@ Stream<GameNarrative> gameNarrativeFeed(
 
     await Future<void>.delayed(pollInterval);
   }
+}
+
+@riverpod
+GetAnalysisUnlockUseCase getAnalysisUnlockUseCase(Ref ref, String gameId) {
+  return GetAnalysisUnlockUseCase(
+    repository: ref.watch(analysisRepositoryProvider(gameId)),
+  );
+}
+
+@riverpod
+UnlockAnalysisUseCase unlockAnalysisUseCase(Ref ref, String gameId) {
+  return UnlockAnalysisUseCase(
+    repository: ref.watch(analysisRepositoryProvider(gameId)),
+  );
 }
 
 /// The coach answers signed-in players only, so it rides the authorized

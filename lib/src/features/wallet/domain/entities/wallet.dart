@@ -32,6 +32,9 @@ enum WalletTxType {
   /// review, which is why it is not filed with the game movements.
   moderatorFee,
 
+  /// A pack of AI game analysis credits, bought from the balance (EG-807).
+  aiAnalysisPurchase,
+
   /// A movement type this client build does not know about yet.
   unknown,
 }

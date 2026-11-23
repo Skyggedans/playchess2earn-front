@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/wallet/application/wallet_provider.d
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/refunded_stakes.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/analysis_credits_section.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/csv_export_button.dart';
 
 /// The Balance tab: the money ledger — available balance and escrow, a
@@ -92,6 +93,8 @@ class _BalanceView extends ConsumerWidget {
         crossAxisAlignment: .stretch,
         children: [
           _BalanceHero(balance: balance),
+          const SizedBox(height: 18),
+          const AnalysisCreditsSection(),
           const SizedBox(height: 18),
           _BreakdownGrid(transactions: transactions),
           if (curve.length >= 2) ...[
@@ -630,6 +633,7 @@ String _txLabel(BuildContext context, WalletTxType type) {
     .cancelPenalty => t.txLabel.cancelPenalty,
     .fairPlayClawbackReturn => t.txLabel.fairPlayClawbackReturn,
     .moderatorFee => t.txLabel.moderatorFee,
+    .aiAnalysisPurchase => t.txLabel.aiAnalysisPurchase,
     .unknown => t.txLabel.unknown,
   };
 }
@@ -649,5 +653,6 @@ IconData _txIcon(WalletTxType type) => switch (type) {
   .cancelPenalty => Icons.event_busy_outlined,
   .fairPlayClawbackReturn => Icons.settings_backup_restore,
   .moderatorFee => Icons.gavel_outlined,
+  .aiAnalysisPurchase => Icons.auto_awesome,
   .unknown => Icons.receipt_long_outlined,
 };
