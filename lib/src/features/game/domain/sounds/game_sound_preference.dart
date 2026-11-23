@@ -23,7 +23,7 @@ enum GameSoundSet {
 @Freezed(fromJson: false, toJson: false)
 abstract class GameSoundPreference with _$GameSoundPreference {
   const factory GameSoundPreference({
-    @Default(GameSoundSet.classic) GameSoundSet soundSet,
+    @Default(GameSoundSet.minimal) GameSoundSet soundSet,
     @Default(1.0) double volume,
   }) = _GameSoundPreference;
 }

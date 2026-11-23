@@ -7,7 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// A device preference, as the game screen layout is: how loud a board should
 /// be is a question about the speaker in front of the player, and a guest
 /// watching a game hears one too. A set an older build (or a hand) wrote falls
-/// back to the classic one, and a volume outside 0–1 to full.
+/// back to the default, minimal set (the owner's pick, EG-801), and a volume
+/// outside 0–1 to full.
 class GameSoundLocalDataSource {
   const GameSoundLocalDataSource();
 
