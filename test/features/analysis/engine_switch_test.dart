@@ -11,6 +11,8 @@ import 'package:playchess2earn/src/features/analysis/domain/entities/game_analys
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_moves.dart';
 
+import '../../support/quiet_coach.dart';
+
 const _analysis = GameAnalysis(
   status: .ready,
   moves: [MoveAnalysis(ply: 1, side: .white, san: 'e4', uci: 'e2e4')],
@@ -20,12 +22,14 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
+      overrides: quietCoachOverrides('g1'),
       child: TranslationProvider(
         child: MaterialApp(
           theme: darkTheme,
           home: Scaffold(
             body: AnalysisMoves(
               gameId: 'g1',
+              round: 1,
               analysis: _analysis,
               navigation: AnalysisNavigation(
                 currentPly: null,
