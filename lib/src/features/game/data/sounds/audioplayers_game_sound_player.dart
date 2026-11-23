@@ -8,11 +8,11 @@ class AudioplayersGameSoundPlayer implements GameSoundPlayer {
   final _players = <GameSound, AudioPlayer>{};
 
   static String _asset(GameSound sound) => switch (sound) {
-    .move => 'sounds/move.wav',
-    .capture => 'sounds/capture.wav',
-    .check => 'sounds/check.wav',
-    .end => 'sounds/end.wav',
-    .tick => 'sounds/tick.wav',
+    .move => 'sounds/classic/move.wav',
+    .capture => 'sounds/classic/capture.wav',
+    .check => 'sounds/classic/check.wav',
+    .end => 'sounds/classic/end.wav',
+    .tick => 'sounds/classic/tick.wav',
   };
 
   @override

@@ -160,7 +160,9 @@ flutter:
     fonts:
     - asset: fonts/chess.ttf
   assets:
-  - assets/sounds/
+  - assets/sounds/classic/
+  - assets/sounds/minimal/
+  - assets/sounds/wood/
   - assets/svg/
 
 dart_define:
