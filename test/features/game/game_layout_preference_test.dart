@@ -13,14 +13,15 @@ final _t = AppLocale.en.buildSync().settings.game;
 
 void main() {
   group('resolveCompactLayout', () {
-    test('Auto keeps the tiers as they were: phone split, tablet stacked', () {
+    test('Auto seats the players around the board on every tier', () {
+      // A tablet's stacked header came to five rows over the board (EG-799).
       expect(
         resolveCompactLayout(.auto, isPhone: true),
         CompactGameLayout.split,
       );
       expect(
         resolveCompactLayout(.auto, isPhone: false),
-        CompactGameLayout.stacked,
+        CompactGameLayout.split,
       );
     });
 

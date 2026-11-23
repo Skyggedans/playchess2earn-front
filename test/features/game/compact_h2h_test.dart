@@ -97,6 +97,7 @@ void main() {
       tester,
       width: tabletWidth,
       state: harnessGame(isRecordable: false, fen: _whiteAhead),
+      overrides: [stackedLayout],
     );
 
     final lead = tester.getCenter(find.text('+9'));

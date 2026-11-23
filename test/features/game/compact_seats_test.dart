@@ -87,6 +87,7 @@ void main() {
       tester,
       width: tabletWidth,
       state: harnessGame(isRecordable: false),
+      overrides: [stackedLayout],
     );
 
     expect(
@@ -104,6 +105,7 @@ void main() {
       tester,
       width: tabletWidth,
       state: harnessGame(isRecordable: false, ownSide: .black),
+      overrides: [stackedLayout],
     );
 
     expect(
@@ -117,6 +119,7 @@ void main() {
       tester,
       width: tabletWidth,
       state: harnessGame(isRecordable: false),
+      overrides: [stackedLayout],
     );
 
     ProviderScope.containerOf(
@@ -137,6 +140,7 @@ void main() {
       tester,
       width: tabletWidth,
       state: harnessGame(isRecordable: false, isSpectator: true, ownSide: null),
+      overrides: [stackedLayout],
     );
 
     expect(

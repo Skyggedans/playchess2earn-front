@@ -52,11 +52,34 @@ void main() {
     _expectEachSeatOnce();
   });
 
-  testWidgets('Auto keeps a tablet stacked in the bar', (tester) async {
+  testWidgets('Auto seats a tablet\'s players around the board too', (
+    tester,
+  ) async {
     await _pump(tester, width: tabletWidth, layout: .auto);
 
-    expect(find.byType(BoardPlayerStrip), findsNothing);
+    expect(find.byType(BoardPlayerStrip), findsNWidgets(2));
     _expectEachSeatOnce();
+  });
+
+  testWidgets('a stacked tablet keeps both players and the score in one row', (
+    tester,
+  ) async {
+    await _pump(tester, width: tabletWidth, layout: .stacked);
+
+    final white = tester.getRect(
+      find.byKey(E2eKeys.gameSeat(harnessWhite.nickname)),
+    );
+
+    final black = tester.getRect(
+      find.byKey(E2eKeys.gameSeat(harnessBlack.nickname)),
+    );
+
+    final score = tester.getRect(find.byKey(E2eKeys.gameH2h));
+
+    expect(score.center.dy, closeTo(white.center.dy, 1));
+    expect(score.center.dy, closeTo(black.center.dy, 1));
+    expect(score.left, greaterThan(black.right));
+    expect(score.right, lessThan(white.left));
   });
 
   testWidgets('a phone can stack both players in the bar', (tester) async {

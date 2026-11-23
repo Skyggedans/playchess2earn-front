@@ -8,8 +8,10 @@ import 'package:livekit_client/livekit_client.dart';
 import 'package:money2/money2.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/game/application/game_layout_controller.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_audience.dart';
@@ -17,6 +19,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_presence.d
 import 'package:playchess2earn/src/features/game/domain/entities/game_round.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/move.dart';
+import 'package:playchess2earn/src/features/game/domain/enums/compact_game_layout.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/pages/game_page.dart';
 import 'package:playchess2earn/src/features/recording/application/peer_voice.dart';
@@ -62,6 +65,22 @@ class _StubSpectatorsFeed extends SpectatorsFeed {
   Stream<GameAudience> build(String gameId) =>
       Stream.value(const GameAudience());
 }
+
+/// A device that chose [_layout] before the page opened.
+class ChosenLayout extends GameLayoutController {
+  ChosenLayout(this._layout);
+
+  final CompactGameLayout _layout;
+
+  @override
+  CompactGameLayout build() => _layout;
+}
+
+/// The players in the header rather than around the board, for the tests
+/// about the header's own seating.
+final stackedLayout = gameLayoutControllerProvider.overrideWith(
+  () => ChosenLayout(.stacked),
+);
 
 /// The shared LiveKit room, minus the network.
 class FakeRecordingRoom extends RecordingRoom {
@@ -178,6 +197,12 @@ Future<void> pumpGamePage(
 
   /// The `?tab=` a link carried, for the phone's opening section.
   String? tab,
+
+  /// Whether [width] is a **window** width, laid out under the app's
+  /// `GlobalUiScale` as the browser lays it out — so 1140 is the laptop
+  /// window a person reports rather than a logical tablet. Off by default:
+  /// the suites written against logical widths keep their numbers.
+  bool isScaled = false,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -225,6 +250,9 @@ Future<void> pumpGamePage(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
+          builder: isScaled
+              ? (context, shell) => GlobalUiScale(child: shell)
+              : null,
           home: Scaffold(
             body: GamePage(gameId: harnessGameId, tab: tab),
           ),

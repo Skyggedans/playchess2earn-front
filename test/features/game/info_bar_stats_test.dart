@@ -198,10 +198,16 @@ void main() {
     expect(find.text(_l10n.followers), findsNothing);
   });
 
-  testWidgets('the compact bar has the stats too', (tester) async {
+  testWidgets('the compact bar has the stats too, as chips in its top row', (
+    tester,
+  ) async {
     await _pumpAt(tester, Breakpoints.wide - 100);
 
-    expect(find.text(_l10n.prizePool), findsOneWidget);
-    expect(find.text(_l10n.followers), findsOneWidget);
+    // The words are the chips' tooltips; a row of their own pushed the board
+    // down by a whole row (EG-799).
+    expect(find.byTooltip(RegExp(_l10n.prizePool)), findsOneWidget);
+    expect(find.byTooltip(_l10n.followers), findsOneWidget);
+    expect(find.byTooltip(_l10n.spectators), findsOneWidget);
+    expect(find.text('312'), findsOneWidget);
   });
 }
