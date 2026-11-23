@@ -5,11 +5,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// The public promo landing (`/welcome`) — the "about the project" page, open
 /// to guests and members alike. The lobby (`/`) is the front door; this is
@@ -78,12 +77,7 @@ class LandingPage extends HookConsumerWidget {
         case 'FAQ':
           scrollTo(faqKey);
         case 'Contact':
-          unawaited(
-            launchUrl(
-              Uri(scheme: 'mailto', path: supportEmail),
-              mode: LaunchMode.externalApplication,
-            ),
-          );
+          unawaited(ref.read(supportContactProvider).contact());
         // A section of the settings shell rather than a route of its own, as
         // the lobby's footer has it.
         case 'Responsible play':

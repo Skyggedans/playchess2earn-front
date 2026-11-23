@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
@@ -14,7 +14,6 @@ import 'package:playchess2earn/src/features/home/application/home_marketing_prov
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// The Home/Lobby page: hero, create-game rail + lobby, why-play, live games,
 /// stats, then the full-width mission band and footer.
@@ -122,12 +121,7 @@ class HomePage extends HookConsumerWidget {
         case .privacy:
           const PrivacyRoute().go(context);
         case .contact:
-          unawaited(
-            launchUrl(
-              Uri(scheme: 'mailto', path: supportEmail),
-              mode: LaunchMode.externalApplication,
-            ),
-          );
+          unawaited(ref.read(supportContactProvider).contact());
       }
     }
 

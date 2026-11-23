@@ -7,7 +7,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
@@ -19,7 +19,6 @@ import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_documen
 import 'package:playchess2earn/src/features/kyc/presentation/widgets/kyc_document_tile.dart';
 import 'package:playchess2earn/src/features/responsible/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/integration/formatting.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// How often a page with an open review asks again. A person is deciding, and
 /// nothing pushes that.
@@ -195,13 +194,6 @@ class _Gate extends HookConsumerWidget {
 }
 
 String _usd(double value) => walletAmount(value, isCompact: true);
-
-/// The mail a person sends to support about the identity check.
-Uri kycSupportUri(String subject) => Uri(
-  scheme: 'mailto',
-  path: supportEmail,
-  queryParameters: {'subject': subject},
-);
 
 /// The withdrawal that waits for this check and goes out by itself once it
 /// passes, named wherever photos can still be added: the gate, the draft and a
@@ -447,10 +439,7 @@ class _Rejected extends ConsumerWidget {
           key: E2eKeys.kycTalkToSupport,
           expand: true,
           onPressed: () => unawaited(
-            launchUrl(
-              kycSupportUri(t.supportSubject),
-              mode: .externalApplication,
-            ),
+            ref.read(supportContactProvider).contact(subject: t.supportSubject),
           ),
           child: Text(t.talkToSupport),
         ),

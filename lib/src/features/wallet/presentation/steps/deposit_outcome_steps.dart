@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/steps/deposit_pay_step.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Less arrived than was promised.
 ///
@@ -140,7 +140,7 @@ class DepositExpiredStep extends StatelessWidget {
 }
 
 /// Every transfer against the request failed on-chain.
-class DepositRejectedStep extends StatelessWidget {
+class DepositRejectedStep extends ConsumerWidget {
   const DepositRejectedStep({
     super.key,
     required this.intent,
@@ -151,7 +151,7 @@ class DepositRejectedStep extends StatelessWidget {
   final VoidCallback onStartOver;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet.deposit;
     final failed = intent.deposits.where((d) => d.status == .failed);
 
@@ -170,22 +170,13 @@ class DepositRejectedStep extends StatelessWidget {
       onAction: onStartOver,
       secondaryLabel: t.contactSupport,
       onSecondary: () => unawaited(
-        launchUrl(
-          depositSupportUri(t.supportSubject(id: intent.id)),
-          mode: .externalApplication,
-        ),
+        ref
+            .read(supportContactProvider)
+            .contact(subject: t.supportSubject(id: intent.id)),
       ),
     );
   }
 }
-
-/// The mail a person sends to support about a rejected deposit: to support,
-/// under the request's own number.
-Uri depositSupportUri(String subject) => Uri(
-  scheme: 'mailto',
-  path: supportEmail,
-  queryParameters: {'subject': subject},
-);
 
 /// The user cancelled, or a newer request took over. Both are dead ends whose
 /// only sensible move is to start again.

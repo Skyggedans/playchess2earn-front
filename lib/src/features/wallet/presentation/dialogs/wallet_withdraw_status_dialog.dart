@@ -7,7 +7,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
@@ -19,7 +19,6 @@ import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.da
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/withdrawal_status_view.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// How often an unsettled request is re-read. A payout runs on a queue and a
 /// chain, both of which move in minutes, so asking faster only adds load.
@@ -569,14 +568,6 @@ class _ReviewPanel extends StatelessWidget {
   }
 }
 
-/// The mail a person sends to a human about a withdrawal under review: to
-/// support, under the withdrawal's own number.
-Uri withdrawalSupportUri(String subject) => Uri(
-  scheme: 'mailto',
-  path: supportEmail,
-  queryParameters: {'subject': subject},
-);
-
 /// What can be done from here, by stage. There is always a way to close.
 class _Actions extends HookConsumerWidget {
   const _Actions({required this.withdrawal});
@@ -656,10 +647,9 @@ class _Actions extends HookConsumerWidget {
         GhostButton(
           key: E2eKeys.withdrawTalkToHuman,
           onPressed: () => unawaited(
-            launchUrl(
-              withdrawalSupportUri(t.talkSubject(id: withdrawal.id)),
-              mode: .externalApplication,
-            ),
+            ref
+                .read(supportContactProvider)
+                .contact(subject: t.talkSubject(id: withdrawal.id)),
           ),
           expand: true,
           child: Text(t.talkToHuman),

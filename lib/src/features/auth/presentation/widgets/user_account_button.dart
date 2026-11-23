@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flexible_dropdown/flexible_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -7,6 +9,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -232,6 +235,17 @@ class _UserMenuCard extends ConsumerWidget {
               },
             ),
           const _MenuDivider(),
+          // The chat from any page, the game included, where the floating
+          // button is kept out of the way of the board.
+          _MenuRow(
+            key: E2eKeys.userMenuSupport,
+            icon: Icons.support_agent,
+            label: menu.helpSupport,
+            onTap: () {
+              close();
+              unawaited(ref.read(supportContactProvider).contact());
+            },
+          ),
           _MenuRow(
             icon: Icons.logout,
             label: menu.signOut,

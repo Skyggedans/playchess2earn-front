@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/responsible/application/responsible_provider.dart';
 import 'package:playchess2earn/src/features/responsible/domain/entities/responsible_state.dart';
@@ -20,7 +20,6 @@ import 'package:playchess2earn/src/features/responsible/presentation/widgets/rg_
 import 'package:playchess2earn/src/features/responsible/presentation/widgets/rg_support_card.dart';
 import 'package:playchess2earn/src/features/responsible/presentation/widgets/rg_timeout_card.dart';
 import 'package:playchess2earn/src/features/settings/integration/widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Settings → Responsible play, whole.
 ///
@@ -32,8 +31,6 @@ class ResponsiblePlayView extends HookConsumerWidget {
 
   /// Long enough to read "Raise scheduled — active in 24 h" and no longer.
   static const _noticeDuration = Duration(milliseconds: 2600);
-
-  static final _supportEmail = Uri(scheme: 'mailto', path: supportEmail);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -146,8 +143,7 @@ class ResponsiblePlayView extends HookConsumerWidget {
             onPickExclusion: startExclusion,
             onRequestReopen: () async =>
                 sayIfFailed(await notifier.requestReopen()),
-            onWriteToSupport: () =>
-                launchUrl(_supportEmail, mode: .externalApplication),
+            onWriteToSupport: () => ref.read(supportContactProvider).contact(),
           ),
         ),
         if (notice.value case final message? when message.isNotEmpty)

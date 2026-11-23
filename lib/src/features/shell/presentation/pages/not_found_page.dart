@@ -4,11 +4,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
-import 'package:playchess2earn/src/core/support_contact.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// The global "not found" screen (design `.e404`) — shown for unknown routes and
 /// when a page's underlying resource 404s (e.g. a game opened with a
@@ -79,17 +78,12 @@ class NotFoundPage extends HookConsumerWidget {
             const SizedBox(height: 26),
             _SupportLink(
               label: l10n.support,
-              onPressed: () => launchUrl(
-                Uri(
-                  scheme: 'mailto',
-                  path: supportEmail,
-                  queryParameters: {
-                    'subject': l10n.supportSubject,
-                    'body': l10n.supportBody,
-                  },
-                ),
-                mode: .externalApplication,
-              ),
+              onPressed: () => ref
+                  .read(supportContactProvider)
+                  .contact(
+                    subject: l10n.supportSubject,
+                    body: l10n.supportBody,
+                  ),
             ),
           ],
         ),
