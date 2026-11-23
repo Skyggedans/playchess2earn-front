@@ -1,0 +1,99 @@
+{
+  "notificationsCard": {
+    "allSettings": "Semua pengaturan notifikasi ↗",
+    "empty": "Semua sudah terbaca",
+    "emptyCta": "Cari permainan",
+    "emptySub": "Langkah, tantangan, taruhan yang diselesaikan, dan pemberitahuan turnamen akan muncul di sini.",
+    "loadError": "Gagal memuat notifikasi Anda",
+    "loadMore": "Muat yang lama",
+    "markAllRead": "Tandai dibaca",
+    "newCount": "{count} baru",
+    "retry": "Coba lagi",
+    "settingsTooltip": "Pengaturan notifikasi",
+    "title": "Notifikasi"
+  },
+  "groups": {
+    "earlier": "Sebelumnya",
+    "today": "Hari ini"
+  },
+  "time": {
+    "days": "{days} hari",
+    "hours": "{hours} jam",
+    "minutes": "{minutes} mnt",
+    "now": "baru saja",
+    "yesterday": "Kemarin"
+  },
+  "priority": {
+    "actNow": "Segera",
+    "fyi": "Info",
+    "money": "Uang"
+  },
+  "notificationTile": {
+    "acceptError": "Gagal menerima — tantangan mungkin sudah ditarik.",
+    "accepted": "bergabung ke permainan ini",
+    "friendAccepted": "menerima permintaan pertemanan Anda",
+    "friendDeclined": "menolak permintaan pertemanan Anda",
+    "friendRemoved": "tidak lagi berteman dengan Anda",
+    "friendRequested": "mengirimi Anda permintaan pertemanan",
+    "followed": "mulai mengikuti Anda",
+    "directMessage": "mengirimi Anda pesan",
+    "gameDeclined": "menolak tantangan Anda",
+    "invited": "mengundang Anda ke permainan",
+    "yourMove": "sudah melangkah — giliran Anda",
+    "autoWithdrawalFiled": "Penarikan otomatis diajukan",
+    "autoWithdrawalApproved": "Penarikan otomatis disetujui",
+    "autoWithdrawalPaused": "Penarikan otomatis dijeda",
+    "depositCredited": "Deposit masuk",
+    "gameStakeLost": "Taruhan diselesaikan",
+    "gameStakeWon": "Anda memenangkan pot",
+    "tournamentGameReady": "Permainan Anda siap",
+    "tournamentPrizeWon": "Anda memenangkan hadiah",
+    "tournamentStarting": "Turnamen dimulai",
+    "tribunalVerdict": "Putusan Tribunal",
+    "tribunalCaseOpened": "Kasus Tribunal baru untuk ditinjau",
+    "tribunalAppealDecided": "Banding Anda telah diputuskan",
+    "fairPlayRefundPaid": "Fair play — taruhan Anda kembali",
+    "fairPlayVerdictOverturned": "Fair play — putusan dibatalkan saat banding",
+    "responsibleLimitRaised": "Batas Anda berubah",
+    "responsibleBreakEnded": "Jeda Anda telah berakhir",
+    "sponsorInvite": "Anda masuk tim sebuah merek",
+    "sponsorshipSettled": "Turnamen bersponsor telah diselesaikan",
+    "kycApproved": "Anda terverifikasi",
+    "kycRejected": "Salah satu dokumen Anda tidak lolos",
+    "lobbyGameOutbid": "Posisi permainan Anda turun di lobi",
+    "unknown": "Notifikasi baru"
+  },
+  "row": {
+    "startsIn": "Mulai dalam {time}",
+    "timeLeft": "Sisa {time}",
+    "cta": {
+      "makeMove": "Melangkah →",
+      "playGame": "Main →",
+      "openTournament": "Ke lobi →"
+    }
+  },
+  "settingsPanel": {
+    "title": "Pengaturan notifikasi",
+    "back": "Kembali ke notifikasi",
+    "note": "Ringkasan mingguan dan pengaturan notifikasi lainnya ada di",
+    "moreLink": "Pengaturan ↗"
+  },
+  "destination": {
+    "opens": "membuka · {destination} ↗",
+    "lobby": "Lobi",
+    "game": "Permainan",
+    "tournament": "Turnamen",
+    "wallet": "Dompet",
+    "withdrawal": "Status penarikan",
+    "tribunal": "Tribunal",
+    "appeal": "Banding",
+    "profile": "Profil",
+    "settings": "Pengaturan",
+    "brand": "Dasbor merek",
+    "messages": "Pesan"
+  },
+  "fairPlayToast": {
+    "title": "Fair play — taruhan Anda kembali",
+    "cta": "Lihat permainan →"
+  }
+}

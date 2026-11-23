@@ -1,0 +1,51 @@
+{
+  "chatHeader": {
+    "spectators": "Penonton"
+  },
+  "chatTimeline": {
+    "empty": "Belum ada pesan",
+    "wishAGoodGame": "Ucapkan selamat bermain kepada lawan Anda!",
+    "spectatorsEmpty": "Jadilah yang pertama mengomentari permainan ini",
+    "arenaEmpty": "Sapa arena",
+    "loadOlder": "Muat pesan lama",
+    "reply": "Balas",
+    "you": "Anda",
+    "directEmpty": "Belum ada pesan — tulis sesuatu.",
+    "quickReactions": {
+      "goodLuck": "Semoga sukses",
+      "haveFun": "Selamat bermain",
+      "niceMove": "Langkah bagus",
+      "gg": "gg"
+    }
+  },
+  "chatInput": {
+    "startTyping": "Mulai mengetik…",
+    "replyingTo": "Membalas",
+    "mention": "Sebut"
+  },
+  "system": {
+    "waitingForOpponent": "Menunggu lawan bergabung…"
+  },
+  "errors": {
+    "empty": "Tulis sesuatu dulu",
+    "tooLong": "Pesan itu terlalu panjang",
+    "rateLimited": "Anda mengirim terlalu cepat — tunggu sebentar",
+    "muted": "Anda dibisukan dan tidak dapat mengirim pesan",
+    "dmNotAllowed": "Pemain ini tidak menerima pesan dari Anda.",
+    "replyUnavailable": "Anda tidak dapat lagi membalas pesan itu"
+  },
+  "report": {
+    "action": "Laporkan",
+    "title": "Laporkan pesan ini",
+    "reasonLabel": "Apa masalahnya? (opsional)",
+    "cancel": "Batal",
+    "confirm": "Laporkan",
+    "sent": "Dilaporkan. Tribunal akan menanganinya.",
+    "failed": "Gagal mengirim laporan"
+  },
+  "disabled": {
+    "signIn": "Masuk untuk ikut mengobrol",
+    "muted": "Anda dibisukan hingga {until}",
+    "mutedPermanently": "Anda dibisukan"
+  }
+}

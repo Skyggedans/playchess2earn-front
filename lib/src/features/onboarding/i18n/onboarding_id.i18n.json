@@ -1,0 +1,98 @@
+{
+  "shell": {
+    "brandLead": "PlayIn",
+    "brandAccent": "Chess",
+    "brandTail": "",
+    "stepOf": "Langkah {n} dari {total}",
+    "skip": "Lewati",
+    "back": "Kembali",
+    "continue": "Lanjut"
+  },
+  "finish": {
+    "error": "Kami gagal menyelesaikan pengaturan akun Anda.",
+    "retry": "Coba lagi"
+  },
+  "strength": {
+    "title": "Seberapa kuat permainan Anda?",
+    "subtitle": "Ini menentukan rating awal Anda. Rating cepat terkalibrasi — setelah beberapa permainan, angkanya mencerminkan Anda, bukan tebakan ini.",
+    "levels": {
+      "newcomer": {
+        "name": "Pemula",
+        "band": "baru mengenal catur",
+        "desc": "Sedang belajar cara bidak melangkah, atau hampir."
+      },
+      "casual": {
+        "name": "Santai",
+        "band": "< 1200 online",
+        "desc": "Sesekali bermain — dengan teman atau di aplikasi."
+      },
+      "club": {
+        "name": "Pemain klub",
+        "band": "1200–1900 online",
+        "desc": "Anda mempelajari pembukaan dan bermain rutin."
+      },
+      "titled": {
+        "name": "Bergelar / ahli",
+        "band": "1900+ atau bergelar",
+        "desc": "Pengalaman turnamen, rating FIDE atau nasional."
+      }
+    },
+    "startAt": "Mulai di ~{rating}",
+    "importTitle": "Sudah punya rating di tempat lain?",
+    "importSub": "Tautkan dan lewati tebak-tebakan — rating terverifikasi menggantikan pilihan di atas.",
+    "lichess": "Lichess",
+    "chesscom": "Chess.com",
+    "connectLichess": "Hubungkan Lichess",
+    "connecting": "Menghubungkan…",
+    "usernameHint": "Nama pengguna chess.com Anda",
+    "getCode": "Dapatkan kode",
+    "codeStep": "Tambahkan kode ini ke Name atau Location di profil chess.com Anda, lalu verifikasi:",
+    "verify": "Sudah ditambahkan — verifikasi",
+    "verifying": "Memeriksa…",
+    "notYet": "Kami belum menemukan kodenya. Tambahkan ke profil Anda dan coba lagi.",
+    "verifiedChip": "{username} di {platform} · {speed} {rating} → Anda mulai di {seed}",
+    "emptyImport": "{username} di {platform} sudah tertaut, tetapi permainan berperingkatnya terlalu sedikit untuk mengimpor rating — pilih level Anda di atas.",
+    "linkFailed": "Gagal menautkan akun itu. Silakan coba lagi."
+  },
+  "money": {
+    "title": "Ke mana uangnya pergi",
+    "subtitle": "Setiap permainan bertaruhan berjalan dengan cara yang sama. Tidak ada bandar yang bertaruh melawan Anda — platform hanya mengambil biaya kecil dari permainan yang ada pemenangnya.",
+    "stakeTag": "Taruhan",
+    "stakeAmount": "{stake} + {stake}",
+    "stakeSub": "Anda dan lawan masing-masing memasang taruhan yang sama.",
+    "escrowTag": "Escrow",
+    "escrowAmount": "{pot}",
+    "escrowSub": "Dikunci sampai permainan berakhir. Tidak ada pihak yang bisa menyentuhnya.",
+    "payoutTag": "Pembayaran",
+    "payoutAmount": "{payout}",
+    "payoutSub": "Masuk ke saldo pemenang saat permainan berakhir.",
+    "payoutFee": "− biaya platform {fee} ({percent}% dari kemenangan)",
+    "pointDraw": "Remis? Kedua taruhan kembali utuh — tanpa biaya.",
+    "pointWithdraw": "Kemenangan masuk ke saldo Anda begitu permainan berakhir. Penarikan diperiksa sebelum dikirim.",
+    "pointEscrow": "Tidak pernah antar-pengguna langsung. Uang bergerak melalui escrow, bukan melalui lawan Anda."
+  },
+  "fairPlay": {
+    "title": "Fair play, ditegakkan",
+    "subtitle": "Uang sungguhan hanya masuk akal jika permainannya jujur. Begini cara kami menjaganya — dan apa manfaatnya bagi Anda.",
+    "recordingTitle": "Perekaman — Mati atau Penuh, pembuat yang menentukan",
+    "recordingDesc": "Mati tidak merekam apa pun. Penuh merekam kamera, mikrofon, dan layar kedua pemain sepanjang permainan — Anda mengizinkannya sebelum duduk, dan rekaman disimpan 30 hari jika hasil disengketakan. Menyembunyikan video di layar Anda tidak pernah menghentikan perekaman.",
+    "spectators": "Penonton dapat melihat saya",
+    "spectatorsHint": "Nonaktif secara default — hanya lawan dan rekaman yang melihat Anda. Streamer menyalakannya.",
+    "catchTitle": "Cara pencurang ketahuan",
+    "catchDesc": "Setiap permainan bertaruhan diperiksa untuk pola yang cocok dengan mesin. Apa pun yang mencurigakan masuk ke peninjauan manusia — tidak ada yang diblokir oleh algoritma saja, dan setiap keputusan dapat diajukan banding.",
+    "guaranteeTitle": "Jaminan uang kembali",
+    "guaranteeDesc": "Jika peninjauan membuktikan lawan Anda curang, taruhan Anda kembali utuh — termasuk biaya. Pencurang yang terbukti kehilangan saldo dan akun mereka."
+  },
+  "start": {
+    "title": "Pilih langkah pertama Anda",
+    "subtitle": "Santai saja — dua di antaranya sepenuhnya gratis, dan ketiganya tetap tersedia di lobi.",
+    "puzzleTitle": "Pecahkan puzzle gratis",
+    "puzzleDesc": "Berperingkat — membantu mengkalibrasi angka awal Anda.",
+    "freeGameTitle": "Main permainan gratis",
+    "freeGameDesc": "Tanpa peringkat, tanpa taruhan. Hanya catur.",
+    "depositTitle": "Lakukan deposit",
+    "depositDesc": "Taruhan mulai $1 · kemenangan masuk ke saldo saat permainan berakhir.",
+    "note": "Anda bisa melakukan semuanya nanti — tidak ada penawaran sekali saja di sini.",
+    "explore": "Saya jelajahi sendiri →"
+  }
+}

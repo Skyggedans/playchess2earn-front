@@ -1,0 +1,339 @@
+{
+  "boardClosed": {
+    "awayTitle": "Permainan Anda ditutup",
+    "awaySubtitle": "Anda sedang tidak aktif, jadi permainan keluar dari lobi dan tidak ada yang bisa bergabung. Taruhan apa pun telah kembali ke saldo Anda.",
+    "title": "Permainan ini ditutup",
+    "subtitle": "Permainan ini tidak lagi terbuka untuk diikuti."
+  },
+  "boardWaiting": {
+    "title": "Menunggu lawan bergabung…",
+    "subtitle": "Papan terbuka dan jam mulai berjalan saat kedua pemain siap."
+  },
+  "chatWaiting": "Obrolan terbuka saat lawan Anda bergabung.",
+  "checkmate": "Skakmat",
+  "draw": "Remis",
+  "gameAborted": "Permainan dibatalkan",
+  "gameControls": {
+    "offerDraw": "Tawarkan remis",
+    "offerRevertMove": "Minta batalkan langkah",
+    "resign": "Menyerah",
+    "revertMoveOfferReceived": "Lawan Anda meminta pembatalan langkah"
+  },
+  "gameHistory": {
+    "collapse": "Ciutkan",
+    "expand": "Bentangkan",
+    "itsYourTurn": "Giliran Anda!",
+    "youPlayPieces(context = SideContext)": {
+      "white": "Anda bermain dengan bidak putih",
+      "black": "Anda bermain dengan bidak hitam"
+    },
+    "moves": "Langkah",
+    "noMovesYet": "Belum ada langkah",
+    "noMovesYetWaiting": "Belum ada langkah — permainan dimulai saat keduanya siap"
+  },
+  "gamePage": {
+    "gameNotFoundError": "Permainan tidak ditemukan"
+  },
+  "gameRating": {
+    "blitz": "Blitz",
+    "bullet": "Bullet",
+    "rapid": "Rapid",
+    "ultraBullet": "Ultra Bullet"
+  },
+  "gameStats": {
+    "playingNow": "Berperingkat, sedang dimainkan",
+    "requirements": "Persyaratan",
+    "spectators": "Penonton"
+  },
+  "gameVariant": {
+    "antiChess": "Antichess",
+    "atomic": "Atomic",
+    "chess960": "Chess960",
+    "classic": "Catur Klasik",
+    "crazyHouse": "Crazyhouse",
+    "horde": "Horde",
+    "kingOfTheHill": "King of the Hill",
+    "racingKings": "Racing Kings",
+    "threeCheck": "Tiga Skak"
+  },
+  "drawOffer": {
+    "accept": "Terima remis",
+    "decline": "Tolak",
+    "sentSubtitle": "Menunggu jawaban {nickname}.",
+    "sentTitle": "Tawaran remis terkirim",
+    "stakeBackLead": "Kedua taruhan dikembalikan — ",
+    "stakeBackTail": " masing-masing.",
+    "title": "{nickname} menawarkan remis",
+    "withdraw": "Tarik tawaran"
+  },
+  "h2h": {
+    "allMeetings": "Semua pertemuan",
+    "annulled": "Dibatalkan · fair play",
+    "empty": "Belum ada permainan selesai antara keduanya.",
+    "thisMatch": "Pertandingan ini",
+    "title": "Head-to-head"
+  },
+  "infoBar": {
+    "black": "Hitam",
+    "cancel": "Batal",
+    "casual": "Santai",
+    "finished": "selesai",
+    "matchingSub": "Mencari pemain selevel Anda",
+    "noLimit": "Tanpa batas waktu",
+    "offerDraw": "Tawarkan remis",
+    "playingNow": "sedang bermain",
+    "proposeMoveBack": "Minta batalkan langkah",
+    "rated": "Berperingkat",
+    "ready": "siap",
+    "notShared": "tidak dibagikan",
+    "resign": "Menyerah",
+    "flipBoard": "Balik papan",
+    "resignConfirm": "Menyerah dalam permainan ini?",
+    "resignConfirmYes": "Ya, menyerah",
+    "timeControl": "{minutes} mnt+{seconds} dtk",
+    "toMove": "jalan",
+    "watchingLive": "menonton langsung",
+    "spectators": "Penonton",
+    "followers": "Pengikut",
+    "prizePool": "Pot hadiah",
+    "stakeEach": "Taruhan {amount} per pemain",
+    "waiting": "menunggu dimulai",
+    "waitingForOpponent": "Menunggu lawan…",
+    "white": "Putih",
+    "winner": "pemenang",
+    "reconnecting": "menyambung ulang…",
+    "opponentOffline": "lawan offline"
+  },
+  "rematch": "Tanding ulang",
+  "rematchAccept": "Terima tanding ulang",
+  "rematchOfferSent": "Tawaran tanding ulang terkirim",
+  "rematchOffered": "Lawan Anda ingin bermain lagi dengan Anda",
+  "rematchWithdraw": "Tarik tawaran",
+  "rematchWithStake": "Tanding ulang · ${stake}",
+  "result": {
+    "gameOver": "Permainan selesai",
+    "youLost": "Anda kalah",
+    "youWon": "Anda menang!",
+    "forfeitTitle": "Kalah WO — koneksi habis",
+    "forfeitSubtitle": "Offline selama seluruh masa tenggang {grace} · dihitung kalah",
+    "opponentForfeitSubtitle": "{opponent} tidak kembali dalam masa tenggang {grace}",
+    "abandonmentTitle": "Anda menang karena ditinggalkan",
+    "captureLostTitle": "Kalah WO — rekaman berhenti",
+    "captureLostSubtitle": "Kamera, mikrofon, atau layar Anda mati selama 30 detik penuh · dihitung kalah",
+    "captureWonTitle": "Anda menang — rekaman lawan berhenti",
+    "opponentCaptureLostSubtitle": "{opponent} tidak memulihkan rekamannya dalam 30 detik",
+    "refund": "pengembalian",
+    "noRatingChange": "Rating Anda tidak berubah",
+    "analyze": "Analisis permainan",
+    "findNewGame": "Cari permainan baru",
+    "sharePgn": "Bagikan · Unduh PGN",
+    "pgnEmpty": "Permainan ini tidak memiliki langkah untuk diekspor",
+    "pgnFailed": "Permainan tidak dapat diunduh"
+  },
+  "playerWins": "{nickname} menang",
+  "sideIsVictorious(context = SideContext)": {
+    "white": "Putih menang",
+    "black": "Hitam menang"
+  },
+  "sideResigned(context = SideContext)": {
+    "white": "Putih menyerah",
+    "black": "Hitam menyerah"
+  },
+  "spectators": {
+    "title": "Penonton",
+    "watching": "menonton",
+    "note": "Orang-orang menonton permainan ini secara langsung — mengikuti setiap langkah.",
+    "empty": "Belum ada penonton.",
+    "guestsOnly": "Tidak ada pengguna yang masuk sedang menonton — jumlah di atas termasuk tamu, yang tidak memiliki nama untuk ditampilkan.",
+    "live": "langsung",
+    "you(nickname)": "{nickname} (Anda)"
+  },
+  "sideTimedOut(context = SideContext)": {
+    "white": "Waktu Putih habis",
+    "black": "Waktu Hitam habis"
+  },
+  "stalemate": "Pat",
+  "tabs": {
+    "analysis": "Analisis",
+    "game": "Permainan",
+    "chat": "Obrolan"
+  },
+  "thanksForTheGame": "Terima kasih atas permainannya",
+  "waitingRoom": {
+    "title": "Ruang tunggu",
+    "tableOpen": "Meja terbuka",
+    "matching": "Mencari lawan dengan rating sekitar {rating}…",
+    "matchingUnrated": "Mencari lawan…",
+    "inviteLabel": "Atau undang teman",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "share": "Bagikan undangan",
+    "shareSubject": "Lawan saya di PlayInChess",
+    "cameraReady": "Kamera & mikrofon siap",
+    "screenReady": "Rekam layar diizinkan",
+    "screenUnavailable": "Perangkat ini tidak dapat membagikan layar — hanya kamera dan mikrofon",
+    "captureMissing": "Kamera, mikrofon, dan layar tidak dibagikan",
+    "captureMissingNoScreen": "Kamera dan mikrofon tidak dibagikan",
+    "captureMissingHint": "Memuat ulang halaman menghentikan berbagi. Bagikan lagi sebelum lawan bergabung, atau permainan akan kalah.",
+    "shareAgain": "Bagikan lagi untuk tetap di lobi",
+    "recordingReady": "Permainan ini akan direkam",
+    "recordingOff": "Permainan ini tidak direkam",
+    "spectatorsNote": "Penonton dapat menonton langsung setelah permainan dimulai",
+    "spectatorsWatching": "{count} sudah menonton — mereka melihat permainan begitu dimulai"
+  },
+  "welcomeMessage": "Hai {name}. Ayo bermain dan menangkan uang!",
+  "connection": {
+    "lost": {
+      "title": "Koneksi terputus",
+      "escrowLead": "Taruhan ",
+      "escrowTail": " Anda aman di escrow.",
+      "escrowNote": " Tidak ada yang diselesaikan selama kami menyambung ulang — status permainan disimpan di server.",
+      "escrowCasual": "Tidak ada yang diselesaikan selama kami menyambung ulang — status permainan disimpan di server.",
+      "untilForfeit": "hingga kalah WO",
+      "untilFlagFalls": "hingga waktu Anda habis",
+      "reconnecting": "Menyambung ulang — percobaan {attempt} · coba lagi dalam {seconds} dtk",
+      "settling": "Masa tenggang berakhir — menyelesaikan permainan…",
+      "retryNow": "Coba sekarang",
+      "rule": "Jam Anda tetap berjalan saat Anda offline — aturan yang sama melindungi Anda saat lawan terputus. Anda kalah WO saat masa tenggang {grace} berakhir atau jam Anda mencapai nol, mana yang lebih dulu.",
+      "ruleNoGrace": "Jam Anda tetap berjalan saat Anda offline — aturan yang sama melindungi Anda saat lawan terputus. Anda kalah saat jam Anda mencapai nol."
+    },
+    "restored": {
+      "lead": "Kembali online — taruhan ",
+      "leadTail": " Anda tidak berpindah sama sekali.",
+      "leadCasual": "Kembali online — Anda sudah di papan lagi.",
+      "offlineFor": "Anda offline selama {duration}; jam Anda berjalan selama itu (sekarang {clock}).",
+      "offlineForNoClock": "Anda offline selama {duration}. Tidak ada yang berubah selama Anda pergi.",
+      "opponentNotified": " {opponent} melihat pemberitahuan \"menyambung ulang\" sepanjang waktu.",
+      "gotIt": "Mengerti",
+      "opponentBack": "{opponent} kembali ke papan."
+    },
+    "opponentOffline": {
+      "lead": "Taruhan ",
+      "leadTail": " Anda aman — Anda tidak bisa kalah selama {opponent} offline.",
+      "leadCasual": "{opponent} offline — Anda tidak bisa kalah selama mereka pergi.",
+      "rule": "Jam mereka tetap berjalan, aturan yang sama seperti Anda.",
+      "winIn": " Jika mereka tidak tersambung kembali dalam {time}, Anda menang karena ditinggalkan.",
+      "winInWithAmount": " Jika mereka tidak tersambung kembali dalam {time}, Anda menang karena ditinggalkan — {amount} dikreditkan ke saldo Anda.",
+      "settling": " Masa tenggang berakhir — menyelesaikan permainan…",
+      "noDeadline": " Mereka kalah WO jika waktu mereka habis lebih dulu.",
+      "claimAvailableIn": "Klaim tersedia dalam {time}",
+      "claimWin": "Klaim menang"
+    },
+    "captureLapse": {
+      "title": "Pulihkan berbagi layar Anda",
+      "countdown": "Permainan akan kalah dalam {time} kecuali kamera, mikrofon, dan layar Anda dibagikan lagi.",
+      "countdownNoScreen": "Permainan akan kalah dalam {time} kecuali kamera dan mikrofon Anda dibagikan lagi.",
+      "notShared": "Kamera, mikrofon, dan layar Anda harus tetap dibagikan sepanjang permainan. Bagikan lagi sekarang, atau hitung mundur 30 detik dimulai.",
+      "notSharedNoScreen": "Kamera dan mikrofon Anda harus tetap dibagikan sepanjang permainan. Bagikan lagi sekarang, atau hitung mundur 30 detik dimulai.",
+      "settling": "Waktu habis — menyelesaikan permainan…",
+      "opponentTitle": "Rekaman lawan Anda berhenti",
+      "opponentCountdown": "Jika tidak pulih dalam {time}, Anda menang WO.",
+      "opponentSettling": "Waktu mereka habis — menyelesaikan permainan…"
+    }
+  },
+  "sideForfeited(context = SideContext)": {
+    "white": "Putih terputus",
+    "black": "Hitam terputus"
+  },
+  "ending": {
+    "checkmate": "Skakmat",
+    "youResigned": "Anda menyerah",
+    "opponentResigned": "{nickname} menyerah",
+    "youTimedOut": "Waktu Anda habis",
+    "opponentTimedOut": "Waktu {nickname} habis",
+    "youDisconnected": "Koneksi Anda terputus",
+    "opponentDisconnected": "Koneksi {nickname} terputus",
+    "youLostCapture": "Rekaman Anda berhenti dan tidak dipulihkan tepat waktu",
+    "opponentLostCapture": "Rekaman {nickname} berhenti dan tidak dipulihkan tepat waktu",
+    "bothLostCapture": "Kedua rekaman berhenti — ronde dibatalkan",
+    "youMissedFirstMove": "Anda tidak membuat langkah pertama tepat waktu",
+    "opponentMissedFirstMove": "{nickname} tidak membuat langkah pertama tepat waktu",
+    "drawByAgreement": "Remis atas kesepakatan",
+    "drawByStalemate": "Pat",
+    "drawByFiftyMove": "Remis karena aturan lima puluh langkah",
+    "drawByInsufficientMaterial": "Remis — tidak ada pihak yang bisa skakmat",
+    "youTimedOutNoMate": "Waktu Anda habis, tetapi {nickname} tidak bisa skakmat — remis",
+    "opponentTimedOutNoMate": "Waktu {nickname} habis, tetapi Anda tidak bisa skakmat — remis",
+    "drawByTimeoutNoMate": "Waktu habis, tetapi pihak lawan tidak bisa skakmat — remis",
+    "aborted": "Permainan dibatalkan sebelum selesai",
+    "rated": "berperingkat",
+    "casual": "santai"
+  },
+  "dispute": {
+    "link": "Merasa ini kesalahan kami? Ajukan sengketa — kami memeriksa log server.",
+    "title": "Sengketakan hasil ini",
+    "body": "Ceritakan apa yang terjadi. Kami menyimpan catatan server atas setiap langkah dan setiap koneksi dalam permainan ini, dan akan mencocokkannya dengan penjelasan Anda.",
+    "hint": "Apa yang salah?",
+    "send": "Ajukan sengketa",
+    "filed": "Diajukan — kami akan memeriksa catatan server permainan ini.",
+    "failed": "Sengketa tidak dapat diajukan"
+  },
+  "firstMoveCall": {
+    "title": "Buat langkah pertama Anda"
+  },
+  "turnBanner": {
+    "yourMove": "Giliran Anda",
+    "thinking": "{nickname} sedang berpikir…",
+    "spectating": "{nickname} jalan · langsung",
+    "yourFirstMove": "{time} untuk membuat langkah pertama",
+    "theirFirstMove": "{nickname} punya {time} untuk membuat langkah pertama"
+  },
+  "controls": {
+    "abort": "Batalkan",
+    "addTime": "15 dtk",
+    "addTimeOffer": "Tawarkan +15 detik",
+    "more": "Aksi lainnya"
+  },
+  "payout": {
+    "yourStake": "Taruhan Anda",
+    "opponentStake": "Taruhan {opponent}",
+    "pot": "Pot",
+    "rake": "Potongan platform",
+    "rakePercent": "Potongan platform ({percent}% dari kemenangan)",
+    "paidToOpponent": "Dibayar ke {opponent}",
+    "creditedToBalance": "Dikreditkan ke saldo",
+    "refunded": "Taruhan dikembalikan",
+    "balanceNow": "Saldo sekarang {balance}",
+    "notSettled": "Saldo Anda tidak berubah — penyelesaian dimatikan di lingkungan ini.",
+    "symmetry": "Perhitungan yang sama menguntungkan Anda saat lawan meninggalkan permainan melawan Anda.",
+    "symmetryWin": "Permainan yang ditinggalkan diselesaikan oleh server — klaim hanya mempercepatnya. Masa tenggang yang sama melindungi {opponent} hingga detik terakhir."
+  },
+  "unavailable": "Permainan ini tidak dapat dimuat",
+  "retry": "Coba lagi",
+  "stakeRefusal": {
+    "mine": "Anda tidak dapat mempertaruhkan {amount} pada tanding ulang ini sekarang.",
+    "opponent": "Lawan Anda tidak dapat mempertaruhkan {amount} sekarang, jadi tanding ulang tidak dapat dimulai."
+  },
+  "rematchStake": {
+    "needMore": "Perlu {amount} lagi untuk tanding ulang",
+    "needMoreShort": "Perlu {amount} lagi",
+    "paused": "Permainan uang dijeda — tanding ulang bisa menunggu jeda Anda berakhir",
+    "pausedShort": "Main uang dijeda"
+  },
+  "refusal": {
+    "moveRejected": "Langkah itu tidak berhasil. Papan kembali ke posisi permainan.",
+    "stale": "Permainan berubah sebelum aksi itu diproses. Coba lagi jika Anda masih mau.",
+    "offerPending": "Sudah ada tawaran yang menunggu jawaban.",
+    "offerReplaced": "Tawaran itu ditarik sebelum jawaban Anda tiba. Tawaran di papan sekarang adalah tawaran baru.",
+    "ownOffer": "Anda tidak dapat menjawab tawaran Anda sendiri.",
+    "notAPlayer": "Hanya kedua pemain yang dapat melakukannya.",
+    "cannotAbort": "Permainan tidak dapat dibatalkan lagi.",
+    "cannotConfirm": "Itu tidak dapat dilakukan di papan ini sekarang.",
+    "cannotTakeBack": "Langkah itu tidak dapat dibatalkan.",
+    "noClock": "Tidak ada jam berjalan untuk diberi tambahan waktu.",
+    "gameGone": "Permainan ini sudah tidak tersedia.",
+    "generic": "Aksi itu tidak berhasil."
+  },
+  "pocket": {
+    "white": "Bidak di tangan Putih",
+    "black": "Bidak di tangan Hitam",
+    "slot": "{piece}: {count} di tangan",
+    "pieces": {
+      "pawn": "Pion",
+      "knight": "Kuda",
+      "bishop": "Gajah",
+      "rook": "Benteng",
+      "queen": "Ratu"
+    }
+  }
+}

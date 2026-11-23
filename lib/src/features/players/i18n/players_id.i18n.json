@@ -1,0 +1,110 @@
+{
+  "title": "Pemain",
+  "hero": {
+    "players(param=n)": {
+      "other": "{count} pemain"
+    },
+    "online": "{count} online",
+    "playing(param=n)": {
+      "other": "{count} permainan berlangsung"
+    },
+    "inLobby": "{count} di lobi",
+    "showOnline": "Tampilkan yang online"
+  },
+  "density": {
+    "comfortable": "Lega",
+    "compact": "Ringkas"
+  },
+  "categories": {
+    "all": "Semua",
+    "classic": "Klasik",
+    "crazyhouse": "Crazyhouse",
+    "chess960": "Chess960",
+    "bullet": "Bullet",
+    "blitz": "Blitz",
+    "rapid": "Rapid"
+  },
+  "board": {
+    "loadError": "Gagal memuat pemain.",
+    "emptyTitle": "Tidak ada pemain yang cocok dengan filter ini",
+    "emptySubtitle": "Coba perluas rentang rating atau hapus filter.",
+    "colRank": "#",
+    "colPlayer": "Pemain",
+    "colRating": "Rating",
+    "colRatingIn": "Rating {type}",
+    "colForm": "Performa terkini",
+    "formTooltip": "{wins} M · {draws} R · {losses} K",
+    "streakWin": "Menang",
+    "streakDraw": "Remis",
+    "streakLoss": "Kalah",
+    "colEarned": "Total menang",
+    "colPlay": "Main",
+    "avgStake": "rata-rata taruhan",
+    "challenge": "Tantang",
+    "sent": "Terkirim",
+    "cancelChallenge": "Batalkan tantangan",
+    "cancelChallengeError": "Gagal membatalkan tantangan — mungkin sudah dijawab",
+    "you": "Anda",
+    "watch": "Tonton",
+    "games(param=n)": {
+      "other": "{count} permainan"
+    },
+    "statusOnline": "Online",
+    "statusPlaying": "Sedang main",
+    "statusIdle": "Diam",
+    "statusOffline": "Offline",
+    "memberSince": "sejak {year}",
+    "showing": "Menampilkan {from}–{to} dari {total}",
+    "nextPage": "Halaman berikutnya",
+    "sortLabel": "Urutkan",
+    "sortEarned": "Total kemenangan",
+    "sortRating": "Rating",
+    "sortWinPct": "Rasio menang",
+    "sortGames": "Paling aktif",
+    "sortNewest": "Terbaru",
+    "searchHint": "Cari pemain berdasarkan nama…",
+    "filtersButton": "Filter"
+  },
+  "filters": {
+    "sortBy": "Urutkan",
+    "title": "Filter",
+    "reset": "Atur ulang",
+    "status": "Status",
+    "statusAll": "Semua",
+    "statusOnline": "Online",
+    "statusPlaying": "Sedang main",
+    "rating": "Rating",
+    "titleLabel": "Gelar",
+    "timeControl": "Kontrol waktu",
+    "stake": "Level taruhan",
+    "country": "Negara",
+    "countryHint": "Semua negara"
+  },
+  "rail": {
+    "quickTitle": "Cari lawan sekarang",
+    "quickSub": "Lewati daftar — kami mempertemukan Anda dengan pemain se-rating dan se-taruhan dalam hitungan detik.",
+    "quickOnline(param=n)": {
+      "other": "{count} pemain online saat ini"
+    },
+    "quickCta": "Main cepat",
+    "earnersTitle": "Pemenang teratas",
+    "earnersPeriod": "Minggu ini",
+    "earnersSub": "{cc} · rasio menang {winPct}%",
+    "earnersEmpty": "Belum ada yang untung minggu ini."
+  },
+  "preview": {
+    "wins": "Menang",
+    "draws": "Remis",
+    "losses": "Kalah",
+    "games": "Permainan",
+    "winRate": "Rasio menang",
+    "rating": "Rating",
+    "noRating": "Belum ada rating di kategori ini",
+    "recentForm": "Performa terkini",
+    "noForm": "Belum ada permainan selesai",
+    "joined": "Bergabung {year}",
+    "viewProfile": "Lihat profil lengkap",
+    "close": "Tutup",
+    "selectHint": "Pilih pemain untuk melihat kartunya di sini"
+  }
+}

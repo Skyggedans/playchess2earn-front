@@ -1,0 +1,39 @@
+{
+  "scheduled": {
+    "tag": "Pemeliharaan terjadwal",
+    "backAt": "Kembali pukul {time}",
+    "backSoon": "Kembali secepatnya",
+    "eta": " — sekitar {minutes} mnt",
+    "etaImminent": " — sebentar lagi"
+  },
+  "unreachable": {
+    "tag": "Layanan tidak tersedia",
+    "title": "Kami tidak dapat menjangkau PlayInChess",
+    "body": "Beberapa permintaan berturut-turut tidak mendapat jawaban. Mungkin server kami atau koneksi Anda — apa pun itu, tidak ada yang berubah di bawah ini.",
+    "retry": "Coba lagi"
+  },
+  "money": {
+    "title": "Uang Anda tidak tersentuh.",
+    "body": "Saldo, taruhan dalam escrow, dan penarikan tertunda berada di infrastruktur terpisah dan tidak terpengaruh oleh pekerjaan ini."
+  },
+  "games": {
+    "title": "Apa yang terjadi pada permainan aktif",
+    "pausedTitle": "Dijeda, bukan hilang.",
+    "pausedBody": "Setiap permainan langsung berhenti tepat pada detik kami offline — posisi dan jam tersimpan di server.",
+    "resumesTitle": "Berlanjut tepat di titik berhentinya.",
+    "resumesBody": "Saat kami kembali, permainan Anda dibuka lagi dengan posisi yang sama dan waktu yang sama di kedua jam.",
+    "guaranteeTitle": "Jaminan 24 jam.",
+    "guaranteeBody": "Jika permainan tidak dapat berlanjut dalam 24 jam, permainan dibatalkan: kedua taruhan dikembalikan penuh, dan permainan tidak dihitung untuk rating."
+  },
+  "yourGame": {
+    "versus": "Permainan Anda vs {opponent}",
+    "versusUnknown": "Permainan Anda",
+    "pausedAtMove": " — dijeda di langkah {move}",
+    "clocks": "jam terhenti di {white} / {black}",
+    "stake": "dalam escrow",
+    "separator": " · "
+  },
+  "footer": {
+    "updates": "Pertanyaan:"
+  }
+}

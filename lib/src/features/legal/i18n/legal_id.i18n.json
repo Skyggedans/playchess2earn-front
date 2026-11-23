@@ -1,0 +1,211 @@
+{
+  "draftTitle": "Draf — menunggu tinjauan hukum",
+  "draftBody": "Dokumen ini adalah draf kerja yang ditulis untuk menjelaskan cara kerja PlayInChess saat ini. Dokumen ini belum ditinjau oleh penasihat hukum dan dapat berubah sebelum menjadi mengikat.",
+  "lastUpdated": "Terakhir diperbarui 2026-11-24",
+  "terms": {
+    "title": "Ketentuan Layanan",
+    "intro": "Ketentuan ini mengatur penggunaan PlayInChess oleh Anda: situs web, aplikasi, serta setiap permainan, puzzle, turnamen, dan pembayaran yang dilakukan melaluinya. Dengan membuat akun atau bermain, Anda menyetujuinya. Jika Anda tidak setuju, mohon jangan gunakan layanan ini.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Siapa kami",
+        "body": [
+          "PlayInChess (\"kami\") mengoperasikan platform tempat para pemain bertanding catur satu sama lain, secara gratis atau dengan taruhan yang mereka pilih. Kami bukan pihak dalam permainan mana pun: kami tidak pernah bermain melawan Anda, dan hasil ditentukan oleh langkah-langkah di papan, bukan oleh peluang.",
+          "Pertanyaan tentang ketentuan ini dapat dikirim ke alamat dukungan yang tercantum di bagian Kontak di bawah."
+        ]
+      },
+      {
+        "heading": "2. Kelayakan",
+        "body": [
+          "Anda harus berusia minimal 18 tahun, dan telah mencapai usia legal untuk ikut serta dalam permainan keterampilan dengan uang sungguhan di tempat tinggal Anda, untuk membuka akun atau bermain dengan taruhan.",
+          "Permainan dengan uang sungguhan hanya ditawarkan di wilayah yang tercantum dalam daftar yurisdiksi yang memenuhi syarat yang kami publikasikan. Di beberapa wilayah hanya permainan gratis yang tersedia, dan di wilayah lain layanan ini sama sekali tidak tersedia. Kami menentukan wilayah Anda dari koneksi Anda, dan Anda dilarang menggunakan VPN, proxy, atau cara lain apa pun agar tampak berada di tempat lain.",
+          "Satu orang, satu akun. Anda tidak boleh membuka akun untuk orang lain, berbagi akun Anda, atau bermain di akun milik orang lain."
+        ]
+      },
+      {
+        "heading": "3. Akun Anda",
+        "body": [
+          "Anda dapat mendaftar dengan alamat e-mail dan kata sandi, melalui layanan masuk pihak ketiga yang didukung, atau dengan dompet kripto di browser. Anda bertanggung jawab menjaga keamanan kredensial dan perangkat Anda serta atas segala hal yang dilakukan melalui akun Anda.",
+          "Segera beri tahu kami jika Anda yakin akun Anda telah digunakan tanpa izin Anda. Anda dapat meninjau dan mengakhiri sesi aktif Anda dari Pengaturan."
+        ]
+      },
+      {
+        "heading": "4. Permainan dan taruhan",
+        "body": [
+          "Saat Anda bergabung dengan permainan bertaruhan, taruhan diambil dari saldo tersedia Anda dan ditahan dalam escrow selama permainan berlangsung. Tidak ada pemain yang dapat menggunakan taruhan yang berada dalam escrow.",
+          "Saat permainan diselesaikan, pot hadiah diberikan kepada pemenang, dikurangi biaya platform tetap yang ditampilkan sebelum Anda berkomitmen. Remis mengembalikan kedua taruhan secara penuh tanpa biaya. Permainan yang dibatalkan sebelum kedua pemain melangkah, atau dianulir karena kesalahan di pihak kami, juga mengembalikan kedua taruhan secara penuh.",
+          "Hasil mengikuti aturan catur dan kontrol waktu yang dipilih untuk permainan tersebut. Kalah karena waktu habis, menyerah, meninggalkan permainan, atau terputus lebih lama dari yang diizinkan permainan dihitung sebagai kekalahan. Aturan permainan terperinci yang dipublikasikan di aplikasi merupakan bagian dari ketentuan ini."
+        ]
+      },
+      {
+        "heading": "5. Fair play",
+        "body": [
+          "Setiap permainan harus dimainkan oleh Anda sendiri. Bantuan mesin atau komputer lainnya, bantuan dari orang lain, berkolusi dengan lawan, sengaja kalah (termasuk untuk memindahkan uang antarakun), dan mengeksploitasi bug semuanya dilarang.",
+          "Permainan bertaruhan diperiksa secara otomatis untuk mendeteksi bantuan mesin dan pola yang tidak biasa. Permainan yang memicu tanda bahaya dapat ditahan untuk ditinjau sebelum diselesaikan. Jika pelanggaran terbukti, taruhan dikembalikan kepada pemain yang jujur dan kami dapat membatasi, menangguhkan, atau menutup secara permanen akun pelanggar.",
+          "Setiap keputusan dapat diajukan banding. Badan peninjau kami, Tribunal, menunjukkan kepada Anda apa yang ditemukan dan memberi Anda kesempatan menanggapi sebelum keputusan menjadi final. Selama akun dikunci, Anda tetap dapat menarik saldo Anda sendiri serta mengajukan atau mengikuti banding."
+        ]
+      },
+      {
+        "heading": "6. Deposit dan penarikan",
+        "body": [
+          "Saldo disimpan dalam stablecoin dolar AS. Anda dapat mendepositkan USDT di jaringan yang tercantum di dompet pada saat itu, saat ini Ethereum (ERC-20) dan Tron (TRC-20). Kirim hanya token dan jaringan yang ditampilkan di layar deposit: dana yang dikirim melalui jaringan lain atau dalam token lain dapat hilang dan tidak selalu dapat dipulihkan.",
+          "Deposit dikreditkan setelah dikonfirmasi oleh jaringan. Biaya jaringan untuk mengirim deposit dibayar oleh dompet Anda sendiri. Penarikan dibayarkan ke alamat yang Anda berikan kepada kami, dan Anda bertanggung jawab memasukkannya dengan benar.",
+          "Kami tidak menyediakan layanan investasi, penukaran, atau kustodian selain menyimpan saldo yang Anda gunakan untuk bermain, dan saldo Anda tidak menghasilkan bunga."
+        ]
+      },
+      {
+        "heading": "7. Verifikasi identitas (KYC)",
+        "body": [
+          "Anda dapat menarik dana hingga batas tanpa verifikasi tanpa membuktikan identitas Anda. Di atas batas tersebut, diperlukan verifikasi identitas satu kali: foto kartu identitas resmi dan swafoto, yang ditinjau oleh petugas.",
+          "Kami juga dapat meminta verifikasi kapan saja untuk memenuhi kewajiban anti pencucian uang, menyelidiki penipuan, atau sebelum mencairkan penarikan dalam jumlah besar. Kami dapat menunda atau menolak penarikan hingga pemeriksaan selesai."
+        ]
+      },
+      {
+        "heading": "8. Puzzle, turnamen, sponsor, dan referal",
+        "body": [
+          "Puzzle dapat dimainkan dengan taruhan. Sesi puzzle diselesaikan berdasarkan hasil yang ditampilkan saat sesi berakhir, dan aturan fair play yang sama berlaku.",
+          "Turnamen mengikuti biaya pendaftaran, struktur hadiah, dan jadwal yang dipublikasikan di halaman masing-masing turnamen. Turnamen dapat dibatalkan jika tidak mencapai jumlah pemain minimum, dan dalam hal itu biaya pendaftaran dikembalikan.",
+          "Merek dapat menjadi sponsor permainan, turnamen, atau hadiah. Hadiah bersponsor tunduk pada syarat yang ditampilkan bersamanya. Bonus referal hanya dibayarkan untuk pemain baru yang asli; hadiah yang diperoleh melalui akun palsu atau ganda akan hangus."
+        ]
+      },
+      {
+        "heading": "9. Analisis permainan AI",
+        "body": [
+          "PlayInChess dapat menulis analisis AI untuk permainan yang telah selesai: ringkasan jalannya permainan dan pelatih yang dapat Anda tanyai tentang permainan itu atau tentang langkah mana pun di dalamnya. Fitur ini tidak pernah tersedia selama permainan sedang berlangsung.",
+          "Analisis AI dibayar dengan kredit analisis, yang dibeli dalam paket dari saldo PlayInChess Anda: 10 kredit seharga $1, 50 kredit seharga $4, dan 200 kredit seharga $12. Satu kredit membuka analisis satu permainan untuk akun Anda, termasuk ringkasannya dan hingga 10 pertanyaan kepada pelatih; satu kredit tambahan menambah 10 pertanyaan lagi untuk permainan tersebut. Akun baru menerima satu kredit untuk mencobanya.",
+          "Kredit tidak dapat dikembalikan, tidak dapat ditarik atau dipindahkan, dan hanya digunakan untuk analisis AI. Pertanyaan yang gagal dijawab AI tidak dikenai biaya. Jika kami mengubah harga, kredit yang sudah Anda miliki tetap mempertahankan nilainya.",
+          "Analisis ditulis oleh model AI berdasarkan evaluasi mesin catur atas permainan tersebut. Analisis ini dimaksudkan untuk membantu Anda belajar; dapat mengandung kesalahan dan bukan putusan tentang fair play, hasil, atau pembayaran."
+        ]
+      },
+      {
+        "heading": "10. Perekaman, video langsung, dan obrolan",
+        "body": [
+          "Beberapa permainan dapat dimainkan dengan kamera dan mikrofon menyala, dan dapat disiarkan langsung kepada lawan Anda dan kepada penonton. Anda memilih apakah akan memainkan permainan yang direkam, dan permainan menunjukkan dengan jelas saat perekaman aktif. Dalam permainan yang mewajibkan kamera dan mikrofon, membiarkan sumber yang diwajibkan tetap mati melewati waktu yang diizinkan permainan berarti kalah, sama seperti terputus.",
+          "Dalam obrolan dan video, bersikaplah sopan. Pelecehan, ujaran kebencian, ancaman, menyebarkan informasi pribadi orang lain, spam, dan iklan tidak diizinkan. Laporan diteruskan ke Tribunal."
+        ]
+      },
+      {
+        "heading": "11. Bermain bertanggung jawab",
+        "body": [
+          "Bermain dengan uang harus tetap menyenangkan. Di Pengaturan Anda dapat menetapkan batas deposit, taruhan, dan kerugian, mengambil jeda, atau mengecualikan diri untuk periode yang lebih lama atau selamanya. Jeda atau pengecualian diri tidak dapat diakhiri lebih awal, baik oleh Anda maupun oleh dukungan.",
+          "Selama batas, jeda, atau pengecualian diri aktif, deposit dan permainan uang dibatasi sebagaimana dijelaskan di aplikasi. Penarikan tetap terbuka."
+        ]
+      },
+      {
+        "heading": "12. Menutup akun Anda",
+        "body": [
+          "Anda dapat menutup akun kapan saja dari Pengaturan, setelah sisa saldo Anda ditarik. Kami dapat menangguhkan atau menutup akun yang melanggar ketentuan ini, dan akan mengembalikan saldo yang tidak terkait dengan pelanggaran yang terbukti atau penahanan berdasarkan hukum.",
+          "Permainan dan catatan Tribunal tetap publik setelah akun ditutup, karena aturan mewajibkan jejak audit. Cara kami menangani data pribadi Anda dijelaskan dalam Kebijakan Privasi."
+        ]
+      },
+      {
+        "heading": "13. Tanggung jawab",
+        "body": [
+          "Kami berupaya menjaga layanan tetap tersedia dan adil, tetapi kami menyediakannya apa adanya dan tidak dapat menjanjikan bahwa layanan tidak akan pernah terganggu. Jika kegagalan teknis di pihak kami menghalangi permainan diselesaikan secara adil, kami akan menganulirnya dan mengembalikan taruhan.",
+          "Sejauh diizinkan oleh hukum, kami tidak bertanggung jawab atas kerugian yang disebabkan oleh perangkat atau koneksi Anda sendiri, oleh jaringan blockchain, atau oleh peristiwa di luar kendali wajar kami. Tidak ada dalam ketentuan ini yang membatasi hak Anda yang tidak dapat dibatasi oleh hukum."
+        ]
+      },
+      {
+        "heading": "14. Perubahan ketentuan ini",
+        "body": [
+          "Kami dapat memperbarui ketentuan ini seiring perubahan layanan. Kami akan menampilkan tanggal versi terbaru di bagian atas halaman ini dan memberi tahu Anda sebelumnya tentang setiap perubahan material. Terus menggunakan layanan setelah perubahan berlaku berarti Anda menerimanya."
+        ]
+      },
+      {
+        "heading": "15. Kontak",
+        "body": [
+          "Untuk pertanyaan apa pun tentang ketentuan ini, kirim email ke info@playinchess.com."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Kebijakan Privasi",
+    "intro": "Kebijakan ini menjelaskan data pribadi apa yang dikumpulkan PlayInChess saat Anda menggunakan layanan, alasan kami mengumpulkannya, berapa lama kami menyimpannya, dan pilihan yang Anda miliki.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Siapa yang bertanggung jawab",
+        "body": [
+          "PlayInChess bertanggung jawab atas data pribadi yang dijelaskan di sini. Anda dapat menghubungi kami tentang privasi melalui alamat di bagian Kontak di bawah."
+        ]
+      },
+      {
+        "heading": "2. Apa yang kami kumpulkan",
+        "body": [
+          "Data akun: nickname, alamat e-mail, kata sandi (disimpan hanya sebagai hash yang aman), metode masuk yang Anda gunakan, detail profil, dan pengaturan Anda.",
+          "Data dompet: alamat blockchain yang Anda gunakan untuk deposit dan penarikan, riwayat transaksi, dan saldo Anda. Jika Anda masuk dengan dompet kripto, alamat publik dompet tersebut.",
+          "Data permainan: permainan Anda beserta langkah-langkahnya, rating, hasil puzzle dan turnamen, pesan obrolan, laporan, dan kasus Tribunal. Permainan bersifat publik secara desain.",
+          "Data analisis AI: saat Anda membuka analisis AI untuk permainan yang telah selesai, langkah-langkahnya, evaluasi mesin atas langkah tersebut, serta nickname dan rating kedua pemain dikirim ke penyedia AI kami untuk menulis ringkasan; saat Anda mengajukan pertanyaan kepada pelatih, pertanyaan Anda dan pesan-pesan sebelumnya dalam percakapan itu juga dikirim. Kami mencatat pembelian kredit analisis Anda dan permainan mana yang Anda buka; kami tidak menyimpan percakapan Anda dengan pelatih.",
+          "Data verifikasi: saat verifikasi identitas diperlukan, foto dokumen identitas Anda dan swafoto, serta hasil peninjauannya.",
+          "Data perekaman: saat Anda menyalakan perekaman untuk suatu permainan, kamera dan mikrofon Anda disiarkan langsung melalui penyedia video kami kepada lawan Anda dan kepada penonton.",
+          "Data perangkat dan koneksi: alamat IP Anda, negara yang terkait dengannya, jenis browser dan perangkat, serta informasi sesi. Kami menggunakannya untuk menentukan layanan mana yang tersedia di wilayah Anda, menjaga keamanan akun Anda, dan mendeteksi penipuan."
+        ]
+      },
+      {
+        "heading": "3. Mengapa kami menggunakannya",
+        "body": [
+          "Untuk menjalankan akun Anda dan permainan yang Anda mainkan, menyelesaikan taruhan, serta memproses deposit dan penarikan.",
+          "Untuk menjelaskan permainan Anda yang telah selesai: ringkasan analisis AI dan jawaban pelatih atas pertanyaan Anda. Keduanya tidak tersedia selama permainan sedang berlangsung.",
+          "Untuk memenuhi kewajiban hukum kami, termasuk pemeriksaan usia dan wilayah, aturan anti pencucian uang, dan verifikasi identitas.",
+          "Untuk menjaga permainan tetap adil: memeriksa permainan dari bantuan mesin, menyelidiki laporan, dan memutuskan banding.",
+          "Untuk menegakkan batas bermain bertanggung jawab, jeda, dan pengecualian diri yang Anda tetapkan.",
+          "Untuk menjaga layanan tetap berfungsi: mendiagnosis kesalahan, mencegah penyalahgunaan, dan mengirimkan notifikasi yang Anda pilih untuk diterima."
+        ]
+      },
+      {
+        "heading": "4. Cookie dan penyimpanan lokal",
+        "body": [
+          "Kami menggunakan cookie dan penyimpanan lokal browser Anda agar Anda tetap masuk, mengingat preferensi Anda (seperti pemberitahuan yang telah Anda tutup), dan melindungi sesi Anda. Semua ini diperlukan agar layanan dapat berfungsi.",
+          "Kami tidak menggunakan cookie iklan atau menjual data Anda kepada pengiklan."
+        ]
+      },
+      {
+        "heading": "5. Dengan siapa kami membagikannya",
+        "body": [
+          "Penyedia layanan yang menjalankan bagian dari platform untuk kami, berdasarkan kontrak: hosting, layanan video langsung yang digunakan untuk permainan yang direkam, notifikasi push (Firebase Cloud Messaging) dan pengiriman e-mail, serta penyedia AI yang menulis ringkasan permainan dan jawaban pelatih (Anthropic). Anthropic hanya menerima data permainan dan percakapan yang dijelaskan di atas — bukan e-mail, dompet, atau dokumen identitas Anda — dan berdasarkan ketentuan komersialnya tidak menggunakannya untuk melatih modelnya.",
+          "Jaringan blockchain: deposit dan penarikan bersifat publik di jaringan yang digunakan, sesuai sifat teknologinya.",
+          "Pemain lain dan penonton dapat melihat nickname, profil, permainan, rating Anda, dan, saat Anda menyalakannya, video Anda.",
+          "Pihak berwenang, jika diwajibkan oleh hukum atau untuk melindungi pemain dari penipuan."
+        ]
+      },
+      {
+        "heading": "6. Berapa lama kami menyimpannya",
+        "body": [
+          "Kami menyimpan data akun selama akun Anda terbuka. Saat Anda menutup akun, profil dan data pribadi Anda dihapus dalam 30 hari.",
+          "Ringkasan analisis AI disimpan bersama analisis permainan selama permainan tersebut disimpan. Pembelian kredit Anda dan permainan yang Anda buka merupakan bagian dari riwayat dompet Anda dan disimpan sebagai catatan keuangan.",
+          "Permainan, catatan Tribunal, dan catatan keuangan yang wajib kami simpan menurut hukum tetap disimpan setelah penutupan akun, sebagaimana diperlukan untuk jejak audit dan selama periode yang ditetapkan aturan yang berlaku."
+        ]
+      },
+      {
+        "heading": "7. Hak Anda",
+        "body": [
+          "Tergantung tempat tinggal Anda, Anda mungkin berhak mengakses data yang kami simpan tentang Anda, memperbaikinya, menghapusnya, membatasi atau menolak cara kami menggunakannya, dan menerima salinannya dalam format portabel. Anda juga dapat mengajukan pengaduan kepada otoritas perlindungan data setempat.",
+          "Banyak di antaranya dapat Anda lakukan sendiri di Pengaturan: mengedit profil, mengelola notifikasi, mengakhiri sesi, dan menutup akun. Untuk hal lainnya, hubungi kami."
+        ]
+      },
+      {
+        "heading": "8. Keamanan",
+        "body": [
+          "Kami melindungi data Anda dengan enkripsi saat transit, kata sandi yang di-hash, kontrol akses, dan pemantauan. Tidak ada sistem yang benar-benar aman, jadi gunakan kata sandi yang kuat dan unik serta simpan kunci dompet Anda untuk diri sendiri — kami tidak akan pernah memintanya."
+        ]
+      },
+      {
+        "heading": "9. Usia",
+        "body": [
+          "PlayInChess ditujukan untuk orang dewasa. Kami tidak dengan sengaja mengumpulkan data dari siapa pun yang berusia di bawah 18 tahun, dan kami akan menutup akun mana pun yang kami temukan milik anak di bawah umur."
+        ]
+      },
+      {
+        "heading": "10. Perubahan kebijakan ini",
+        "body": [
+          "Kami dapat memperbarui kebijakan ini seiring perubahan layanan. Tanggal versi terbaru ditampilkan di bagian atas halaman ini, dan kami akan memberi tahu Anda sebelumnya tentang setiap perubahan material."
+        ]
+      },
+      {
+        "heading": "11. Kontak",
+        "body": [
+          "Untuk pertanyaan atau permintaan apa pun terkait privasi, kirim email ke info@playinchess.com."
+        ]
+      }
+    ]
+  }
+}

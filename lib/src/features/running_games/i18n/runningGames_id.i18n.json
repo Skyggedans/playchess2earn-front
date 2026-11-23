@@ -1,0 +1,10 @@
+{
+  "runningGamesCard": {
+    "active": "{count} aktif",
+    "empty": "Tidak ada permainan berjalan",
+    "title": "Permainan saya"
+  },
+  "runningGameTile": {
+    "madeMove": "Lawan sudah melangkah"
+  }
+}

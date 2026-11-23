@@ -1,0 +1,192 @@
+{
+  "title": "Pengaturan",
+  "autosaveHint": "perubahan disimpan otomatis",
+  "savedToast": "Tersimpan",
+  "saveFailedToast": "Gagal menyimpan — coba lagi",
+  "loadFailed": "Gagal memuat pengaturan",
+  "comingSoon": "Segera hadir",
+  "nav": {
+    "profile": "Profil",
+    "game": "Preferensi permainan",
+    "privacy": "Privasi",
+    "notifications": "Notifikasi",
+    "payments": "Pembayaran",
+    "responsiblePlay": "Bermain bertanggung jawab",
+    "security": "Keamanan",
+    "closeAccount": "Tutup akun"
+  },
+  "profile": {
+    "title": "Profil",
+    "hint": "ditampilkan ke pemain lain",
+    "changeAvatar": "Ganti avatar",
+    "uploadingAvatar": "Mengunggah…",
+    "avatarTooBig": "Gambar itu berukuran {size} MB. Batasnya {limit} MB.",
+    "avatarTooLarge": "Gambar itu lebih dari {limit}px di salah satu sisinya. Perkecil lalu coba lagi.",
+    "avatarWrongType": "File itu bukan gambar yang bisa kami baca, apa pun namanya. Pilih JPEG atau PNG.",
+    "avatarHeic": "Foto iPhone berformat HEIC, yang tidak bisa kami baca. Buka Pengaturan → Kamera → Format → Paling Kompatibel, lalu ambil fotonya lagi.",
+    "avatarWebp": "Gambar WebP tidak bisa dibaca di sini. Simpan sebagai JPEG atau PNG lalu pilih file itu.",
+    "avatarRejected": "Gambar itu tidak diterima. Coba gambar lain.",
+    "avatarFailed": "Gagal mengunggah — coba lagi.",
+    "removeAvatar": "Hapus",
+    "username": "Nama pengguna",
+    "usernameLocked": "Nama pengguna tidak dapat diubah",
+    "firstName": "Nama depan",
+    "lastName": "Nama belakang",
+    "country": "Negara",
+    "countryHint": "Belum diatur",
+    "aboutMe": "Tentang saya"
+  },
+  "game": {
+    "title": "Preferensi permainan",
+    "premove": "Premove",
+    "premoveDesc": "Antrekan langkah berikutnya saat giliran lawan.",
+    "autoQueen": "Promosi otomatis ke ratu",
+    "autoQueenDesc": "Lewati pemilih bidak saat promosi.",
+    "confirmResign": "Konfirmasi menyerah & tawaran remis",
+    "confirmResignDesc": "Menambahkan ketukan kedua — melindungi taruhan Anda dari salah klik.",
+    "sounds": "Suara",
+    "soundsDesc": "Suara papan saat bidak bergerak, memakan, memberi skak, dan saat permainan berakhir. Disimpan di perangkat ini.",
+    "soundsClassic": "Klasik",
+    "soundsWood": "Kayu",
+    "soundsMinimal": "Minimal",
+    "soundsOff": "Mati",
+    "soundsVolume": "Volume",
+    "soundsPreview": "Pratinjau",
+    "showToSpectators": "Penonton bisa melihat saya",
+    "showToSpectatorsDesc": "Dalam permainan yang direkam, penonton melihat kamera, mikrofon, dan layar Anda secara langsung. Mati: hanya lawan Anda dan rekaman yang melihat Anda. Anda bisa mengubahnya selama permainan.",
+    "pieceSet": "Set bidak",
+    "boardTheme": "Tema papan",
+    "boardThemeDesc": "Dipakai di mana saja: permainan, puzzle, pratinjau.",
+    "layout": "Tata letak layar permainan",
+    "layoutDesc": "Di ponsel atau tablet: kedua pemain dalam satu header (bertumpuk), atau lawan di atas papan dan Anda di bawahnya (terpisah). Otomatis memilih terpisah. Disimpan di perangkat ini.",
+    "layoutAuto": "Otomatis",
+    "layoutSplit": "Terpisah",
+    "layoutStacked": "Bertumpuk",
+    "language": "Bahasa",
+    "languageDesc": "Bahasa yang digunakan situs. Disimpan di perangkat ini."
+  },
+  "privacy": {
+    "title": "Privasi",
+    "blocked": {
+      "title": "Pemain diblokir",
+      "desc": "Mereka tidak bisa mengirim pesan, permintaan pertemanan, atau tantangan kepada Anda, dan pesan obrolan mereka disembunyikan dari Anda.",
+      "empty": "Anda belum memblokir siapa pun.",
+      "loadError": "Gagal memuat pemain yang Anda blokir",
+      "unblock": "Buka blokir"
+    },
+    "challenge": "Siapa yang bisa menantang Anda",
+    "challengeDesc": "Teman selalu bisa menantang permainan santai (tanpa taruhan).",
+    "message": "Siapa yang bisa mengirim pesan",
+    "online": "Tampilkan status online ke",
+    "onlineDesc": "Siapa pun di luar itu tidak melihat status sama sekali, bahkan waktu terakhir dilihat.",
+    "showRatings": "Tampilkan rating saya di profil publik",
+    "showRatingsDesc": "Riwayat permainan tetap terlihat — menyembunyikan rating hanya mengaburkan grafik.",
+    "audience": {
+      "everyone": "Semua",
+      "friends": "Teman",
+      "nobody": "Tidak ada"
+    }
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "previewCenter": "Pratinjau pusat →",
+    "push": "Push",
+    "email": "E-mail",
+    "types": {
+      "yourMove": {
+        "label": "Giliran Anda",
+        "desc": "Lawan melangkah dalam permainan korespondensi, atau jam Anda berjalan."
+      },
+      "friendChallenges": {
+        "label": "Tantangan teman",
+        "desc": "Undangan bermain, dengan taruhan yang ditampilkan. Terima langsung dari notifikasi."
+      },
+      "friendsSocial": {
+        "label": "Teman & sosial",
+        "desc": "Permintaan pertemanan, permintaan yang diterima, dan pengikut baru."
+      },
+      "tournamentStarting": {
+        "label": "Turnamen dimulai",
+        "desc": "Pengingat 10 menit sebelum turnamen yang Anda ikuti."
+      },
+      "pairings": {
+        "label": "Pasangan",
+        "desc": "Pasangan ronde di turnamen yang Anda ikuti."
+      },
+      "stakeSettled": {
+        "label": "Taruhan diselesaikan",
+        "desc": "Menang atau kalah, dengan jumlah pasti setelah potongan."
+      },
+      "depositsWithdrawals": {
+        "label": "Deposit & penarikan",
+        "desc": "Uang masuk dan keluar dari saldo Anda."
+      },
+      "tribunal": {
+        "label": "Tribunal",
+        "desc": "Putusan atas laporan Anda, pengembalian dana, dan kasus yang ditugaskan kepada Anda."
+      }
+    },
+    "weeklyDigest": "Ringkasan mingguan",
+    "weeklyDigestDesc": "Hanya e-mail — hasil Anda, perubahan rating, dan sorotan teman."
+  },
+  "payments": {
+    "title": "Pembayaran",
+    "autoWithdraw": "Tarik otomatis",
+    "autoWithdrawDesc": "Mengajukan permintaan penarikan setiap kali saldo Anda melebihi ${threshold}. Permintaan ditinjau sebelum dikirim.",
+    "autoWithdrawNeedsHistory": "Tersedia setelah penarikan pertama Anda selesai — tarik otomatis hanya bisa membayar ke alamat yang pernah Anda gunakan.",
+    "autoWithdrawDestinationUnavailable": "Tujuan yang tersimpan saat ini tidak diterima. Tujuan baru baru bisa dipilih di sini setelah penarikan ke tujuan itu selesai.",
+    "autoWithdrawDestinationUnavailableWhileOn": "Tidak ada pembayaran selama kondisi itu berlangsung. Anda dapat mematikan tarik otomatis di sini.",
+    "destination": "Tujuan",
+    "threshold": "Ambang (USD)",
+    "thresholdMin": "Ambang minimum adalah ${amount}.",
+    "thresholdInvalid": "Masukkan jumlah ambang yang valid.",
+    "autoWithdrawFee": "Biaya jaringan ${fee} dipotong dari setiap pengajuan.",
+    "autoWithdrawSaveFailed": "Gagal menyimpan tarik otomatis",
+    "limitsTitle": "Batas",
+    "limitsHint": "bermain bertanggung jawab",
+    "limits": "Batas deposit, taruhan, dan kerugian",
+    "limitsDesc": "Bersama dengan jeda, pengecualian diri, dan pengingat realitas — di Bermain bertanggung jawab.",
+    "openResponsiblePlay": "Buka Bermain bertanggung jawab"
+  },
+  "responsiblePlay": {
+    "title": "Bermain bertanggung jawab"
+  },
+  "security": {
+    "title": "Keamanan",
+    "twoFa": "Autentikasi dua faktor",
+    "twoFaDesc": "Akan diwajibkan untuk penarikan besar.",
+    "password": "Kata sandi",
+    "passwordDesc": "Kami akan mengirim tautan ke e-mail Anda untuk mengatur yang baru.",
+    "changePassword": "Ubah kata sandi",
+    "sessions": "Sesi aktif",
+    "thisDevice": "Perangkat ini",
+    "revoke": "Cabut",
+    "revokeTitle": "Cabut sesi ini?",
+    "revokeBody": "Perangkat ini akan dikeluarkan pada permintaan berikutnya.",
+    "cancel": "Batal",
+    "unknownDevice": "Perangkat tidak dikenal",
+    "sessionsEmpty": "Tidak ada sesi aktif lainnya.",
+    "justNow": "baru saja",
+    "minutesAgo": "{minutes} mnt lalu",
+    "hoursAgo": "{hours} jam lalu",
+    "daysAgo": "{days} hr lalu"
+  },
+  "danger": {
+    "title": "Tutup akun",
+    "withdrawFirst": "Tarik sisa saldo terlebih dahulu",
+    "withdrawFirstDesc": "Dana harus ditarik sebelum akun dapat ditutup.",
+    "withdrawFirstDescAmount": "Saldo Anda {balance}. Dana harus ditarik sebelum akun dapat ditutup.",
+    "withdrawFirstDescFrozen": "Saldo Anda {balance} (+{frozen} dibekukan). Dana harus ditarik sebelum akun dapat ditutup.",
+    "goToBalance": "Ke saldo",
+    "close": "Tutup akun secara permanen",
+    "closeDesc": "Permainan dan catatan Tribunal tetap publik (aturan mewajibkan jejak audit); profil dan data pribadi Anda dihapus dalam 30 hari.",
+    "closeButton": "Tutup akun…",
+    "dialog": {
+      "title": "Tutup akun?",
+      "body": "Ini menonaktifkan akun Anda dan mengeluarkan Anda. Permainan dan catatan audit tetap publik. Ini tidak dapat dibatalkan dari aplikasi.",
+      "cancel": "Batal",
+      "confirm": "Tutup akun",
+      "failed": "Kami tidak dapat menutup akun — silakan coba lagi"
+    }
+  }
+}

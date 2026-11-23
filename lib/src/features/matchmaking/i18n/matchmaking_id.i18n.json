@@ -1,0 +1,49 @@
+{
+  "searching": {
+    "title": "Mencari lawan…",
+    "stake": "Taruhan",
+    "poolBoth": "{count} mencari di taruhan ini · rata-rata tunggu {wait} dtk",
+    "poolCountOnly": "{count} mencari di taruhan ini",
+    "poolAlone": "Anda yang pertama di taruhan ini — tunggu sebentar",
+    "cancel": "Batalkan",
+    "timeLeft": "Berhenti dalam {time}"
+  },
+  "noOpponent": {
+    "title": "Lawan tidak ditemukan",
+    "body": "Tidak ada yang mengambil syarat ini dalam {seconds} detik. Cari lagi, atau pilih permainan dari lobi.",
+    "searchAgain": "Cari lagi",
+    "browseLobby": "Lihat lobi"
+  },
+  "found": {
+    "tag": "Lawan ditemukan",
+    "bothStake": "Taruhan masing-masing",
+    "winnerTakes": "pemenang dapat",
+    "expiresIn": "otomatis ditolak dalam {time}",
+    "decline": "Tolak",
+    "accept": "Terima · taruhan",
+    "opponentAccepted": "{nickname} sudah menerima"
+  },
+  "terms": {
+    "rated": "berperingkat",
+    "casual": "santai"
+  },
+  "escrow": {
+    "title": "Taruhan di escrow",
+    "subtitle": "Taruhan Anda disimpan dengan aman. Permainan dimulai begitu {nickname} menyamainya.",
+    "waiting": "Menunggu {nickname} mengonfirmasi taruhannya…",
+    "cancel": "Batal & kembalikan dana"
+  },
+  "entry": {
+    "quickPair": "Cari lawan",
+    "searching": "Mencari…"
+  },
+  "errors": {
+    "signIn": "Masuk untuk bermain dengan taruhan",
+    "expired": "Tawaran pertandingan kedaluwarsa — mencari lagi",
+    "failed": "Terjadi kesalahan. Coba lagi.",
+    "stalled": "Pencarian lawan tidak merespons. Periksa koneksi Anda dan coba lagi.",
+    "retry": "Coba lagi",
+    "leave": "Keluar",
+    "captureNeeded": "Mulai pencarian terekam dari formulir — formulir akan meminta kamera, mikrofon, dan layar Anda terlebih dahulu."
+  }
+}

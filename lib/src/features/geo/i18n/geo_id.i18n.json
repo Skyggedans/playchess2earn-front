@@ -1,0 +1,35 @@
+{
+  "block": {
+    "pill": "Ketersediaan layanan",
+    "title": "Belum tersedia di wilayah Anda",
+    "bodyKnown": "Sepertinya Anda terhubung dari {country}, tempat permainan keterampilan dengan uang sungguhan belum berlisensi. Kami hanya beroperasi di tempat yang diizinkan — itu bagian dari bermain adil.",
+    "bodyUnknown": "Kami tidak dapat memastikan wilayah Anda, dan permainan keterampilan dengan uang sungguhan belum berlisensi di semua tempat. Kami hanya beroperasi di tempat yang diizinkan — itu bagian dari bermain adil.",
+    "eligibleLink": "Lihat daftar yurisdiksi yang memenuhi syarat",
+    "emailHint": "you@example.com",
+    "notifyCta": "Beri tahu saya",
+    "notifyHint": "Satu email saat kami hadir di wilayah Anda. Tidak lebih.",
+    "notifyDone": "Anda sudah terdaftar. Kami akan mengirim email sekali saja.",
+    "invalidEmail": "Masukkan e-mail yang valid",
+    "legal": "18+ · Bermainlah secara bertanggung jawab",
+    "terms": "Ketentuan",
+    "privacy": "Privasi"
+  },
+  "free": {
+    "pill": "Dibuka untuk waktu terbatas",
+    "title": "Permainan gratis tersedia di wilayah Anda",
+    "body": "Permainan latihan, puzzle, dan pertandingan tanpa peringkat — tanpa taruhan, tanpa deposit.",
+    "cta": "Main gratis",
+    "stakeLabel": "Main gratis",
+    "stakeNote": "Taruhan tidak tersedia di wilayah Anda — permainan ini untuk latihan."
+  },
+  "jurisdictions": {
+    "title": "Di mana PlayInChess tersedia",
+    "subtitle": "Permainan dengan uang sungguhan hanya ditawarkan di tempat permainan berbasis keterampilan berlisensi. Daftar ini mencerminkan penerapan saat ini.",
+    "allowedHeading": "Main dengan uang",
+    "freeHeading": "Hanya main gratis",
+    "blockedHeading": "Tidak tersedia",
+    "openByDefault": "Permainan dengan uang sungguhan dibuka di semua tempat kecuali wilayah di bawah ini.",
+    "empty": "Saat ini tidak ada wilayah yang dibatasi.",
+    "cantLoad": "Gagal memuat daftar saat ini."
+  }
+}

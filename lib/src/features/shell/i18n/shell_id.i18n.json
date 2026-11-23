@@ -1,0 +1,24 @@
+{
+  "mainMenu": {
+    "play": "Main",
+    "puzzles": "Puzzle",
+    "players": "Pemain",
+    "tournaments": "Turnamen",
+    "watch": "Tonton",
+    "about": "Tentang",
+    "notifications": "Notifikasi",
+    "messages": "Pesan",
+    "runningGames": "Permainan saya",
+    "profile": "Profil"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Petak ini berada di luar papan.",
+    "message": "Tautan rusak atau halaman telah dipindahkan. Saldo, permainan aktif, dan riwayat Anda tetap persis seperti yang Anda tinggalkan.",
+    "lobby": "Ke lobi",
+    "myGames": "Permainan saya",
+    "support": "Terus sampai di sini? Beri tahu dukungan — sertakan tautan yang Anda ikuti.",
+    "supportSubject": "Tautan rusak di PlayInChess",
+    "supportBody": "Tautan yang saya ikuti:\n\nYang saya harapkan untuk dilihat:"
+  }
+}

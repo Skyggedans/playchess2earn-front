@@ -1,0 +1,80 @@
+{
+  "title": "Analisis",
+  "viewAnalysis": "Lihat analisis",
+  "review": "Ulasan",
+  "backToBoard": "Tampilkan papan besar",
+  "engineTitle": "Evaluasi lokal",
+  "engineSwitch": "Evaluasi mesin lokal",
+  "engineSwitchOn": "Evaluasi mesin lokal: aktif",
+  "engineSwitchOff": "Evaluasi mesin lokal: nonaktif",
+  "engineDepth": "kedalaman {depth}",
+  "phases": {
+    "opening": "Pembukaan",
+    "middlegame": "Babak tengah",
+    "endgame": "Babak akhir"
+  },
+  "advantageTitle": "Keunggulan sepanjang permainan",
+  "advantageSubtitle": "putih vs hitam",
+  "accuracy": "Akurasi",
+  "inaccuracies": "Kurang akurat",
+  "mistakes": "Kesalahan",
+  "blunders": "Blunder",
+  "avgCentipawnLoss": "Rata-rata kehilangan centipawn",
+  "analyzing": "Menganalisis permainan…",
+  "analyzingSubtitle": "Memeriksa ulang setiap langkah dengan mesin. Ini hanya sebentar.",
+  "unavailable": "Analisis tidak tersedia",
+  "unavailableSubtitle": "Kami tidak dapat menganalisis permainan ini.",
+  "bestWas": "{move} adalah langkah terbaik.",
+  "showBestMove": "Tampilkan {move} di papan",
+  "showLineMove": "Tampilkan posisi setelah {move}",
+  "coach": {
+    "title": "Pelatih",
+    "subtitle": "Tanya tentang permainan ini",
+    "recapTitle": "Ringkasan permainan AI",
+    "summaryTitle": "Ringkasan",
+    "askGame": "Tanya tentang permainan",
+    "askMove": "Tanya pelatih",
+    "askMoveAbout": "Tanya pelatih tentang {move}",
+    "moveInputHint": "Tanya tentang {move}",
+    "recapShow": "Tampilkan ringkasan",
+    "recapHide": "Sembunyikan ringkasan",
+    "recapLoading": "Menulis ringkasan…",
+    "recapPending": "Ringkasan ditulis setelah mesin memeriksa setiap langkah.",
+    "recapFailed": "Gagal menulis ringkasan.",
+    "retry": "Coba lagi",
+    "you": "Anda",
+    "coachName": "Pelatih",
+    "inputHint": "Tanya pelatih tentang permainan ini",
+    "send": "Kirim",
+    "prompts": {
+      "whereLost": "Di mana saya kalah?",
+      "bestPlay": "Apa yang seharusnya saya mainkan?",
+      "biggestBlunder": "Jelaskan blunder terbesar saya"
+    },
+    "movePrompts": {
+      "whyMistake": "Mengapa ini kesalahan?",
+      "bestInstead": "Apa yang seharusnya saya mainkan?",
+      "idea": "Apa idenya?"
+    },
+    "freeLeft(param=n)": {
+      "zero": "Tidak ada sisa pertanyaan gratis hari ini",
+      "other": "Sisa {n} pertanyaan gratis hari ini"
+    },
+    "quotaExceeded": "Anda telah memakai 2 pertanyaan gratis hari ini — kuota kembali pukul 00:00 UTC",
+    "unlock": "Buka analisis",
+    "unavailable": "Pelatih sedang tidak tersedia. Coba lagi sebentar lagi.",
+    "gameNotFinished": "Pelatih menjawab setelah permainan selesai.",
+    "analysisNotReady": "Pelatih menjawab setelah analisis mesin siap. Coba lagi sebentar lagi.",
+    "notFound": "Permainan atau ronde ini tidak ditemukan.",
+    "refused": "Pelatih tidak dapat menjawab itu. Tanyakan tentang permainan ini — langkah, rencana, dan kesalahannya.",
+    "failed": "Pelatih gagal menjawab. Pertanyaan tidak dihitung — coba lagi.",
+    "signedOut": "Masuk untuk bertanya kepada pelatih tentang permainan ini.",
+    "signIn": "Masuk",
+    "showMove": "Tampilkan {move} di papan"
+  },
+  "quality": {
+    "inaccuracy": "Kurang akurat",
+    "mistake": "Kesalahan",
+    "blunder": "Blunder"
+  }
+}

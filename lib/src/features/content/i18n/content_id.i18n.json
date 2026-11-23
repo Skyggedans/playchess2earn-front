@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "title": "Panduan varian",
+    "lede": "Sembilan cara bermain, di papan dan jam yang sama. Berikut cara setiap varian dimulai, apa yang berubah dalam aturannya, dan cara memenangkannya.",
+    "timeControls": {
+      "title": "Kontrol waktu",
+      "note": "Setiap varian tersedia di setiap kontrol waktu. Pilih salah satu preset ini saat membuat permainan, atur sendiri waktu dasar dalam menit dan inkremen dalam detik, atau bermain tanpa jam sama sekali.",
+      "playedAt": "Dimainkan di semua kecepatan"
+    },
+    "diagramCaption": "Posisi awal",
+    "diagramCaption960": "Salah satu dari 960 posisi awal",
+    "rulesLabel": "Aturan",
+    "winLabel": "Cara menang",
+    "classic": {
+      "rules": "Catur standar dengan aturan FIDE — rokade, en passant, dan promosi persis seperti yang Anda kenal.",
+      "win": "Skakmat raja lawan. Permainan juga bisa berakhir karena waktu, menyerah, atau remis."
+    },
+    "crazyHouse": {
+      "rules": "Catur standar dengan satu tambahan: bidak yang Anda tangkap berganti warna dan masuk ke tangan Anda. Pada giliran mana pun, alih-alih melangkah, Anda boleh menaruh bidak dari tangan ke petak kosong. Pion tidak boleh ditaruh di baris pertama atau terakhir.",
+      "win": "Skakmat, seperti catur klasik."
+    },
+    "chess960": {
+      "rules": "Baris belakang diacak sebelum permainan — gajah di warna petak yang berlawanan dan raja di antara kedua benteng — dan Hitam mencerminkan Putih. Pion berdiri di tempat biasanya, dan rokade tetap menempatkan raja dan benteng di petak rokade yang biasa.",
+      "win": "Skakmat, seperti catur klasik."
+    },
+    "kingOfTheHill": {
+      "rules": "Catur standar dengan cara menang kedua: bawa raja Anda ke salah satu dari empat petak pusat — d4, e4, d5, atau e5.",
+      "win": "Skakmat, atau bawa raja Anda dengan aman ke petak pusat."
+    },
+    "threeCheck": {
+      "rules": "Catur standar, tetapi setiap skak dihitung. Papan mencatat jumlah skak yang diberikan setiap sisi.",
+      "win": "Berikan skak tiga kali, atau skakmat."
+    },
+    "atomic": {
+      "rules": "Setiap tangkapan adalah ledakan: bidak yang menangkap, bidak yang ditangkap, dan setiap bidak selain pion di delapan petak sekitarnya disingkirkan. Raja tidak bisa menangkap, dan raja yang berdampingan tidak bisa saling skak.",
+      "win": "Ledakkan raja lawan, atau skakmat."
+    },
+    "antiChess": {
+      "rules": "Catur kalah. Menangkap itu wajib — jika Anda bisa menangkap, Anda harus, dan boleh memilih jika ada beberapa. Raja adalah bidak biasa: tidak ada skak, tidak ada rokade, dan pion boleh promosi menjadi raja.",
+      "win": "Kehilangan semua bidak Anda, atau tidak punya langkah legal."
+    },
+    "horde": {
+      "rules": "Putih tidak punya pasukan, hanya tiga puluh enam pion; Hitam punya set biasa. Pion Putih di baris pertama juga boleh maju dua petak.",
+      "win": "Putih menang dengan skakmat. Hitam menang dengan menangkap semua pion dan bidak putih."
+    },
+    "racingKings": {
+      "rules": "Kedua sisi mulai berdampingan di dua baris pertama, tanpa pion. Tidak ada yang boleh memberi skak — langkah yang membuat raja mana pun terkena skak adalah ilegal.",
+      "win": "Jadilah yang pertama membawa raja ke baris kedelapan. Jika Putih sampai di sana dan Hitam bisa mencapainya pada langkah berikutnya, permainan berakhir remis."
+    }
+  },
+  "careers": {
+    "title": "Karier",
+    "lede": "Orang-orang di balik PlayInChess, cara kami membangunnya, dan cara menghubungi kami.",
+    "who": {
+      "title": "Siapa kami",
+      "body": "PlayInChess adalah tim kecil yang membangun tempat di mana keahlian catur dimainkan dengan taruhan nyata — secara adil, dengan setiap permainan bertaruhan direkam dan setiap kasus fair play diputuskan oleh panel peninjau. Kami mengerjakan permainannya, uang di baliknya, dan alat yang menjaganya tetap jujur."
+    },
+    "how": {
+      "title": "Cara kami bekerja",
+      "points": [
+        "Jarak jauh, dan tertulis: setiap perubahan dimulai sebagai tiket dan masuk sebagai commit yang ditinjau.",
+        "Tes lebih dulu — tes yang gagal masuk sebelum perubahan yang membuatnya lulus.",
+        "Satu trunk, langkah kecil, dan rangkaian tes yang tetap hijau sebelum apa pun di-push.",
+        "Teks produk yang jujur: sebuah layar hanya menyatakan apa yang benar-benar dilakukan sistem."
+      ]
+    },
+    "openings": {
+      "title": "Belum ada lowongan saat ini",
+      "body": "Kami sedang tidak merekrut. Jika Anda ingin bekerja bersama kami saat kami merekrut, ceritakan siapa Anda dan apa yang ingin Anda bangun."
+    },
+    "write": "Tulis ke"
+  },
+  "blog": {
+    "title": "Blog",
+    "lede": "Kabar dan catatan dari tim yang membangun PlayInChess.",
+    "read": "Baca tulisan",
+    "published": "Terbit {date}"
+  },
+  "contact": {
+    "title": "Hubungi kami",
+    "lede": "Ada pertanyaan tentang permainan, dompet, atau akun Anda? Seorang anggota tim kami membaca setiap pesan.",
+    "chat": {
+      "title": "Live chat",
+      "body": "Cara tercepat menghubungi kami: tanyakan di obrolan di situs ini dan kami menjawab Anda di sana.",
+      "cta": "Buka obrolan"
+    },
+    "email": {
+      "title": "Email",
+      "body": "Tulis kepada kami kapan saja — kami membalas melalui email.",
+      "copy": "Salin",
+      "copied": "Disalin"
+    },
+    "sponsorship": {
+      "title": "Merek dan kerja sama sponsor",
+      "body": "Ingin merek Anda tampil di turnamen kami dan di hadapan para pemain kami? Lihat apa saja yang termasuk dalam kerja sama sponsor, atau tulis kepada kami tentang hal itu.",
+      "see": "Lihat kerja sama sponsor",
+      "write": "Tulis tentang sponsor"
+    }
+  }
+}

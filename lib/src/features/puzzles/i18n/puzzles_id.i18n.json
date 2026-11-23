@@ -1,0 +1,216 @@
+{
+  "hero": {
+    "eyebrow": "Puzzle · Main demi uang",
+    "title": "Pecahkan dengan tajam.",
+    "titleAccent": "Cairkan lebih tajam.",
+    "subtitle": "Taktik dengan taruhan nyata — duel melawan rival, naik di turnamen, pertaruhkan streak Anda, atau ikut balapan langsung. Keterampilan membayar.",
+    "ratingLabel": "Rating puzzle",
+    "streakLabel": "Streak harian",
+    "earnedLabel": "Pendapatan minggu ini"
+  },
+  "free": {
+    "tag": "Puzzle harian gratis",
+    "title": "Pemanasan — tanpa taruhan",
+    "subtitle": "Jaga streak Anda dan tetap tajam untuk arena berbayar.",
+    "streak": "Streak {count} hari",
+    "streakHint": "pecahkan hari ini untuk menjaganya",
+    "noStreak": "Belum ada streak",
+    "noStreakHint": "pecahkan hari ini untuk memulai",
+    "cta": "Pecahkan puzzle gratis",
+    "taken": "Sudah dipecahkan hari ini — kembali besok",
+    "playAnyway": "Pecahkan lagi"
+  },
+  "resume": {
+    "title": "Sesi bertaruhan menunggu Anda",
+    "body": "Anda meninggalkan sesi di tengah jalan. Taruhan Anda tetap di escrow sampai diselesaikan — lanjutkan dari posisi terakhir."
+  },
+  "fairPlay": {
+    "title": "Dilindungi fair play.",
+    "body": "Setiap langkah diperiksa di server kami, solusinya tidak pernah sampai ke browser Anda, dan waktu dihitung oleh jam server.",
+    "link": "Cara kerjanya"
+  },
+  "modes": {
+    "sectionTitle": "Pilih arena Anda",
+    "sectionLede": "4 cara menghasilkan",
+    "stakes": "taruhan",
+    "soon": "Segera",
+    "play": "Main",
+    "popular": "Populer",
+    "free": {
+      "name": "Puzzle gratis",
+      "tagline": "Tanpa taruhan · jaga streak Anda",
+      "blurb": "Satu puzzle berperingkat per hari. Memanaskan Anda dan mengkalibrasi rating puzzle Anda."
+    },
+    "rush": {
+      "name": "Rush Bet",
+      "tagline": "Pertaruhkan streak · capai target untuk mencairkan",
+      "blurb": "Pecahkan melawan waktu. Tiga kesalahan mengakhiri putaran. Capai target untuk memenangkan pengali."
+    },
+    "duel": {
+      "name": "Puzzle Duel",
+      "tagline": "1 lawan 1 · tercepat ambil pot",
+      "blurb": "Kedua pemain berlomba memecahkan puzzle yang sama. Solusi benar pertama memenangkan pot."
+    },
+    "race": {
+      "name": "Puzzle Race",
+      "tagline": "Balapan langsung · podium berbagi pot",
+      "blurb": "Semua orang memecahkan rangkaian yang sama melawan waktu. Podium berbagi pot hadiah."
+    },
+    "tournament": {
+      "name": "Puzzle Tournament",
+      "tagline": "Skor teratas berbagi dana hadiah",
+      "blurb": "Pecahkan sebanyak mungkin puzzle dalam waktu yang ditentukan. Skor tertinggi berbagi dana hadiah."
+    }
+  },
+  "stats": {
+    "title": "Statistik puzzle Anda",
+    "subtitle": "sepanjang waktu",
+    "solved": "Terpecahkan",
+    "winRate": "Rasio menang",
+    "bestStreak": "Streak terbaik",
+    "netEarned": "Pendapatan bersih"
+  },
+  "leaderboard": {
+    "title": "Penghasil teratas",
+    "subtitle": "minggu ini",
+    "solved": "{count} terpecahkan",
+    "you": "Anda",
+    "empty": "Belum ada sesi berbayar yang diselesaikan minggu ini."
+  },
+  "solve": {
+    "leave": "Keluar",
+    "pot": "pot",
+    "practice": "latihan",
+    "whiteToMove": "Putih jalan",
+    "blackToMove": "Hitam jalan",
+    "findTheWin": "temukan kemenangan",
+    "wrong": "Bukan itu — coba lagi",
+    "wrongPaid": "Bukan itu",
+    "correct": "Benar",
+    "solved": "Terpecahkan!",
+    "hint": "Petunjuk",
+    "hintCost": "setengah poin",
+    "moveCount": "{count} langkah dicari",
+    "oneMove": "1 langkah dicari",
+    "tactics": "Taktik",
+    "resume": "Lanjutkan sesi",
+    "timeLeft": "Sisa waktu",
+    "go": "MULAI",
+    "matching": "Mencari lawan yang seimbang…",
+    "matchingRace": "Mengisi peserta…",
+    "matchingHint": "dicocokkan per rating · taruhan di escrow",
+    "leaveQueue": "Keluar antrean",
+    "seatsTaken": "{taken} dari {seats} kursi"
+  },
+  "result": {
+    "freeWin": "Pemecahan bagus!",
+    "freeLoss": "Usaha yang bagus",
+    "win": "Anda menang!",
+    "loss": "Tanpa pembayaran",
+    "refundedTitle": "Taruhan dikembalikan",
+    "refund": "pengembalian",
+    "refundedToBalance": "dikembalikan ke saldo Anda",
+    "solved": "Terpecahkan",
+    "points": "Poin",
+    "placed": "Peringkat",
+    "payout": "pembayaran",
+    "stake": "taruhan",
+    "lost": "hilang",
+    "playAgain": "Main lagi"
+  },
+  "errors": {
+    "noPuzzles": "Saat ini tidak ada puzzle yang tersedia. Coba lagi sebentar lagi.",
+    "sessionGone": "Sesi itu sudah tidak tersedia.",
+    "moveFailed": "Gagal mengirim langkah itu. Coba lagi.",
+    "hintFailed": "Gagal mendapatkan petunjuk. Coba lagi.",
+    "generic": "Terjadi kesalahan. Coba lagi."
+  },
+  "entry": {
+    "stakeLabel": "Pilih taruhan Anda",
+    "entry": "Biaya masuk",
+    "targetPayout": "Target pembayaran",
+    "winnerTakes": "Pemenang dapat",
+    "prizePot": "Pot hadiah ({count} pemain)",
+    "prizeFund": "Dana hadiah ({count} pemain)",
+    "balance": "Saldo Anda",
+    "notEnough": "Saldo tidak cukup — tambah dana dulu.",
+    "balanceFailed": "Gagal memuat saldo Anda.",
+    "balanceRetry": "Coba lagi",
+    "addFunds": "Tambah dana",
+    "escrow": "akan ditahan di escrow sampai sesi diselesaikan.",
+    "start": "Mulai",
+    "findOpponent": "Cari lawan",
+    "joinRace": "Ikut balapan",
+    "enterTournament": "Ikut turnamen",
+    "multiplier": "{value}×",
+    "cancel": "Batal",
+    "fairPlay": "Dilindungi fair play · taruhan di escrow · pembayaran instan",
+    "failed": "Gagal memulai sesi. Coba lagi.",
+    "tableGone": "Meja itu sudah tidak terbuka. Pilih yang lain."
+  },
+  "rails": {
+    "rush": {
+      "points": "poin",
+      "solvedCount": "{count} terpecahkan",
+      "combo": "kombo ×{count}",
+      "target": "Target {count} pemecahan",
+      "targetHit": "Target tercapai — cairkan kapan saja",
+      "targetPending": "Capai target untuk menang",
+      "multiplier": "({value}×)",
+      "cashOut": "Cairkan",
+      "cashOutFailed": "Gagal mencairkan. Coba lagi."
+    },
+    "duel": {
+      "vs": "VS",
+      "you": "Anda",
+      "solving": "Memecahkan…",
+      "solved": "Terpecahkan",
+      "out": "Gugur",
+      "title": "Benar pertama menang",
+      "body": "Anda dan lawan berlomba memecahkan puzzle yang sama. Kirim langkah yang benar lebih dulu dan pot menjadi milik Anda.",
+      "winnerTakes": "Pemenang dapat",
+      "ratedWinnerTakes": "Rating lawan {rating} · pemenang dapat"
+    },
+    "race": {
+      "title": "Balapan langsung · hingga {count} poin",
+      "place": "P{place}",
+      "splits": "Podium berbagi pot — ke-1 50% · ke-2 30% · ke-3 20%",
+      "splitsOf": "Podium berbagi pot — {shares}",
+      "share(ordinal)": {
+        "other": "ke-{n} {share}"
+      },
+      "shareSeparator": " · "
+    },
+    "tournament": {
+      "title": "Klasemen",
+      "prize": "hadiah",
+      "place": "#{place} dari {field}",
+      "points": "{count} poin",
+      "finishEarly": "Selesai lebih awal",
+      "finished": "Selesai — menunggu yang lain",
+      "finishedHint": "Skor Anda dibekukan. Dana hadiah dibagi setelah semua selesai atau waktu habis.",
+      "finishTitle": "Selesai sekarang?",
+      "finishBody": "Skor Anda dibekukan pada {score} poin dan Anda tidak dapat membuat langkah lagi. Dana hadiah dibagi setelah semua selesai atau waktu habis.",
+      "finishConfirm": "Selesai",
+      "finishCancel": "Lanjut",
+      "finishFailed": "Gagal menyelesaikan. Coba lagi."
+    }
+  },
+  "live": {
+    "title": "Sedang live",
+    "subtitle": "{count} kursi kosong",
+    "join": "Gabung",
+    "rated": "berperingkat",
+    "stake": "taruhan",
+    "seats": "{taken}/{seats} terisi"
+  },
+  "warmUp": {
+    "title": "Pemanasan puzzle",
+    "prompt": "Temukan langkahnya",
+    "solved": "Terpecahkan",
+    "wrong": "Bukan yang itu — coba lagi",
+    "streak": "{count} berturut-turut",
+    "next": "Puzzle berikutnya",
+    "skip": "Lewati →"
+  }
+}

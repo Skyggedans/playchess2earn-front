@@ -1,0 +1,13 @@
+{
+  "title": "Pesan",
+  "subtitle": "Percakapan Anda",
+  "empty": "Belum ada percakapan",
+  "emptyBody": "Buka profil seseorang dan tekan Pesan untuk memulai.",
+  "cantLoad": "Gagal memuat pesan Anda",
+  "noPreview": "Belum ada pesan",
+  "unread": "{count} belum dibaca",
+  "message": "Pesan",
+  "notAllowed": "Pemain ini tidak menerima pesan dari Anda.",
+  "cantOpen": "Gagal membuka percakapan itu",
+  "openInbox": "Pesan"
+}

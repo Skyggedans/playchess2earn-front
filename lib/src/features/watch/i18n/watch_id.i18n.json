@@ -1,0 +1,84 @@
+{
+  "titleLead": "Tonton",
+  "titleAccent": "langsung",
+  "subtitle": "Permainan uang secara langsung, dengan papan sebagai fokus. Ikuti papan berperingkat yang penting — setiap permainan adalah duel taruhan nyata untuk memperebutkan pot.",
+  "liveCount": "{count} papan langsung",
+  "watching": "{count} menonton",
+  "filters": {
+    "all": "Semua",
+    "poolLabel": "Pot",
+    "poolAny": "Semua",
+    "poolSmall": "< 50",
+    "poolMedium": "50–200",
+    "poolLarge": "200+",
+    "ratingLabel": "Rating",
+    "ratingAny": "Semua",
+    "rating1300": "1300+",
+    "rating1450": "1450+",
+    "showing": "Menampilkan {shown} dari {total} papan"
+  },
+  "featured": {
+    "flag": "Papan unggulan · langsung",
+    "move": "langkah {count}",
+    "stake": "taruhan {amount}",
+    "viewers": "{count} menonton",
+    "prizeLabel": "Pot hadiah",
+    "prizeNote": "Pemenang ambil semua · permainan uang berperingkat",
+    "chatTitle": "Obrolan langsung",
+    "watch": "Tonton langsung"
+  },
+  "error": {
+    "title": "Gagal memuat papan langsung",
+    "subtitle": "Siaran langsung tidak merespons. Permainannya sendiri tidak bermasalah.",
+    "retry": "Coba lagi"
+  },
+  "grid": {
+    "empty": "Saat ini tidak ada papan langsung yang cocok dengan filter ini.",
+    "idle": "Saat ini tidak ada papan langsung — papan akan terisi lagi saat pemain online.",
+    "reset": "Reset filter"
+  },
+  "quiet": {
+    "title(param=count)": {
+      "other": "Jam sepi — hanya {count} papan uang langsung"
+    },
+    "body": "Sebagian besar aksi berlangsung pukul 12:00–02:00 UTC, dan papan terisi lagi saat pemain online. Sementara itu, inilah jadwal berikutnya — pasang pengingat dan kami akan memberi tahu Anda.",
+    "utc": "UTC",
+    "buyIn": "buy-in",
+    "entryOpen": "terbuka",
+    "entryBand": "{min}–{max}",
+    "entryFrom": "{min}+",
+    "entryUpTo": "hingga {max}",
+    "remind": "Ingatkan",
+    "reminded": "Diatur",
+    "reminderSet": "Pengingat diatur — kami akan memberi tahu Anda 10 menit sebelum {name}",
+    "reminderFailed": "Gagal mengubah pengingat. Coba lagi sebentar lagi.",
+    "remindSignIn": "Masuk dan kami akan memberi tahu Anda sebelum dimulai.",
+    "nothingScheduled": "Tidak ada jadwal lain dalam 24 jam ke depan.",
+    "unavailable": "Jadwal sedang diperbarui."
+  },
+  "rail": {
+    "poolsTitle": "Pot terbesar hari ini",
+    "poolsSub": "Pot hadiah permainan uang terbesar dalam 24 jam terakhir",
+    "poolsEmpty": "Belum ada papan uang hari ini.",
+    "earnersTitle": "Penghasil teratas hari ini",
+    "earnersSub": "Pemain dengan kemenangan permainan uang terbesar sejak 00:00 UTC",
+    "earnersEmpty": "Belum ada yang untung hari ini.",
+    "record": "{count} permainan · {percent}% menang",
+    "live": "LIVE",
+    "liveNow": "sedang live",
+    "finished": "selesai",
+    "unavailable": "Klasemen sedang diperbarui."
+  },
+  "tweaks": {
+    "title": "Tata letak",
+    "open": "Tata letak",
+    "densityLabel": "Kepadatan kartu",
+    "densityGrid": "Ringkas",
+    "densityFeed": "Lega",
+    "layoutLabel": "Tata letak",
+    "featured": "Papan unggulan",
+    "rail": "Panel kanan",
+    "brandLabel": "Aksen",
+    "done": "Selesai"
+  }
+}
