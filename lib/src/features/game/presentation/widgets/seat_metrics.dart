@@ -50,6 +50,30 @@ class SeatMetrics {
     _ => tight,
   };
 
+  /// The window's metrics for a strip [stripWidth] wide, stepped down while
+  /// the strip is too narrow for them: beside a tablet's side rail the board
+  /// column is narrower than a phone's whole page, and the window's tablet
+  /// tile and clock left the name no room at all (EG-799).
+  static SeatMetrics forStrip({
+    required double windowWidth,
+    required double stripWidth,
+  }) {
+    final byStrip = switch (stripWidth) {
+      >= 360 => tablet,
+      >= 280 => phone,
+      _ => tight,
+    };
+
+    final byWindow = of(windowWidth);
+
+    return _ladder.indexOf(byStrip) < _ladder.indexOf(byWindow)
+        ? byStrip
+        : byWindow;
+  }
+
+  /// The rungs from the tightest up.
+  static const _ladder = [tight, phone, tablet];
+
   final double tileSize;
   final double badgeSize;
   final double clockFontSize;

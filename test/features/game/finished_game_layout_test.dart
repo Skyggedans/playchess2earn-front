@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:livekit_client/livekit_client.dart';
+import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
@@ -13,6 +15,7 @@ import 'package:playchess2earn/src/features/game/presentation/pages/game_page.da
 import 'package:playchess2earn/src/features/responsible/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
+import '../../support/bundled_fonts.dart';
 import 'support/game_page_harness.dart';
 
 final _l10n = AppLocale.en.buildSync().game;
@@ -35,12 +38,14 @@ Future<void> _pump(
   double width, {
   GameState? state,
   bool isPopupClosed = true,
+  Room? room,
 }) async {
   await pumpGamePage(
     tester,
     width: width,
     height: _windowHeight,
     isScaled: true,
+    room: room,
     state: state ?? harnessGame(isRecordable: false, status: .resigned),
     overrides: [
       walletBalanceProvider.overrideWith(
@@ -95,6 +100,10 @@ Color? _clockColor(WidgetTester tester, String nickname) => tester
     ?.color;
 
 void main() {
+  // Real type rather than the placeholder face, whose digits run nearly twice
+  // as wide: these are width budgets, and the clocks are digits.
+  setUpAll(loadBundledFonts);
+
   for (final width in _windows) {
     testWidgets('at a $width window the finished game fits it, the board '
         'and the header inside the window and the board a real size', (
@@ -199,6 +208,28 @@ void main() {
       );
     });
   }
+
+  testWidgets('at the narrowest tablet window a recorded game\'s header, '
+      'with Hide, the spectator switch and every chip, still fits its row', (
+    tester,
+  ) async {
+    final room = await roomOutsideFakeClock(tester);
+
+    // One pixel past the phone rung: the narrowest bar that carries the chips.
+    await _pump(
+      tester,
+      Breakpoints.phone * GlobalUiScale.factor + 1,
+      state: harnessGame(),
+      room: room,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(_inBar(find.byTooltip(_l10n.infoBar.followers)), findsOneWidget);
+    expect(
+      _logicalSize(tester, find.byType(InfoBarBlock)).height,
+      lessThanOrEqualTo(200),
+    );
+  });
 
   for (final width in [..._midWindows, 390.0]) {
     testWidgets('at a $width window the clock of the side to move is lit '

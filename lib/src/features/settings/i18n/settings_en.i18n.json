@@ -52,7 +52,7 @@
     "boardTheme": "Board theme",
     "boardThemeDesc": "Used everywhere: games, puzzles, previews.",
     "layout": "Game screen layout",
-    "layoutDesc": "On a phone or a tablet: both players in one header (stacked), or the opponent above the board and you below it (split). Auto picks split on a phone and stacked on a tablet. Kept on this device.",
+    "layoutDesc": "On a phone or a tablet: both players in one header (stacked), or the opponent above the board and you below it (split). Auto picks split. Kept on this device.",
     "layoutAuto": "Auto",
     "layoutSplit": "Split",
     "layoutStacked": "Stacked"

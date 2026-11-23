@@ -22,12 +22,17 @@ class AnalysisView extends ConsumerWidget {
     required this.round,
     required this.result,
     required this.navigation,
+    this.resultActions,
   });
 
   final String gameId;
   final int round;
   final AnalysisResultInfo result;
   final AnalysisNavigation navigation;
+
+  /// What the player can do about the result, under the score on its card —
+  /// the game's rematch. Null draws the card without a footer.
+  final Widget? resultActions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +42,7 @@ class AnalysisView extends ConsumerWidget {
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.gap,
       children: [
-        ResultBoard(result: result),
+        ResultBoard(result: result, actions: resultActions),
         ..._enginePanels(analysis),
       ],
     );

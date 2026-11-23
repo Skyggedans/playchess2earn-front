@@ -182,8 +182,13 @@ abstract final class E2eKeys {
   /// move-back, each keyed as on the wide controls.
   static const gameMoreMenu = ValueKey<String>('e2e-game-more-menu');
 
-  /// The compact info bar's Rematch / Withdraw / Accept, once the game is over.
+  /// Rematch / Withdraw / Accept under the result on the post-game card, once
+  /// the game is over and the result card is closed — on every tier (EG-799).
   static const gameBarRematch = ValueKey<String>('e2e-game-bar-rematch');
+
+  /// The cross at the top right of the result card shown once the game has
+  /// ended; Escape and a tap on the dimmed page around it close it too.
+  static const gameResultClose = ValueKey<String>('e2e-game-result-close');
 
   /// The tablet's collapsed move row: opens the full move table.
   static const gameMovesExpand = ValueKey<String>('e2e-game-moves-expand');

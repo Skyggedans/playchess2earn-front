@@ -7,9 +7,12 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// The result scoreboard — a winner banner (who won and how) over the match
 /// score, mirroring the mockup's `ResultBoard`.
 class ResultBoard extends StatelessWidget {
-  const ResultBoard({super.key, required this.result});
+  const ResultBoard({super.key, required this.result, this.actions});
 
   final AnalysisResultInfo result;
+
+  /// A footer under the score, for the caller's own buttons.
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +87,11 @@ class ResultBoard extends StatelessWidget {
               ],
             ),
           ),
+          if (actions case final actions?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: actions,
+            ),
         ],
       ),
     );

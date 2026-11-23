@@ -7,7 +7,6 @@ import 'package:money2/money2.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
@@ -29,13 +28,12 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/head_to_he
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_rating_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/game_variant_icon.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piece_icon.dart';
-import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_stake_gate.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_control.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_metrics.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
-import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 import 'package:playchess2earn/src/features/user/integration/follows.dart';
@@ -138,9 +136,9 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final phase = _phaseOf(_gameState);
     final width = MediaQuery.sizeOf(context).width;
-    // Below the wide rung the bar restacks into the mockup's three-row
-    // MGameHeader (meta + rec / players with inline tiles & clocks / captures).
-    // It follows the page tier — same rung, same window — because the single
+    // Below the wide rung the bar restacks into the mockup's MGameHeader: a
+    // meta row with the recording state, then — stacked — the players with
+    // the score between them (EG-799). It follows the page tier — same rung, same window — because the single
     // wide bar only fits beside the desktop grid.
     final isCompact = width <= Breakpoints.wide;
 
@@ -185,11 +183,14 @@ class _Bar extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Compact bar — the mockup's three-row MGameHeader
+// Compact bar — the mockup's MGameHeader, in two rows at most
 // ---------------------------------------------------------------------------
 
-/// The info bar restacked for compact tiers: a meta + recording row, a players
-/// row with inline camera tiles and clocks, then a captures + score row.
+/// The info bar restacked for compact tiers: a meta + recording row — with the
+/// audience as chips on a tablet — and, when the players are stacked in it, a
+/// row of them with inline camera tiles, clocks and captures, the score
+/// between them. A small phone keeps the captures and the score on a third
+/// row, and a phone the audience on a last one.
 class _CompactBar extends ConsumerWidget {
   const _CompactBar({
     required this._gameId,
@@ -215,7 +216,6 @@ class _CompactBar extends ConsumerWidget {
     // page makes, from the same window, so the two cannot disagree.
     final layout = resolveCompactLayout(
       ref.watch(gameLayoutControllerProvider),
-      isPhone: width <= Breakpoints.phone,
     );
 
     // Whether spectators may see this player, for the switch beside Hide. Read
@@ -260,7 +260,7 @@ class _CompactBar extends ConsumerWidget {
   }
 }
 
-/// The three rows themselves, once the bar knows how much room it has.
+/// The rows themselves, once the bar knows how much room it has.
 class _CompactRows extends StatelessWidget {
   const _CompactRows({
     required this._gameId,
@@ -323,8 +323,25 @@ class _CompactRows extends StatelessWidget {
     final game = _gameState.lobbyGame!;
     final isWaiting = _phase == .waiting;
     final hasPlayerRows = _hasPlayerRows;
-    final isTinyPhone =
-        MediaQuery.sizeOf(context).width <= Breakpoints.tinyPhone;
+    final width = MediaQuery.sizeOf(context).width;
+    final isTinyPhone = width <= Breakpoints.tinyPhone;
+
+    // A tablet's bar is one row of meta and small chips, with the players at
+    // the board or in one row under it (EG-799). A phone has no width for the
+    // chips beside its buttons and keeps the audience on a row of its own.
+    final isPhone = width <= Breakpoints.phone;
+
+    // The score between the two plates, and each plate's captures on it,
+    // wherever the plates have the room — so the stacked bar is two rows. Half
+    // a small phone's bar does not, and keeps the captures row under them.
+    final hasInlineScore = !_metrics.isTight;
+
+    final recChip = RecModeChip(
+      key: E2eKeys.gameRecChip,
+      isOn: game.recordable,
+      isScreenCapable: _isScreenCapable,
+      isLive: isBeingRecorded(_gameState),
+    );
 
     return Column(
       mainAxisSize: .min,
@@ -357,14 +374,20 @@ class _CompactRows extends StatelessWidget {
               Expanded(
                 child: _CompactMeta(gameState: _gameState, phase: _phase),
               ),
-              Expanded(
-                child: RecModeChip(
-                  key: E2eKeys.gameRecChip,
-                  isOn: game.recordable,
-                  isScreenCapable: _isScreenCapable,
-                  isLive: isBeingRecorded(_gameState),
+              // A tablet's chip is as wide as its glyphs and word, not half
+              // the bar: stretched, it read as an empty text field.
+              if (isPhone)
+                Expanded(child: recChip)
+              else
+                SizedBox(
+                  width: _recChipWidth(
+                    isScreenCapable: _isScreenCapable,
+                    isLive: game.recordable && isBeingRecorded(_gameState),
+                  ),
+                  child: recChip,
                 ),
-              ),
+              if (!isPhone)
+                _AudienceChips(gameId: _gameId, gameState: _gameState),
               // One cluster rather than two children of the meta row: the
               // row's own 9px gaps are what a 320px phone cannot spare, and
               // the two buttons sit closer to each other than to the chip.
@@ -423,15 +446,28 @@ class _CompactRows extends StatelessWidget {
                       side: _seats.top,
                       hidden: _isHidden,
                       metrics: _metrics,
+                      hasCaptures: hasInlineScore,
                     ),
                   ),
-                  const VerticalDivider(
-                    width: 9,
-                    thickness: 1,
-                    indent: 3,
-                    endIndent: 3,
-                    color: Palette.line,
-                  ),
+                  if (hasInlineScore)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Center(
+                        child: _ScoreChip(
+                          gameId: _gameId,
+                          gameState: _gameState,
+                          isFinished: _phase == .finished,
+                        ),
+                      ),
+                    )
+                  else
+                    const VerticalDivider(
+                      width: 9,
+                      thickness: 1,
+                      indent: 3,
+                      endIndent: 3,
+                      color: Palette.line,
+                    ),
                   Expanded(
                     child: _CompactPlayer(
                       gameId: _gameId,
@@ -440,6 +476,7 @@ class _CompactRows extends StatelessWidget {
                       side: _seats.bottom,
                       hidden: _isHidden,
                       metrics: _metrics,
+                      hasCaptures: hasInlineScore,
                     ),
                   ),
                 ],
@@ -457,24 +494,9 @@ class _CompactRows extends StatelessWidget {
             child: _CancelTableButton(gameId: _gameId),
           ),
         ],
-        // Its counterpart once the game is over: the wide bar's rematch, which
-        // was out of reach on every compact tier once the card was closed.
-        if (_phase == .finished &&
-            !_gameState.isSpectator &&
-            isRematchable(_gameState)) ...[
+        if (!isWaiting && hasPlayerRows && !hasInlineScore) ...[
           const Divider(height: 1, color: Palette.line),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(11, 8, 11, 9),
-            child: _RematchControl(
-              gameId: _gameId,
-              gameState: _gameState,
-              buttonKey: E2eKeys.gameBarRematch,
-            ),
-          ),
-        ],
-        if (!isWaiting && hasPlayerRows) ...[
-          const Divider(height: 1, color: Palette.line),
-          // Row 3 — captured material + score.
+          // Row 3 — captured material + score, on a small phone.
           Padding(
             padding: const EdgeInsets.fromLTRB(11, 7, 11, 7),
             child: Row(
@@ -516,19 +538,120 @@ class _CompactRows extends StatelessWidget {
             ),
           ),
         ],
-        // The audience stats, which the compact bar simply did not have. Last,
-        // so the board keeps the top of the screen.
-        const Divider(height: 1, color: Palette.line),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(11, 7, 11, 8),
-          child: Center(
-            child: FittedBox(
-              fit: .scaleDown,
-              child: _StatsZone(gameId: _gameId, gameState: _gameState),
+        // The audience stats on a phone, whose top row has no room for the
+        // chips a tablet carries there. Last, so the board keeps the top of
+        // the screen.
+        if (isPhone) ...[
+          const Divider(height: 1, color: Palette.line),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(11, 7, 11, 8),
+            child: Center(
+              child: FittedBox(
+                fit: .scaleDown,
+                child: _StatsZone(gameId: _gameId, gameState: _gameState),
+              ),
             ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The width of a tablet's recording chip: its glyphs and the word beside
+/// them — On, Off, or REC while egress writes — plus the chip's own padding
+/// and border. See [RecModeChip] for the room each label needs.
+double _recChipWidth({required bool isScreenCapable, required bool isLive}) =>
+    (isLive ? 132 : 112) + (isScreenCapable ? 21 : 0);
+
+/// The audience as a tablet's bar carries it: the pot, the spectators and the
+/// followers as small chips in its top row, each a glyph and a number with the
+/// word in its tooltip — where they used to take a whole row (EG-799).
+class _AudienceChips extends ConsumerWidget {
+  const _AudienceChips({required this._gameId, required this._gameState});
+
+  final String _gameId;
+  final GameState _gameState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.game.infoBar;
+    final stake = _gameState.lobbyGame?.bet;
+    final hasStake = stake != null && !stake.isZero;
+
+    final spectatorCount =
+        ref.watch(spectatorsFeedProvider(_gameId)).value?.viewers ?? 0;
+
+    return Row(
+      mainAxisSize: .min,
+      spacing: 6,
+      children: [
+        if (hasStake)
+          _AudienceChip(
+            tooltip:
+                '${l10n.prizePool} · '
+                '${l10n.stakeEach(amount: formatMoneyNoTrailingZeroes(stake))}',
+            value: formatMoneyNoTrailingZeroes(
+              _winnerTakes(stake, _gameState.settlementRakeBps),
+            ),
+            leading: const Coin(size: 12, color: Palette.yellow),
+          ),
+        _AudienceChip(
+          tooltip: l10n.spectators,
+          value: spectatorCount.toString(),
+          leading: const Icon(Icons.group, size: 13, color: Palette.yellow),
+        ),
+        _AudienceChip(
+          tooltip: l10n.followers,
+          value: _followersTotal(ref, _gameState),
+          leading: const Icon(
+            Icons.person_outline,
+            size: 13,
+            color: Palette.yellow,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _AudienceChip extends StatelessWidget {
+  const _AudienceChip({
+    required this._tooltip,
+    required this._value,
+    required this._leading,
+  });
+
+  final String _tooltip;
+  final String _value;
+  final Widget _leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: _tooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: Palette.line),
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: 4,
+          children: [
+            _leading,
+            Text(
+              _value,
+              style: AppText.label.copyWith(
+                fontSize: 11,
+                letterSpacing: 0,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -587,7 +710,7 @@ class _CompactPlayer extends StatelessWidget {
     required this._side,
     required this._hidden,
     required this._metrics,
-    this._isBoardStrip = false,
+    this._hasCaptures = false,
     this._hasScoreChip = false,
   });
 
@@ -604,10 +727,10 @@ class _CompactPlayer extends StatelessWidget {
   /// the opponent's strip on a phone, where the bar's own chip is not drawn.
   final bool _hasScoreChip;
 
-  /// Hugging the board rather than sitting in the bar, which is where the phone
-  /// puts it: the captured material and "· to move" come along, because the bar
-  /// rows that used to carry them are not on screen.
-  final bool _isBoardStrip;
+  /// Whether the captured material and "· to move" ride on the plate: hugging
+  /// the board, where the bar rows that carry them are not on screen, and in
+  /// a stacked bar with the room, which has no captures row under the plates.
+  final bool _hasCaptures;
 
   @override
   Widget build(BuildContext context) {
@@ -619,7 +742,7 @@ class _CompactPlayer extends StatelessWidget {
     final isOwn = !_gameState.isSpectator && _gameState.ownSide == _side;
 
     // Two plates side by side in a small phone's bar (the stacked layout).
-    final isCramped = _metrics.isTight && !_isBoardStrip;
+    final isCramped = _metrics.isTight && !_hasCaptures;
 
     if (player == null) {
       final l10n = context.t.game.infoBar;
@@ -747,7 +870,7 @@ class _CompactPlayer extends StatelessWidget {
                         gameState: _gameState,
                         side: _side,
                       ),
-                    if (_isBoardStrip) ...[
+                    if (_hasCaptures) ...[
                       _CapturedRow(
                         gameState: _gameState,
                         side: _side,
@@ -814,17 +937,25 @@ class BoardPlayerStrip extends ConsumerWidget {
 
     if (gameState?.lobbyGame == null) return const SizedBox.shrink();
 
+    final isHidden = ref.watch(videoHiddenProvider(_gameId));
+    final windowWidth = MediaQuery.sizeOf(context).width;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: _CompactPlayer(
-        gameId: _gameId,
-        gameState: gameState!,
-        phase: _phaseOf(gameState),
-        side: _side,
-        hidden: ref.watch(videoHiddenProvider(_gameId)),
-        metrics: SeatMetrics.of(MediaQuery.sizeOf(context).width),
-        isBoardStrip: true,
-        hasScoreChip: _hasScoreChip,
+      child: LayoutBuilder(
+        builder: (context, constraints) => _CompactPlayer(
+          gameId: _gameId,
+          gameState: gameState!,
+          phase: _phaseOf(gameState),
+          side: _side,
+          hidden: isHidden,
+          metrics: SeatMetrics.forStrip(
+            windowWidth: windowWidth,
+            stripWidth: constraints.maxWidth,
+          ),
+          hasCaptures: true,
+          hasScoreChip: _hasScoreChip,
+        ),
       ),
     );
   }
@@ -1275,6 +1406,12 @@ class _Clock extends HookWidget {
         : Palette.ink;
 
     if (_metrics case final metrics?) {
+      // Beside the board the clock that is not running steps back, so the one
+      // that is reads at a glance (EG-799). Low time stays red either way.
+      final plateColor = _phase == .live && !active && !low
+          ? Palette.inkDim
+          : timeColor;
+
       return Container(
         padding: metrics.clockPadding,
         decoration: BoxDecoration(
@@ -1294,7 +1431,7 @@ class _Clock extends HookWidget {
               fontWeight: FontWeight.w900,
               height: 1,
               letterSpacing: -0.4,
-              color: timeColor,
+              color: plateColor,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -1911,7 +2048,7 @@ class _Controls extends HookConsumerWidget {
         spacing: 5,
         children: [
           switch (_phase) {
-            .finished => _RematchControl(gameId: _gameId, gameState: gameState),
+            .finished => RematchControl(gameId: _gameId, gameState: gameState),
             .waiting when gameState.isClosedTable => const SizedBox.shrink(),
             .waiting => _CancelTableButton(gameId: _gameId),
             // The one set of controls a game has (EG-731): the phase button,
@@ -1951,129 +2088,6 @@ class _DangerButton extends StatelessWidget {
         textStyle: AppText.label.copyWith(fontSize: 11.5, letterSpacing: 0),
       ),
       icon: Icon(_icon, size: 13, color: Palette.red),
-      label: Text(_label),
-      onPressed: _onPressed,
-    );
-  }
-}
-
-/// The finished board's one control, and what it does depends on whether an
-/// offer is standing: this player's own can be withdrawn, the opponent's can be
-/// taken up. It used to send OFFER regardless, which the server refuses while
-/// an offer stands — so after closing the result card a player had a button
-/// that did nothing. An aborted board has none: the abort already refunded the
-/// stakes and took its commission, and the server refuses a rematch there.
-/// Whether the board can be played again: an aborted board is not replayed,
-/// and neither is an arena one — the arena pairs both players again
-/// (GR-ROUND-09).
-bool isRematchable(GameState gameState) =>
-    gameState.status != .aborted && gameState.lobbyGame?.type != .tournament;
-
-class _RematchControl extends ConsumerWidget {
-  const _RematchControl({
-    required this._gameId,
-    required this._gameState,
-    this._buttonKey,
-  });
-
-  final String _gameId;
-  final GameState _gameState;
-
-  /// The key for whichever button this draws: the compact bar's own, for the
-  /// end-to-end tests.
-  final Key? _buttonKey;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!isRematchable(_gameState)) return const SizedBox.shrink();
-
-    final l10n = context.t.game;
-    final controller = ref.watch(gameControllerProvider(_gameId).notifier);
-    final nickname = ref.watch(currentUserProvider).value?.nickname;
-    final isMyOffer = nickname != null && _gameState.offerNickname == nickname;
-
-    // Offering or accepting a staked rematch puts the stake up again; say what
-    // is missing instead of offering a button the server would refuse.
-    // Withdrawing an offer of one's own costs nothing.
-    final block = isMyOffer && _gameState.rematchOffered
-        ? null
-        : watchRematchStakeBlock(ref, _gameState);
-
-    if (block != null) {
-      return switch (block) {
-        RematchShortOfStake(:final shortfall) => _AmberButton(
-          key: _buttonKey,
-          icon: Icons.add,
-          label: context.t.game.rematchStake.needMoreShort(
-            amount: formatMoneyNoTrailingZeroes(shortfall),
-          ),
-          onPressed: () => WalletDepositRoute(
-            amount: shortfall.amount.toDecimal().toDouble(),
-          ).push<void>(context),
-        ),
-        RematchMoneyPaused() => _AmberButton(
-          key: _buttonKey,
-          icon: Icons.pause,
-          label: context.t.game.rematchStake.pausedShort,
-          onPressed: null,
-        ),
-      };
-    }
-
-    if (!_gameState.rematchOffered) {
-      return _AmberButton(
-        key: _buttonKey,
-        icon: Icons.refresh,
-        label: l10n.rematch,
-        onPressed: controller.offerRematch,
-      );
-    }
-
-    if (isMyOffer) {
-      return _AmberButton(
-        key: _buttonKey,
-        icon: Icons.undo,
-        label: l10n.rematchWithdraw,
-        onPressed: controller.declineRematch,
-      );
-    }
-
-    return _AmberButton(
-      key: _buttonKey,
-      icon: Icons.check,
-      label: l10n.rematchAccept,
-      onPressed: controller.acceptRematch,
-    );
-  }
-}
-
-class _AmberButton extends StatelessWidget {
-  const _AmberButton({
-    super.key,
-    required this._icon,
-    required this._label,
-    required this._onPressed,
-  });
-
-  final IconData _icon;
-  final String _label;
-
-  /// Null draws the button disabled — a rematch money play is paused for.
-  final VoidCallback? _onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: Palette.yellowBright,
-        foregroundColor: Palette.onPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        minimumSize: const Size.fromHeight(32),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-        textStyle: AppText.label.copyWith(fontSize: 12, letterSpacing: 0),
-      ),
-      icon: Icon(_icon, size: 14, color: Palette.onPrimary),
       label: Text(_label),
       onPressed: _onPressed,
     );
@@ -2167,18 +2181,9 @@ class _FollowersStat extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.t.game.infoBar;
-    final game = _gameState.lobbyGame;
-
-    final counts = [game?.whitePlayer?.id, game?.blackPlayer?.id].nonNulls
-        .map((id) => ref.watch(followCountsProvider(id)).value?.followers)
-        .toList();
-
-    final isKnown = counts.isNotEmpty && counts.every((count) => count != null);
-
-    final total = counts.nonNulls.fold(0, (sum, count) => sum + count);
 
     return _Stat(
-      value: isKnown ? total.toString() : '—',
+      value: _followersTotal(ref, _gameState),
       label: l10n.followers,
       leading: const Icon(
         Icons.person_outline,
@@ -2187,6 +2192,22 @@ class _FollowersStat extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Both players' followers added together, or a dash until both counts are
+/// in — see [_FollowersStat].
+String _followersTotal(WidgetRef ref, GameState gameState) {
+  final game = gameState.lobbyGame;
+
+  final counts = [game?.whitePlayer?.id, game?.blackPlayer?.id].nonNulls
+      .map((id) => ref.watch(followCountsProvider(id)).value?.followers)
+      .toList();
+
+  final isKnown = counts.isNotEmpty && counts.every((count) => count != null);
+
+  final total = counts.nonNulls.fold(0, (sum, count) => sum + count);
+
+  return isKnown ? total.toString() : '—';
 }
 
 class _Stat extends StatelessWidget {

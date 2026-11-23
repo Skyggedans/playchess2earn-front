@@ -458,13 +458,46 @@ class _FittedBoard extends HookConsumerWidget {
             width: width,
             child: _SizeReporter(
               onSize: (size) => measured.value = size,
-              child: _isSeated
-                  ? _BoardSeats(gameId: _gameId)
-                  : _Board(gameId: _gameId),
+              // Inside the measure, so the card's padding counts in the
+              // part of the column that does not grow with the board.
+              child: _BoardCard(
+                child: _isSeated
+                    ? _BoardSeats(gameId: _gameId)
+                    : _Board(gameId: _gameId),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// The board, and the players around it where they sit there, on a panel of
+/// their own between the header and the side column — the three used to run
+/// together into one navy surface (EG-799). The same surface and hairline as
+/// the side column's cards, so the page reads as three cards.
+class _BoardCard extends StatelessWidget {
+  const _BoardCard({required this._child});
+
+  static const double _padding = 8;
+
+  /// How far in from the card's edge the board starts: the padding and the
+  /// hairline around it.
+  static const double inset = _padding + 1;
+
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(_padding),
+      decoration: BoxDecoration(
+        color: Palette.navy2,
+        border: Border.all(color: Palette.line),
+        borderRadius: AppRadii.brMd,
+      ),
+      child: _child,
     );
   }
 }
@@ -482,7 +515,10 @@ double _fittedWidth({
   if (measured == null) return available;
 
   final fixed = measured.height - heightPerWidth * measured.width;
-  final floor = math.min(GamePage._minFittedBoardWidth, available);
+  final floor = math.min(
+    GamePage._minFittedBoardWidth + 2 * _BoardCard.inset,
+    available,
+  );
 
   return ((budget - fixed) / heightPerWidth).clamp(floor, available).toDouble();
 }
@@ -655,11 +691,7 @@ class _TabletLayout extends HookConsumerWidget {
     final infoHeight = useValueNotifier<double>(0);
 
     final isSplit =
-        resolveCompactLayout(
-          ref.watch(gameLayoutControllerProvider),
-          isPhone: false,
-        ) ==
-        .split;
+        resolveCompactLayout(ref.watch(gameLayoutControllerProvider)) == .split;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -753,11 +785,7 @@ class _MobileLayout extends HookConsumerWidget {
     final tab = useState(initialTab);
 
     final isSplit =
-        resolveCompactLayout(
-          ref.watch(gameLayoutControllerProvider),
-          isPhone: true,
-        ) ==
-        .split;
+        resolveCompactLayout(ref.watch(gameLayoutControllerProvider)) == .split;
 
     final section = switch (tab.value) {
       // The mockup keeps the moves with the board — a player should not have

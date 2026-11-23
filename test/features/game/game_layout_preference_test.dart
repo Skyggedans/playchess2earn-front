@@ -15,27 +15,12 @@ void main() {
   group('resolveCompactLayout', () {
     test('Auto seats the players around the board on every tier', () {
       // A tablet's stacked header came to five rows over the board (EG-799).
-      expect(
-        resolveCompactLayout(.auto, isPhone: true),
-        CompactGameLayout.split,
-      );
-      expect(
-        resolveCompactLayout(.auto, isPhone: false),
-        CompactGameLayout.split,
-      );
+      expect(resolveCompactLayout(.auto), CompactGameLayout.split);
     });
 
     test('a choice applies on both tiers', () {
-      for (final isPhone in [true, false]) {
-        expect(
-          resolveCompactLayout(.stacked, isPhone: isPhone),
-          CompactGameLayout.stacked,
-        );
-        expect(
-          resolveCompactLayout(.split, isPhone: isPhone),
-          CompactGameLayout.split,
-        );
-      }
+      expect(resolveCompactLayout(.stacked), CompactGameLayout.stacked);
+      expect(resolveCompactLayout(.split), CompactGameLayout.split);
     });
   });
 

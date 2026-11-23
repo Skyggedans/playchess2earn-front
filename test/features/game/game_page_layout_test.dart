@@ -271,9 +271,11 @@ void main() {
     expect(tester.getCenter(strips.at(1)).dy, greaterThan(board));
   });
 
-  testWidgets('a tablet keeps the players in the bar', (tester) async {
+  testWidgets('a tablet seats the players around the board', (tester) async {
+    // The bar used to carry them, which with their clocks stacked it into
+    // five rows over the board (EG-799).
     await _pumpAt(tester, 834);
 
-    expect(find.byType(BoardPlayerStrip), findsNothing);
+    expect(find.byType(BoardPlayerStrip), findsNWidgets(2));
   });
 }

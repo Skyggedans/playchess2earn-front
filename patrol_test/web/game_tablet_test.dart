@@ -1,12 +1,12 @@
 // e2e-needs: black first-game
 //
 // The game screen at a tablet's width (EG-565), in the real web client signed
-// in as white: the info bar seats the opponent on the left and the user on the
-// right, as the board is oriented (it was white-left for everyone); the move
-// history is folded into one row that Expand opens and Collapse folds again;
-// the resignation comes from the folded row's phase button; and once the
-// result card is closed the info bar offers a rematch, which a tablet used to
-// have no way to do.
+// in as white: the opponent sits above the board and the user below it, as the
+// board is oriented (EG-799; the info bar seated them side by side before);
+// the move history is folded into one row that Expand opens and Collapse folds
+// again; the resignation comes from the folded row's phase button; and once
+// the result card is closed the post-game card offers a rematch under the
+// result, which a tablet used to have no way to do.
 //
 // The opponent is e2e/black.js in the back repo with E2E_SCENARIO=first-game.
 import 'package:flutter_test/flutter_test.dart';
@@ -25,8 +25,8 @@ const _afterE4E5 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR';
 const _afterNf3Nc6 = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R';
 const _afterBc4Nf6 = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R';
 
-double _seatX(PatrolIntegrationTester $, String nickname) =>
-    $.tester.getCenter($(E2eKeys.gameSeat(nickname)).first).dx;
+double _seatY(PatrolIntegrationTester $, String nickname) =>
+    $.tester.getCenter($(E2eKeys.gameSeat(nickname)).first).dy;
 
 void main() {
   patrolTest(
@@ -57,14 +57,15 @@ void main() {
         await playMove($, 'e2', 'e4');
         await waitForPlacement($, _afterE4E5);
 
-        logStep('the opponent sits left, the user right');
+        logStep('the opponent sits above the board, the user below it');
         // Exists, not visible: a plate's centre can fall on the empty end of
         // its name column, which takes no hits — only its place matters here.
+        // Auto seats a tablet's players around the board (EG-799).
         await $(E2eKeys.gameSeat(blackNickname)).waitUntilExists();
         expect(
-          _seatX($, blackNickname),
-          lessThan(_seatX($, whiteNickname)),
-          reason: 'black ($blackNickname) is the opponent and sits left',
+          _seatY($, blackNickname),
+          lessThan(_seatY($, whiteNickname)),
+          reason: 'black ($blackNickname) is the opponent and sits above',
         );
 
         logStep('the recording chip says Off');

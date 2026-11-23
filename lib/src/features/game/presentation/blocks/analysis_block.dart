@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/analysis/integration/application.dart';
 import 'package:playchess2earn/src/features/analysis/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/application/chess/final_position.dart';
@@ -12,6 +13,7 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_side.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/game_status.dart';
 import 'package:playchess2earn/src/features/game/presentation/extensions/game_state_extensions.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_ending_text.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_control.dart';
 
 /// Thin adapter between the game page and the standalone `analysis` feature: it
 /// resolves the selected round + cursor ply (so the analysis can be re-pointed
@@ -56,6 +58,17 @@ class AnalysisBlock extends ConsumerWidget {
       gameId: _gameId,
       round: round,
       result: _resultOf(context, gameState, rounds, round),
+      // The rematch beside the result it answers, on every tier: the compact
+      // bar's full-width row of it pushed the board down (EG-799). The live
+      // game's, whichever round the analysis shows — a rematch is of the
+      // match, not of one round of it.
+      resultActions: gameState.isSpectator || !isRematchable(gameState)
+          ? null
+          : RematchControl(
+              gameId: _gameId,
+              gameState: gameState,
+              buttonKey: E2eKeys.gameBarRematch,
+            ),
       navigation: AnalysisNavigation(
         currentPly: ply == 0 ? null : ply,
         onSeek: seek,

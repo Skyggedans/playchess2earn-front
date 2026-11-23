@@ -8,15 +8,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'game_layout_controller.g.dart';
 
-/// The layout a tier actually gets: [preference], with Auto keeping each tier
-/// as it always was — split on a phone, stacked on a tablet.
-CompactGameLayout resolveCompactLayout(
-  CompactGameLayout preference, {
-  required bool isPhone,
-}) => switch (preference) {
-  .auto => isPhone ? .split : .stacked,
-  _ => preference,
-};
+/// The layout a compact tier actually gets: [preference], with Auto seating
+/// the players around the board on a tablet as on a phone.
+///
+/// A tablet's Auto used to stack them in the header, which with the clocks,
+/// the score row, the rematch and the audience came to five rows over the
+/// board (EG-799). Stacked stays a choice, now in two rows.
+CompactGameLayout resolveCompactLayout(CompactGameLayout preference) =>
+    switch (preference) {
+      .auto => .split,
+      _ => preference,
+    };
 
 @riverpod
 GameLayoutRepository gameLayoutRepository(Ref ref) =>

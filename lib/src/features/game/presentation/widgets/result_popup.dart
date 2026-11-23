@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:money2/money2.dart';
@@ -167,137 +168,177 @@ class ResultPopup extends ConsumerWidget {
     );
 
     // A page-level modal: blur + dim the whole page behind the card, which
-    // scrolls/centres so it can't overflow on short viewports.
-    return BackdropFilter(
-      key: E2eKeys.gameResult,
-      filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-      child: ColoredBox(
-        color: Palette.overlayScrim,
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
+    // scrolls/centres so it can't overflow on short viewports. It closes the
+    // ways a modal does — its cross, Escape, a tap on the dimmed page — and
+    // not only by Analyze, which used to be the one way out (EG-799).
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _onDismiss},
+      child: Focus(
+        autofocus: true,
+        child: BackdropFilter(
+          key: E2eKeys.gameResult,
+          filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: GestureDetector(
+            behavior: .opaque,
+            onTap: _onDismiss,
+            child: ColoredBox(
+              color: Palette.overlayScrim,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: ResultEntrance(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 30,
-                          vertical: 34,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Palette.navy2,
-                          border: Border.all(color: Palette.lineStrong),
-                          borderRadius: AppRadii.brXl,
-                        ),
-                        child: Column(
-                          mainAxisSize: .min,
-                          children: [
-                            if (outcome == .won)
-                              WinBurst(color: outcome.color, child: glyph)
-                            else ...[
-                              glyph,
-                              const SizedBox(height: 8),
-                            ],
-                            Text(
-                              headline,
-                              textAlign: .center,
-                              style: AppText.display.copyWith(fontSize: 38),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: ResultEntrance(
+                            // The card's own taps stay on the card.
+                            child: GestureDetector(
+                              behavior: .opaque,
+                              onTap: () {},
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 30,
+                                      vertical: 34,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Palette.navy2,
+                                      border: Border.all(
+                                        color: Palette.lineStrong,
+                                      ),
+                                      borderRadius: AppRadii.brXl,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: .min,
+                                      children: [
+                                        if (outcome == .won)
+                                          WinBurst(
+                                            color: outcome.color,
+                                            child: glyph,
+                                          )
+                                        else ...[
+                                          glyph,
+                                          const SizedBox(height: 8),
+                                        ],
+                                        Text(
+                                          headline,
+                                          textAlign: .center,
+                                          style: AppText.display.copyWith(
+                                            fontSize: 38,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        GameEndingText(
+                                          gameState: _gameState,
+                                          style: AppText.caption,
+                                        ),
+                                        if (forfeitNote != null) ...[
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            forfeitNote,
+                                            textAlign: .center,
+                                            style: AppText.caption.copyWith(
+                                              color: Palette.inkDim,
+                                            ),
+                                          ),
+                                        ],
+                                        _ResultFigure(
+                                          gameState: _gameState,
+                                          outcome: outcome,
+                                        ),
+                                        if (outcome == .aborted) ...[
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            l10n.result.noRatingChange,
+                                            textAlign: .center,
+                                            style: AppText.caption.copyWith(
+                                              color: Palette.inkDim,
+                                            ),
+                                          ),
+                                        ],
+                                        if (!isSpectator &&
+                                            outcome != .aborted &&
+                                            ratingDelta != null &&
+                                            ratingDelta != 0) ...[
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            ratingDelta > 0
+                                                ? '+$ratingDelta'
+                                                : '$ratingDelta',
+                                            style: AppText.bodyStrong.copyWith(
+                                              color: ratingDelta > 0
+                                                  ? Palette.green
+                                                  : Palette.red,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                        // An aborted game refunds both stakes, and that is
+                                        // exactly what the breakdown says (no winner ⇒ the
+                                        // refund row, no rake) — hiding it left the player
+                                        // with no statement of where the money went.
+                                        if (!isSpectator)
+                                          PayoutBreakdown(
+                                            gameState: _gameState,
+                                          ),
+                                        if (_gameState.rematchOffered) ...[
+                                          const SizedBox(height: 14),
+                                          Text(
+                                            _meIsOfferer
+                                                ? l10n.rematchOfferSent
+                                                : l10n.rematchOffered,
+                                            textAlign: .center,
+                                            style: AppText.caption.copyWith(
+                                              color: Palette.yellowSoft,
+                                            ),
+                                          ),
+                                        ],
+                                        _ResultActions(
+                                          gameId: _gameId,
+                                          gameState: _gameState,
+                                          outcome: outcome,
+                                          meIsOfferer: _meIsOfferer,
+                                          onDismiss: _onDismiss,
+                                        ),
+                                        if (!isSpectator)
+                                          _ShareLink(gameState: _gameState),
+                                        // Only where it is the question a player actually has:
+                                        // a forfeit is the one ending where the result may not
+                                        // have been theirs to lose.
+                                        if (isForfeit && outcome == .lost)
+                                          TextButton(
+                                            onPressed: () => DisputeDialog.show(
+                                              context,
+                                              _gameId,
+                                            ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: Palette.inkDim,
+                                            ),
+                                            child: Text(
+                                              l10n.dispute.link,
+                                              textAlign: .center,
+                                              style: AppText.caption,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 8,
+                                    right: 8,
+                                    child: _CloseButton(onPressed: _onDismiss),
+                                  ),
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 2),
-                            GameEndingText(
-                              gameState: _gameState,
-                              style: AppText.caption,
-                            ),
-                            if (forfeitNote != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                forfeitNote,
-                                textAlign: .center,
-                                style: AppText.caption.copyWith(
-                                  color: Palette.inkDim,
-                                ),
-                              ),
-                            ],
-                            _ResultFigure(
-                              gameState: _gameState,
-                              outcome: outcome,
-                            ),
-                            if (outcome == .aborted) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                l10n.result.noRatingChange,
-                                textAlign: .center,
-                                style: AppText.caption.copyWith(
-                                  color: Palette.inkDim,
-                                ),
-                              ),
-                            ],
-                            if (!isSpectator &&
-                                outcome != .aborted &&
-                                ratingDelta != null &&
-                                ratingDelta != 0) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                ratingDelta > 0
-                                    ? '+$ratingDelta'
-                                    : '$ratingDelta',
-                                style: AppText.bodyStrong.copyWith(
-                                  color: ratingDelta > 0
-                                      ? Palette.green
-                                      : Palette.red,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            // An aborted game refunds both stakes, and that is
-                            // exactly what the breakdown says (no winner ⇒ the
-                            // refund row, no rake) — hiding it left the player
-                            // with no statement of where the money went.
-                            if (!isSpectator)
-                              PayoutBreakdown(gameState: _gameState),
-                            if (_gameState.rematchOffered) ...[
-                              const SizedBox(height: 14),
-                              Text(
-                                _meIsOfferer
-                                    ? l10n.rematchOfferSent
-                                    : l10n.rematchOffered,
-                                textAlign: .center,
-                                style: AppText.caption.copyWith(
-                                  color: Palette.yellowSoft,
-                                ),
-                              ),
-                            ],
-                            _ResultActions(
-                              gameId: _gameId,
-                              gameState: _gameState,
-                              outcome: outcome,
-                              meIsOfferer: _meIsOfferer,
-                              onDismiss: _onDismiss,
-                            ),
-                            if (!isSpectator) _ShareLink(gameState: _gameState),
-                            // Only where it is the question a player actually has:
-                            // a forfeit is the one ending where the result may not
-                            // have been theirs to lose.
-                            if (isForfeit && outcome == .lost)
-                              TextButton(
-                                onPressed: () =>
-                                    DisputeDialog.show(context, _gameId),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Palette.inkDim,
-                                ),
-                                child: Text(
-                                  l10n.dispute.link,
-                                  textAlign: .center,
-                                  style: AppText.caption,
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -308,6 +349,24 @@ class ResultPopup extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The card's cross: closes it onto the analysis underneath, as Analyze does.
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this._onPressed});
+
+  final VoidCallback _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: E2eKeys.gameResultClose,
+      onPressed: _onPressed,
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      icon: const Icon(Icons.close, size: 20),
+      color: Palette.inkDim,
     );
   }
 }
