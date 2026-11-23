@@ -41,6 +41,7 @@
     "recapLoading": "Escrevendo o resumo…",
     "recapPending": "O resumo é escrito quando a engine tiver conferido todos os lances.",
     "recapFailed": "Não foi possível escrever o resumo.",
+    "recapGameNotFinished": "Disponível quando o confronto terminar.",
     "retry": "Tentar de novo",
     "you": "Você",
     "coachName": "Coach",
@@ -56,13 +57,19 @@
       "bestInstead": "O que eu deveria ter jogado?",
       "idea": "Qual era a ideia?"
     },
-    "freeLeft(param=n)": {
-      "zero": "Nenhuma pergunta grátis restante hoje",
-      "one": "{n} pergunta grátis restante hoje",
-      "other": "{n} perguntas grátis restantes hoje"
+    "questionsLeft(param=n)": {
+      "zero": "Nenhuma pergunta restante para esta partida",
+      "one": "{n} pergunta restante para esta partida",
+      "other": "{n} perguntas restantes para esta partida"
     },
-    "quotaExceeded": "Você usou as 2 perguntas grátis de hoje — elas voltam às 00:00 UTC",
-    "unlock": "Desbloquear análise",
+    "locked": "Desbloqueie a análise por IA desta partida para perguntar ao coach.",
+    "questionsExhausted": "Você já usou as perguntas ao coach desta partida.",
+    "unlock": "Desbloquear — 1 crédito",
+    "moreQuestions(param=n)": {
+      "one": "+{n} pergunta — 1 crédito",
+      "other": "+{n} perguntas — 1 crédito"
+    },
+    "buyCredits": "Comprar créditos",
     "unavailable": "O coach está indisponível no momento. Tente de novo daqui a pouco.",
     "gameNotFinished": "O coach responde quando a partida termina.",
     "analysisNotReady": "O coach responde quando a análise da engine estiver pronta. Tente de novo em instantes.",
@@ -77,5 +84,38 @@
     "inaccuracy": "Imprecisão",
     "mistake": "Erro",
     "blunder": "Erro grave"
+  },
+  "unlock": {
+    "title": "Análise por IA",
+    "pitch(param=n)": {
+      "one": "O resumo por IA desta partida e {n} pergunta ao coach sobre ela.",
+      "other": "O resumo por IA desta partida e {n} perguntas ao coach sobre ela."
+    },
+    "unlock": "Desbloquear análise por IA — 1 crédito",
+    "youHave(param=n)": {
+      "zero": "Você não tem créditos",
+      "one": "Você tem {n} crédito",
+      "other": "Você tem {n} créditos"
+    },
+    "moreQuestions(param=n)": {
+      "one": "+{n} pergunta — 1 crédito",
+      "other": "+{n} perguntas — 1 crédito"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "Nenhuma pergunta restante para esta partida",
+      "one": "{n} pergunta restante para esta partida",
+      "other": "{n} perguntas restantes para esta partida"
+    },
+    "buyCredits": "Comprar créditos",
+    "signIn": "Entre para desbloquear a análise por IA desta partida.",
+    "signInAction": "Entrar",
+    "loadFailed": "Não foi possível verificar a análise por IA desta partida.",
+    "retry": "Tentar de novo",
+    "noCredits": "Você não tem mais créditos. Compre um pacote para desbloquear.",
+    "gameNotFinished": "Disponível quando o confronto terminar.",
+    "analysisNotReady": "A análise por IA abre quando a engine tiver verificado todos os lances. Tente de novo em instantes.",
+    "unavailable": "A análise por IA está indisponível no momento. Tente de novo daqui a pouco.",
+    "notFound": "Esta partida ou rodada não foi encontrada.",
+    "failed": "Não deu certo. Tente de novo."
   }
 }

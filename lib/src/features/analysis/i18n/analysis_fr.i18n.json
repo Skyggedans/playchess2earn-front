@@ -41,6 +41,7 @@
     "recapLoading": "Rédaction du récap…",
     "recapPending": "Le récap est rédigé une fois que le moteur a vérifié chaque coup.",
     "recapFailed": "Impossible de rédiger le récap.",
+    "recapGameNotFinished": "Disponible à la fin du match.",
     "retry": "Réessayer",
     "you": "Vous",
     "coachName": "Coach",
@@ -56,13 +57,19 @@
       "bestInstead": "Qu'aurais-je dû jouer ?",
       "idea": "Quelle était l'idée ?"
     },
-    "freeLeft(param=n)": {
-      "zero": "Plus de question gratuite aujourd'hui",
-      "one": "{n} question gratuite restante aujourd'hui",
-      "other": "{n} questions gratuites restantes aujourd'hui"
+    "questionsLeft(param=n)": {
+      "zero": "Plus de question pour cette partie",
+      "one": "{n} question restante pour cette partie",
+      "other": "{n} questions restantes pour cette partie"
     },
-    "quotaExceeded": "Vous avez utilisé vos 2 questions gratuites du jour — elles reviennent à 00:00 UTC",
-    "unlock": "Débloquer l'analyse",
+    "locked": "Débloquez l'analyse IA de cette partie pour interroger le coach.",
+    "questionsExhausted": "Vous avez utilisé les questions au coach de cette partie.",
+    "unlock": "Débloquer — 1 crédit",
+    "moreQuestions(param=n)": {
+      "one": "+{n} question — 1 crédit",
+      "other": "+{n} questions — 1 crédit"
+    },
+    "buyCredits": "Acheter des crédits",
     "unavailable": "Le coach est indisponible pour le moment. Réessayez un peu plus tard.",
     "gameNotFinished": "Le coach répond une fois la partie terminée.",
     "analysisNotReady": "Le coach répond une fois l'analyse du moteur prête. Réessayez dans un instant.",
@@ -77,5 +84,38 @@
     "inaccuracy": "Imprécision",
     "mistake": "Erreur",
     "blunder": "Gaffe"
+  },
+  "unlock": {
+    "title": "Analyse IA",
+    "pitch(param=n)": {
+      "one": "Le résumé IA de cette partie et {n} question au coach à son sujet.",
+      "other": "Le résumé IA de cette partie et {n} questions au coach à son sujet."
+    },
+    "unlock": "Débloquer l'analyse IA — 1 crédit",
+    "youHave(param=n)": {
+      "zero": "Vous n'avez aucun crédit",
+      "one": "Vous avez {n} crédit",
+      "other": "Vous avez {n} crédits"
+    },
+    "moreQuestions(param=n)": {
+      "one": "+{n} question — 1 crédit",
+      "other": "+{n} questions — 1 crédit"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "Plus de question pour cette partie",
+      "one": "{n} question restante pour cette partie",
+      "other": "{n} questions restantes pour cette partie"
+    },
+    "buyCredits": "Acheter des crédits",
+    "signIn": "Connectez-vous pour débloquer l'analyse IA de cette partie.",
+    "signInAction": "Se connecter",
+    "loadFailed": "Impossible de vérifier l'analyse IA de cette partie.",
+    "retry": "Réessayer",
+    "noCredits": "Vous n'avez plus de crédits. Achetez un pack pour débloquer.",
+    "gameNotFinished": "Disponible à la fin du match.",
+    "analysisNotReady": "L'analyse IA s'ouvre une fois que le moteur a vérifié chaque coup. Réessayez dans un instant.",
+    "unavailable": "L'analyse IA est indisponible pour le moment. Réessayez un peu plus tard.",
+    "notFound": "Cette partie ou cette ronde est introuvable.",
+    "failed": "Ça n'a pas abouti. Réessayez."
   }
 }

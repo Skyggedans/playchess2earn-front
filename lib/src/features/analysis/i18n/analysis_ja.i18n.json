@@ -41,6 +41,7 @@
     "recapLoading": "振り返りを作成しています…",
     "recapPending": "エンジンがすべての手を確認すると振り返りが作成されます。",
     "recapFailed": "振り返りを作成できませんでした。",
+    "recapGameNotFinished": "マッチ終了後に利用できます。",
     "retry": "再試行",
     "you": "あなた",
     "coachName": "コーチ",
@@ -56,12 +57,17 @@
       "bestInstead": "何を指すべきでしたか？",
       "idea": "狙いは何でしたか？"
     },
-    "freeLeft(param=n)": {
-      "zero": "本日の無料質問は残っていません",
-      "other": "本日の無料質問 残り {n} 回"
+    "questionsLeft(param=n)": {
+      "zero": "この対局の質問は残っていません",
+      "other": "この対局の質問 残り {n} 回"
     },
-    "quotaExceeded": "本日の無料質問 2 回を使い切りました — 00:00 UTC に回復します",
-    "unlock": "解析をアンロック",
+    "locked": "この対局の AI 解析をアンロックすると、コーチに質問できます。",
+    "questionsExhausted": "この対局のコーチへの質問を使い切りました。",
+    "unlock": "アンロック — 1 クレジット",
+    "moreQuestions(param=n)": {
+      "other": "質問 +{n} 回 — 1 クレジット"
+    },
+    "buyCredits": "クレジットを購入",
     "unavailable": "コーチは現在利用できません。しばらくしてからもう一度お試しください。",
     "gameNotFinished": "コーチは対局終了後に回答します。",
     "analysisNotReady": "コーチはエンジン解析の完了後に回答します。しばらくしてからもう一度お試しください。",
@@ -76,5 +82,34 @@
     "inaccuracy": "疑問手",
     "mistake": "悪手",
     "blunder": "大悪手"
+  },
+  "unlock": {
+    "title": "AI 解析",
+    "pitch(param=n)": {
+      "other": "この対局の AI まとめと、それについてのコーチへの質問 {n} 回。"
+    },
+    "unlock": "AI 解析をアンロック — 1 クレジット",
+    "youHave(param=n)": {
+      "zero": "クレジットがありません",
+      "other": "所持クレジット: {n}"
+    },
+    "moreQuestions(param=n)": {
+      "other": "質問 +{n} 回 — 1 クレジット"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "この対局の質問は残っていません",
+      "other": "この対局の質問 残り {n} 回"
+    },
+    "buyCredits": "クレジットを購入",
+    "signIn": "ログインすると、この対局の AI 解析をアンロックできます。",
+    "signInAction": "ログイン",
+    "loadFailed": "この対局の AI 解析を確認できませんでした。",
+    "retry": "再試行",
+    "noCredits": "クレジットが残っていません。パックを購入してアンロックしてください。",
+    "gameNotFinished": "マッチ終了後に利用できます。",
+    "analysisNotReady": "AI 解析は、エンジンがすべての手を確認した後に利用できます。しばらくしてからもう一度お試しください。",
+    "unavailable": "AI 解析は現在利用できません。しばらくしてからもう一度お試しください。",
+    "notFound": "この対局またはラウンドが見つかりませんでした。",
+    "failed": "処理できませんでした。もう一度お試しください。"
   }
 }

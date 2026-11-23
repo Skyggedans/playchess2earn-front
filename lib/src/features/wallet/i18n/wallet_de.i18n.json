@@ -229,6 +229,7 @@
     "cancelPenalty": "Stornogebühr",
     "fairPlayClawbackReturn": "Fair Play – nach Einspruch zurückerstattet",
     "moderatorFee": "Tribunal-Prüfgebühr",
+    "aiAnalysisPurchase": "KI-Analyse-Credits",
     "unknown": "Sonstiges"
   },
   "popover": {
@@ -314,5 +315,36 @@
     "badAmount": "Ein positiver Betrag, höchstens 10000, ganze Cent",
     "unavailable": "Testgeld ist auf diesem Server abgeschaltet",
     "failed": "Gutschrift fehlgeschlagen. Versuch es erneut"
+  },
+  "analysisCredits": {
+    "title": "KI-Analyse-Credits",
+    "balance(param=n)": {
+      "zero": "Keine Credits",
+      "one": "{n} Credit",
+      "other": "{n} Credits"
+    },
+    "explainer(param=n)": {
+      "one": "1 Credit schaltet die KI-Zusammenfassung einer beendeten Partie und {n} Coach-Frage dazu frei.",
+      "other": "1 Credit schaltet die KI-Zusammenfassung einer beendeten Partie und {n} Coach-Fragen dazu frei."
+    },
+    "packCredits(param=n)": {
+      "one": "{n} Credit",
+      "other": "{n} Credits"
+    },
+    "buy": "Kaufen",
+    "loadFailed": "Deine KI-Analyse-Credits konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "confirmTitle": "{credits} kaufen?",
+    "confirmBody": "{price} wird von deinem Guthaben abgebucht. Credits sind nicht erstattungsfähig.",
+    "confirm": "Für {price} kaufen",
+    "cancel": "Abbrechen",
+    "bought": "{credits} hinzugefügt. Du hast jetzt {balance}.",
+    "insufficientFunds": "Dein Guthaben reicht für dieses Paket nicht.",
+    "addFunds": "Einzahlen",
+    "paused": "Käufe sind pausiert, solange deine Auszeit oder dein Selbstausschluss aktiv ist.",
+    "accountLocked": "Dein Konto ist gesperrt, daher kann nichts gekauft werden.",
+    "packUnavailable": "Dieses Paket gibt es nicht mehr. Wähl ein anderes.",
+    "failed": "Der Kauf hat nicht geklappt. Versuch es erneut – ein Kauf wird nie doppelt berechnet.",
+    "close": "Schließen"
   }
 }

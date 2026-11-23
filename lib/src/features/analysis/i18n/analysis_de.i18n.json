@@ -41,6 +41,7 @@
     "recapLoading": "Rückblick wird geschrieben…",
     "recapPending": "Der Rückblick entsteht, sobald die Engine jeden Zug geprüft hat.",
     "recapFailed": "Der Rückblick konnte nicht geschrieben werden.",
+    "recapGameNotFinished": "Verfügbar, sobald das Match endet.",
     "retry": "Erneut versuchen",
     "you": "Du",
     "coachName": "Coach",
@@ -56,13 +57,19 @@
       "bestInstead": "Was hätte ich spielen sollen?",
       "idea": "Was war die Idee?"
     },
-    "freeLeft(param=n)": {
-      "zero": "Heute keine Gratisfragen mehr",
-      "one": "Heute noch {n} Gratisfrage",
-      "other": "Heute noch {n} Gratisfragen"
+    "questionsLeft(param=n)": {
+      "zero": "Keine Fragen mehr zu dieser Partie",
+      "one": "Noch {n} Frage zu dieser Partie",
+      "other": "Noch {n} Fragen zu dieser Partie"
     },
-    "quotaExceeded": "Du hast die 2 Gratisfragen für heute genutzt – um 00:00 UTC gibt es neue",
-    "unlock": "Analyse freischalten",
+    "locked": "Schalte die KI-Analyse dieser Partie frei, um den Coach zu fragen.",
+    "questionsExhausted": "Du hast die Coach-Fragen zu dieser Partie aufgebraucht.",
+    "unlock": "Freischalten – 1 Credit",
+    "moreQuestions(param=n)": {
+      "one": "+{n} Frage – 1 Credit",
+      "other": "+{n} Fragen – 1 Credit"
+    },
+    "buyCredits": "Credits kaufen",
     "unavailable": "Der Coach ist gerade nicht verfügbar. Versuch es gleich noch mal.",
     "gameNotFinished": "Der Coach antwortet, sobald die Partie vorbei ist.",
     "analysisNotReady": "Der Coach antwortet, sobald die Engine-Analyse fertig ist. Versuch es gleich noch mal.",
@@ -77,5 +84,38 @@
     "inaccuracy": "Ungenauigkeit",
     "mistake": "Fehler",
     "blunder": "Patzer"
+  },
+  "unlock": {
+    "title": "KI-Analyse",
+    "pitch(param=n)": {
+      "one": "Die KI-Zusammenfassung dieser Partie und {n} Coach-Frage dazu.",
+      "other": "Die KI-Zusammenfassung dieser Partie und {n} Coach-Fragen dazu."
+    },
+    "unlock": "KI-Analyse freischalten – 1 Credit",
+    "youHave(param=n)": {
+      "zero": "Du hast keine Credits",
+      "one": "Du hast {n} Credit",
+      "other": "Du hast {n} Credits"
+    },
+    "moreQuestions(param=n)": {
+      "one": "+{n} Frage – 1 Credit",
+      "other": "+{n} Fragen – 1 Credit"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "Keine Fragen mehr zu dieser Partie",
+      "one": "Noch {n} Frage zu dieser Partie",
+      "other": "Noch {n} Fragen zu dieser Partie"
+    },
+    "buyCredits": "Credits kaufen",
+    "signIn": "Melde dich an, um die KI-Analyse dieser Partie freizuschalten.",
+    "signInAction": "Anmelden",
+    "loadFailed": "Die KI-Analyse dieser Partie konnte nicht geprüft werden.",
+    "retry": "Erneut versuchen",
+    "noCredits": "Du hast keine Credits mehr. Kauf ein Paket zum Freischalten.",
+    "gameNotFinished": "Verfügbar, sobald das Match endet.",
+    "analysisNotReady": "Die KI-Analyse öffnet sich, sobald die Engine jeden Zug geprüft hat. Versuch es gleich noch mal.",
+    "unavailable": "Die KI-Analyse ist gerade nicht verfügbar. Versuch es später noch mal.",
+    "notFound": "Diese Partie oder Runde wurde nicht gefunden.",
+    "failed": "Das hat nicht geklappt. Versuch es erneut."
   }
 }

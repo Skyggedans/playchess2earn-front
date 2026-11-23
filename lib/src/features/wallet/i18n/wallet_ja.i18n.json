@@ -229,6 +229,7 @@
     "cancelPenalty": "キャンセル違約金",
     "fairPlayClawbackReturn": "フェアプレー — 異議申し立てにより返還",
     "moderatorFee": "審査手数料",
+    "aiAnalysisPurchase": "AI 解析クレジット",
     "unknown": "その他"
   },
   "popover": {
@@ -314,5 +315,33 @@
     "badAmount": "10000 以下の正の金額をセント単位で入力してください",
     "unavailable": "このサーバーではテスト資金が無効になっています",
     "failed": "付与できませんでした。もう一度お試しください"
+  },
+  "analysisCredits": {
+    "title": "AI 解析クレジット",
+    "balance(param=n)": {
+      "zero": "クレジットなし",
+      "other": "{n} クレジット"
+    },
+    "explainer(param=n)": {
+      "other": "1 クレジットで、終了した対局 1 局の AI まとめと、それについてのコーチへの質問 {n} 回がアンロックされます。"
+    },
+    "packCredits(param=n)": {
+      "other": "{n} クレジット"
+    },
+    "buy": "購入",
+    "loadFailed": "AI 解析クレジットを読み込めませんでした。",
+    "retry": "再試行",
+    "confirmTitle": "{credits}を購入しますか？",
+    "confirmBody": "残高から {price} が差し引かれます。クレジットは返金できません。",
+    "confirm": "{price} で購入",
+    "cancel": "キャンセル",
+    "bought": "{credits}を追加しました。現在の所持数は {balance} です。",
+    "insufficientFunds": "残高がこのパックの購入に足りません。",
+    "addFunds": "入金する",
+    "paused": "タイムアウトまたは自己排除の期間中は購入できません。",
+    "accountLocked": "アカウントがロックされているため、購入できません。",
+    "packUnavailable": "このパックは販売終了しました。別のパックを選んでください。",
+    "failed": "購入できませんでした。もう一度お試しください — 同じ購入が二重に請求されることはありません。",
+    "close": "閉じる"
   }
 }

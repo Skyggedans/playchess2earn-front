@@ -229,6 +229,7 @@
     "cancelPenalty": "Multa por cancelamento",
     "fairPlayClawbackReturn": "Fair play — devolvido após recurso",
     "moderatorFee": "Taxa de análise do tribunal",
+    "aiAnalysisPurchase": "Créditos de análise por IA",
     "unknown": "Outro"
   },
   "popover": {
@@ -314,5 +315,36 @@
     "badAmount": "Um valor positivo, no máximo 10000, em centavos inteiros",
     "unavailable": "O dinheiro de teste está desativado neste servidor",
     "failed": "Não foi possível creditar. Tente de novo"
+  },
+  "analysisCredits": {
+    "title": "Créditos de análise por IA",
+    "balance(param=n)": {
+      "zero": "Nenhum crédito",
+      "one": "{n} crédito",
+      "other": "{n} créditos"
+    },
+    "explainer(param=n)": {
+      "one": "1 crédito desbloqueia o resumo por IA de uma partida encerrada e {n} pergunta ao coach sobre ela.",
+      "other": "1 crédito desbloqueia o resumo por IA de uma partida encerrada e {n} perguntas ao coach sobre ela."
+    },
+    "packCredits(param=n)": {
+      "one": "{n} crédito",
+      "other": "{n} créditos"
+    },
+    "buy": "Comprar",
+    "loadFailed": "Não foi possível carregar seus créditos de análise por IA.",
+    "retry": "Tentar de novo",
+    "confirmTitle": "Comprar {credits}?",
+    "confirmBody": "{price} será descontado do seu saldo. Os créditos não são reembolsáveis.",
+    "confirm": "Comprar por {price}",
+    "cancel": "Cancelar",
+    "bought": "{credits} adicionados. Agora você tem {balance}.",
+    "insufficientFunds": "Seu saldo não é suficiente para este pacote.",
+    "addFunds": "Adicionar saldo",
+    "paused": "As compras ficam pausadas enquanto sua pausa ou autoexclusão estiver ativa.",
+    "accountLocked": "Sua conta está bloqueada, então nada pode ser comprado.",
+    "packUnavailable": "Este pacote não está mais à venda. Escolha outro.",
+    "failed": "A compra não foi concluída. Tente de novo — uma compra nunca é cobrada duas vezes.",
+    "close": "Fechar"
   }
 }

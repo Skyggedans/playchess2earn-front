@@ -41,6 +41,7 @@
     "recapLoading": "正在撰写复盘总结…",
     "recapPending": "引擎检查完所有着法后，才会生成复盘总结。",
     "recapFailed": "无法生成复盘总结。",
+    "recapGameNotFinished": "比赛结束后可用。",
     "retry": "请重试",
     "you": "你",
     "coachName": "教练",
@@ -56,12 +57,17 @@
       "bestInstead": "我应该怎么走？",
       "idea": "这步棋的意图是什么？"
     },
-    "freeLeft(param=n)": {
-      "zero": "今天没有免费提问次数了",
-      "other": "今天还剩 {n} 次免费提问"
+    "questionsLeft(param=n)": {
+      "zero": "这盘对局已没有剩余提问",
+      "other": "这盘对局还剩 {n} 次提问"
     },
-    "quotaExceeded": "你已用完今天的 2 次免费提问 — 将于 UTC 00:00 恢复",
-    "unlock": "解锁分析",
+    "locked": "解锁这盘对局的 AI 分析，即可向教练提问。",
+    "questionsExhausted": "你已用完这盘对局的教练提问次数。",
+    "unlock": "解锁 — 1 积分",
+    "moreQuestions(param=n)": {
+      "other": "+{n} 次提问 — 1 积分"
+    },
+    "buyCredits": "购买积分",
     "unavailable": "教练暂时不可用。请稍后再试。",
     "gameNotFinished": "对局结束后教练才会回答。",
     "analysisNotReady": "引擎分析完成后教练才会回答。请稍后重试。",
@@ -76,5 +82,34 @@
     "inaccuracy": "失准",
     "mistake": "错误",
     "blunder": "大错"
+  },
+  "unlock": {
+    "title": "AI 分析",
+    "pitch(param=n)": {
+      "other": "这盘对局的 AI 总结，外加 {n} 次关于它的教练提问。"
+    },
+    "unlock": "解锁 AI 分析 — 1 积分",
+    "youHave(param=n)": {
+      "zero": "你没有积分",
+      "other": "你有 {n} 积分"
+    },
+    "moreQuestions(param=n)": {
+      "other": "+{n} 次提问 — 1 积分"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "这盘对局已没有剩余提问",
+      "other": "这盘对局还剩 {n} 次提问"
+    },
+    "buyCredits": "购买积分",
+    "signIn": "登录后即可解锁这盘对局的 AI 分析。",
+    "signInAction": "登录",
+    "loadFailed": "无法查看这盘对局的 AI 分析。",
+    "retry": "请重试",
+    "noCredits": "你的积分已用完。购买积分包即可解锁。",
+    "gameNotFinished": "比赛结束后可用。",
+    "analysisNotReady": "引擎检查完所有着法后才会开放 AI 分析。请稍后重试。",
+    "unavailable": "AI 分析暂时不可用。请稍后再试。",
+    "notFound": "找不到该对局或该轮。",
+    "failed": "操作未成功。请重试。"
   }
 }

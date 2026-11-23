@@ -229,6 +229,7 @@
     "cancelPenalty": "取消罚金",
     "fairPlayClawbackReturn": "公平竞赛 — 申诉后退还",
     "moderatorFee": "仲裁审核费",
+    "aiAnalysisPurchase": "AI 分析积分",
     "unknown": "其他"
   },
   "popover": {
@@ -314,5 +315,33 @@
     "badAmount": "须为正数，最多 10000，精确到分",
     "unavailable": "此服务器已关闭测试资金",
     "failed": "无法充入，请重试"
+  },
+  "analysisCredits": {
+    "title": "AI 分析积分",
+    "balance(param=n)": {
+      "zero": "没有积分",
+      "other": "{n} 积分"
+    },
+    "explainer(param=n)": {
+      "other": "1 积分可解锁一盘已结束对局的 AI 总结，外加 {n} 次关于它的教练提问。"
+    },
+    "packCredits(param=n)": {
+      "other": "{n} 积分"
+    },
+    "buy": "购买",
+    "loadFailed": "无法加载你的 AI 分析积分。",
+    "retry": "请重试",
+    "confirmTitle": "购买 {credits}？",
+    "confirmBody": "将从你的余额中扣除 {price}。积分不可退款。",
+    "confirm": "以 {price} 购买",
+    "cancel": "取消",
+    "bought": "已添加 {credits}。你现在有 {balance}。",
+    "insufficientFunds": "你的余额不足以购买这个积分包。",
+    "addFunds": "充值",
+    "paused": "暂停或自我排除生效期间，购买已暂停。",
+    "accountLocked": "你的账户已被锁定，无法购买任何内容。",
+    "packUnavailable": "这个积分包已停售。请选择其他积分包。",
+    "failed": "购买未成功。请重试 — 同一笔购买绝不会重复扣款。",
+    "close": "关闭"
   }
 }

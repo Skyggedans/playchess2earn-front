@@ -41,6 +41,7 @@
     "recapLoading": "Menulis ringkasan…",
     "recapPending": "Ringkasan ditulis setelah mesin memeriksa setiap langkah.",
     "recapFailed": "Gagal menulis ringkasan.",
+    "recapGameNotFinished": "Tersedia saat pertandingan berakhir.",
     "retry": "Coba lagi",
     "you": "Anda",
     "coachName": "Pelatih",
@@ -56,12 +57,17 @@
       "bestInstead": "Apa yang seharusnya saya mainkan?",
       "idea": "Apa idenya?"
     },
-    "freeLeft(param=n)": {
-      "zero": "Tidak ada sisa pertanyaan gratis hari ini",
-      "other": "Sisa {n} pertanyaan gratis hari ini"
+    "questionsLeft(param=n)": {
+      "zero": "Tidak ada sisa pertanyaan untuk permainan ini",
+      "other": "Sisa {n} pertanyaan untuk permainan ini"
     },
-    "quotaExceeded": "Anda telah memakai 2 pertanyaan gratis hari ini — kuota kembali pukul 00:00 UTC",
-    "unlock": "Buka analisis",
+    "locked": "Buka analisis AI permainan ini untuk bertanya kepada pelatih.",
+    "questionsExhausted": "Anda telah memakai semua pertanyaan pelatih untuk permainan ini.",
+    "unlock": "Buka — 1 kredit",
+    "moreQuestions(param=n)": {
+      "other": "+{n} pertanyaan — 1 kredit"
+    },
+    "buyCredits": "Beli kredit",
     "unavailable": "Pelatih sedang tidak tersedia. Coba lagi sebentar lagi.",
     "gameNotFinished": "Pelatih menjawab setelah permainan selesai.",
     "analysisNotReady": "Pelatih menjawab setelah analisis mesin siap. Coba lagi sebentar lagi.",
@@ -76,5 +82,34 @@
     "inaccuracy": "Kurang akurat",
     "mistake": "Kesalahan",
     "blunder": "Blunder"
+  },
+  "unlock": {
+    "title": "Analisis AI",
+    "pitch(param=n)": {
+      "other": "Ringkasan AI permainan ini dan {n} pertanyaan pelatih tentangnya."
+    },
+    "unlock": "Buka analisis AI — 1 kredit",
+    "youHave(param=n)": {
+      "zero": "Anda tidak punya kredit",
+      "other": "Anda punya {n} kredit"
+    },
+    "moreQuestions(param=n)": {
+      "other": "+{n} pertanyaan — 1 kredit"
+    },
+    "questionsLeft(param=n)": {
+      "zero": "Tidak ada sisa pertanyaan untuk permainan ini",
+      "other": "Sisa {n} pertanyaan untuk permainan ini"
+    },
+    "buyCredits": "Beli kredit",
+    "signIn": "Masuk untuk membuka analisis AI permainan ini.",
+    "signInAction": "Masuk",
+    "loadFailed": "Gagal memeriksa analisis AI permainan ini.",
+    "retry": "Coba lagi",
+    "noCredits": "Kredit Anda habis. Beli paket untuk membuka.",
+    "gameNotFinished": "Tersedia saat pertandingan berakhir.",
+    "analysisNotReady": "Analisis AI terbuka setelah mesin memeriksa setiap langkah. Coba lagi sebentar lagi.",
+    "unavailable": "Analisis AI sedang tidak tersedia. Coba lagi nanti.",
+    "notFound": "Permainan atau ronde ini tidak ditemukan.",
+    "failed": "Tidak berhasil. Coba lagi."
   }
 }

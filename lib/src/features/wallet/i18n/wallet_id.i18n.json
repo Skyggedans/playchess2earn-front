@@ -229,6 +229,7 @@
     "cancelPenalty": "Denda pembatalan",
     "fairPlayClawbackReturn": "Fair play — dikembalikan atas banding",
     "moderatorFee": "Biaya peninjauan Tribunal",
+    "aiAnalysisPurchase": "Kredit analisis AI",
     "unknown": "Lainnya"
   },
   "popover": {
@@ -314,5 +315,33 @@
     "badAmount": "Jumlah positif, maksimal 10000, dalam sen utuh",
     "unavailable": "Uang uji dimatikan di server ini",
     "failed": "Gagal mengkreditkan. Coba lagi"
+  },
+  "analysisCredits": {
+    "title": "Kredit analisis AI",
+    "balance(param=n)": {
+      "zero": "Tidak ada kredit",
+      "other": "{n} kredit"
+    },
+    "explainer(param=n)": {
+      "other": "1 kredit membuka ringkasan AI satu permainan yang selesai dan {n} pertanyaan pelatih tentangnya."
+    },
+    "packCredits(param=n)": {
+      "other": "{n} kredit"
+    },
+    "buy": "Beli",
+    "loadFailed": "Gagal memuat kredit analisis AI Anda.",
+    "retry": "Coba lagi",
+    "confirmTitle": "Beli {credits}?",
+    "confirmBody": "{price} akan dipotong dari saldo Anda. Kredit tidak dapat dikembalikan.",
+    "confirm": "Beli seharga {price}",
+    "cancel": "Batal",
+    "bought": "{credits} ditambahkan. Sekarang Anda punya {balance}.",
+    "insufficientFunds": "Saldo Anda tidak cukup untuk paket ini.",
+    "addFunds": "Tambah dana",
+    "paused": "Pembelian dijeda selama jeda atau pengecualian diri Anda aktif.",
+    "accountLocked": "Akun Anda dikunci, jadi tidak ada yang bisa dibeli.",
+    "packUnavailable": "Paket ini sudah tidak dijual. Pilih paket lain.",
+    "failed": "Pembelian tidak berhasil. Coba lagi — satu pembelian tidak akan ditagih dua kali.",
+    "close": "Tutup"
   }
 }
