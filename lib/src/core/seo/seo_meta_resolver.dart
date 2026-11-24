@@ -31,6 +31,7 @@ const _screenTitles = {
   'fair-play': 'Fair play',
   'eligible-jurisdictions': 'Where you can play',
   'add-funds': 'Add funds',
+  'promotions': 'Promotions',
   // The brand's own workspace. Never a game id, and never indexed.
   'brand': 'Brand workspace',
   '404': 'Page not found',
