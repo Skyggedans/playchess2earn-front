@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/features/wallet/data/api/wallet_api.dart';
 import 'package:playchess2earn/src/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_kyc_gate.dart';
 
 /// Plays the server: answers each route from [routes] (status, body) and keeps
 /// every request, so a test can read what was sent and what was asked again.
@@ -132,77 +133,81 @@ void main() {
     );
   });
 
+  test('a withdrawal filed before EG-843 to wait for the check still reads as '
+      'waiting for it', () async {
+    final (_, repository) = _repository({
+      'GET /wallet/withdrawals': (200, [_withdrawal('AWAITING_KYC')]),
+    });
+
+    final rows = await repository.getWithdrawals();
+
+    expect(rows.single.status, WalletWithdrawalStatus.awaitingKyc);
+  });
+
   test(
-    'a withdrawal past the allowance is filed with awaitVerification',
+    'no withdrawal asks to wait for the identity check any more (EG-843)',
     () async {
       final (server, repository) = _repository({
-        'POST /wallet/withdraw': (200, _withdrawal('AWAITING_KYC')),
+        'POST /wallet/withdraw': (200, _withdrawal('REQUESTED')),
+        'POST /wallet/withdrawal-code': (
+          200,
+          {
+            'sentTo': 'a@b.c',
+            'expiresAt': 1,
+            'resendAvailableAt': 2,
+            'codeLength': 6,
+            'attemptsAllowed': 5,
+          },
+        ),
       });
 
-      final filed = await repository.withdraw(
+      await repository.withdraw(
         network: .trx,
         token: .usdt,
         toAddress: 'TQrY8m',
         amount: 50,
-        awaitVerification: true,
+      );
+      await repository.requestWithdrawalCode(
+        network: .trx,
+        token: .usdt,
+        toAddress: 'TQrY8m',
+        amount: 50,
       );
 
-      expect(filed.status, WalletWithdrawalStatus.awaitingKyc);
-      expect(server.bodies.single['awaitVerification'], isTrue);
+      expect(server.bodies, hasLength(2));
+
+      for (final body in server.bodies) {
+        expect(body.containsKey('awaitVerification'), isFalse);
+      }
     },
   );
 
-  test('an ordinary withdrawal sends no awaitVerification', () async {
-    final (server, repository) = _repository({
-      'POST /wallet/withdraw': (200, _withdrawal('REQUESTED')),
-      'POST /wallet/withdrawal-code': (
-        200,
-        {
-          'sentTo': 'a@b.c',
-          'expiresAt': 1,
-          'resendAvailableAt': 2,
-          'codeLength': 6,
-          'attemptsAllowed': 5,
-        },
-      ),
-    });
+  for (final (code, gate) in [
+    ('KYC_REQUIRED', WithdrawalKycGate.required),
+    ('KYC_IN_REVIEW', WithdrawalKycGate.inReview),
+    ('KYC_REJECTED', WithdrawalKycGate.rejected),
+  ]) {
+    test(
+      'a withdrawal refused with a 403 $code names the identity gate',
+      () async {
+        final (_, repository) = _repository({
+          'POST /wallet/withdraw': (403, {'code': 403, 'error': code}),
+        });
 
-    await repository.withdraw(
-      network: .trx,
-      token: .usdt,
-      toAddress: 'TQrY8m',
-      amount: 50,
+        await expectLater(
+          repository.withdraw(
+            network: .trx,
+            token: .usdt,
+            toAddress: 'TQrY8m',
+            amount: 50,
+          ),
+          throwsA(
+            isA<WithdrawalKycException>().having((e) => e.gate, 'gate', gate),
+          ),
+        );
+      },
     );
-    await repository.requestWithdrawalCode(
-      network: .trx,
-      token: .usdt,
-      toAddress: 'TQrY8m',
-      amount: 50,
-    );
-
-    expect(server.bodies, hasLength(2));
-
-    for (final body in server.bodies) {
-      expect(body.containsKey('awaitVerification'), isFalse);
-    }
-  });
-
-  test('a second waiting withdrawal is refused under its own name', () async {
-    final (_, repository) = _repository({
-      'POST /wallet/withdraw': (409, {'error': 'WITHDRAWAL_AWAITING_KYC'}),
-    });
-
-    await expectLater(
-      repository.withdraw(
-        network: .trx,
-        token: .usdt,
-        toAddress: 'TQrY8m',
-        amount: 50,
-        awaitVerification: true,
-      ),
-      throwsA(isA<WithdrawalAwaitingKycException>()),
-    );
-  });
+  }
 
   group('the code request', () {
     Future<WalletWithdrawalCode> ask(WalletRepositoryImpl repository) =>
@@ -250,18 +255,24 @@ void main() {
       );
     });
 
-    test('a second waiting withdrawal is refused under its own name before a '
-        'code is sent', () async {
+    test('a 403 KYC_IN_REVIEW names the in-review gate before a code is '
+        'sent', () async {
       final (_, repository) = _repository({
         'POST /wallet/withdrawal-code': (
-          409,
-          {'error': 'WITHDRAWAL_AWAITING_KYC'},
+          403,
+          {'code': 403, 'error': 'KYC_IN_REVIEW'},
         ),
       });
 
       await expectLater(
         ask(repository),
-        throwsA(isA<WithdrawalAwaitingKycException>()),
+        throwsA(
+          isA<WithdrawalKycException>().having(
+            (e) => e.gate,
+            'gate',
+            WithdrawalKycGate.inReview,
+          ),
+        ),
       );
     });
 

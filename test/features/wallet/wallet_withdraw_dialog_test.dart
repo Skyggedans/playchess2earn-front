@@ -8,10 +8,13 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_kyc_gate.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/create_wallet_withdrawal_use_case.dart';
 import 'package:playchess2earn/src/features/wallet/domain/usecases/get_wallet_withdrawal_quote_use_case.dart';
@@ -19,6 +22,8 @@ import 'package:playchess2earn/src/features/wallet/domain/usecases/request_walle
 import 'package:playchess2earn/src/features/wallet/presentation/dialogs/wallet_withdraw_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_buckets.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_code_field.dart';
+
+import '../../support/fake_support_chat.dart';
 
 const _networks = [
   WalletNetworkInfo(
@@ -73,6 +78,8 @@ Future<void> _pump(
   Size surface = const Size(1000, 1400),
   List<WalletNetworkInfo> networks = _networks,
   bool isRouted = false,
+  KycStanding? standing,
+  FakeSupportChat? chat,
 }) async {
   await tester.binding.setSurfaceSize(surface);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -82,6 +89,10 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        kycStandingProvider.overrideWith(
+          (ref) async => standing ?? _standing(.notStarted),
+        ),
+        supportChatBridgeProvider.overrideWithValue(chat ?? FakeSupportChat()),
         walletNetworksProvider.overrideWith((ref) async => networks),
         walletBalanceProvider.overrideWith((ref) async => _balance),
         walletWithdrawalQuoteProvider(
@@ -149,12 +160,21 @@ const _filedWithdrawal = WalletWithdrawal(
   network: .eth,
   token: .usdt,
   toAddress: _address,
-  amount: 100,
+  amount: 80,
   feeUsd: 1,
-  totalChargeUsd: 100,
-  netAmount: 99,
+  totalChargeUsd: 80,
+  netAmount: 79,
   feeMode: .deducted,
-  status: .awaitingKyc,
+  status: .requested,
+);
+
+/// The account's identity check, as the KYC feature reads it.
+KycStanding _standing(KycStatus status) => KycStanding(
+  status: status,
+  isVerified: status == .approved,
+  reviewEtaHours: 24,
+  canSubmit: false,
+  maxDocumentBytes: 4194304,
 );
 
 /// Answers the one-shot quote the confirmation step asks for, and records what
@@ -177,17 +197,14 @@ class _QuotingRepository implements WalletRepository {
   final List<double?> amountsAsked = [];
   final List<String?> codesSubmitted = [];
 
-  /// The `awaitVerification` flag of every filing, in order.
-  final List<bool> filedAwaiting = [];
-
-  /// The `awaitVerification` flag of every code asked for.
-  final List<bool> codesAskedAwaiting = [];
+  /// How many codes were asked for.
+  int codesAsked = 0;
 
   /// What a filing answers with; null keeps the old "throws" behaviour.
   WalletWithdrawal? filed;
 
-  /// Whether a filing is refused because one already waits for verification.
-  bool isAwaitingKycRefused = false;
+  /// The identity gate a filing is refused with (a 403), if any.
+  WithdrawalKycGate? kycRefusal;
 
   @override
   Future<WalletWithdrawalQuote> getWithdrawalQuote({
@@ -205,9 +222,8 @@ class _QuotingRepository implements WalletRepository {
     required WalletToken token,
     required String toAddress,
     required double amount,
-    bool awaitVerification = false,
   }) async {
-    codesAskedAwaiting.add(awaitVerification);
+    codesAsked++;
 
     await codeAnswer?.future;
 
@@ -232,12 +248,12 @@ class _QuotingRepository implements WalletRepository {
     required String toAddress,
     required double amount,
     String? confirmationCode,
-    bool awaitVerification = false,
   }) async {
     codesSubmitted.add(confirmationCode);
-    filedAwaiting.add(awaitVerification);
 
-    if (isAwaitingKycRefused) throw const WithdrawalAwaitingKycException();
+    final gate = kycRefusal;
+
+    if (gate != null) throw WithdrawalKycException(gate);
 
     final refusal = refuseWith;
 
@@ -662,12 +678,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(repository.codesAskedAwaiting, hasLength(1));
+    expect(repository.codesAsked, 1);
 
     await tester.tap(find.byKey(E2eKeys.withdrawContinue));
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(repository.codesAskedAwaiting, hasLength(1));
+    expect(repository.codesAsked, 1);
     expect(repository.amountsAsked, hasLength(1));
 
     answer.complete();
@@ -798,41 +814,187 @@ void main() {
     expect(find.textContaining('cannot be called back'), findsNothing);
   });
 
-  group('past the allowance', () {
-    final refused = _allowanceQuote.copyWith(
-      isValid: false,
-      isVerificationRequired: true,
-      rejectionCode: 'KYC_ALLOWANCE_EXCEEDED',
-      rejectionReason: 'Verify your identity to withdraw more',
+  group('the identity check stands in front of the form (EG-843)', () {
+    // The default since EG-843: an allowance in force with nothing in it.
+    final unverified = _quote.copyWith(
+      unverifiedAllowanceUsd: 0,
+      unverifiedUsedUsd: 0,
+      unverifiedRemainingUsd: 0,
+      maxAmountUsd: 0,
     );
 
-    testWidgets('the summary says the withdrawal waits for the identity '
-        'check', (tester) async {
+    Finder gate(WithdrawalKycGate gate) =>
+        find.byKey(E2eKeys.withdrawKycGate(gate.name));
+
+    void expectNoForm() {
+      expect(find.byKey(E2eKeys.withdrawAddress), findsNothing);
+      expect(find.byKey(E2eKeys.withdrawAmount), findsNothing);
+      expect(find.byKey(E2eKeys.withdrawContinue), findsNothing);
+    }
+
+    for (final status in [
+      WalletVerificationStatus.notStarted,
+      WalletVerificationStatus.draft,
+    ]) {
+      testWidgets('a check ${status.name} shows how to verify, not the form', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          quote: unverified.copyWith(verificationStatus: status),
+          isRouted: true,
+        );
+
+        expect(gate(.required), findsOneWidget);
+        expect(find.text('Verify your identity to withdraw'), findsOneWidget);
+        expect(
+          find.text(
+            "It's a one-time check: a photo of an ID document and a selfie. "
+            "Once it passes, we won't ask again.",
+          ),
+          findsOneWidget,
+        );
+        expectNoForm();
+        expect(find.textContaining('without verifying'), findsNothing);
+
+        await tester.tap(find.byKey(E2eKeys.withdrawKycVerify));
+        await tester.pumpAndSettle();
+
+        expect(find.text('identity check page'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a check in review says so, with the review time, and offers '
+        'no form', (tester) async {
       await _pump(
         tester,
-        quote: _allowanceQuote,
-        repository: _QuotingRepository(answer: refused),
+        quote: unverified.copyWith(verificationStatus: .inReview),
+        standing: _standing(.inReview),
       );
-      await _enterAmount(tester, '100');
-      await _continueToSummary(tester);
 
-      expect(find.text('Confirm withdrawal'), findsOneWidget);
+      expect(gate(.inReview), findsOneWidget);
+      expect(find.text('Your ID check is in review'), findsOneWidget);
       expect(
         find.text(
-          "This withdrawal waits for your identity check and goes out by "
-          "itself once you're verified. Until then your \$100.00 is set "
-          'aside.',
+          'A person is checking your documents, usually within 24 hours. '
+          "Withdrawals open as soon as you're approved.",
         ),
         findsOneWidget,
       );
-      expect(find.text(r'Withdraw $99.00 after verification'), findsOneWidget);
-      expect(find.text('Verify identity'), findsNothing);
+      expectNoForm();
+      expect(find.byKey(E2eKeys.withdrawKycVerify), findsNothing);
     });
 
-    testWidgets('a withdrawal is filed with awaitVerification and opens the '
-        'verification page', (tester) async {
-      final repository = _QuotingRepository(answer: refused)
-        ..filed = _filedWithdrawal;
+    testWidgets('a rejected check explains itself and opens the support '
+        'chat', (tester) async {
+      final chat = FakeSupportChat();
+
+      await _pump(
+        tester,
+        quote: unverified.copyWith(verificationStatus: .rejected),
+        chat: chat,
+      );
+
+      expect(gate(.rejected), findsOneWidget);
+      expect(find.text("Your ID check wasn't accepted"), findsOneWidget);
+      expect(
+        find.text(
+          'Withdrawals stay closed until your identity is verified. Our '
+          'support team can tell you why and what to send next.',
+        ),
+        findsOneWidget,
+      );
+      expectNoForm();
+
+      await tester.tap(find.byKey(E2eKeys.withdrawKycSupport));
+      await tester.pumpAndSettle();
+
+      expect(chat.opened, ['Identity check for a withdrawal']);
+    });
+
+    testWidgets('a verified account sees the form and no limit line', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        quote: _quote.copyWith(isVerified: true, verificationStatus: .approved),
+      );
+
+      expect(find.byKey(E2eKeys.withdrawAddress), findsOneWidget);
+      expect(find.byKey(E2eKeys.withdrawContinue), findsOneWidget);
+      expect(gate(.required), findsNothing);
+      expect(find.textContaining('without verification'), findsNothing);
+    });
+
+    testWidgets('a zero allowance never draws the limit line', (tester) async {
+      await _pump(tester, quote: unverified);
+
+      expect(gate(.required), findsOneWidget);
+      expect(find.textContaining('without verification'), findsNothing);
+      expect(find.textContaining('No verification needed'), findsNothing);
+    });
+
+    testWidgets('a 403 KYC_IN_REVIEW from the code request switches to the '
+        'in-review screen', (tester) async {
+      final repository = _QuotingRepository(code: _code)
+        ..codeFailure = const WithdrawalKycException(.inReview);
+
+      await _pump(
+        tester,
+        repository: repository,
+        standing: _standing(.inReview),
+      );
+      await _enterAmount(tester, '50');
+      await _continueToSummary(tester);
+
+      expect(gate(.inReview), findsOneWidget);
+      expect(find.text('Your ID check is in review'), findsOneWidget);
+      expect(find.text('Confirm withdrawal'), findsNothing);
+      expect(repository.codesSubmitted, isEmpty);
+    });
+
+    testWidgets('a 403 from the filing itself switches to the gate', (
+      tester,
+    ) async {
+      final repository = _QuotingRepository()
+        ..kycRefusal = WithdrawalKycGate.required;
+
+      await _pump(tester, repository: repository);
+      await _enterAmount(tester, '50');
+      await _continueToSummary(tester);
+      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
+      await tester.pumpAndSettle();
+
+      expect(gate(.required), findsOneWidget);
+      expect(find.text('Confirm withdrawal'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an amount the server refuses for the check switches to the '
+        'gate rather than printing the refusal', (tester) async {
+      final repository = _QuotingRepository(
+        answer: _allowanceQuote.copyWith(
+          isValid: false,
+          isVerificationRequired: true,
+          rejectionCode: 'KYC_REJECTED',
+          rejectionReason: 'Your ID check was not accepted',
+          verificationStatus: .rejected,
+        ),
+      );
+
+      await _pump(tester, quote: _allowanceQuote, repository: repository);
+      await _enterAmount(tester, '50');
+      await _continueToSummary(tester);
+
+      expect(gate(.rejected), findsOneWidget);
+      expect(find.text('Your ID check was not accepted'), findsNothing);
+    });
+  });
+
+  group('a positive no-KYC allowance keeps the form (EG-768)', () {
+    testWidgets('past the allowance the button opens the check, and no '
+        'withdrawal is filed to wait for it', (tester) async {
+      final repository = _QuotingRepository()..filed = _filedWithdrawal;
 
       await _pump(
         tester,
@@ -843,34 +1005,13 @@ void main() {
       await _enterAmount(tester, '100');
       await _continueToSummary(tester);
 
-      expect(repository.codesAskedAwaiting, [true]);
-
-      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
-      await tester.pumpAndSettle();
-
-      expect(repository.filedAwaiting, [true]);
-      expect(find.text('identity check page'), findsOneWidget);
-    });
-
-    testWidgets('a withdrawal with documents in review opens its own '
-        'screen', (tester) async {
-      final repository = _QuotingRepository(
-        answer: refused.copyWith(verificationStatus: .inReview),
-      )..filed = _filedWithdrawal;
-
-      await _pump(
-        tester,
-        quote: _allowanceQuote.copyWith(verificationStatus: .inReview),
-        repository: repository,
-        isRouted: true,
+      expect(
+        find.byKey(E2eKeys.withdrawKycGate(WithdrawalKycGate.required.name)),
+        findsOneWidget,
       );
-      await _enterAmount(tester, '100');
-      await _continueToSummary(tester);
-      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
-      await tester.pumpAndSettle();
-
-      expect(repository.filedAwaiting, [true]);
-      expect(find.text('request 12'), findsOneWidget);
+      expect(repository.amountsAsked, isEmpty);
+      expect(repository.codesAsked, 0);
+      expect(repository.codesSubmitted, isEmpty);
     });
 
     testWidgets('taking the remainder puts it in the amount field and files '
@@ -895,53 +1036,10 @@ void main() {
       expect(find.byKey(E2eKeys.withdrawWithoutVerification), findsNothing);
 
       await _continueToSummary(tester);
-
-      expect(
-        find.textContaining('waits for your identity check'),
-        findsNothing,
-      );
-
       await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
       await tester.pumpAndSettle();
 
-      expect(repository.filedAwaiting, [false]);
       expect(find.text('request 12'), findsOneWidget);
-    });
-
-    testWidgets('a second waiting withdrawal is refused before a code is '
-        'asked for', (tester) async {
-      final repository = _QuotingRepository(answer: refused, code: _code)
-        ..codeFailure = const WithdrawalAwaitingKycException();
-
-      await _pump(tester, quote: _allowanceQuote, repository: repository);
-      await _enterAmount(tester, '100');
-      await _continueToSummary(tester);
-
-      expect(
-        find.text('A withdrawal is already waiting for your identity check.'),
-        findsOneWidget,
-      );
-      expect(find.text('Confirm withdrawal'), findsNothing);
-      expect(repository.codesSubmitted, isEmpty);
-    });
-
-    testWidgets('a second waiting withdrawal is refused in words, and the '
-        'summary stays', (tester) async {
-      final repository = _QuotingRepository(answer: refused)
-        ..isAwaitingKycRefused = true;
-
-      await _pump(tester, quote: _allowanceQuote, repository: repository);
-      await _enterAmount(tester, '100');
-      await _continueToSummary(tester);
-      await tester.tap(find.byKey(E2eKeys.withdrawConfirm));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('A withdrawal is already waiting for your identity check.'),
-        findsOneWidget,
-      );
-      expect(find.text('Confirm withdrawal'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 

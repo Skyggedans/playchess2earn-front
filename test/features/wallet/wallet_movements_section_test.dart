@@ -204,6 +204,18 @@ void main() {
     expect(find.byKey(E2eKeys.walletNoKycLimit), findsNothing);
   });
 
+  testWidgets('the default zero allowance has no limit to state (EG-843)', (
+    tester,
+  ) async {
+    await _pump(tester, limits: _limits(allowance: 0, used: 0));
+
+    expect(find.byKey(E2eKeys.walletNoKycLimit), findsNothing);
+    expect(
+      find.textContaining('without verifying your identity'),
+      findsNothing,
+    );
+  });
+
   testWidgets('a check already in review is said, not offered again', (
     tester,
   ) async {

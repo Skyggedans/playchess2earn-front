@@ -331,6 +331,20 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
+  testWidgets('the default zero allowance draws no meter and no allowance '
+      'sentence (EG-843)', (tester) async {
+    await _pump(
+      tester,
+      _standing,
+      quote: _quote(used: 0, allowance: 0, left: 0),
+    );
+
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.textContaining('withdrawn without verification'), findsNothing);
+    expect(find.textContaining('without it'), findsNothing);
+    expect(find.text('One-time identity check'), findsOneWidget);
+  });
+
   testWidgets('a waiting withdrawal is named on the gate', (tester) async {
     await _pump(tester, _standing, quote: _meter, withdrawals: [_withdrawal()]);
 
