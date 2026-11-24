@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -348,6 +349,9 @@ class _MainDrawer extends ConsumerWidget {
   static const double _logoLeadingInset =
       _compactLeadingWidth + _compactTitleSpacing;
 
+  /// Material's own drawer width, kept as the cap on a wider window.
+  static const double _maxWidth = 304;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
@@ -368,6 +372,10 @@ class _MainDrawer extends ConsumerWidget {
     }
 
     return Drawer(
+      // At most four fifths of the window, so a clear strip of the dimmed page
+      // stays beside it to tap out on: at the default 304 it left a phone a
+      // 28 px sliver nobody reads as a way out (EG-838).
+      width: math.min(_maxWidth, MediaQuery.sizeOf(context).width * 0.8),
       // Match the app bar surface, drop the M3 tint and the rounded edge.
       backgroundColor: context.appColors.backgroundSwatch.shade500,
       surfaceTintColor: Colors.transparent,
@@ -384,7 +392,18 @@ class _MainDrawer extends ConsumerWidget {
                 child: Row(
                   children: [
                     SizedBox(width: _logoLeadingInset),
-                    MainLogo(),
+                    // Shrinks only if the narrower panel cannot hold it
+                    // beside the close button; otherwise drawn as in the bar.
+                    Flexible(
+                      child: FittedBox(
+                        fit: .scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MainLogo(),
+                      ),
+                    ),
+                    Spacer(),
+                    _DrawerCloseButton(),
+                    SizedBox(width: 4),
                   ],
                 ),
               ),
@@ -459,6 +478,23 @@ class _MainDrawer extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The drawer's way out, level with its wordmark: somebody who opened the menu
+/// and changed their mind should not have to know about the scrim or a swipe
+/// (EG-838).
+class _DrawerCloseButton extends StatelessWidget {
+  const _DrawerCloseButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: E2eKeys.drawerClose,
+      icon: const Icon(Icons.close_rounded, size: 22),
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      onPressed: () => Navigator.of(context).pop(),
     );
   }
 }
