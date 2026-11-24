@@ -57,7 +57,7 @@ void main() {
     // Collapsing must never hide the primary action or what it will post.
     expect(find.byType(StartGameSection), findsOneWidget);
     expect(find.text(t.home.cg.start), findsOneWidget);
-    expect(find.textContaining('3+2'), findsOneWidget);
+    expect(find.textContaining('3+0'), findsOneWidget);
   });
 
   testWidgets('the hint says which of the two forms is on screen', (
