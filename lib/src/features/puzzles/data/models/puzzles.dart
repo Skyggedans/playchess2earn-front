@@ -35,6 +35,9 @@ enum PuzzlePlayerModelOutcome {
   UNKNOWN,
 }
 
+/// Mirrors the backend's payout review state (EG-824).
+enum PuzzlePayoutModelStatus { NONE, UNDER_REVIEW, CREDITED, REFUSED, UNKNOWN }
+
 /// Mirrors the backend `PuzzleAttemptResult`.
 enum PuzzleAttemptModelResult {
   PENDING,
@@ -112,6 +115,10 @@ abstract class PuzzlePlayerModel with _$PuzzlePlayerModel {
     /// Whether this player has finished while the session runs on (EG-778);
     /// absent from a server that predates finishing early.
     bool? finished,
+
+    /// Absent from a server that predates the fair-play review (EG-824).
+    @JsonKey(unknownEnumValue: PuzzlePayoutModelStatus.UNKNOWN)
+    PuzzlePayoutModelStatus? payoutStatus,
   }) = _PuzzlePlayerModel;
 
   factory PuzzlePlayerModel.fromJson(Map<String, dynamic> json) =>

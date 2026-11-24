@@ -116,7 +116,12 @@
     "payout": "奖金",
     "stake": "押注",
     "lost": "亏损",
-    "playAgain": "再玩一次"
+    "playAgain": "再玩一次",
+    "refusedTitle": "派奖已被拒绝",
+    "underReview": "公平竞赛审核中",
+    "reviewEta": "审核后到账，通常在几小时内",
+    "refused": "经公平竞赛审核，派奖已被拒绝",
+    "refusedAppeal": "在仲裁庭查看案件并提出申诉 →"
   },
   "errors": {
     "noPuzzles": "目前没有可用的谜题。请稍后重试。",
@@ -144,9 +149,10 @@
     "enterTournament": "参加锦标赛",
     "multiplier": "{value}×",
     "cancel": "取消",
-    "fairPlay": "公平竞赛保护 · 押注托管 · 即时派奖",
+    "fairPlay": "公平竞赛保护 · 押注托管 · 审核后派奖",
     "failed": "无法开始对局。请重试。",
-    "tableGone": "该桌已不再开放。请选择其他桌。"
+    "tableGone": "该桌已不再开放。请选择其他桌。",
+    "reviewNotice": "奖金在公平竞赛审核后到账。"
   },
   "rails": {
     "rush": {

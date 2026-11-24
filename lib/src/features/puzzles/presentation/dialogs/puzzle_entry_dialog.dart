@@ -169,6 +169,13 @@ class PuzzleEntryDialog extends HookConsumerWidget {
                   '${puzzleAmount(stake.value)} ${t.entry.escrow}',
                   style: AppText.caption.copyWith(color: Palette.inkFaint),
                 ),
+                const SizedBox(height: 4),
+                // Said before the stake is committed (EG-824): a paid payout
+                // waits for its fair-play review.
+                Text(
+                  t.entry.reviewNotice,
+                  style: AppText.caption.copyWith(color: Palette.inkFaint),
+                ),
                 const SizedBox(height: 16),
                 if (!isShort)
                   // Live only on a balance that covers the stake: while it

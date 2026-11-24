@@ -12,7 +12,10 @@ import 'puzzles_mapper.auto_mappr.dart';
     fields: [Field('isAvailable', from: 'available')],
   ),
   MapType<PuzzlePlayerModel, PuzzlePlayer>(
-    fields: [Field('isFinished', custom: PuzzlesMapper.isFinished)],
+    fields: [
+      Field('isFinished', custom: PuzzlesMapper.isFinished),
+      Field('payoutStatus', custom: PuzzlesMapper.payoutStatus),
+    ],
   ),
   MapType<PuzzleSessionModel, PuzzleSession>(
     fields: [
@@ -60,6 +63,9 @@ class PuzzlesMapper extends $PuzzlesMapper {
   }
 
   static bool isFinished(PuzzlePlayerModel model) => model.finished ?? false;
+
+  static PuzzlePayoutStatus payoutStatus(PuzzlePlayerModel model) =>
+      decodePuzzlePayoutStatus(model.payoutStatus);
 
   static DateTime openedAt(PuzzleOpenSeatModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.openedAt);
@@ -129,6 +135,15 @@ PuzzleAttemptResult decodePuzzleAttemptResult(PuzzleAttemptModelResult wire) =>
       .TIMED_OUT => .timedOut,
       .SKIPPED => .skipped,
       .UNKNOWN => .unknown,
+    };
+
+PuzzlePayoutStatus decodePuzzlePayoutStatus(PuzzlePayoutModelStatus? wire) =>
+    switch (wire) {
+      .NONE => .none,
+      .UNDER_REVIEW => .underReview,
+      .CREDITED => .credited,
+      .REFUSED => .refused,
+      .UNKNOWN || null => .legacy,
     };
 
 /// The one mapping that travels outward — the mode the player picked.
@@ -242,6 +257,8 @@ PuzzleSession puzzleStompModelToSession(
         rating: player.rating ?? known?.rating,
         title: player.title ?? known?.title,
         isFinished: player.finished ?? known?.isFinished ?? false,
+        // Per viewer, like the payout it describes, so never on a broadcast.
+        payoutStatus: isYou ? you.payoutStatus : .legacy,
       );
     }).toList(),
   );

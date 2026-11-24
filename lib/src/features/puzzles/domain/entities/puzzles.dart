@@ -50,6 +50,25 @@ enum PuzzlePlayerOutcome {
   bool get isPaying => this == won || this == cashedOut || this == placed;
 }
 
+/// Where a paid payout stands in its fair-play review (EG-824).
+enum PuzzlePayoutStatus {
+  /// Nothing to pay.
+  none,
+
+  /// Won, and held until the review clears it.
+  underReview,
+
+  /// Cleared and on the balance.
+  credited,
+
+  /// Withheld: the review confirmed cheating, and a Tribunal case is open.
+  refused,
+
+  /// A server that names no state, or one this build predates — shown as a
+  /// payout always was.
+  legacy,
+}
+
 /// How one served puzzle ended.
 enum PuzzleAttemptResult { pending, solved, failed, timedOut, skipped, unknown }
 
@@ -112,6 +131,9 @@ abstract class PuzzlePlayer with _$PuzzlePlayer {
     /// a tournament player who finished early has a frozen score and no more
     /// moves (EG-778). False from a server that predates the flag.
     @Default(false) bool isFinished,
+
+    /// Where this player's payout stands in its fair-play review (EG-824).
+    @Default(PuzzlePayoutStatus.legacy) PuzzlePayoutStatus payoutStatus,
   }) = _PuzzlePlayer;
 }
 

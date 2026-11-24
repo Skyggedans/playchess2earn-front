@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_look.dart';
@@ -14,6 +16,12 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 /// solved — is neither: the whole stake went back, so it reads in gold with
 /// the amount returned, the way the game's aborted card does
 /// (`flow-results.jsx`, `aborted`).
+///
+/// A paid payout is credited only after its fair-play review (EG-824). While
+/// the review runs, the box names it in gold instead of a figure — nothing has
+/// landed, so no signed amount says it has. A refused payout says so in red and
+/// leads to the Tribunal, where the case is and the appeal is filed. A server
+/// that names no review state reads as a payout always did.
 class PuzzleResultCard extends StatelessWidget {
   const PuzzleResultCard({
     super.key,
@@ -39,22 +47,33 @@ class PuzzleResultCard extends StatelessWidget {
     final isPaid = _session.stake > 0;
     final isWin = you?.outcome.isPaying ?? false;
     final isRefunded = isPaid && you?.outcome == .refunded;
+    final payoutStatus = isPaid ? you?.payoutStatus : null;
+    final isUnderReview = payoutStatus == .underReview;
+    final isRefused = payoutStatus == .refused;
     final net = (you?.payout ?? 0) - (isPaid ? _session.stake : 0);
 
-    final accent = isRefunded
+    final accent = isRefunded || isUnderReview
         ? Palette.yellow
-        : (isWin ? Palette.green : Palette.red);
+        : (isWin && !isRefused ? Palette.green : Palette.red);
 
     // `.result-glyph` — ♛ for a win, ♝ for a loss (`result.jsx:11`), drawn
     // as vector pieces so they keep their colour where the glyph would land
     // in an emoji font. A refund is neither, and keeps its replay mark.
     final Widget glyph = isRefunded
         ? Icon(Icons.replay_rounded, size: 52, color: accent)
-        : PieceMark(role: isWin ? .queen : .bishop, size: 64, color: accent);
+        : PieceMark(
+            role: isWin && !isRefused ? .queen : .bishop,
+            size: 64,
+            color: accent,
+          );
 
     final title = isPaid
-        ? (isRefunded ? t.refundedTitle : (isWin ? t.win : t.loss))
+        ? (isRefunded
+              ? t.refundedTitle
+              : (isRefused ? t.refusedTitle : (isWin ? t.win : t.loss)))
         : (isWin ? t.freeWin : t.freeLoss);
+
+    final isCreditedWin = isWin && !isRefunded && !isUnderReview && !isRefused;
 
     return Center(
       child: ConstrainedBox(
@@ -64,7 +83,7 @@ class PuzzleResultCard extends StatelessWidget {
           child: SurfaceCard(
             key: cardKey,
             padding: const EdgeInsets.all(28),
-            borderColor: isWin && !isRefunded ? winBorder : null,
+            borderColor: isCreditedWin ? winBorder : null,
             child: _ResultBody(
               glyph: glyph,
               session: _session,
@@ -73,6 +92,8 @@ class PuzzleResultCard extends StatelessWidget {
               isPaid: isPaid,
               isWin: isWin,
               isRefunded: isRefunded,
+              isUnderReview: isUnderReview,
+              isRefused: isRefused,
               net: net,
               onPlayAgain: _onPlayAgain,
             ),
@@ -92,6 +113,8 @@ class _ResultBody extends StatelessWidget {
     required this.isPaid,
     required this.isWin,
     required this.isRefunded,
+    required this.isUnderReview,
+    required this.isRefused,
     required this.net,
     required this.onPlayAgain,
   });
@@ -103,6 +126,13 @@ class _ResultBody extends StatelessWidget {
   final bool isPaid;
   final bool isWin;
   final bool isRefunded;
+
+  /// Won, and held until the fair-play review clears it (EG-824).
+  final bool isUnderReview;
+
+  /// Withheld after the fair-play review.
+  final bool isRefused;
+
   final double net;
   final VoidCallback onPlayAgain;
 
@@ -134,13 +164,17 @@ class _ResultBody extends StatelessWidget {
               borderRadius: AppRadii.brLg,
               border: Border.all(color: Palette.line),
             ),
-            child: isRefunded
+            child: isRefunded || isUnderReview || isRefused
                 // `.result-refund` — no signed figure: nothing was won or
-                // lost, and the amount returned is the stake line's.
+                // lost, and the amount returned is the stake line's. A payout
+                // under review or refused has not landed either.
                 ? Text(
-                    t.refund,
+                    isRefunded
+                        ? t.refund
+                        : (isUnderReview ? t.underReview : t.refused),
+                    textAlign: .center,
                     style: AppText.display.copyWith(
-                      fontSize: 26,
+                      fontSize: isRefunded ? 26 : 20,
                       color: accent,
                     ),
                   )
@@ -169,12 +203,22 @@ class _ResultBody extends StatelessWidget {
           const SizedBox(height: 8),
           if (isRefunded)
             _RefundLine(stake: session.stake)
-          else
+          else if (isRefused)
+            PfCardLink(
+              label: t.refusedAppeal,
+              onTap: () => const MyProfileTabRoute('tribunal').go(context),
+            )
+          else ...[
             _StakeLine(
               isWin: isWin,
               payout: you?.payout ?? 0,
               stake: session.stake,
             ),
+            if (isUnderReview) ...[
+              const SizedBox(height: 6),
+              Text(t.reviewEta, textAlign: .center, style: AppText.caption),
+            ],
+          ],
         ],
         const SizedBox(height: 20),
         Wrap(

@@ -116,7 +116,12 @@
     "payout": "prêmio",
     "stake": "aposta",
     "lost": "perdido",
-    "playAgain": "Jogar de novo"
+    "playAgain": "Jogar de novo",
+    "refusedTitle": "Pagamento recusado",
+    "underReview": "Em revisão de fair play",
+    "reviewEta": "Creditado após a revisão, geralmente em poucas horas",
+    "refused": "Pagamento recusado após a revisão de fair play",
+    "refusedAppeal": "Ver o caso e recorrer no Tribunal →"
   },
   "errors": {
     "noPuzzles": "Nenhum puzzle disponível agora. Tente de novo em instantes.",
@@ -144,9 +149,10 @@
     "enterTournament": "Inscrever-se",
     "multiplier": "{value}×",
     "cancel": "Cancelar",
-    "fairPlay": "Fair play · aposta retida · pagamento na hora",
+    "fairPlay": "Fair play · aposta retida · pagamento após revisão",
     "failed": "Não foi possível iniciar a sessão. Tente de novo.",
-    "tableGone": "Essa mesa não está mais aberta. Escolha outra."
+    "tableGone": "Essa mesa não está mais aberta. Escolha outra.",
+    "reviewNotice": "Os ganhos são creditados após uma revisão de fair play."
   },
   "rails": {
     "rush": {

@@ -116,7 +116,12 @@
     "payout": "Auszahlung",
     "stake": "Einsatz",
     "lost": "verloren",
-    "playAgain": "Nochmal spielen"
+    "playAgain": "Nochmal spielen",
+    "refusedTitle": "Auszahlung verweigert",
+    "underReview": "In Fair-Play-Prüfung",
+    "reviewEta": "Gutschrift nach der Prüfung, meist innerhalb weniger Stunden",
+    "refused": "Auszahlung nach Fair-Play-Prüfung verweigert",
+    "refusedAppeal": "Fall ansehen und im Tribunal Einspruch einlegen →"
   },
   "errors": {
     "noPuzzles": "Gerade sind keine Puzzles verfügbar. Versuch es gleich noch mal.",
@@ -144,9 +149,10 @@
     "enterTournament": "Teilnehmen",
     "multiplier": "{value}×",
     "cancel": "Abbrechen",
-    "fairPlay": "Fair-Play-geschützt · Einsatz verwahrt · sofortige Auszahlung",
+    "fairPlay": "Fair-Play-geschützt · Einsatz verwahrt · Auszahlung nach Prüfung",
     "failed": "Die Session konnte nicht gestartet werden. Versuch es erneut.",
-    "tableGone": "Dieser Tisch ist nicht mehr offen. Wähle einen anderen."
+    "tableGone": "Dieser Tisch ist nicht mehr offen. Wähle einen anderen.",
+    "reviewNotice": "Gewinne werden nach einer Fair-Play-Prüfung gutgeschrieben."
   },
   "rails": {
     "rush": {

@@ -116,7 +116,12 @@
     "payout": "pembayaran",
     "stake": "taruhan",
     "lost": "hilang",
-    "playAgain": "Main lagi"
+    "playAgain": "Main lagi",
+    "refusedTitle": "Pembayaran ditolak",
+    "underReview": "Sedang ditinjau fair play",
+    "reviewEta": "Dikreditkan setelah peninjauan, biasanya dalam beberapa jam",
+    "refused": "Pembayaran ditolak setelah peninjauan fair play",
+    "refusedAppeal": "Lihat kasus dan ajukan banding di Tribunal →"
   },
   "errors": {
     "noPuzzles": "Saat ini tidak ada puzzle yang tersedia. Coba lagi sebentar lagi.",
@@ -144,9 +149,10 @@
     "enterTournament": "Ikut turnamen",
     "multiplier": "{value}×",
     "cancel": "Batal",
-    "fairPlay": "Dilindungi fair play · taruhan di escrow · pembayaran instan",
+    "fairPlay": "Dilindungi fair play · taruhan di escrow · pembayaran setelah peninjauan",
     "failed": "Gagal memulai sesi. Coba lagi.",
-    "tableGone": "Meja itu sudah tidak terbuka. Pilih yang lain."
+    "tableGone": "Meja itu sudah tidak terbuka. Pilih yang lain.",
+    "reviewNotice": "Kemenangan dikreditkan setelah peninjauan fair play."
   },
   "rails": {
     "rush": {

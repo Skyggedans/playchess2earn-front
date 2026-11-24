@@ -116,7 +116,12 @@
     "payout": "gain",
     "stake": "mise",
     "lost": "perdu",
-    "playAgain": "Rejouer"
+    "playAgain": "Rejouer",
+    "refusedTitle": "Paiement refusé",
+    "underReview": "En cours de contrôle fair-play",
+    "reviewEta": "Crédité après le contrôle, généralement en quelques heures",
+    "refused": "Paiement refusé après contrôle fair-play",
+    "refusedAppeal": "Voir le dossier et faire appel au Tribunal →"
   },
   "errors": {
     "noPuzzles": "Aucun problème disponible pour le moment. Réessayez dans un instant.",
@@ -144,9 +149,10 @@
     "enterTournament": "S'inscrire",
     "multiplier": "{value}×",
     "cancel": "Annuler",
-    "fairPlay": "Fair-play · mise bloquée · paiement immédiat",
+    "fairPlay": "Fair-play · mise bloquée · paiement après contrôle",
     "failed": "Impossible de lancer la session. Réessayez.",
-    "tableGone": "Cette table n'est plus ouverte. Choisissez-en une autre."
+    "tableGone": "Cette table n'est plus ouverte. Choisissez-en une autre.",
+    "reviewNotice": "Les gains sont crédités après un contrôle fair-play."
   },
   "rails": {
     "rush": {

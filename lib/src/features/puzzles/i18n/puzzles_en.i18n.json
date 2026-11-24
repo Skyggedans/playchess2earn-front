@@ -116,7 +116,12 @@
     "payout": "payout",
     "stake": "stake",
     "lost": "lost",
-    "playAgain": "Play again"
+    "playAgain": "Play again",
+    "refusedTitle": "Payout refused",
+    "underReview": "Under fair-play review",
+    "reviewEta": "Credited after the review, usually within a few hours",
+    "refused": "Payout refused after fair-play review",
+    "refusedAppeal": "See the case and appeal in the Tribunal →"
   },
   "errors": {
     "noPuzzles": "No puzzles are available right now. Try again in a moment.",
@@ -144,9 +149,10 @@
     "enterTournament": "Enter tournament",
     "multiplier": "{value}×",
     "cancel": "Cancel",
-    "fairPlay": "Fair-play protected · escrowed stake · instant payout",
+    "fairPlay": "Fair-play protected · escrowed stake · payout after review",
     "failed": "Could not start the session. Try again.",
-    "tableGone": "That table is no longer open. Pick another one."
+    "tableGone": "That table is no longer open. Pick another one.",
+    "reviewNotice": "Winnings are credited after a fair-play review."
   },
   "rails": {
     "rush": {
