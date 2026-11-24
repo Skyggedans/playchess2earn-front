@@ -122,6 +122,25 @@
     })();
   </script>
 
+  <!-- Microsoft Clarity (EG-837): the project Bing Webmaster Tools set up for
+       playinchess.com. Clarity's own snippet, with the same host gate as the
+       Google tag above: calls made before the loader arrives are queued. -->
+  <script>
+    (function () {
+      if (!/(^|\.)playinchess\.com$/.test(location.hostname)) return;
+
+      window.clarity = window.clarity || function () {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
+
+      var tag = document.createElement('script');
+
+      tag.async = true;
+      tag.src = 'https://www.clarity.ms/tag/' + 'ziuaibtw8z' + '?ref=bwt';
+      document.head.appendChild(tag);
+    })();
+  </script>
+
   <link rel="manifest" href="manifest.json">
 
   <!-- What the browser paints before the engine does (EG-733). Without it the
