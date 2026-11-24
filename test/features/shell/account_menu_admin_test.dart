@@ -48,6 +48,10 @@ Future<GoRouter> _openMenu(WidgetTester tester, {required bool isAdmin}) async {
         path: '/admin/users',
         builder: (_, _) => const Scaffold(body: Text('the roles page')),
       ),
+      GoRoute(
+        path: '/admin/kyc',
+        builder: (_, _) => const Scaffold(body: Text('the identity queue')),
+      ),
     ],
   );
 
@@ -128,5 +132,26 @@ void main() {
 
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byKey(E2eKeys.userMenuUserRoles), findsNothing);
+  });
+
+  testWidgets('an administrator\'s menu leads to the identity review queue', (
+    tester,
+  ) async {
+    final router = await _openMenu(tester, isAdmin: true);
+
+    expect(find.text('Identity review'), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.userMenuKycReview));
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/admin/kyc');
+    expect(find.text('the identity queue'), findsOneWidget);
+  });
+
+  testWidgets('a player\'s menu has no identity review row', (tester) async {
+    await _openMenu(tester, isAdmin: false);
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byKey(E2eKeys.userMenuKycReview), findsNothing);
   });
 }
