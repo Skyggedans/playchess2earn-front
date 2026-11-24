@@ -13,7 +13,9 @@ import 'package:playchess2earn/src/features/players/domain/enums/player_category
 import 'package:playchess2earn/src/features/players/domain/enums/players_sort.dart';
 import 'package:playchess2earn/src/features/players/domain/repositories/players_repository.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
+import 'package:playchess2earn/src/features/players/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 import '../../support/bundled_fonts.dart';
 import '../../support/pump_at.dart';
@@ -67,6 +69,7 @@ void main() {
     WidgetTester tester, {
     double width = 1440,
     PlayersStats stats = full,
+    bool isSignedIn = false,
   }) async {
     late ProviderContainer container;
 
@@ -84,7 +87,10 @@ void main() {
       scope: (shell) => ProviderScope(
         overrides: [
           playersRepositoryProvider.overrideWithValue(_StubRepository(stats)),
-          currentUserProvider.overrideWith((ref) async => null),
+          currentUserProvider.overrideWith(
+            (ref) async =>
+                isSignedIn ? const User(id: 7, nickname: 'winged004') : null,
+          ),
         ],
         child: shell,
       ),
@@ -175,6 +181,68 @@ void main() {
     expect(
       container.read(playersFilterSelectionProvider).status,
       PlayerStatusFilter.online,
+    );
+  });
+
+  group('a guest (EG-826)', () {
+    const quiet = PlayersStats(
+      total: 29,
+      online: 0,
+      gamesPlaying: 0,
+      lobbyOpen: 1,
+    );
+
+    // The server counts only the players whose presence the viewer may see,
+    // and nearly everybody shows it to friends alone, so a signed-out
+    // visitor's "0 online" says nothing about who is here.
+    testWidgets('a zero online count must not be shown to a guest', (
+      tester,
+    ) async {
+      await pumpPage(tester, stats: quiet);
+
+      expect(find.text('0 online'), findsNothing);
+      expect(find.text('29 players'), findsOneWidget);
+      expect(find.text('0 games playing'), findsOneWidget);
+      expect(find.text('1 in lobby'), findsOneWidget);
+    });
+
+    testWidgets('a guest must still see an online count above zero', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      expect(find.text('2 online'), findsOneWidget);
+    });
+
+    testWidgets('a signed-in viewer must still see a zero online count', (
+      tester,
+    ) async {
+      await pumpPage(tester, stats: quiet, isSignedIn: true);
+
+      expect(find.text('0 online'), findsOneWidget);
+    });
+  });
+
+  testWidgets('no count may begin a wrapped line with a separator', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      width: 390,
+      stats: const PlayersStats(
+        total: 1308096,
+        online: 308096,
+        gamesPlaying: 12045,
+        lobbyOpen: 3021,
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(PlayersLiveCounts),
+        matching: find.textContaining('·'),
+      ),
+      findsNothing,
     );
   });
 
