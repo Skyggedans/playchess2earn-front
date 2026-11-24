@@ -767,7 +767,7 @@ void main() {
     expect(find.textContaining('Minimum threshold is'), findsNothing);
 
     final unparseableHint = tester.widget<Text>(
-      find.textContaining('valid threshold'),
+      find.textContaining('threshold as a number'),
     );
 
     expect(unparseableHint.style?.color, Palette.red);

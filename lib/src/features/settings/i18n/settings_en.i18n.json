@@ -43,7 +43,7 @@
     "autoQueen": "Auto-promote to queen",
     "autoQueenDesc": "Skip the piece picker on promotion.",
     "confirmResign": "Confirm resign & draw offers",
-    "confirmResignDesc": "Adds a second tap — protects your stake from missclicks.",
+    "confirmResignDesc": "Asks for a second tap, so a misclick can't resign or offer a draw.",
     "sounds": "Sounds",
     "soundsDesc": "What the board sounds like when a piece moves, takes, gives check and when the game ends. Kept on this device.",
     "soundsClassic": "Classic",
@@ -78,11 +78,11 @@
     "challengeDesc": "Friends can always challenge casual (no stake) games.",
     "message": "Who can message you",
     "online": "Show online status to",
-    "onlineDesc": "Anyone outside it sees no status at all, not even a last-seen time.",
+    "onlineDesc": "Everyone else sees no status at all, not even when you were last online.",
     "showRatings": "Show my ratings on the public profile",
     "showRatingsDesc": "Game history stays visible — hiding ratings only blurs the charts.",
     "showInPromoWinners": "Show my name in promotion winners",
-    "showInPromoWinnersDesc": "Off, the winners list shows your nickname masked, like Mo***v.",
+    "showInPromoWinnersDesc": "When off, the winners list masks your nickname, like Mo***v.",
     "audience": {
       "everyone": "Everyone",
       "friends": "Friends",
@@ -117,7 +117,7 @@
       },
       "stakeSettled": {
         "label": "Stake settled",
-        "desc": "Win or loss, with the exact amount after rake."
+        "desc": "Win or loss, with the exact amount after the platform fee."
       },
       "depositsWithdrawals": {
         "label": "Deposits & withdrawals",
@@ -141,7 +141,7 @@
     "destination": "Destination",
     "threshold": "Threshold (USD)",
     "thresholdMin": "Minimum threshold is ${amount}.",
-    "thresholdInvalid": "Enter a valid threshold amount.",
+    "thresholdInvalid": "Enter the threshold as a number.",
     "autoWithdrawFee": "A ${fee} network fee is taken out of every filing.",
     "autoWithdrawSaveFailed": "Couldn't save auto-withdraw",
     "limitsTitle": "Limits",
@@ -156,7 +156,7 @@
   "security": {
     "title": "Security",
     "twoFa": "Two-factor authentication",
-    "twoFaDesc": "Will be required for large withdrawals.",
+    "twoFaDesc": "A second check at sign-in, on top of your password.",
     "password": "Password",
     "passwordDesc": "We'll e-mail you a link to set a new one.",
     "changePassword": "Change password",
@@ -176,19 +176,19 @@
   "danger": {
     "title": "Close account",
     "withdrawFirst": "Withdraw remaining balance first",
-    "withdrawFirstDesc": "Funds must be withdrawn before the account can be closed.",
-    "withdrawFirstDescAmount": "Your balance is {balance}. Funds must be withdrawn before the account can be closed.",
-    "withdrawFirstDescFrozen": "Your balance is {balance} (+{frozen} frozen). Funds must be withdrawn before the account can be closed.",
+    "withdrawFirstDesc": "Withdraw your balance before closing the account.",
+    "withdrawFirstDescAmount": "Your balance is {balance}. Withdraw it before closing the account.",
+    "withdrawFirstDescFrozen": "Your balance is {balance} (+{frozen} held in escrow). Withdraw it before closing the account.",
     "goToBalance": "Go to balance",
     "close": "Close account permanently",
-    "closeDesc": "Games and Tribunal records stay public (rules require an audit trail); your profile and personal data are removed within 30 days.",
+    "closeDesc": "Games and Tribunal records stay public, because the rules require an audit trail; your profile and personal data are removed within 30 days.",
     "closeButton": "Close account…",
     "dialog": {
       "title": "Close account?",
       "body": "This disables your account and signs you out. Games and audit records stay public. This can't be undone from the app.",
       "cancel": "Cancel",
       "confirm": "Close account",
-      "failed": "We could not close the account — please try again"
+      "failed": "Couldn't close the account. Try again."
     }
   }
 }

@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
 
     expect(repository.calls, ['sendRequest']);
-    expect(find.text("Couldn't do that — please try again"), findsOneWidget);
+    expect(find.text("That didn't work. Try again."), findsOneWidget);
   });
 
   testWidgets('a second tap while the first is in flight sends nothing', (

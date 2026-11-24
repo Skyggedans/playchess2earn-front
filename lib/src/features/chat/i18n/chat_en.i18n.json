@@ -4,7 +4,7 @@
   },
   "chatTimeline": {
     "empty": "No messages yet",
-    "wishAGoodGame": "Wish a good game to your opponent!",
+    "wishAGoodGame": "Wish your opponent a good game",
     "spectatorsEmpty": "Be the first to comment on the game",
     "arenaEmpty": "Say hello to the arena",
     "loadOlder": "Load older messages",
@@ -30,7 +30,7 @@
     "empty": "Write something first",
     "tooLong": "That message is too long",
     "rateLimited": "You're posting too fast — slow down a moment",
-    "muted": "You are muted and cannot post",
+    "muted": "You're muted and can't post",
     "dmNotAllowed": "This player doesn't accept messages from you.",
     "replyUnavailable": "You can no longer reply to that message"
   },
@@ -41,7 +41,7 @@
     "cancel": "Cancel",
     "confirm": "Report",
     "sent": "Reported. The Tribunal will take it from here.",
-    "failed": "Could not send the report"
+    "failed": "Couldn't send the report. Try again."
   },
   "disabled": {
     "signIn": "Sign in to join the conversation",

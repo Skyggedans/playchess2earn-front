@@ -62,7 +62,7 @@ void main() {
       );
 
       expect(find.text('How community moderation works'), findsOneWidget);
-      expect(find.text('Verdict archive — public consensus'), findsOneWidget);
+      expect(find.text('Verdict archive — public record'), findsOneWidget);
       expect(find.text('Sandbagging'), findsOneWidget); // an open case
       // Non-moderator sees the locked message and can apply to become one.
       expect(

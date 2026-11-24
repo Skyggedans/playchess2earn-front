@@ -76,7 +76,7 @@ void main() {
 
     expect(find.text('No conversations yet'), findsOneWidget);
     expect(
-      find.text('Open somebody\'s profile and press Message to start one.'),
+      find.text('Open a player\'s profile and press Message to start one.'),
       findsOneWidget,
     );
   });

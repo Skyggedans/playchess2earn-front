@@ -167,7 +167,7 @@ void main() {
     // (EG-674) — the figure still rides the DTO.
     expect(
       find.text(
-        'Good-faith bond of \$20 (refundable, slashed for careless voting)',
+        'Good-faith bond of \$20 — returned when you retire, kept if your accuracy is too low',
       ),
       findsOneWidget,
     );

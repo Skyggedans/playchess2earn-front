@@ -62,7 +62,7 @@ void main() {
     // because the band ladder in the rail lists every tier's perks as a
     // reference table — the banner is the copy of it that is about the reader.
     expect(find.textContaining('Stake capped at \$10'), findsWidgets);
-    expect(find.textContaining('payouts held 48 hours'), findsWidgets);
+    expect(find.textContaining('withdrawals wait 48 hours'), findsWidgets);
   });
 
   /// A restriction with no way out reads as a punishment. This one lifts itself.
@@ -104,7 +104,7 @@ void main() {
     expect(find.textContaining('escrow-only'), findsNothing);
     expect(find.textContaining('re-verification'), findsNothing);
     expect(
-      find.textContaining('payouts reviewed before release'),
+      find.textContaining('every withdrawal checked by a person'),
       findsWidgets,
     );
     expect(find.textContaining('e-mail re-confirmation'), findsWidgets);

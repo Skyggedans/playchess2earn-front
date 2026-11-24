@@ -839,7 +839,7 @@ void main() {
         state: _inReview().copyWith(clawedBack: 17),
       );
 
-      expect(find.text('Meanwhile, your money'), findsOneWidget);
+      expect(find.text('Where your money is now'), findsOneWidget);
       expect(find.text(r'$69.50'), findsOneWidget);
       expect(find.text(r'$17.00'), findsOneWidget);
       expect(
@@ -1110,7 +1110,7 @@ void main() {
       (AppealBlockReason.notGuiltyVerdict, 'cleared you'),
       (AppealBlockReason.windowClosed, 'window on this case has closed'),
       (AppealBlockReason.alreadyAppealed, 'already been appealed'),
-      (AppealBlockReason.isAnAppeal, 'IS an appeal'),
+      (AppealBlockReason.isAnAppeal, 'is itself an appeal'),
       (AppealBlockReason.notTheAccused, 'isn’t yours'),
     ]) {
       testWidgets('$reason is explained rather than shown as a form', (

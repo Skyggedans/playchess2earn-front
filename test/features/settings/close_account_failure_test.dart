@@ -52,10 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.deletes, 1);
-    expect(
-      find.text('We could not close the account — please try again'),
-      findsOneWidget,
-    );
+    expect(find.text("Couldn't close the account. Try again."), findsOneWidget);
     // Still open, still offering the button: the point of saying so is that
     // there is something the person can do next.
     expect(find.byType(CloseAccountDialog), findsOneWidget);

@@ -71,7 +71,7 @@ void main() {
 
     expect(find.text('Share your link'), findsOneWidget);
     expect(find.text('They play their first paid game'), findsOneWidget);
-    expect(find.text('You both get a bonus'), findsOneWidget);
+    expect(find.text('You both get a reward'), findsOneWidget);
   });
 
   testWidgets('renders the funnel with all three stages and counts', (
@@ -192,7 +192,10 @@ void main() {
   testWidgets('renders the trust note', (tester) async {
     await _pump(tester);
 
-    expect(find.textContaining('Skill, not luck.'), findsOneWidget);
+    expect(
+      find.textContaining('Games are decided over the board.'),
+      findsOneWidget,
+    );
   });
 
   group('empty state', () {
@@ -272,8 +275,8 @@ void main() {
 
     final heading = find.text('Referrals');
     final blurb = find.text(
-      'Invite players you’d enjoy a game with. Track who joins, what you’ve '
-      'earned, and how you compare.',
+      'Invite players you’d enjoy a game with. See who joins, the rewards '
+      'you’ve received and where you stand among other inviters.',
     );
 
     expect(heading, findsOneWidget);

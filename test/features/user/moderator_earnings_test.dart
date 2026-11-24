@@ -65,8 +65,8 @@ void main() {
 
     expect(
       find.text(
-        'Accuracy 94% over 117 reviewed cases · earnings this month \$18.50 '
-        'from the fine pool.',
+        'Accuracy 94% over 117 reviewed cases · \$18.50 from the fine pool '
+        'this month.',
       ),
       findsOneWidget,
     );
@@ -86,8 +86,8 @@ void main() {
 
     expect(
       find.text(
-        'Accuracy 94% over 117 reviewed cases · earnings this month \$0 '
-        'from the fine pool.',
+        'Accuracy 94% over 117 reviewed cases · \$0 from the fine pool '
+        'this month.',
       ),
       findsOneWidget,
     );

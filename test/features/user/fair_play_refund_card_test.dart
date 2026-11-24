@@ -119,7 +119,10 @@ void main() {
   testWidgets('asks nothing of the reader', (tester) async {
     await _pump(tester, _refund);
 
-    expect(find.textContaining('nothing is needed from you'), findsOneWidget);
+    expect(
+      find.textContaining('you don\'t need to do anything'),
+      findsOneWidget,
+    );
     expect(find.byType(ElevatedButton), findsNothing);
     expect(find.byType(TextButton), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);

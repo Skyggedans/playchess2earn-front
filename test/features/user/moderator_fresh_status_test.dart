@@ -79,9 +79,7 @@ void main() {
     expect(find.textContaining('Accuracy 0%'), findsNothing);
     expect(find.textContaining('0 reviewed cases'), findsNothing);
     expect(
-      find.text(
-        'No reviewed cases yet · earnings this month \$0 from the fine pool.',
-      ),
+      find.text('No reviewed cases yet · \$0 from the fine pool this month.'),
       findsOneWidget,
     );
   });
@@ -121,8 +119,8 @@ void main() {
 
     expect(
       find.text(
-        'Accuracy not scored yet over 3 reviewed cases · earnings this month '
-        '\$0 from the fine pool.',
+        'Accuracy not scored yet over 3 reviewed cases · \$0 from the fine '
+        'pool this month.',
       ),
       findsOneWidget,
     );
@@ -184,8 +182,8 @@ void main() {
     expect(ring.color, Palette.green);
     expect(
       find.text(
-        'Accuracy 94% over 117 reviewed cases · earnings this month \$18.50 '
-        'from the fine pool.',
+        'Accuracy 94% over 117 reviewed cases · \$18.50 from the fine pool '
+        'this month.',
       ),
       findsOneWidget,
     );

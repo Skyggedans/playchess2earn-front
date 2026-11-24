@@ -1,7 +1,7 @@
 {
   "reputationPill": {
     "heading": "{score} · {band}",
-    "footnote": "A public trust score, not a fair-play verdict. Anti-cheat findings are never shown here."
+    "footnote": "A public trust score, not a fair-play verdict. What the fair-play checks find is never shown here."
   },
   "profile": {
     "tabs": {
@@ -44,7 +44,7 @@
       "hint": "What happened?",
       "send": "Send report",
       "sent": "Reported — the Tribunal will review this game.",
-      "failed": "The report could not be sent",
+      "failed": "Couldn't send the report. Try again.",
       "resultWon": "Won",
       "resultLost": "Lost",
       "resultDraw": "Draw"
@@ -58,7 +58,7 @@
       "requestSent": "Request sent",
       "acceptRequest": "Accept request",
       "areFriends": "✓ Friends",
-      "actionFailed": "Couldn't do that — please try again",
+      "actionFailed": "That didn't work. Try again.",
       "removeFriend": "Remove friend",
       "report": "Report player",
       "block": "Block",
@@ -120,7 +120,7 @@
     "recentGames": {
       "title": "Recent games",
       "cantLoad": "Couldn't load games",
-      "cantLoadSub": "Your history is safe — this is the list failing to load, not the games.",
+      "cantLoadSub": "Your games are safe; only the list failed to load.",
       "retry": "Try again",
       "empty": "No games yet",
       "emptySub": "Finished games land here, with the stake and the rating change for each.",
@@ -161,24 +161,24 @@
       "footnoteCasualLead": "Casual",
       "footnoteCasualRest": " games carry no stake and no rating change. ",
       "footnoteRatedLead": "Rated",
-      "footnoteRatedRest": " games move rating and money. ",
+      "footnoteRatedRest": " games move your rating, and your balance when there is a stake. ",
       "footnoteTournamentLead": "Tournament",
       "footnoteTournamentRest": " games link to their event — prizes are paid from the tournament pool, so the per-game money column shows the entry round only.",
       "fairPlay": {
         "badge": "Fair play — resolved in your favour",
         "caseRef": "case #{id}",
-        "lead": "A Tribunal panel confirmed your opponent had help in this game. It is already put right — nothing is needed from you.",
-        "money": "${amount} is back on your balance — your stake plus the service fee.",
+        "lead": "A Tribunal panel confirmed your opponent had help in this game. It has been put right; you don't need to do anything.",
+        "money": "${amount} is back on your balance — your stake plus the platform fee.",
         "rating": "The {points} rating points that loss cost you have been credited back.",
         "archive": "The full verdict — every reviewer's vote and reason — is",
         "archiveLink": "in the public archive →"
       },
       "fairPlayRail": {
         "title": "When cheating is confirmed",
-        "r1": "Your stake and the service fee come back automatically — no form to fill, no support ticket.",
+        "r1": "Your stake and the platform fee come back automatically — no form, no support ticket.",
         "r2": "Rating lost in the flagged game is restored.",
         "r3": "The verdict is public: every reviewer’s vote and reasoning is in the Tribunal archive.",
-        "r4": "Suspect a game wasn’t fair? Dispute it from the game’s result screen — disputes are what open cases."
+        "r4": "Think a game wasn’t fair? Dispute it from the game’s result screen — a dispute is what opens a case."
       },
       "colOpponent": "Opponent",
       "free": "Free",
@@ -224,8 +224,8 @@
     },
     "result": {
       "draw": "Draw",
-      "whiteWins": "White is victorious",
-      "blackWins": "Black is victorious",
+      "whiteWins": "White wins",
+      "blackWins": "Black wins",
       "annulled": "Annulled"
     },
     "chart": {
@@ -247,7 +247,7 @@
     "reputation": {
       "title": "Reputation",
       "cantLoad": "Couldn't load reputation",
-      "description": "Reputation is a public 0–100 trust score. It starts at 80, grows with clean play and drops when violations are confirmed — small ones automatically, serious ones only after a public Tribunal review. The score decides how much you can stake and how fast payouts clear, so opponents always know who they're playing for money.",
+      "description": "Reputation is a public trust score from 0 to 100. It starts at 80, rises with clean play and falls when a violation is confirmed — minor ones automatically, serious ones only after a public Tribunal review. It sets how much you can stake and how fast your withdrawals clear, and opponents can see it before they play you for money.",
       "currentBandLabel": "Current band:",
       "historyTitleOwn": "Your reputation history",
       "historyTitlePublic": "Public reputation record",
@@ -270,19 +270,19 @@
       "bandSuspended": "Suspended",
       "perksExcellent": "Full access to every stake and tournament · eligible to sit on Tribunal panels",
       "perksGood": "Standard access to all stakes and tournaments",
-      "perksWarning": "Stake capped at $10 · payouts held 48 hours · score shown to opponents",
-      "perksRestricted": "No tournaments · payouts reviewed before release · e-mail re-confirmation before staking · score shown to opponents",
+      "perksWarning": "Stake capped at $10 · withdrawals wait 48 hours · score shown to opponents",
+      "perksRestricted": "No tournaments · every withdrawal checked by a person · e-mail re-confirmation before staking · score shown to opponents",
       "perksSuspended": "Lowest trust tier · a confirmed serious case at this level locks the account · appeal via Tribunal",
       "dueTitle": "Due process",
-      "due1": "Automated flags and player reports open a case — nothing is a hidden penalty.",
-      "due2": "Serious penalties require a 4-of-5 verdict from a randomized Tribunal panel.",
+      "due1": "Automated flags and player reports open a case. No penalty is hidden.",
+      "due2": "Serious penalties need 4 of 5 votes from a randomly drawn Tribunal panel.",
       "due3": "Every verdict is published with each reviewer's vote and written reasoning.",
       "due4": "You can appeal once; a fresh panel re-reviews the case with your written statement.",
       "openTribunal": "Open the Tribunal →",
       "bannerWarningTitle": "Your account is limited",
       "bannerRestrictedTitle": "Your account is restricted",
       "bannerBody": "Your reputation is {score}. Until it recovers:",
-      "bannerHow": "Play clean rated games. The score recovers on its own; nothing here is permanent."
+      "bannerHow": "Play clean rated games and the score recovers on its own. None of this is permanent."
     },
     "trophies": {
       "cantLoad": "Couldn't load trophies",
@@ -297,7 +297,7 @@
       "catAll": "All",
       "catMastery": "Mastery",
       "catGrind": "Dedication",
-      "catEarnings": "Earnings",
+      "catEarnings": "Winnings",
       "catTournaments": "Tournaments",
       "catSocial": "Friendship",
       "catFairplay": "Fair play",
@@ -334,7 +334,7 @@
         "allRounder": "All-Rounder",
         "nightOwl": "Night Owl",
         "firstCash": "First Blood",
-        "highRoller": "High Roller",
+        "highRoller": "Seasoned Winner",
         "comeback": "Comeback Kid",
         "debut": "Tournament Debut",
         "podium": "On the Podium",
@@ -356,7 +356,7 @@
         "nightOwl": "Finish games between midnight and 5am UTC.",
         "firstCash": "Win your first staked game.",
         "highRoller": "Total lifetime winnings.",
-        "comeback": "Recover a negative balance back to profit.",
+        "comeback": "Turn a net loss on staked games into a net win.",
         "debut": "Join your first tournament.",
         "podium": "Finish top-3 in a money tournament.",
         "champion": "Win a tournament outright.",
@@ -389,15 +389,15 @@
         "goodSport": "GGs",
         "juror": "cases"
       },
-      "explainer": "Trophies are earned automatically as you play — every tier grants XP that raises your level and title. Friendship trophies reward playing with and against the community, not just winning. Your four highest-XP trophies are showcased on your public profile."
+      "explainer": "Trophies are earned automatically as you play. Each tier grants XP, which raises your level and title. Friendship trophies reward playing with and against other players, not only winning. Your four highest-XP trophies are shown on your public profile."
     },
     "referrals": {
       "pageTitle": "Referrals",
-      "pageLede": "Invite players you’d enjoy a game with. Track who joins, what you’ve earned, and how you compare.",
+      "pageLede": "Invite players you’d enjoy a game with. See who joins, the rewards you’ve received and where you stand among other inviters.",
       "cantLoad": "Couldn't load your referrals",
       "heroKicker": "Invite a friend",
       "heroTitle": "Bring people you enjoy playing with.",
-      "heroBody": "Share your link. When a friend joins and plays their first paid game, you both get a bonus — they start with a small boost, you earn {amount} in referral credit.",
+      "heroBody": "Share your link. When a friend joins and finishes their first paid game, you both get a reward: {amount} for you, and a welcome bonus on their balance.",
       "yourCode": "Your code",
       "copy": "Copy",
       "copied": "Copied ✓",
@@ -416,10 +416,10 @@
       "step1Title": "Share your link",
       "step1Body": "Send your code to friends, a club, or a community you play with.",
       "step2Title": "They play their first paid game",
-      "step2Body": "Your friend joins, adds funds, and stakes their first real game.",
-      "step3Title": "You both get a bonus",
-      "step3Body": "They start with a welcome boost; you earn {amount} in referral credit.",
-      "fine": "The bonus is credited once per friend, after their first paid game settles. Referral credit can be withdrawn or staked like any balance. Paid games involve real money and carry a risk of loss — rewards are never a guaranteed income. Self-referrals and duplicate accounts are removed.",
+      "step2Body": "Your friend signs up, adds funds and finishes their first game with a stake.",
+      "step3Title": "You both get a reward",
+      "step3Body": "They get a welcome bonus; you get {amount} on your balance.",
+      "fine": "The reward is paid once per friend, after a clearing period that follows their first paid game: recent games have to settle and pass fair-play review. It lands on your balance and can be withdrawn or staked like any other money. Paid games are played for real money, and you can lose it. Self-referrals and duplicate accounts are removed.",
       "funnelTitle": "Your funnel",
       "funnelReach": "{pct}% reach paid play",
       "funnelInvited": "Invited",
@@ -440,10 +440,10 @@
       "noteJoined": "Hasn't staked a game yet",
       "rewardsAvailable": "Paid into your balance",
       "rewardsClearing": "Clearing",
-      "rewardsEarnedTotal": "Earned all-time",
+      "rewardsEarnedTotal": "Received all-time",
       "nothingToWithdraw": "No rewards yet",
       "openBalance": "Open your balance",
-      "rewardsNote": "Clearing funds release after recent games settle and pass the fair-play window.",
+      "rewardsNote": "A reward in clearing reaches your balance once recent games have settled and passed fair-play review.",
       "historyTitle": "Reward history",
       "historyEmpty": "No rewards yet",
       "historyCantLoad": "Couldn't load your reward history",
@@ -463,12 +463,12 @@
       "leaderboardNamedFoot": "Your name is visible to others.",
       "leaderboardGoAnon": "Go anonymous",
       "emptyTitle": "You haven't invited anyone yet",
-      "emptyBody": "Chess is better with people you know. Send your link to one friend you'd enjoy a game with — once they play their first paid game, your rewards start here.",
+      "emptyBody": "Chess is better with people you know. Send your link to a friend you'd enjoy a game with — once they finish their first paid game, your rewards show up here.",
       "emptyCopy": "Copy your link",
       "emptyCopied": "✓ Link copied",
       "emptyStep": "Step 1 of 3 · share your link",
-      "trustLead": "Skill, not luck.",
-      "trustBody": "Referral rewards come from players choosing to compete — there's no payout for chance. Paid play carries a risk of loss; nothing here is a guaranteed income."
+      "trustLead": "Games are decided over the board.",
+      "trustBody": "A referral reward is paid because your friend plays, not because anyone wins. Paid play is real money, and you can lose it."
     },
     "tribunal": {
       "cantLoad": "Couldn't load the Tribunal",
@@ -476,9 +476,9 @@
       "step1Title": "A case opens",
       "step1Body": "Automated detection (engine match, disconnect patterns) or a player report creates a case with evidence attached. The accused is anonymized until the verdict.",
       "step2Title": "5 random reviewers vote blind",
-      "step2Body": "The case is assigned to five qualified moderators at random. Each votes independently with a required written rationale — nobody sees other votes until all five are in.",
+      "step2Body": "Five qualified moderators get the case at random. Each votes independently and must write down why — nobody sees another vote until all five are in.",
       "step3Title": "Public verdict",
-      "step3Body": "4-of-5 agreement decides; a split case escalates to staff. The full panel — names, votes and reasoning — is published in the archive below for anyone to audit.",
+      "step3Body": "4 of 5 votes decide. If the panel splits or runs out of time, the accusation does not stand. Every panel — names, votes and reasoning — is published in the archive below for anyone to check.",
       "openTitle": "Open cases",
       "awaitingReview": "{count} awaiting review",
       "noOpenCases": "No open cases right now",
@@ -520,7 +520,7 @@
       "sealMyVote": "Seal my vote",
       "voteFailed": "Your vote was not recorded — try sealing it again",
       "blindHint": "Votes are blind — you can't see the other reviewers until all five are sealed. Your name, vote and rationale become public with the verdict.",
-      "archiveTitle": "Verdict archive — public consensus",
+      "archiveTitle": "Verdict archive — public record",
       "last30Days": "last 30 days",
       "archiveLoadMore": "Load older verdicts",
       "archiveDecided": "{accused} · decided {date}",
@@ -538,9 +538,9 @@
       "reqReputation": "Reputation {score}+",
       "reqAge": "Account age {months}+ months",
       "reqCalibration": "Calibration test — agree with {pass} of {total} solved cases",
-      "reqBond": "Good-faith bond of {amount} (refundable, slashed for careless voting)",
+      "reqBond": "Good-faith bond of {amount} — returned when you retire, kept if your accuracy is too low",
       "takeCalibration": "Take the calibration test →",
-      "becomeNote": "Moderators earn a share of confirmed-case fines. Accuracy is tracked publicly; the {amount} bond is returned when you retire with accuracy ≥ {accuracy}%.",
+      "becomeNote": "Moderators whose vote matches the verdict share the fine on a confirmed case. Accuracy is public; the {amount} bond is returned when you retire with accuracy ≥ {accuracy}%.",
       "notYetEligible": "Not eligible yet",
       "postBond": "Post the {amount} bond",
       "becomeModerator": "Become a moderator",
@@ -573,15 +573,15 @@
       "signInToModerate": "Sign in to become a moderator.",
       "moderatorStatusTitle": "Moderator status",
       "activeModerator": "You are an active moderator",
-      "moderatorStats": "Accuracy {accuracy}% over {count} reviewed cases · earnings this month {amount} from the fine pool.",
-      "moderatorStatsFresh": "No reviewed cases yet · earnings this month {amount} from the fine pool.",
-      "moderatorStatsUnscored": "Accuracy not scored yet over {count} reviewed cases · earnings this month {amount} from the fine pool.",
-      "moderatorAccuracyRule": "Careless voting (accuracy < {accuracy}%) slashes your bond and removes the badge.",
+      "moderatorStats": "Accuracy {accuracy}% over {count} reviewed cases · {amount} from the fine pool this month.",
+      "moderatorStatsFresh": "No reviewed cases yet · {amount} from the fine pool this month.",
+      "moderatorStatsUnscored": "Accuracy not scored yet over {count} reviewed cases · {amount} from the fine pool this month.",
+      "moderatorAccuracyRule": "If you retire with accuracy below {accuracy}%, your bond is kept.",
       "panelTitle": "Panel integrity",
       "panel1": "Reviewers are drawn at random — you can't pick your cases.",
       "panel2": "A reviewer who played the accused in the last 90 days is auto-excluded.",
-      "panel3": "Voting against the final consensus repeatedly lowers reviewer accuracy.",
-      "panel4": "Accuracy < 70% slashes the bond and suspends moderator rights."
+      "panel3": "Voting against the final verdict lowers your accuracy.",
+      "panel4": "Retire with accuracy below 70% and the bond is kept."
     },
     "overview": {
       "aboutMe": "About me",
@@ -597,13 +597,13 @@
       "actTournamentPrizeUnnamed": "Placed in a tournament",
       "actReferralBonus": "A referral of yours turned active",
       "actMissionReward": "Completed a sponsor mission",
-      "actFairPlayRefund": "A fair-play case returned your stake",
-      "actDeposit": "Topped up your balance",
+      "actFairPlayRefund": "Got a stake back after a fair-play case",
+      "actDeposit": "Added funds",
       "actReputation": "Reputation changed",
       "upcomingChallenges": "Upcoming challenges",
       "collapse": "Collapse",
       "showAll": "Show all",
-      "joinChallenge": "Join {opponent} ({rating}) now!",
+      "joinChallenge": "Play {opponent} ({rating})",
       "challengeUnavailable": "This challenge is no longer available",
       "sponsorTitle": "Tournament sponsor",
       "sponsorVerified": "verified",
@@ -623,8 +623,8 @@
       "referrals": "Referrals",
       "refInvited": "invited",
       "refActive": "active",
-      "refEarned": "earned",
-      "refBlurb": "Bring people you enjoy playing with — track who joins and what you've earned.",
+      "refEarned": "received",
+      "refBlurb": "Bring people you enjoy playing with — see who joins and the rewards you've received.",
       "actGamesPlayedOne": "Played one {speed} game — {record}"
     },
     "friends": {
@@ -641,9 +641,9 @@
       "mutualTag": "mutual",
       "howTitle": "How friends work",
       "howPoint1": "Friends see each other in the lobby and get one-tap rematch invites.",
-      "howPoint2": "Online status is shared with friends only.",
-      "howPoint3": "Declining a request is silent.",
-      "howPoint4": "Friend challenges can be casual even in money pools.",
+      "howPoint2": "You choose who sees your online status, in Settings → Privacy.",
+      "howPoint3": "If you decline a request, the sender is notified.",
+      "howPoint4": "Friends can always challenge each other to a free game.",
       "growTitle": "Grow your circle",
       "growBody": "Players you’ve met over the board make the best friends. Open a profile from a game or the lobby and send a request.",
       "removeTitle": "Remove friend?",
@@ -705,7 +705,7 @@
   "lockout": {
     "title": "Your account is locked",
     "logOut": "Log out",
-    "sub": "An independent panel of players reviewed the evidence and confirmed the case below. Panels are careful, but not infallible — if this wasn’t you, appeal and a fresh panel will re-check everything.",
+    "sub": "A panel of players reviewed the evidence and confirmed the case below. Panels can be wrong — if this wasn’t you, appeal and a fresh panel re-checks everything.",
     "lockedUntil": "Locked until {date}",
     "lockedPermanently": "Locked permanently",
     "termCaptionTimed": "{days} days from the verdict — unlocks automatically.",
@@ -749,7 +749,7 @@
       "replay": "Replay →",
       "expandShow": "See the full verdict — every vote and the reasoning behind it",
       "expandHide": "Hide the full verdict",
-      "archiveNote": "Like every case, this verdict is public in the Tribunal archive — reviewer names, votes and written reasoning. Nothing about your case is hidden from you or anyone else.",
+      "archiveNote": "Like every case, this verdict is public in the Tribunal archive: reviewer names, votes and written reasoning.",
       "cantLoad": "Couldn’t load the case."
     },
     "money": {
@@ -758,7 +758,7 @@
       "amount": "${amount}",
       "free": "Withdraw any time",
       "withdrawLabel": "Yours to withdraw",
-      "withdrawNote": "Your deposits and the winnings from every game outside the case. A lock never traps what’s yours — withdraw it now, or whenever you like.",
+      "withdrawNote": "Your deposits and the winnings from every game outside the case. This lock doesn’t touch them — withdraw now, or whenever you like.",
       "withdrawCta": "Withdraw ${amount} →",
       "withdrawCtaPlain": "Withdraw →",
       "takenLabel": "Taken for the case",
@@ -819,7 +819,7 @@
         "r1": "Five fresh reviewers — nobody from the original panel, drawn at random.",
         "r2": "They see the original evidence plus your statement.",
         "r3": "It takes 4 of 5 votes to overturn the verdict.",
-        "r4": "Answer within 72 hours. One appeal per case — make it count."
+        "r4": "The panel has 72 hours to decide. One appeal per case — make it count."
       },
       "wait": {
         "title": "While you wait",
@@ -829,7 +829,7 @@
       },
       "review": {
         "title": "Your appeal is in review",
-        "sub": "A fresh panel is re-checking case #{id} with your statement in hand. The decision arrives within 72 hours of filing — most cases close sooner.",
+        "sub": "A fresh panel is re-checking case #{id} with your statement in hand. The decision comes within 72 hours of filing.",
         "subEscalated": "Case #{id}. The fresh panel split, so your appeal went to staff — they decide it, and you'll be told either way.",
         "whereTitle": "Where it stands",
         "step1Title": "Appeal received",
@@ -855,7 +855,7 @@
         "outcomeOverturnedPlain": "Overturned — instant unlock, reputation restored, and the public record marked “Overturned on appeal”.",
         "outcomeStands": "Stands — the lock continues, the ${amount} the case took stays with your opponent, and the decision is final.",
         "outcomeStandsPlain": "Stands — the lock continues, and the decision is final.",
-        "moneyTitle": "Meanwhile, your money",
+        "moneyTitle": "Where your money is now",
         "moneyAvailable": "Available",
         "moneyFree": "Withdraw any time",
         "moneyTaken": "Taken for the case",
@@ -904,8 +904,8 @@
         "notResolved": "The panel hasn’t decided yet. An appeal is only possible once a verdict is in — you’ll be told the moment that happens.",
         "notGuiltyVerdict": "The panel cleared you. There is nothing to appeal: the case was decided in your favour.",
         "windowClosed": "The appeal window on this case has closed. Appeals run for a fixed period after the verdict so the fresh panel reviews while the games are still recent.",
-        "alreadyAppealed": "This case has already been appealed. Each case gets exactly one — that is what makes seating a fresh panel worth doing.",
-        "isAnAppeal": "This case IS an appeal. An appeal is decided by a fresh panel once, and that decision is final."
+        "alreadyAppealed": "This case has already been appealed, and each case gets exactly one appeal.",
+        "isAnAppeal": "This case is itself an appeal. A fresh panel decides an appeal once, and that decision is final."
       }
     }
   },
@@ -914,7 +914,7 @@
     "lede": "When money is on the line, one player with an engine takes it from everyone else. Here is exactly what we check, what we collect, how we use it and what you agree to.",
     "why": {
       "title": "Why it matters",
-      "body": "A paid puzzle pays out of the other players' stakes. Paid modes are built so that cheating does not pay off: every check below exists to protect the honest players at the table."
+      "body": "A paid puzzle pays out of the other players' stakes. Paid modes are built so that cheating doesn't pay: every check below protects the players who play by the rules."
     },
     "server": {
       "title": "What the server does, every puzzle session",
@@ -938,11 +938,11 @@
     "use": {
       "title": "How it is used",
       "signals": "Each signal is tied to the move it came before. A single glance away means nothing — people look away to think. A pattern repeated before strong moves is a reason for a person to look.",
-      "people": "No one is banned by an algorithm: a flag sends the session to a moderator, and a confirmed case goes to the Tribunal, where you can appeal."
+      "people": "No one is banned by an algorithm: a person reviews a flagged session, and a confirmed case goes to the Tribunal, where you can appeal."
     },
     "payouts": {
       "title": "Payouts after review",
-      "body": "Winnings from paid modes are credited after the fair-play review, usually within a few hours; a flagged session is looked at by a moderator first. If cheating is confirmed, the payout is refused and a case is opened in the Tribunal, where it can be appealed."
+      "body": "Winnings from paid modes are credited after the fair-play review. Small payouts with a clean reading are credited within minutes; larger or flagged ones wait until a person has checked them. If cheating is confirmed, the payout is refused and a Tribunal case is opened, which can be appealed."
     },
     "keep": {
       "title": "What we keep",

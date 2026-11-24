@@ -24,8 +24,7 @@ import 'tribunal_fixtures.dart';
 /// clock: it is the only thing in that row with a time in it.
 const _user = User(id: 1, email: 'me@example.com', nickname: 'me');
 
-const _rule =
-    'Careless voting (accuracy < 70%) slashes your bond and removes the badge.';
+const _rule = 'If you retire with accuracy below 70%, your bond is kept.';
 
 Future<void> _pumpTab(
   WidgetTester tester, {
@@ -86,10 +85,7 @@ void main() {
     );
 
     expect(
-      find.text(
-        'Careless voting (accuracy < 65%) slashes your bond and removes the '
-        'badge.',
-      ),
+      find.text('If you retire with accuracy below 65%, your bond is kept.'),
       findsOneWidget,
     );
   });

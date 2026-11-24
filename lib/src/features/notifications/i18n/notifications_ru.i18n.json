@@ -24,7 +24,7 @@
     "yesterday": "Вчера"
   },
   "priority": {
-    "actNow": "Срочно",
+    "actNow": "Нужно действие",
     "fyi": "К сведению",
     "money": "Деньги"
   },
@@ -50,17 +50,17 @@
     "tournamentPrizeWon": "Вы выиграли приз",
     "tournamentStarting": "Турнир начинается",
     "tribunalVerdict": "Решение Трибунала",
-    "tribunalCaseOpened": "Новое дело Трибунала на рассмотрение",
+    "tribunalCaseOpened": "Вам назначено дело Трибунала",
     "tribunalAppealDecided": "По вашей апелляции принято решение",
     "fairPlayRefundPaid": "Честная игра — ставка возвращена",
     "fairPlayVerdictOverturned": "Честная игра — решение отменено по апелляции",
     "responsibleLimitRaised": "Ваш лимит изменён",
     "responsibleBreakEnded": "Ваш перерыв закончился",
     "sponsorInvite": "Вы в команде бренда",
-    "sponsorshipSettled": "Спонсорский турнир рассчитан",
-    "kycApproved": "Вы верифицированы",
+    "sponsorshipSettled": "Итоги спонсорского турнира подведены",
+    "kycApproved": "Верификация пройдена",
     "kycRejected": "Один из документов не прошёл проверку",
-    "lobbyGameOutbid": "Ваша партия опустилась в лобби",
+    "lobbyGameOutbid": "Ваша партия сместилась ниже в лобби",
     "unknown": "Новое уведомление",
     "puzzlePayoutCredited": "Выигрыш за задачи зачислен",
     "puzzlePayoutRefused": "Выплата за задачи отклонена после проверки честной игры"

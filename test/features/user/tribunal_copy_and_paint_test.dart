@@ -105,7 +105,7 @@ void main() {
     await _pump(tester, status: demoEligibleNonModerator);
 
     expect(
-      find.textContaining('refundable, slashed for careless voting'),
+      find.textContaining('kept if your accuracy is too low'),
       findsOneWidget,
     );
   });

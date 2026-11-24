@@ -63,13 +63,13 @@ void main() {
         await waitUntil(
           $,
           () => find
-              .textContaining(RegExp('earnings this month'))
+              .textContaining(RegExp('from the fine pool this month'))
               .evaluate()
               .isNotEmpty,
           () => 'the card never named the month\'s earnings',
         );
 
-        final stats = find.textContaining(RegExp('earnings this month'));
+        final stats = find.textContaining(RegExp('from the fine pool this month'));
         final sentence = $.tester.widget<Text>(stats.first).data ?? '';
 
         // The same number the ledger holds, formatted as the client prints

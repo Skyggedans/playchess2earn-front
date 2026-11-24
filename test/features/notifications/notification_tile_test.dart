@@ -264,7 +264,7 @@ void main() {
       _notification(type: .inviteToGame, fromUser: _sender, priority: .actNow),
     );
 
-    expect(find.text('ACT NOW'), findsOneWidget);
+    expect(find.text('ACTION NEEDED'), findsOneWidget);
   });
 
   testWidgets('a money row is banded too', (tester) async {
