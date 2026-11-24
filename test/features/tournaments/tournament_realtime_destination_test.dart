@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
 
@@ -15,6 +16,8 @@ void main() {
       overrides: [
         // A never-activated client: no socket opens and no channel subscribes,
         // but each channel still records the destination it was built for.
+        // Signed in, so the public topics ride the authorized client too.
+        sessionAccessTokenProvider.overrideWithValue('a.real.token'),
         authorizedChanneledStompClientProvider.overrideWith((ref) {
           final client = ChanneledStompClient(
             'ws://localhost/test',

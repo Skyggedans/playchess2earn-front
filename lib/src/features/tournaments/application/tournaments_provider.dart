@@ -161,14 +161,15 @@ CancelTournamentUseCase cancelTournamentUseCase(Ref ref) =>
 
 /// The live scoreboard for one tournament.
 ///
-/// Authorized rather than plain: the topic is public, but the STOMP connection
-/// is the same one that carries the player's own channel, and the backend
-/// derives presence from it.
+/// A public channel: authorized when signed in — the STOMP connection is the
+/// same one that carries the player's own channel, and the backend derives
+/// presence from it — and anonymous for a guest, who has no authorized socket
+/// and would otherwise watch a frozen scoreboard (EG-826).
 @riverpod
 TournamentRealtimeDataSource tournamentRealtime(Ref ref, String tournamentId) =>
     TournamentRealtimeDataSource(
       ref.watch(
-        authorizedStompChannelProvider(TournamentTopics.arena(tournamentId)),
+        publicStompChannelProvider(TournamentTopics.arena(tournamentId)),
       ),
     );
 
@@ -192,7 +193,7 @@ TournamentUserRealtimeDataSource tournamentUserRealtime(Ref ref, int userId) =>
 Stream<ArenaReactionArrival> arenaReactions(Ref ref, String tournamentId) =>
     TournamentReactionsRealtimeDataSource(
           ref.watch(
-            authorizedStompChannelProvider(
+            publicStompChannelProvider(
               TournamentTopics.reactions(tournamentId),
             ),
           ),

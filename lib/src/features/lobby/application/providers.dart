@@ -105,15 +105,17 @@ LobbyRepository lobbyRepository(Ref ref) => LobbyRepositoryImpl(
 /// Realtime half: watches the STOMP channels, so it rebuilds on reconnect and
 /// its consumers re-subscribe to the fresh channel. Kept apart from
 /// [lobbyRepositoryProvider] so that churn stays on the realtime path only.
+///
+/// Public channels: the lobby topics are open to anonymous SUBSCRIBE, and a
+/// guest has no authorized socket to hear them on (EG-826).
 @riverpod
 LobbyUpdatesRepository lobbyUpdatesRepository(Ref ref) =>
     LobbyUpdatesRepositoryImpl(
       updatesDataSource: LobbyRealtimeDataSource(
-        ref.watch(authorizedStompChannelProvider('/topic/lobby')),
+        ref.watch(publicStompChannelProvider('/topic/lobby')),
       ),
-      filteredUpdatesDataSource: (topic) => LobbyRealtimeDataSource(
-        ref.watch(authorizedStompChannelProvider(topic)),
-      ),
+      filteredUpdatesDataSource: (topic) =>
+          LobbyRealtimeDataSource(ref.watch(publicStompChannelProvider(topic))),
     );
 
 @riverpod

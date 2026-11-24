@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/core/network/api/channeled_stomp_client.dart';
 import 'package:playchess2earn/src/features/lobby/application/providers.dart';
+import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 
 /// Regression guard for the lobby REST / realtime split (EG-122).
@@ -22,6 +23,8 @@ void main() {
         // startConnected: false no socket opens and no channel ever subscribes.
         // Each build returns a fresh client, mirroring the real provider, so an
         // invalidate propagates a new value to its watchers.
+        // Signed in, so the public topics ride the authorized client too.
+        sessionAccessTokenProvider.overrideWithValue('a.real.token'),
         authorizedChanneledStompClientProvider.overrideWith((ref) {
           final client = ChanneledStompClient(
             'ws://localhost/test',

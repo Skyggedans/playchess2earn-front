@@ -91,6 +91,37 @@ StompClientChannel authorizedStompChannel(
   return channel;
 }
 
+/// A topic the server lets anyone SUBSCRIBE to — the lobby, the players
+/// presence ticker, live games, a game, an arena scoreboard — on whichever
+/// socket the viewer actually has (EG-826).
+///
+/// Signed in, it is the authorized socket: the backend derives presence from
+/// that session, and one socket is cheaper than two. Signed out, the authorized
+/// client never connects at all, so a guest following a public topic there
+/// heard nothing until a reload; it rides the anonymous socket instead.
+/// Signing in or out rebuilds this, which closes the old channel (an
+/// UNSUBSCRIBE) before the new one subscribes, so a topic is never followed on
+/// both sockets at once.
+///
+/// Only for the topics the server allow-lists for anonymous SUBSCRIBE: any
+/// other destination gets an ERROR frame that closes the guest's whole socket.
+@riverpod
+StompClientChannel publicStompChannel(Ref ref, String destination) {
+  // The whole token, not a select on its presence: a refresh rebuilds the
+  // authorized client anyway, and this has to follow it to the new one.
+  final isSignedIn = ref.watch(sessionAccessTokenProvider) != null;
+
+  final client = isSignedIn
+      ? ref.watch(authorizedChanneledStompClientProvider)
+      : ref.watch(channeledStompClientProvider());
+
+  final channel = client.getChannelFor(destination);
+
+  ref.onDispose(() => channel.sink.close());
+
+  return channel;
+}
+
 /// Whether the authorized realtime (STOMP) session is up. The backend derives
 /// online presence from this session, so presence-reflecting data (e.g. the
 /// players leaderboard) should refetch when it flips.
