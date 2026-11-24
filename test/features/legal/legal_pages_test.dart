@@ -120,4 +120,40 @@ void main() {
       ),
     );
   });
+
+  group('the paid-mode fair-play checks (EG-825)', () {
+    List<String> paragraphs(List<LegalSection> sections) =>
+        sections.expand((section) => section.body).toList();
+
+    test('the privacy policy says what a paid move carries, why, and how '
+        'consent is withdrawn', () {
+      final privacy = paragraphs(t.legal.privacy.sections);
+
+      expect(
+        privacy.where((p) => p.contains('paid puzzle') && p.contains('focus')),
+        isNotEmpty,
+      );
+      expect(privacy.where((p) => p.contains('keystrokes')), isNotEmpty);
+      expect(
+        privacy.where(
+          (p) => p.contains('Settings → Privacy') && p.contains('withdraw'),
+        ),
+        isNotEmpty,
+      );
+    });
+
+    test('the terms say paid puzzle winnings follow a fair-play review and '
+        'need consent', () {
+      final terms = paragraphs(t.legal.terms.sections);
+
+      expect(
+        terms.where((p) => p.contains('credited after a fair-play review')),
+        isNotEmpty,
+      );
+      expect(
+        terms.where((p) => p.contains('consent') && p.contains('paid')),
+        isNotEmpty,
+      );
+    });
+  });
 }

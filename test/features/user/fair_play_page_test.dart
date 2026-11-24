@@ -19,6 +19,11 @@ GoRouter _buildRouter() => GoRouter(
       builder: (_, _) => const Scaffold(body: FairPlayPage()),
     ),
     GoRoute(
+      path: '/settings/:section',
+      builder: (_, state) =>
+          Scaffold(body: Text('settings-${state.pathParameters['section']}')),
+    ),
+    GoRoute(
       path: '/@me/:tab',
       builder: (_, state) =>
           Scaffold(body: Text('profile-${state.pathParameters['tab']}')),
@@ -153,5 +158,99 @@ void main() {
 
     expect(find.text(t.title), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('the paid-mode checks (EG-825)', () {
+    testWidgets('says why, what free play gets and what paid modes collect', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      for (final text in [
+        t.why.title,
+        t.why.body,
+        t.free.title,
+        t.free.body,
+        t.paid.title,
+        t.paid.lede,
+        t.paid.focus,
+        t.paid.pointer,
+        t.paid.automation,
+        t.paid.timing,
+        t.paid.never,
+        t.use.title,
+        t.use.signals,
+        t.use.people,
+        t.payouts.title,
+        t.payouts.body,
+        t.keep.title,
+        t.keep.body,
+        t.choice.title,
+        t.choice.paidOnly,
+        t.choice.withdraw,
+        t.choice.rules,
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the choice leads to Settings → Privacy, where consent is '
+        'withdrawn', (tester) async {
+      final router = await _pump(tester);
+
+      await tester.ensureVisible(find.text(t.choice.cta));
+      await tester.tap(find.text(t.choice.cta));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        '/settings/privacy',
+      );
+    });
+
+    test('claims nothing version 1 does not do: no camera, microphone, '
+        'screen, video or arena', () {
+      // Those come with version 2 (EG-820); every claim here has a service
+      // behind it, and none of those has one yet.
+      final copy = [
+        t.lede,
+        t.why.body,
+        t.free.body,
+        t.paid.lede,
+        t.paid.focus,
+        t.paid.pointer,
+        t.paid.automation,
+        t.paid.timing,
+        t.paid.never,
+        t.use.signals,
+        t.use.people,
+        t.payouts.body,
+        t.keep.body,
+        t.choice.paidOnly,
+        t.choice.withdraw,
+        t.choice.rules,
+        t.chess.note,
+      ].join(' ').toLowerCase();
+
+      for (final word in [
+        'camera',
+        'microphone',
+        'screen',
+        'video',
+        'arena',
+        'phone',
+      ]) {
+        expect(copy, isNot(contains(word)), reason: word);
+      }
+    });
+
+    test('no longer says a puzzle session never goes to a case', () {
+      // A paid puzzle payout refused after review opens a Tribunal case now
+      // (EG-824).
+      expect(t.chess.note, isNot(contains('no case')));
+      expect(t.payouts.body, contains('Tribunal'));
+    });
   });
 }

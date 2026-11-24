@@ -211,13 +211,7 @@ void main() {
       _t.agree,
     ].join(' ').toLowerCase();
 
-    for (final word in [
-      'camera',
-      'microphone',
-      'screen shar',
-      'video',
-      'arena',
-    ]) {
+    for (final word in ['camera', 'microphone', 'screen', 'video', 'arena']) {
       expect(copy, isNot(contains(word)), reason: word);
     }
   });
