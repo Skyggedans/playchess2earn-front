@@ -567,4 +567,51 @@ void main() {
 
     expect(find.text('Make your move →'), findsNothing);
   });
+
+  // The fair-play review of a paid puzzle payout ends one of two ways
+  // (EG-824); neither may read as "New notification".
+  testWidgets('a credited puzzle payout names itself and opens the wallet', (
+    tester,
+  ) async {
+    final visited = <String>[];
+
+    await _pump(
+      tester,
+      _notification(type: .puzzlePayoutCredited, link: '/@me/wallet'),
+      visited: visited,
+    );
+
+    expect(find.text('Puzzle winnings credited'), findsOneWidget);
+    expect(find.text('New notification'), findsNothing);
+    expect(find.byIcon(Icons.savings_outlined), findsOneWidget);
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/@me/wallet']);
+  });
+
+  testWidgets('a refused puzzle payout names itself and opens the Tribunal', (
+    tester,
+  ) async {
+    final visited = <String>[];
+
+    await _pump(
+      tester,
+      _notification(type: .puzzlePayoutRefused, link: '/@me/tribunal'),
+      visited: visited,
+    );
+
+    expect(
+      find.text('Puzzle payout refused after fair-play review'),
+      findsOneWidget,
+    );
+    expect(find.text('New notification'), findsNothing);
+    expect(find.byIcon(Icons.gavel_rounded), findsOneWidget);
+
+    await tester.tap(find.byType(GlyphBadge));
+    await tester.pumpAndSettle();
+
+    expect(visited, ['/@me/tribunal']);
+  });
 }

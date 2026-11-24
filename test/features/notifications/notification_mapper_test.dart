@@ -133,6 +133,8 @@ void main() {
       'KYC_APPROVED',
       'KYC_REJECTED',
       'LOBBY_GAME_OUTBID',
+      'PUZZLE_PAYOUT_CREDITED',
+      'PUZZLE_PAYOUT_REFUSED',
     ];
 
     for (final wire in backendTypes) {
@@ -349,4 +351,27 @@ void main() {
     expect(notification.deadline, isNull);
     expect(notification.cta, isNull);
   });
+
+  test(
+    'the paid puzzle payout review decodes to its own two types (EG-824)',
+    () {
+      const wireToDomain = {
+        'PUZZLE_PAYOUT_CREDITED': NotificationType.puzzlePayoutCredited,
+        'PUZZLE_PAYOUT_REFUSED': NotificationType.puzzlePayoutRefused,
+      };
+
+      for (final entry in wireToDomain.entries) {
+        final model = StompNotificationModel.fromJson({
+          'id': 1,
+          't': entry.key,
+          'ca': '2026-11-24T12:00:00Z',
+        });
+
+        expect(
+          notificationModelTypeToNotificationType(model.type),
+          entry.value,
+        );
+      }
+    },
+  );
 }
