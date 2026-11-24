@@ -145,6 +145,10 @@ const _chips = <_Chip>[
 /// The hero of the home page: the live games list (real lobby data) with a
 /// your-position strip, mode filters, pagination, Join and the priority-boost
 /// auction.
+/// How long the lobby waits after its list changed before it asks for the
+/// counts again — long enough that a burst of frames costs one request.
+const _statsRefreshDelay = Duration(seconds: 1);
+
 class LobbyBoard extends HookConsumerWidget {
   const LobbyBoard({
     super.key,
@@ -184,7 +188,30 @@ class LobbyBoard extends HookConsumerWidget {
 
       return timer.cancel;
     }, [flashedId.value]);
+
     final lobbyAsync = ref.watch(lobbyProvider);
+
+    // The live strip's "N in lobby" is the players stats read, which on its
+    // own comes round once a minute: a game arriving live sat on the list
+    // under a count that still said it was not there (EG-826). A change to the
+    // list asks again, once the burst it came in has passed.
+    final statsRefresh = useRef<Timer?>(null);
+
+    useEffect(
+      () =>
+          () => statsRefresh.value?.cancel(),
+      const [],
+    );
+
+    ref.listen(lobbyProvider, (previous, next) {
+      if (previous?.value == null || next.value == null) return;
+
+      statsRefresh.value?.cancel();
+      statsRefresh.value = Timer(
+        _statsRefreshDelay,
+        () => ref.invalidate(playersStatsProvider),
+      );
+    });
 
     // Watched here, above `when`: read inside the `data:` branch these would be
     // dropped on every loading or error rebuild, and they share a cancel token

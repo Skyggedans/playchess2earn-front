@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/green_dot.dart';
 import 'package:playchess2earn/src/features/players/application/providers.dart';
 import 'package:playchess2earn/src/features/players/domain/entities/players_filter.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// "29 players · ● 2 online · 3 games playing · 1 in lobby" (EG-802).
 ///
@@ -18,8 +19,14 @@ import 'package:playchess2earn/src/features/players/domain/entities/players_filt
 ///
 /// A [Wrap] of whole items rather than one line: at a phone's width the line
 /// runs out before the counts do, and an item that moves down whole reads
-/// better than one cut to an ellipsis. A count the server does not send yet is
+/// better than one cut to an ellipsis. Each item is its own pill, with no "·"
+/// between them: a separator that travels with its item opened the wrapped
+/// line with "· 0 in lobby" (EG-826). A count the server does not send yet is
 /// left out, and so is the whole strip until the first answer.
+///
+/// A guest is not shown a zero online count. The server counts only the
+/// players whose presence the viewer may see, and most show it to friends
+/// alone, so a signed-out visitor's zero says nothing about who is here.
 class PlayersLiveCounts extends ConsumerWidget {
   const PlayersLiveCounts({
     super.key,
@@ -33,6 +40,7 @@ class PlayersLiveCounts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(playersStatsProvider).value;
+    final isGuest = ref.watch(currentUserProvider).value == null;
 
     if (stats == null) return const SizedBox.shrink();
 
@@ -43,7 +51,8 @@ class PlayersLiveCounts extends ConsumerWidget {
 
     return Wrap(
       crossAxisAlignment: .center,
-      runSpacing: 4,
+      spacing: 6,
+      runSpacing: 6,
       children: [
         if (_isShowingTotal)
           _Count(
@@ -51,14 +60,13 @@ class PlayersLiveCounts extends ConsumerWidget {
               n: stats.total,
               count: formatter.format(stats.total),
             ),
-            isFirst: true,
           ),
-        _OnlineCount(
-          text: hero.online(count: formatter.format(stats.online)),
-          tooltip: hero.showOnline,
-          isFirst: !_isShowingTotal,
-          onTap: () => _showOnline(context, ref),
-        ),
+        if (!isGuest || stats.online > 0)
+          _OnlineCount(
+            text: hero.online(count: formatter.format(stats.online)),
+            tooltip: hero.showOnline,
+            onTap: () => _showOnline(context, ref),
+          ),
         if (gamesPlaying != null)
           _Count(
             text: hero.playing(
@@ -93,38 +101,39 @@ class PlayersLiveCounts extends ConsumerWidget {
   }
 }
 
-/// The separator every item but the first carries, so it moves with its item
-/// when the strip wraps.
-class _Separator extends StatelessWidget {
-  const _Separator();
+/// One item of the strip: a pill sized to its text, which wraps whole.
+class _Pill extends StatelessWidget {
+  const _Pill({required this._child});
+
+  final Widget _child;
 
   @override
   Widget build(BuildContext context) {
-    return Text('  ·  ', style: AppText.body.copyWith(color: Palette.inkDim));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        border: Border.all(color: Palette.line),
+      ),
+      child: _child,
+    );
   }
 }
 
 class _Count extends StatelessWidget {
-  const _Count({required this._text, this._isFirst = false});
+  const _Count({required this._text});
 
   final String _text;
-  final bool _isFirst;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        if (!_isFirst) const _Separator(),
-        Flexible(
-          child: Text(
-            _text,
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: AppText.body.copyWith(color: Palette.inkDim),
-          ),
-        ),
-      ],
+    return _Pill(
+      child: Text(
+        _text,
+        maxLines: 1,
+        overflow: .ellipsis,
+        style: AppText.caption.copyWith(color: Palette.inkDim),
+      ),
     );
   }
 }
@@ -133,54 +142,46 @@ class _OnlineCount extends StatelessWidget {
   const _OnlineCount({
     required this._text,
     required this._tooltip,
-    required this._isFirst,
     required this._onTap,
   });
 
   final String _text;
   final String _tooltip;
-  final bool _isFirst;
   final VoidCallback _onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        if (!_isFirst) const _Separator(),
-        Flexible(
-          child: Tooltip(
-            message: _tooltip,
-            child: Semantics(
-              button: true,
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  behavior: .opaque,
-                  onTap: _onTap,
-                  child: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      const GreenDot(),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          _text,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: AppText.bodyStrong.copyWith(
-                            color: Palette.green,
-                          ),
-                        ),
+    return Tooltip(
+      message: _tooltip,
+      child: Semantics(
+        button: true,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: .opaque,
+            onTap: _onTap,
+            child: _Pill(
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  const GreenDot(),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      _text,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: AppText.captionStrong.copyWith(
+                        color: Palette.green,
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
