@@ -81,6 +81,8 @@
     "onlineDesc": "Alle anderen sehen gar keinen Status, nicht einmal „zuletzt gesehen“.",
     "showRatings": "Meine Wertungen im öffentlichen Profil zeigen",
     "showRatingsDesc": "Der Partieverlauf bleibt sichtbar – das Ausblenden der Wertungen macht nur die Diagramme unscharf.",
+    "showInPromoWinners": "Meinen Namen bei den Aktionsgewinnern zeigen",
+    "showInPromoWinnersDesc": "Wenn aus, zeigt die Gewinnerliste deinen Nickname maskiert, etwa Mo***v.",
     "audience": {
       "everyone": "Alle",
       "friends": "Freunde",

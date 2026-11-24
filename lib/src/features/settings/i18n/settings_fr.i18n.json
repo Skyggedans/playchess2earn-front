@@ -81,6 +81,8 @@
     "onlineDesc": "Les autres ne voient aucun statut, pas même l'heure de dernière connexion.",
     "showRatings": "Afficher mes classements sur le profil public",
     "showRatingsDesc": "L'historique des parties reste visible — masquer les classements ne fait que flouter les graphiques.",
+    "showInPromoWinners": "Afficher mon nom parmi les gagnants des promotions",
+    "showInPromoWinnersDesc": "Désactivé, la liste des gagnants affiche votre pseudo masqué, comme Mo***v.",
     "audience": {
       "everyone": "Tout le monde",
       "friends": "Amis",

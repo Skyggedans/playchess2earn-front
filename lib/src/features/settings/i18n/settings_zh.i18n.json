@@ -81,6 +81,8 @@
     "onlineDesc": "范围之外的人看不到任何状态，连最后在线时间也看不到。",
     "showRatings": "在公开资料中显示我的等级分",
     "showRatingsDesc": "对局记录仍然可见 — 隐藏等级分只会模糊图表。",
+    "showInPromoWinners": "在活动获奖名单中显示我的名字",
+    "showInPromoWinnersDesc": "关闭时，获奖名单会以隐藏部分字符的形式显示你的昵称，例如 Mo***v。",
     "audience": {
       "everyone": "所有人",
       "friends": "好友",

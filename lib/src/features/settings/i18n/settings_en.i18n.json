@@ -81,6 +81,8 @@
     "onlineDesc": "Anyone outside it sees no status at all, not even a last-seen time.",
     "showRatings": "Show my ratings on the public profile",
     "showRatingsDesc": "Game history stays visible — hiding ratings only blurs the charts.",
+    "showInPromoWinners": "Show my name in promotion winners",
+    "showInPromoWinnersDesc": "Off, the winners list shows your nickname masked, like Mo***v.",
     "audience": {
       "everyone": "Everyone",
       "friends": "Friends",

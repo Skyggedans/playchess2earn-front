@@ -40,6 +40,11 @@ abstract class UserSettings with _$UserSettings {
     /// player's camera, microphone and screen open to spectators. Off by
     /// default; the opponent and the recording always see the player.
     required bool isShownToSpectators,
+
+    /// "Show my name in promotion winners" (EG-815): a promotion's winners
+    /// feed shows this player's nickname in full rather than masked. Off by
+    /// default; a self-exclusion turns it off on the server.
+    @Default(false) bool isShownInPromoWinners,
     required ChessPieceSet pieceSet,
     required ChessBoardTheme boardTheme,
     required AudiencePolicy challengePolicy,

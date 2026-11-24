@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
@@ -12,7 +13,8 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 
 /// Settings → Privacy: who can challenge/message the user, online-status
-/// visibility and public-profile ratings.
+/// visibility, public-profile ratings and whether a promotion's winners feed
+/// names them.
 class PrivacySection extends ConsumerWidget {
   const PrivacySection({super.key});
 
@@ -75,10 +77,20 @@ class PrivacySection extends ConsumerWidget {
                   SettingsRow(
                     label: t.showRatings,
                     description: t.showRatingsDesc,
-                    hasDivider: false,
                     control: SettingsToggle(
                       isOn: settings.showRatings,
                       onChanged: (v) => save(settings.copyWith(showRatings: v)),
+                    ),
+                  ),
+                  SettingsRow(
+                    label: t.showInPromoWinners,
+                    description: t.showInPromoWinnersDesc,
+                    hasDivider: false,
+                    control: SettingsToggle(
+                      key: E2eKeys.settingsShowInPromoWinners,
+                      isOn: settings.isShownInPromoWinners,
+                      onChanged: (v) =>
+                          save(settings.copyWith(isShownInPromoWinners: v)),
                     ),
                   ),
                 ],

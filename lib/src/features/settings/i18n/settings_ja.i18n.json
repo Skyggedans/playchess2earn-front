@@ -81,6 +81,8 @@
     "onlineDesc": "範囲外の人には状態が一切表示されず、最終ログイン時刻も表示されません。",
     "showRatings": "公開プロフィールにレーティングを表示",
     "showRatingsDesc": "対局履歴は表示されたままです — レーティングを非表示にするとグラフがぼかされるだけです。",
+    "showInPromoWinners": "プロモーションの受賞者に名前を表示",
+    "showInPromoWinnersDesc": "オフの場合、受賞者リストではニックネームが Mo***v のように一部伏せて表示されます。",
     "audience": {
       "everyone": "全員",
       "friends": "フレンド",

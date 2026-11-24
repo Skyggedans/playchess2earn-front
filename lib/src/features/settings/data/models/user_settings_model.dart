@@ -50,6 +50,11 @@ abstract class UserSettingsModel with _$UserSettingsModel {
     required bool moveSounds,
     // Absent from an answer the server sent before it had the field: hidden.
     @JsonKey(name: 'showToSpectators') @Default(false) bool isShownToSpectators,
+    // EG-815. Sent back on every save: the server defaults a missing field to
+    // off, so dropping it would reset the player's choice with each autosave.
+    @JsonKey(name: 'showInPromoWinners')
+    @Default(false)
+    bool isShownInPromoWinners,
     required String pieceSet,
     required String boardTheme,
     required SettingsModelAudiencePolicy challengePolicy,

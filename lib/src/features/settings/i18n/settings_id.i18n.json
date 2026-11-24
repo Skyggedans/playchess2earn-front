@@ -81,6 +81,8 @@
     "onlineDesc": "Siapa pun di luar itu tidak melihat status sama sekali, bahkan waktu terakhir dilihat.",
     "showRatings": "Tampilkan rating saya di profil publik",
     "showRatingsDesc": "Riwayat permainan tetap terlihat — menyembunyikan rating hanya mengaburkan grafik.",
+    "showInPromoWinners": "Tampilkan nama saya di pemenang promosi",
+    "showInPromoWinnersDesc": "Jika nonaktif, daftar pemenang menampilkan nama panggilan Anda tersamar, seperti Mo***v.",
     "audience": {
       "everyone": "Semua",
       "friends": "Teman",

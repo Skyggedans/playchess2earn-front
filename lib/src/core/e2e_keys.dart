@@ -855,4 +855,41 @@ abstract final class E2eKeys {
   /// One gate's row in that block ([gate] is 1..5).
   static ValueKey<String> campaignCheck(int gate) =>
       ValueKey<String>('e2e-campaign-check:$gate');
+
+  // Promotions (EG-815).
+  static const navPromotions = ValueKey<String>('e2e-nav-promotions');
+  static const userMenuPromotions = ValueKey<String>(
+    'e2e-user-menu-promotions',
+  );
+  static const userMenuPromotionsAdmin = ValueKey<String>(
+    'e2e-user-menu-promotions-admin',
+  );
+  static ValueKey<String> promotionCard(int campaignId) =>
+      ValueKey<String>('e2e-promotion-card-$campaignId');
+  static const promotionsTeaser = ValueKey<String>('e2e-promotions-teaser');
+  static const promotionStartAttempt = ValueKey<String>(
+    'e2e-promotion-start-attempt',
+  );
+  static const promotionAdvance = ValueKey<String>('e2e-promotion-advance');
+  static const promotionPlayAgain = ValueKey<String>(
+    'e2e-promotion-play-again',
+  );
+  static const promotionSignIn = ValueKey<String>('e2e-promotion-sign-in');
+  static const promotionPawn = ValueKey<String>('e2e-promotion-pawn');
+  static const adminPromotionNew = ValueKey<String>('e2e-admin-promotion-new');
+  static const adminPromotionSave = ValueKey<String>(
+    'e2e-admin-promotion-save',
+  );
+  static ValueKey<String> adminPromotionActivate(int campaignId) =>
+      ValueKey<String>('e2e-admin-promotion-activate-$campaignId');
+  static ValueKey<String> adminPromotionClose(int campaignId) =>
+      ValueKey<String>('e2e-admin-promotion-close-$campaignId');
+  static ValueKey<String> adminPromotionEdit(int campaignId) =>
+      ValueKey<String>('e2e-admin-promotion-edit-$campaignId');
+  static ValueKey<String> adminPromotionStats(int campaignId) =>
+      ValueKey<String>('e2e-admin-promotion-stats-$campaignId');
+  static const walletBonuses = ValueKey<String>('e2e-wallet-bonuses');
+  static const settingsShowInPromoWinners = ValueKey<String>(
+    'e2e-settings-show-in-promo-winners',
+  );
 }

@@ -81,6 +81,8 @@
     "onlineDesc": "Quien esté fuera no ve ningún estado, ni siquiera la última conexión.",
     "showRatings": "Mostrar mis ratings en el perfil público",
     "showRatingsDesc": "El historial de partidas sigue visible; ocultar los ratings solo difumina los gráficos.",
+    "showInPromoWinners": "Mostrar mi nombre entre los ganadores de promociones",
+    "showInPromoWinnersDesc": "Desactivado, la lista de ganadores muestra tu apodo enmascarado, como Mo***v.",
     "audience": {
       "everyone": "Todos",
       "friends": "Amigos",
