@@ -5,6 +5,10 @@ import 'package:playchess2earn/src/features/content/domain/blog_post.dart';
 /// Bundled rather than fetched: there is no CMS, and a post that ships with
 /// the app cannot fail to load. The history post is told from the client's
 /// own commit log — every date and milestone in it is one a commit records.
+///
+/// The back's `SeoService.BLOG_POSTS` mirrors each post's slug, title, summary
+/// and date for the head a crawler reads (EG-833): a new post goes there too,
+/// or it is served noindex.
 const bundledBlogPosts = <BlogPost>[
   BlogPost(
     slug: 'how-playinchess-was-built',
