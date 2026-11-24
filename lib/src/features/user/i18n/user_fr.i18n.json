@@ -911,16 +911,53 @@
   },
   "fairPlayPage": {
     "title": "Fair-play",
-    "lede": "Ce qui protège une session de problèmes avec mise — et, pour les parties d’échecs avec mise, comment un dossier est tranché et ce que devient l’argent après un verdict.",
+    "lede": "Quand de l'argent est en jeu, un joueur avec un moteur le prend à tous les autres. Voici exactement ce que nous vérifions, ce que nous collectons, comment nous l'utilisons et ce que vous acceptez.",
+    "why": {
+      "title": "Pourquoi c'est important",
+      "body": "Un problème payant paie avec les mises des autres joueurs. Les modes payants sont conçus pour que tricher ne rapporte pas : chaque contrôle ci-dessous protège les joueurs honnêtes de la table."
+    },
     "server": {
       "title": "Ce que fait le serveur, à chaque session de problèmes",
       "moves": "Chaque coup est validé sur nos serveurs. Votre navigateur propose un coup ; le serveur décide s’il compte — et un coup illégal est purement rejeté, pas compté comme une erreur.",
       "solution": "La solution n’atteint jamais votre navigateur — il n’y a rien sur votre appareil où la lire.",
       "checks": "Le temps est mesuré par l’horloge du serveur, dès qu’un problème est servi. Tout ce que votre navigateur indique sur le temps écoulé est journalisé, jamais pris en compte dans le score."
     },
+    "free": {
+      "title": "Jeu gratuit et classé",
+      "body": "Aucune télémétrie, aucun consentement. Les coups sont vérifiés sur notre serveur, les solutions ne le quittent jamais et le temps est tenu par notre horloge — les trois contrôles ci-dessus, et rien de plus."
+    },
+    "paid": {
+      "title": "Modes payants : ce que nous collectons",
+      "lede": "Pour entrer dans un duel, une course, un tournoi ou un rush payant, vous acceptez, avant votre première session payante, que chaque coup porte ce qui s'est passé pendant que sa position était sur l'échiquier :",
+      "focus": "Changements de focus et d'onglet : combien de fois la fenêtre ou l'onglet a perdu le focus ou a été masqué, et pendant combien de temps.",
+      "pointer": "Activité du pointeur sur l'échiquier : combien d'appuis et de mouvements, si une souris l'a survolé et si le coup a été glissé ou tapé.",
+      "automation": "Indices d'automatisation : si le navigateur indique être piloté par un script, et sur quelle plateforme vous jouez.",
+      "timing": "Vos temps de résolution, comparés à votre classement et à la difficulté de chaque problème.",
+      "never": "Aucune frappe au clavier et rien sur les autres applis — seulement les compteurs ci-dessus, et seulement dans les modes payants."
+    },
+    "use": {
+      "title": "Comment c'est utilisé",
+      "signals": "Chaque signal est rattaché au coup qui l'a suivi. Un seul regard ailleurs ne veut rien dire — on détourne les yeux pour réfléchir. Un schéma répété avant des coups forts est une raison pour qu'une personne y regarde.",
+      "people": "Personne n'est banni par un algorithme : un signalement envoie la session à un modérateur, et un dossier confirmé va au Tribunal, où vous pouvez faire appel."
+    },
+    "payouts": {
+      "title": "Paiements après contrôle",
+      "body": "Les gains des modes payants sont crédités après le contrôle fair-play, généralement en quelques heures ; une session signalée est d'abord examinée par un modérateur. Si une triche est confirmée, le paiement est refusé et un dossier est ouvert au Tribunal, dont il peut être fait appel."
+    },
+    "keep": {
+      "title": "Ce que nous conservons",
+      "body": "Les compteurs sont conservés avec la tentative de problème dont ils proviennent, dans le dossier de cette session payante. Ils ne servent qu'au contrôle fair-play et aux dossiers du Tribunal — jamais montrés aux autres joueurs, jamais vendus, jamais utilisés pour la publicité."
+    },
+    "choice": {
+      "title": "Votre choix",
+      "paidOnly": "Le consentement n'est requis que pour les modes payants. Vous le donnez explicitement avant votre première session payante, et de nouveau dès que ce que nous vérifions change.",
+      "withdraw": "Vous pouvez le retirer à tout moment dans Paramètres → Confidentialité. Les modes payants se ferment alors pour vous, et tout le reste reste ouvert.",
+      "rules": "Si vous ne voulez pas de ces contrôles, ne jouez pas aux modes payants. Si vous y jouez, vous acceptez de respecter les règles du fair-play.",
+      "cta": "Ouvrir Paramètres → Confidentialité →"
+    },
     "chess": {
       "heading": "Pour les parties d’échecs avec mise",
-      "note": "Les dossiers, les jurys et les remboursements concernent les parties d’échecs. Une session de problèmes n’a pas de dossier à ouvrir : ce que le serveur rejette ne compte jamais, et ce qu’il note fait foi."
+      "note": "Les dossiers, les jurys et les remboursements ont été conçus pour les parties d'échecs, et un paiement de problème refusé après contrôle va au même Tribunal. Le remboursement ci-dessous est celui de la partie d'échecs."
     },
     "tribunal": {
       "cta": "Ouvrir le Tribunal →"

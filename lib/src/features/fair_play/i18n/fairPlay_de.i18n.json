@@ -2,7 +2,7 @@
   "consent": {
     "title": "Fair Play in bezahlten Modi",
     "lede": "Bezahlte Modi stehen Spielern offen, die unseren Fair-Play-Prüfungen zustimmen. Kostenloses und gewertetes Spiel braucht das nie.",
-    "telemetry": "Zug-Telemetrie: wie oft der Tab oder das Fenster den Fokus verliert oder verborgen wird, Zeigeraktivität auf dem Brett und Automatisierungsmerkmale wie ein per Skript gesteuerter Browser — für jede Stellung gezählt und mit deinem Zug gesendet. Keine Tastenanschläge, keine Bildschirminhalte.",
+    "telemetry": "Zug-Telemetrie: wie oft der Tab oder das Fenster den Fokus verliert oder verborgen wird, Zeigeraktivität auf dem Brett und Automatisierungsmerkmale wie ein per Skript gesteuerter Browser — für jede Stellung gezählt und mit deinem Zug gesendet. Keine Tastenanschläge.",
     "timing": "Statistische Auswertung deiner Lösungszeiten im Vergleich zu deiner Wertung und der Schwierigkeit jeder Aufgabe.",
     "payouts": "Gewinne werden nach einer Fair-Play-Prüfung gutgeschrieben.",
     "refusal": "Wird Betrug bestätigt, wird die Auszahlung verweigert und der Fall geht an das Tribunal, wo du Einspruch einlegen kannst.",

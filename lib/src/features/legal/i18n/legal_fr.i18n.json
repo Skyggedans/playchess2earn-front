@@ -64,7 +64,9 @@
         "body": [
           "Les problèmes peuvent être joués avec une mise. Une session de problèmes est réglée selon le résultat affiché à la fin, et les mêmes règles de fair-play s'appliquent.",
           "Les tournois suivent le droit d'entrée, la structure des prix et le calendrier publiés sur la page de chaque tournoi. Un tournoi peut être annulé s'il n'atteint pas son nombre minimum de joueurs ; dans ce cas, les droits d'entrée sont remboursés.",
-          "Des marques peuvent sponsoriser des parties, des tournois ou des prix. Les récompenses sponsorisées sont soumises aux conditions affichées avec elles. Les bonus de parrainage ne sont versés que pour de véritables nouveaux joueurs ; les récompenses obtenues via des comptes faux ou en double sont perdues."
+          "Des marques peuvent sponsoriser des parties, des tournois ou des prix. Les récompenses sponsorisées sont soumises aux conditions affichées avec elles. Les bonus de parrainage ne sont versés que pour de véritables nouveaux joueurs ; les récompenses obtenues via des comptes faux ou en double sont perdues.",
+          "Les modes de problèmes payants ne sont ouverts qu'avec votre consentement aux contrôles de fair-play décrits sur la page Fair-play. Vous pouvez le retirer dans les Paramètres, ce qui ferme les modes payants pour vous et rien d'autre.",
+          "Les gains d'une session de problèmes payante sont crédités après un contrôle fair-play. Si une triche est confirmée, le paiement est refusé et un dossier est ouvert au Tribunal, dont vous pouvez faire appel."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "Données d'analyse par IA : lorsque vous débloquez l'analyse par IA d'une partie terminée, ses coups, leur évaluation par le moteur ainsi que les pseudos et classements des deux joueurs sont envoyés à notre fournisseur d'IA pour rédiger le résumé ; lorsque vous posez une question au coach, votre question et les messages précédents de cette conversation sont également envoyés. Nous enregistrons vos achats de crédits d'analyse et les parties que vous avez débloquées ; nous ne conservons pas vos conversations avec le coach.",
           "Données de vérification : lorsqu'une vérification d'identité est requise, une photo de votre pièce d'identité et un selfie, ainsi que le résultat de l'examen.",
           "Données d'enregistrement : lorsque vous activez l'enregistrement pour une partie, votre caméra et votre micro sont diffusés en direct, via notre fournisseur vidéo, à votre adversaire et aux spectateurs.",
-          "Données d'appareil et de connexion : votre adresse IP, le pays auquel elle correspond, le type de navigateur et d'appareil, et les informations de session. Nous les utilisons pour déterminer quels services sont disponibles dans votre région, sécuriser votre compte et détecter la fraude."
+          "Données d'appareil et de connexion : votre adresse IP, le pays auquel elle correspond, le type de navigateur et d'appareil, et les informations de session. Nous les utilisons pour déterminer quels services sont disponibles dans votre région, sécuriser votre compte et détecter la fraude.",
+          "Données de fair-play dans les modes payants : une fois votre consentement donné, chaque coup d'une session de problèmes payante s'accompagne de compteurs — combien de fois la fenêtre ou l'onglet a perdu le focus ou a été masqué et pendant combien de temps, l'activité du pointeur sur l'échiquier, si le coup a été glissé ou tapé, si le navigateur indique être piloté par une automatisation, et la plateforme sur laquelle vous jouez. Nous n'enregistrons pas les frappes au clavier. Nous conservons aussi votre consentement fair-play : la version acceptée et sa date."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "Pour respecter nos obligations légales, notamment les contrôles d'âge et de région, les règles de lutte contre le blanchiment d'argent et la vérification d'identité.",
           "Pour garantir le fair-play : analyser les parties à la recherche d'assistance d'un moteur, enquêter sur les signalements et statuer sur les recours.",
           "Pour appliquer les limites de jeu responsable, les pauses et les auto-exclusions que vous définissez.",
-          "Pour assurer le bon fonctionnement du service : diagnostiquer les erreurs, prévenir les abus et vous envoyer les notifications que vous avez choisi de recevoir."
+          "Pour assurer le bon fonctionnement du service : diagnostiquer les erreurs, prévenir les abus et vous envoyer les notifications que vous avez choisi de recevoir.",
+          "Pour que les modes payants restent équitables : les données de fair-play d'une session payante et vos temps de résolution, comparés à votre classement et à la difficulté de chaque problème, sont examinés avant que les gains ne soient crédités. Personne n'est sanctionné par un algorithme seul : un modérateur décide, et vous pouvez faire appel auprès du Tribunal."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "Nous conservons les données de compte tant que votre compte est ouvert. Lorsque vous fermez votre compte, votre profil et vos données personnelles sont supprimés sous 30 jours.",
           "Les résumés d'analyse par IA sont conservés avec l'analyse de la partie aussi longtemps que la partie est conservée. Vos achats de crédits et les parties que vous avez débloquées font partie de l'historique de votre portefeuille et sont conservés en tant que registres financiers.",
-          "Les parties, les dossiers du Tribunal et les registres financiers que la loi nous oblige à conserver sont gardés après la fermeture, dans la mesure nécessaire à la piste d'audit et pendant les durées fixées par les règles applicables."
+          "Les parties, les dossiers du Tribunal et les registres financiers que la loi nous oblige à conserver sont gardés après la fermeture, dans la mesure nécessaire à la piste d'audit et pendant les durées fixées par les règles applicables.",
+          "Les données de fair-play sont conservées avec la tentative de problème dont elles proviennent, dans le dossier de cette session payante, et ne servent qu'au contrôle fair-play et aux dossiers du Tribunal."
         ]
       },
       {
         "heading": "7. Vos droits",
         "body": [
           "Selon votre lieu de résidence, vous pouvez avoir le droit d'accéder aux données que nous détenons sur vous, de les rectifier, de les faire supprimer, de limiter leur utilisation ou de vous y opposer, et d'en recevoir une copie dans un format portable. Vous pouvez aussi déposer une réclamation auprès de votre autorité locale de protection des données.",
-          "Vous pouvez faire une grande partie de ces démarches vous-même dans Paramètres : modifier votre profil, gérer vos notifications, fermer vos sessions et fermer votre compte. Pour tout le reste, écrivez-nous."
+          "Vous pouvez faire une grande partie de ces démarches vous-même dans Paramètres : modifier votre profil, gérer vos notifications, fermer vos sessions et fermer votre compte. Pour tout le reste, écrivez-nous.",
+          "Nous traitons les données de fair-play sur la base de votre consentement, que seuls les modes payants exigent. Vous pouvez le retirer à tout moment dans Paramètres → Confidentialité ; les modes payants se ferment alors pour vous, et le jeu gratuit et classé reste ouvert."
         ]
       },
       {

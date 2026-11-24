@@ -64,7 +64,9 @@
         "body": [
           "Puzzle dapat dimainkan dengan taruhan. Sesi puzzle diselesaikan berdasarkan hasil yang ditampilkan saat sesi berakhir, dan aturan fair play yang sama berlaku.",
           "Turnamen mengikuti biaya pendaftaran, struktur hadiah, dan jadwal yang dipublikasikan di halaman masing-masing turnamen. Turnamen dapat dibatalkan jika tidak mencapai jumlah pemain minimum, dan dalam hal itu biaya pendaftaran dikembalikan.",
-          "Merek dapat menjadi sponsor permainan, turnamen, atau hadiah. Hadiah bersponsor tunduk pada syarat yang ditampilkan bersamanya. Bonus referal hanya dibayarkan untuk pemain baru yang asli; hadiah yang diperoleh melalui akun palsu atau ganda akan hangus."
+          "Merek dapat menjadi sponsor permainan, turnamen, atau hadiah. Hadiah bersponsor tunduk pada syarat yang ditampilkan bersamanya. Bonus referal hanya dibayarkan untuk pemain baru yang asli; hadiah yang diperoleh melalui akun palsu atau ganda akan hangus.",
+          "Mode puzzle berbayar hanya terbuka dengan persetujuan Anda atas pemeriksaan fair play yang dijelaskan di halaman Fair play. Anda dapat menariknya di Pengaturan, yang menutup mode berbayar bagi Anda dan tidak lebih.",
+          "Kemenangan dari sesi puzzle berbayar dikreditkan setelah peninjauan fair play. Jika kecurangan terbukti, pembayaran ditolak dan kasus Tribunal dibuka, yang dapat Anda ajukan banding."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "Data analisis AI: saat Anda membuka analisis AI untuk permainan yang telah selesai, langkah-langkahnya, evaluasi mesin atas langkah tersebut, serta nickname dan rating kedua pemain dikirim ke penyedia AI kami untuk menulis ringkasan; saat Anda mengajukan pertanyaan kepada pelatih, pertanyaan Anda dan pesan-pesan sebelumnya dalam percakapan itu juga dikirim. Kami mencatat pembelian kredit analisis Anda dan permainan mana yang Anda buka; kami tidak menyimpan percakapan Anda dengan pelatih.",
           "Data verifikasi: saat verifikasi identitas diperlukan, foto dokumen identitas Anda dan swafoto, serta hasil peninjauannya.",
           "Data perekaman: saat Anda menyalakan perekaman untuk suatu permainan, kamera dan mikrofon Anda disiarkan langsung melalui penyedia video kami kepada lawan Anda dan kepada penonton.",
-          "Data perangkat dan koneksi: alamat IP Anda, negara yang terkait dengannya, jenis browser dan perangkat, serta informasi sesi. Kami menggunakannya untuk menentukan layanan mana yang tersedia di wilayah Anda, menjaga keamanan akun Anda, dan mendeteksi penipuan."
+          "Data perangkat dan koneksi: alamat IP Anda, negara yang terkait dengannya, jenis browser dan perangkat, serta informasi sesi. Kami menggunakannya untuk menentukan layanan mana yang tersedia di wilayah Anda, menjaga keamanan akun Anda, dan mendeteksi penipuan.",
+          "Data fair play di mode berbayar: setelah Anda memberi persetujuan, setiap langkah dalam sesi puzzle berbayar membawa hitungan seberapa sering jendela atau tab kehilangan fokus atau tersembunyi dan berapa lama, aktivitas penunjuk di papan, apakah langkah diseret atau diketuk, apakah browser melaporkan dikendalikan otomatisasi, dan platform tempat Anda bermain. Kami tidak merekam ketikan tombol. Kami juga menyimpan persetujuan fair play Anda: versi yang Anda setujui dan kapan."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "Untuk memenuhi kewajiban hukum kami, termasuk pemeriksaan usia dan wilayah, aturan anti pencucian uang, dan verifikasi identitas.",
           "Untuk menjaga permainan tetap adil: memeriksa permainan dari bantuan mesin, menyelidiki laporan, dan memutuskan banding.",
           "Untuk menegakkan batas bermain bertanggung jawab, jeda, dan pengecualian diri yang Anda tetapkan.",
-          "Untuk menjaga layanan tetap berfungsi: mendiagnosis kesalahan, mencegah penyalahgunaan, dan mengirimkan notifikasi yang Anda pilih untuk diterima."
+          "Untuk menjaga layanan tetap berfungsi: mendiagnosis kesalahan, mencegah penyalahgunaan, dan mengirimkan notifikasi yang Anda pilih untuk diterima.",
+          "Agar mode berbayar tetap adil: data fair play dari sesi berbayar, serta waktu penyelesaian Anda dibandingkan dengan rating Anda dan tingkat kesulitan setiap puzzle, ditinjau sebelum kemenangan dikreditkan. Tidak ada yang dihukum oleh algoritma saja — moderator yang memutuskan, dan Anda dapat mengajukan banding melalui Tribunal."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "Kami menyimpan data akun selama akun Anda terbuka. Saat Anda menutup akun, profil dan data pribadi Anda dihapus dalam 30 hari.",
           "Ringkasan analisis AI disimpan bersama analisis permainan selama permainan tersebut disimpan. Pembelian kredit Anda dan permainan yang Anda buka merupakan bagian dari riwayat dompet Anda dan disimpan sebagai catatan keuangan.",
-          "Permainan, catatan Tribunal, dan catatan keuangan yang wajib kami simpan menurut hukum tetap disimpan setelah penutupan akun, sebagaimana diperlukan untuk jejak audit dan selama periode yang ditetapkan aturan yang berlaku."
+          "Permainan, catatan Tribunal, dan catatan keuangan yang wajib kami simpan menurut hukum tetap disimpan setelah penutupan akun, sebagaimana diperlukan untuk jejak audit dan selama periode yang ditetapkan aturan yang berlaku.",
+          "Data fair play disimpan bersama percobaan puzzle asalnya, sebagai bagian dari catatan sesi berbayar tersebut, dan hanya digunakan untuk peninjauan fair play dan kasus Tribunal."
         ]
       },
       {
         "heading": "7. Hak Anda",
         "body": [
           "Tergantung tempat tinggal Anda, Anda mungkin berhak mengakses data yang kami simpan tentang Anda, memperbaikinya, menghapusnya, membatasi atau menolak cara kami menggunakannya, dan menerima salinannya dalam format portabel. Anda juga dapat mengajukan pengaduan kepada otoritas perlindungan data setempat.",
-          "Banyak di antaranya dapat Anda lakukan sendiri di Pengaturan: mengedit profil, mengelola notifikasi, mengakhiri sesi, dan menutup akun. Untuk hal lainnya, hubungi kami."
+          "Banyak di antaranya dapat Anda lakukan sendiri di Pengaturan: mengedit profil, mengelola notifikasi, mengakhiri sesi, dan menutup akun. Untuk hal lainnya, hubungi kami.",
+          "Kami memproses data fair play berdasarkan persetujuan Anda, yang hanya diwajibkan oleh mode berbayar. Anda dapat menariknya kapan saja di Pengaturan → Privasi; mode berbayar lalu tertutup bagi Anda, sementara permainan gratis dan berperingkat tetap terbuka."
         ]
       },
       {

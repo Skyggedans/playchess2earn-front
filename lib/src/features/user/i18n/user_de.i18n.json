@@ -911,16 +911,53 @@
   },
   "fairPlayPage": {
     "title": "Fair Play",
-    "lede": "Was eine Puzzle-Session mit Einsatz schützt – und bei Schachpartien mit Einsatz, wie ein Fall entschieden wird und was nach einem Urteil mit dem Geld passiert.",
+    "lede": "Wenn Geld im Spiel ist, nimmt ein Spieler mit Engine es allen anderen ab. Hier steht genau, was wir prüfen, was wir erfassen, wie wir es nutzen und wozu du zustimmst.",
+    "why": {
+      "title": "Warum es wichtig ist",
+      "body": "Eine bezahlte Aufgabe zahlt aus den Einsätzen der anderen Spieler. Bezahlte Modi sind so gebaut, dass sich Betrug nicht lohnt: Jede Prüfung unten schützt die ehrlichen Spieler am Tisch."
+    },
     "server": {
       "title": "Was der Server in jeder Puzzle-Session tut",
       "moves": "Jeder Zug wird auf unseren Servern geprüft. Dein Browser schlägt einen Zug vor; der Server entscheidet, ob er zählt – ein illegaler Zug wird direkt abgelehnt, nicht als Fehlversuch gewertet.",
       "solution": "Die Lösung erreicht nie deinen Browser – auf deinem Gerät gibt es nichts, woraus man sie auslesen könnte.",
       "checks": "Die Zeit läuft auf der Serveruhr, ab dem Moment, in dem ein Puzzle ausgeliefert wird. Was dein Browser über die verstrichene Zeit meldet, wird protokolliert, nie gewertet."
     },
+    "free": {
+      "title": "Kostenloses und gewertetes Spiel",
+      "body": "Keine Telemetrie und keine Zustimmung nötig. Züge werden auf unserem Server geprüft, Lösungen verlassen ihn nie, und die Zeit läuft auf unserer Uhr — die drei Prüfungen oben, und nichts weiter."
+    },
+    "paid": {
+      "title": "Bezahlte Modi: was wir erfassen",
+      "lede": "Um ein bezahltes Duell, Rennen, Turnier oder einen Rush zu betreten, stimmst du vor deiner ersten bezahlten Session zu, dass jeder deiner Züge mitträgt, was geschah, während seine Stellung auf dem Brett stand:",
+      "focus": "Fokus- und Tabwechsel: wie oft das Fenster oder der Tab den Fokus verlor oder verborgen war, und wie lange.",
+      "pointer": "Zeigeraktivität auf dem Brett: wie viele Klicks und Bewegungen, ob eine Maus darüber schwebte und ob der Zug gezogen oder getippt wurde.",
+      "automation": "Automatisierungsmerkmale: ob der Browser meldet, per Skript gesteuert zu werden, und auf welcher Plattform du spielst.",
+      "timing": "Deine Lösungszeiten, verglichen mit deiner Wertung und der Schwierigkeit jeder Aufgabe.",
+      "never": "Keine Tastenanschläge und nichts über andere Apps — nur die Zählwerte oben, und nur in bezahlten Modi."
+    },
+    "use": {
+      "title": "Wie es genutzt wird",
+      "signals": "Jedes Signal ist dem Zug zugeordnet, vor dem es auftrat. Ein einzelner Blick zur Seite bedeutet nichts — Menschen schauen weg, um nachzudenken. Ein Muster, das sich vor starken Zügen wiederholt, ist ein Grund, dass ein Mensch hinsieht.",
+      "people": "Niemand wird von einem Algorithmus gesperrt: Eine Markierung schickt die Session an einen Moderator, und ein bestätigter Fall geht an das Tribunal, wo du Einspruch einlegen kannst."
+    },
+    "payouts": {
+      "title": "Auszahlung nach Prüfung",
+      "body": "Gewinne aus bezahlten Modi werden nach der Fair-Play-Prüfung gutgeschrieben, meist innerhalb weniger Stunden; eine markierte Session sieht sich zuerst ein Moderator an. Wird Betrug bestätigt, wird die Auszahlung verweigert und im Tribunal ein Fall eröffnet, gegen den Einspruch möglich ist."
+    },
+    "keep": {
+      "title": "Was wir speichern",
+      "body": "Die Zählwerte werden mit dem Puzzle-Versuch gespeichert, aus dem sie stammen, als Teil des Protokolls dieser bezahlten Session. Sie dienen nur der Fair-Play-Prüfung und Tribunal-Fällen — sie werden anderen Spielern nie gezeigt, nie verkauft und nie für Werbung verwendet."
+    },
+    "choice": {
+      "title": "Deine Wahl",
+      "paidOnly": "Die Zustimmung ist nur für bezahlte Modi nötig. Du gibst sie ausdrücklich vor deiner ersten bezahlten Session, und erneut, wenn sich ändert, was wir prüfen.",
+      "withdraw": "Du kannst sie jederzeit unter Einstellungen → Privatsphäre widerrufen. Bezahlte Modi schließen sich dann für dich, alles andere bleibt offen.",
+      "rules": "Wenn du diese Prüfungen nicht willst, spiel keine bezahlten Modi. Wenn doch, stimmst du zu, die Fair-Play-Regeln einzuhalten.",
+      "cta": "Einstellungen → Privatsphäre öffnen →"
+    },
     "chess": {
       "heading": "Für Schachpartien mit Einsatz",
-      "note": "Fälle, Gremien und Erstattungen gibt es für Schachpartien. Eine Puzzle-Session hat keinen Fall zu eröffnen: Was der Server ablehnt, zählt nie, und was er wertet, ist seine eigene Aufzeichnung."
+      "note": "Fälle, Gremien und Erstattungen wurden für Schachpartien gebaut, und eine nach der Prüfung verweigerte Puzzle-Auszahlung geht an dasselbe Tribunal. Die Erstattung unten ist die der Schachpartie."
     },
     "tribunal": {
       "cta": "Zum Tribunal →"

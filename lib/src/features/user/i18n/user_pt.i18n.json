@@ -911,16 +911,53 @@
   },
   "fairPlayPage": {
     "title": "Fair play",
-    "lede": "O que protege uma sessão de puzzles com aposta — e, nas partidas de xadrez com aposta, como um caso é decidido e o que acontece com o dinheiro após um veredito.",
+    "lede": "Quando há dinheiro em jogo, um jogador com uma engine o tira de todos os outros. Aqui está exatamente o que verificamos, o que coletamos, como usamos e com o que você concorda.",
+    "why": {
+      "title": "Por que isso importa",
+      "body": "Um problema pago paga com as apostas dos outros jogadores. Os modos pagos são feitos para que trapacear não compense: cada verificação abaixo protege os jogadores honestos da mesa."
+    },
     "server": {
       "title": "O que o servidor faz em toda sessão de puzzles",
       "moves": "Cada lance é validado nos nossos servidores. Seu navegador propõe um lance; o servidor decide se ele conta — e um lance ilegal é rejeitado de cara, não contado como erro.",
       "solution": "A solução nunca chega ao seu navegador — não há nada no seu dispositivo de onde ela possa ser lida.",
       "checks": "O tempo é marcado no relógio do servidor, a partir do momento em que o puzzle é entregue. O que seu navegador informa sobre o tempo decorrido é registrado, nunca pontuado."
     },
+    "free": {
+      "title": "Jogo grátis e ranqueado",
+      "body": "Sem telemetria e sem consentimento. Os lances são verificados no nosso servidor, as soluções nunca saem dele e o tempo é marcado pelo nosso relógio — as três verificações acima, e nada além."
+    },
+    "paid": {
+      "title": "Modos pagos: o que coletamos",
+      "lede": "Para entrar num duelo, corrida, torneio ou rush pago, você concorda, antes da sua primeira sessão paga, que cada lance leve o que aconteceu enquanto a posição estava no tabuleiro:",
+      "focus": "Mudanças de foco e de aba: quantas vezes a janela ou a aba perdeu o foco ou ficou oculta, e por quanto tempo.",
+      "pointer": "Atividade do ponteiro no tabuleiro: quantos toques e movimentos, se o mouse passou por cima e se o lance foi arrastado ou tocado.",
+      "automation": "Sinais de automação: se o navegador informa ser controlado por um script, e em que plataforma você joga.",
+      "timing": "Seus tempos de resolução, comparados com o seu rating e com a dificuldade de cada problema.",
+      "never": "Nenhuma tecla digitada e nada sobre outros apps — só as contagens acima, e só nos modos pagos."
+    },
+    "use": {
+      "title": "Como é usado",
+      "signals": "Cada sinal fica ligado ao lance que veio depois dele. Uma única olhada para o lado não significa nada — as pessoas desviam o olhar para pensar. Um padrão repetido antes de lances fortes é motivo para uma pessoa olhar.",
+      "people": "Ninguém é banido por um algoritmo: um alerta envia a sessão a um moderador, e um caso confirmado vai para o Tribunal, onde você pode recorrer."
+    },
+    "payouts": {
+      "title": "Pagamentos após a revisão",
+      "body": "Os ganhos dos modos pagos são creditados após a revisão de fair play, geralmente em poucas horas; uma sessão com alerta é vista antes por um moderador. Se a trapaça for confirmada, o pagamento é recusado e um caso é aberto no Tribunal, do qual se pode recorrer."
+    },
+    "keep": {
+      "title": "O que guardamos",
+      "body": "As contagens ficam guardadas com a tentativa de problema de onde vieram, como parte do registro dessa sessão paga. São usadas apenas na revisão de fair play e em casos do Tribunal — nunca mostradas a outros jogadores, nunca vendidas e nunca usadas para publicidade."
+    },
+    "choice": {
+      "title": "A sua escolha",
+      "paidOnly": "O consentimento só é necessário para os modos pagos. Você o dá de forma explícita antes da sua primeira sessão paga, e de novo sempre que mudar o que verificamos.",
+      "withdraw": "Você pode retirá-lo a qualquer momento em Configurações → Privacidade. Os modos pagos então se fecham para você, e todo o resto continua aberto.",
+      "rules": "Se você não quer estas verificações, não jogue os modos pagos. Se jogar, concorda em seguir as regras de fair play.",
+      "cta": "Abrir Configurações → Privacidade →"
+    },
     "chess": {
       "heading": "Nas partidas de xadrez com aposta",
-      "note": "Casos, painéis e reembolsos existem para partidas de xadrez. Uma sessão de puzzles não tem caso para abrir: o que o servidor rejeita nunca conta, e o que ele pontua é o próprio registro dele."
+      "note": "Casos, painéis e reembolsos foram criados para partidas de xadrez, e um pagamento de problema recusado após a revisão vai para o mesmo Tribunal. O reembolso abaixo é o da partida de xadrez."
     },
     "tribunal": {
       "cta": "Abrir o Tribunal →"

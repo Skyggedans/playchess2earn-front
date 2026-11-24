@@ -2,7 +2,7 @@
   "consent": {
     "title": "Fair play in paid modes",
     "lede": "Paid modes are open to players who agree to our fair-play checks. Free and rated play never need this.",
-    "telemetry": "Move telemetry: how often the tab or window loses focus or is hidden, pointer activity on the board, and automation flags such as a scripted browser — counted for each position and sent with your move. No keystrokes, no screen content.",
+    "telemetry": "Move telemetry: how often the tab or window loses focus or is hidden, pointer activity on the board, and automation flags such as a scripted browser — counted for each position and sent with your move. No keystrokes.",
     "timing": "Statistical analysis of your solve times against your rating and each puzzle's difficulty.",
     "payouts": "Winnings are credited after a fair-play review.",
     "refusal": "If cheating is confirmed, the payout is refused and the case goes to the Tribunal, where you can appeal.",

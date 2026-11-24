@@ -906,16 +906,53 @@
   },
   "fairPlayPage": {
     "title": "Fair play",
-    "lede": "Apa yang melindungi sesi puzzle bertaruhan — dan, untuk permainan catur bertaruhan, bagaimana kasus diputus dan apa yang terjadi pada uang setelah putusan.",
+    "lede": "Saat uang dipertaruhkan, satu pemain dengan engine mengambilnya dari semua pemain lain. Inilah tepatnya apa yang kami periksa, apa yang kami kumpulkan, bagaimana kami menggunakannya, dan apa yang Anda setujui.",
+    "why": {
+      "title": "Mengapa ini penting",
+      "body": "Puzzle berbayar membayar dari taruhan pemain lain. Mode berbayar dibuat agar curang tidak menguntungkan: setiap pemeriksaan di bawah melindungi pemain jujur di meja."
+    },
     "server": {
       "title": "Yang dilakukan server di setiap sesi puzzle",
       "moves": "Setiap langkah divalidasi di server kami. Browser Anda mengusulkan langkah; server memutuskan apakah langkah itu dihitung — dan langkah ilegal langsung ditolak, bukan dihitung sebagai meleset.",
       "solution": "Solusinya tidak pernah sampai ke browser Anda — tidak ada apa pun di perangkat Anda yang bisa dibaca untuk mendapatkannya.",
       "checks": "Waktu dicatat pada jam server, sejak puzzle disajikan. Apa pun yang dilaporkan browser Anda tentang waktu yang berlalu hanya dicatat, tidak pernah dinilai."
     },
+    "free": {
+      "title": "Permainan gratis dan berperingkat",
+      "body": "Tanpa telemetri dan tanpa persetujuan. Langkah diperiksa di server kami, solusi tidak pernah meninggalkannya, dan waktu dihitung oleh jam kami — tiga pemeriksaan di atas, tidak lebih."
+    },
+    "paid": {
+      "title": "Mode berbayar: apa yang kami kumpulkan",
+      "lede": "Untuk masuk ke duel, balapan, turnamen, atau rush berbayar, Anda setuju, sebelum sesi berbayar pertama, bahwa setiap langkah membawa apa yang terjadi selama posisinya ada di papan:",
+      "focus": "Perubahan fokus dan tab: seberapa sering jendela atau tab kehilangan fokus atau tersembunyi, dan berapa lama.",
+      "pointer": "Aktivitas penunjuk di papan: berapa banyak tekanan dan gerakan, apakah mouse melayang di atasnya, dan apakah langkah diseret atau diketuk.",
+      "automation": "Tanda otomatisasi: apakah browser melaporkan dikendalikan skrip, dan platform tempat Anda bermain.",
+      "timing": "Waktu penyelesaian Anda, dibandingkan dengan rating Anda dan tingkat kesulitan setiap puzzle.",
+      "never": "Tanpa ketikan tombol dan tanpa apa pun tentang aplikasi lain — hanya hitungan di atas, dan hanya di mode berbayar."
+    },
+    "use": {
+      "title": "Cara penggunaannya",
+      "signals": "Setiap sinyal dikaitkan dengan langkah sesudahnya. Satu lirikan ke arah lain tidak berarti apa-apa — orang mengalihkan pandangan untuk berpikir. Pola yang berulang sebelum langkah kuat adalah alasan bagi seseorang untuk memeriksa.",
+      "people": "Tidak ada yang diblokir oleh algoritma: tanda mengirim sesi ke moderator, dan kasus yang terbukti dibawa ke Tribunal, tempat Anda dapat mengajukan banding."
+    },
+    "payouts": {
+      "title": "Pembayaran setelah peninjauan",
+      "body": "Kemenangan dari mode berbayar dikreditkan setelah peninjauan fair play, biasanya dalam beberapa jam; sesi yang ditandai diperiksa moderator terlebih dahulu. Jika kecurangan terbukti, pembayaran ditolak dan kasus dibuka di Tribunal, yang dapat diajukan banding."
+    },
+    "keep": {
+      "title": "Apa yang kami simpan",
+      "body": "Hitungan disimpan bersama percobaan puzzle asalnya, sebagai bagian dari catatan sesi berbayar tersebut. Hanya digunakan untuk peninjauan fair play dan kasus Tribunal — tidak pernah ditampilkan ke pemain lain, tidak pernah dijual, dan tidak pernah dipakai untuk iklan."
+    },
+    "choice": {
+      "title": "Pilihan Anda",
+      "paidOnly": "Persetujuan hanya diperlukan untuk mode berbayar. Anda memberikannya secara tegas sebelum sesi berbayar pertama, dan lagi setiap kali yang kami periksa berubah.",
+      "withdraw": "Anda dapat menariknya kapan saja di Pengaturan → Privasi. Mode berbayar lalu tertutup bagi Anda, dan semua yang lain tetap terbuka.",
+      "rules": "Jika Anda tidak menginginkan pemeriksaan ini, jangan bermain di mode berbayar. Jika Anda bermain, Anda setuju mengikuti aturan fair play.",
+      "cta": "Buka Pengaturan → Privasi →"
+    },
     "chess": {
       "heading": "Untuk permainan catur bertaruhan",
-      "note": "Kasus, panel, dan pengembalian dana berlaku untuk permainan catur. Sesi puzzle tidak memiliki kasus untuk dibuka: yang ditolak server tidak pernah dihitung, dan yang dinilainya adalah catatannya sendiri."
+      "note": "Kasus, panel, dan pengembalian dana dibuat untuk partai catur, dan pembayaran puzzle yang ditolak setelah peninjauan masuk ke Tribunal yang sama. Pengembalian di bawah adalah milik partai catur."
     },
     "tribunal": {
       "cta": "Buka Tribunal →"

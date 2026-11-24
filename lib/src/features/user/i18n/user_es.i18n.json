@@ -911,16 +911,53 @@
   },
   "fairPlayPage": {
     "title": "Juego limpio",
-    "lede": "Qué protege una sesión de puzzles con apuesta — y, en las partidas de ajedrez con apuesta, cómo se decide un caso y qué pasa con el dinero tras un veredicto.",
+    "lede": "Cuando hay dinero en juego, un jugador con un motor se lo quita a todos los demás. Aquí está exactamente qué comprobamos, qué recogemos, cómo lo usamos y qué aceptas.",
+    "why": {
+      "title": "Por qué importa",
+      "body": "Un problema de pago paga con las apuestas de los demás jugadores. Los modos de pago están hechos para que hacer trampas no compense: cada comprobación de abajo protege a los jugadores honestos de la mesa."
+    },
     "server": {
       "title": "Lo que hace el servidor en cada sesión de puzzles",
       "moves": "Cada jugada se valida en nuestros servidores. Tu navegador propone una jugada; el servidor decide si cuenta — y una ilegal se rechaza sin más, no se cuenta como fallo.",
       "solution": "La solución nunca llega a tu navegador — no hay nada en tu dispositivo de donde leerla.",
       "checks": "El tiempo lo lleva el reloj del servidor, desde el momento en que se entrega un puzzle. Lo que tu navegador informe sobre el tiempo transcurrido se registra, pero nunca se puntúa."
     },
+    "free": {
+      "title": "Juego gratuito y con rating",
+      "body": "Sin telemetría y sin consentimiento. Las jugadas se comprueban en nuestro servidor, las soluciones nunca salen de él y el tiempo lo marca nuestro reloj: las tres comprobaciones de arriba, y nada más."
+    },
+    "paid": {
+      "title": "Modos de pago: qué recogemos",
+      "lede": "Para entrar en un duelo, carrera, torneo o rush de pago aceptas, antes de tu primera sesión de pago, que cada jugada lleve lo que ocurrió mientras su posición estaba en el tablero:",
+      "focus": "Cambios de foco y de pestaña: cuántas veces la ventana o la pestaña perdió el foco o se ocultó, y durante cuánto tiempo.",
+      "pointer": "Actividad del puntero sobre el tablero: cuántas pulsaciones y movimientos, si el ratón pasó por encima y si la jugada se arrastró o se tocó.",
+      "automation": "Señales de automatización: si el navegador indica que lo controla un script, y en qué plataforma juegas.",
+      "timing": "Tus tiempos de resolución, comparados con tu rating y con la dificultad de cada problema.",
+      "never": "Ninguna pulsación de teclas y nada sobre otras apps: solo los recuentos de arriba, y solo en los modos de pago."
+    },
+    "use": {
+      "title": "Cómo se usa",
+      "signals": "Cada señal se vincula a la jugada que vino después. Una sola mirada a otro lado no significa nada: la gente aparta la vista para pensar. Un patrón repetido antes de jugadas fuertes es motivo para que una persona lo mire.",
+      "people": "Ningún algoritmo expulsa a nadie: una alerta envía la sesión a un moderador, y un caso confirmado va al Tribunal, donde puedes apelar."
+    },
+    "payouts": {
+      "title": "Pagos tras la revisión",
+      "body": "Las ganancias de los modos de pago se acreditan tras la revisión de juego limpio, normalmente en unas pocas horas; una sesión con alerta la revisa antes un moderador. Si se confirman trampas, el pago se rechaza y se abre un caso en el Tribunal, que puede apelarse."
+    },
+    "keep": {
+      "title": "Qué guardamos",
+      "body": "Los recuentos se guardan con el intento de problema del que proceden, como parte del registro de esa sesión de pago. Solo se usan para la revisión de juego limpio y los casos del Tribunal: nunca se muestran a otros jugadores, nunca se venden y nunca se usan para publicidad."
+    },
+    "choice": {
+      "title": "Tu elección",
+      "paidOnly": "El consentimiento solo es necesario para los modos de pago. Lo das de forma explícita antes de tu primera sesión de pago, y de nuevo cuando cambia lo que comprobamos.",
+      "withdraw": "Puedes retirarlo en cualquier momento en Ajustes → Privacidad. Los modos de pago se cierran entonces para ti y todo lo demás sigue abierto.",
+      "rules": "Si no quieres estas comprobaciones, no juegues en los modos de pago. Si juegas, aceptas seguir las reglas de juego limpio.",
+      "cta": "Abrir Ajustes → Privacidad →"
+    },
     "chess": {
       "heading": "En partidas de ajedrez con apuesta",
-      "note": "Los casos, los paneles y los reembolsos existen para las partidas de ajedrez. Una sesión de puzzles no tiene caso que abrir: lo que el servidor rechaza nunca cuenta, y lo que puntúa es su propio registro."
+      "note": "Los casos, los paneles y los reembolsos se crearon para las partidas de ajedrez, y un pago de problemas rechazado tras su revisión va al mismo Tribunal. El reembolso de abajo es el de la partida de ajedrez."
     },
     "tribunal": {
       "cta": "Abrir el Tribunal →"

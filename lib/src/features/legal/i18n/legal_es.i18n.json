@@ -64,7 +64,9 @@
         "body": [
           "Los puzzles pueden jugarse por una apuesta. Una sesión de puzzles se liquida según el resultado que se muestra al terminar, y se aplican las mismas reglas de juego limpio.",
           "Los torneos siguen la inscripción, la estructura de premios y el calendario publicados en la página de cada torneo. Un torneo puede cancelarse si no alcanza su número mínimo de jugadores; en ese caso, las inscripciones se reembolsan.",
-          "Las marcas pueden patrocinar partidas, torneos o premios. Las recompensas patrocinadas están sujetas a las condiciones que se muestran con ellas. Los bonos por referidos solo se pagan por jugadores nuevos reales; las recompensas obtenidas mediante cuentas falsas o duplicadas se pierden."
+          "Las marcas pueden patrocinar partidas, torneos o premios. Las recompensas patrocinadas están sujetas a las condiciones que se muestran con ellas. Los bonos por referidos solo se pagan por jugadores nuevos reales; las recompensas obtenidas mediante cuentas falsas o duplicadas se pierden.",
+          "Los modos de problemas de pago solo están abiertos con tu consentimiento a las comprobaciones de juego limpio descritas en la página de Juego limpio. Puedes retirarlo en Ajustes, lo que cierra para ti los modos de pago y nada más.",
+          "Las ganancias de una sesión de problemas de pago se acreditan tras una revisión de juego limpio. Si se confirman trampas, el pago se rechaza y se abre un caso en el Tribunal, que puedes apelar."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "Datos del análisis con IA: cuando desbloqueas el análisis con IA de una partida terminada, sus jugadas, la evaluación del motor y los apodos y ratings de ambos jugadores se envían a nuestro proveedor de IA para redactar el resumen; cuando le haces una pregunta al coach, también se envían tu pregunta y los mensajes anteriores de esa conversación. Registramos tus compras de créditos de análisis y qué partidas desbloqueaste; no almacenamos tus conversaciones con el coach.",
           "Datos de verificación: cuando se requiere una verificación de identidad, una foto de tu documento de identidad y una selfie, y el resultado de la revisión.",
           "Datos de grabación: cuando activas la grabación en una partida, tu cámara y tu micrófono se transmiten en vivo a través de nuestro proveedor de video a tu rival y a los espectadores.",
-          "Datos del dispositivo y la conexión: tu dirección IP, el país al que corresponde, el tipo de navegador y dispositivo, y la información de la sesión. Los usamos para decidir qué servicios están disponibles en tu región, mantener segura tu cuenta y detectar fraudes."
+          "Datos del dispositivo y la conexión: tu dirección IP, el país al que corresponde, el tipo de navegador y dispositivo, y la información de la sesión. Los usamos para decidir qué servicios están disponibles en tu región, mantener segura tu cuenta y detectar fraudes.",
+          "Datos de juego limpio en los modos de pago: una vez que das tu consentimiento, cada jugada de una sesión de problemas de pago incluye recuentos de cuántas veces la ventana o la pestaña perdió el foco o se ocultó y durante cuánto tiempo, la actividad del puntero sobre el tablero, si la jugada se arrastró o se tocó, si el navegador indica que lo controla una automatización y la plataforma en la que juegas. No registramos pulsaciones de teclas. También guardamos tu consentimiento de juego limpio: la versión que aceptaste y cuándo."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "Para cumplir nuestras obligaciones legales, incluidos los controles de edad y región, las normas contra el lavado de dinero y la verificación de identidad.",
           "Para mantener el juego limpio: analizar las partidas en busca de asistencia de motores, investigar reportes y resolver apelaciones.",
           "Para aplicar los límites de juego responsable, las pausas y las autoexclusiones que fijes.",
-          "Para que el servicio funcione: diagnosticar errores, prevenir abusos y enviarte las notificaciones que elegiste recibir."
+          "Para que el servicio funcione: diagnosticar errores, prevenir abusos y enviarte las notificaciones que elegiste recibir.",
+          "Para que los modos de pago sean justos: los datos de juego limpio de una sesión de pago y tus tiempos de resolución frente a tu rating y la dificultad de cada problema se revisan antes de acreditar las ganancias. Nadie es sancionado solo por un algoritmo: decide un moderador y puedes apelar a través del Tribunal."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "Conservamos los datos de la cuenta mientras tu cuenta esté abierta. Cuando cierras tu cuenta, tu perfil y tus datos personales se eliminan en un plazo de 30 días.",
           "Los resúmenes del análisis con IA se almacenan con el análisis de la partida mientras se conserve la partida. Tus compras de créditos y las partidas que desbloqueaste forman parte del historial de tu billetera y se conservan como registros financieros.",
-          "Las partidas, los registros del Tribunal y los registros financieros que la ley nos obliga a conservar se mantienen después del cierre, según sea necesario para el registro de auditoría y durante los plazos que fijen las normas aplicables."
+          "Las partidas, los registros del Tribunal y los registros financieros que la ley nos obliga a conservar se mantienen después del cierre, según sea necesario para el registro de auditoría y durante los plazos que fijen las normas aplicables.",
+          "Los datos de juego limpio se guardan con el intento de problema del que proceden, como parte del registro de esa sesión de pago, y solo se usan para la revisión de juego limpio y los casos del Tribunal."
         ]
       },
       {
         "heading": "7. Tus derechos",
         "body": [
           "Según dónde vivas, puedes tener derecho a acceder a los datos que tenemos sobre ti, corregirlos, eliminarlos, limitar u oponerte a cómo los usamos y recibir una copia en un formato portátil. También puedes presentar un reclamo ante tu autoridad local de protección de datos.",
-          "Muchas de estas acciones puedes hacerlas tú mismo en Configuración: editar tu perfil, gestionar las notificaciones, cerrar sesiones y cerrar tu cuenta. Para cualquier otra cosa, escríbenos."
+          "Muchas de estas acciones puedes hacerlas tú mismo en Configuración: editar tu perfil, gestionar las notificaciones, cerrar sesiones y cerrar tu cuenta. Para cualquier otra cosa, escríbenos.",
+          "Tratamos los datos de juego limpio sobre la base de tu consentimiento, que solo exigen los modos de pago. Puedes retirarlo en cualquier momento en Ajustes → Privacidad; los modos de pago se cierran entonces para ti y el juego gratuito y con rating sigue abierto."
         ]
       },
       {

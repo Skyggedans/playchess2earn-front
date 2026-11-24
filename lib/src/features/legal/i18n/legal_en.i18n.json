@@ -64,7 +64,9 @@
         "body": [
           "Puzzles may be played for a stake. A puzzle session is settled on the result shown when it ends, and the same fair-play rules apply.",
           "Tournaments follow the entry fee, prize structure and schedule published on each tournament's page. A tournament may be cancelled if it does not reach its minimum number of players, in which case entry fees are refunded.",
-          "Brands may sponsor games, tournaments or prizes. Sponsored rewards are subject to the conditions shown with them. Referral bonuses are paid only for genuine new players; rewards obtained through fake or duplicate accounts are forfeited."
+          "Brands may sponsor games, tournaments or prizes. Sponsored rewards are subject to the conditions shown with them. Referral bonuses are paid only for genuine new players; rewards obtained through fake or duplicate accounts are forfeited.",
+          "Paid puzzle modes are open only with your consent to the fair-play checks described on the Fair play page. You can withdraw it in Settings, which closes paid modes for you and nothing else.",
+          "Winnings from a paid puzzle session are credited after a fair-play review. If cheating is confirmed, the payout is refused and a Tribunal case is opened, which you can appeal."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "AI analysis data: when you unlock the AI analysis of a finished game, its moves, the engine's evaluation of them and both players' nicknames and ratings are sent to our AI provider to write the summary; when you ask the coach a question, your question and the earlier messages of that conversation are sent as well. We record your purchases of analysis credits and which games you unlocked; we do not store your conversations with the coach.",
           "Verification data: when an identity check is required, a photo of your ID document and a selfie, and the outcome of the review.",
           "Recording data: when you turn recording on for a game, your camera and microphone are streamed live through our video provider to your opponent and to spectators.",
-          "Device and connection data: your IP address, the country it resolves to, browser and device type and session information. We use these to decide which services are available in your region, to keep your account secure and to detect fraud."
+          "Device and connection data: your IP address, the country it resolves to, browser and device type and session information. We use these to decide which services are available in your region, to keep your account secure and to detect fraud.",
+          "Fair-play data in paid modes: once you have consented, each move in a paid puzzle session carries counts of how often the window or tab lost focus or was hidden and for how long, pointer activity on the board, whether the move was dragged or tapped, whether the browser reports being driven by automation, and the platform you play on. We do not record keystrokes. We also keep your fair-play consent: the version you agreed to and when."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "To meet our legal obligations, including age and region checks, anti-money-laundering rules and identity verification.",
           "To keep play fair: screening games for engine assistance, investigating reports and deciding appeals.",
           "To enforce the responsible-play limits, timeouts and self-exclusions you set.",
-          "To keep the service working: diagnosing errors, preventing abuse and sending you the notifications you have chosen to receive."
+          "To keep the service working: diagnosing errors, preventing abuse and sending you the notifications you have chosen to receive.",
+          "To keep paid modes fair: the fair-play data of a paid session, and your solve times compared with your rating and each puzzle's difficulty, are reviewed before its winnings are credited. No one is penalised by an algorithm alone — a moderator decides, and you can appeal through the Tribunal."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "We keep account data while your account is open. When you close your account, your profile and personal data are removed within 30 days.",
           "AI analysis summaries are stored with the game's analysis for as long as the game is kept. Your credit purchases and the games you unlocked are part of your wallet history and are kept as financial records.",
-          "Games, Tribunal records and the financial records the law requires us to keep are retained after closure, as needed for the audit trail and for the periods the applicable rules set."
+          "Games, Tribunal records and the financial records the law requires us to keep are retained after closure, as needed for the audit trail and for the periods the applicable rules set.",
+          "Fair-play data is stored with the puzzle attempt it came from, as part of that paid session's record, and is used only for fair-play review and Tribunal cases."
         ]
       },
       {
         "heading": "7. Your rights",
         "body": [
           "Depending on where you live, you may have the right to access the data we hold about you, correct it, have it deleted, restrict or object to how we use it, and receive a copy in a portable format. You can also complain to your local data-protection authority.",
-          "Many of these you can do yourself in Settings: edit your profile, manage notifications, end sessions and close your account. For anything else, write to us."
+          "Many of these you can do yourself in Settings: edit your profile, manage notifications, end sessions and close your account. For anything else, write to us.",
+          "We process fair-play data on the basis of your consent, which paid modes require and nothing else does. You can withdraw it at any time in Settings → Privacy; paid modes then close for you, and free and rated play stay open."
         ]
       },
       {

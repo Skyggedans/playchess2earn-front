@@ -64,7 +64,9 @@
         "body": [
           "Puzzles können um einen Einsatz gespielt werden. Eine Puzzle-Session wird nach dem bei ihrem Ende angezeigten Ergebnis abgerechnet, und es gelten dieselben Fair-Play-Regeln.",
           "Turniere richten sich nach dem Startgeld, der Preisstruktur und dem Zeitplan, die auf der Seite des jeweiligen Turniers veröffentlicht sind. Ein Turnier kann abgesagt werden, wenn es die Mindestteilnehmerzahl nicht erreicht; in diesem Fall werden die Startgelder erstattet.",
-          "Marken können Partien, Turniere oder Preise sponsern. Gesponserte Prämien unterliegen den jeweils dazu angezeigten Bedingungen. Empfehlungsboni werden nur für echte neue Spieler gezahlt; über gefälschte oder doppelte Konten erlangte Prämien verfallen."
+          "Marken können Partien, Turniere oder Preise sponsern. Gesponserte Prämien unterliegen den jeweils dazu angezeigten Bedingungen. Empfehlungsboni werden nur für echte neue Spieler gezahlt; über gefälschte oder doppelte Konten erlangte Prämien verfallen.",
+          "Bezahlte Puzzle-Modi stehen nur mit deiner Zustimmung zu den auf der Fair-Play-Seite beschriebenen Prüfungen offen. Du kannst sie in den Einstellungen widerrufen; das schließt die bezahlten Modi für dich und sonst nichts.",
+          "Gewinne aus einer bezahlten Puzzle-Session werden nach einer Fair-Play-Prüfung gutgeschrieben. Wird Betrug bestätigt, wird die Auszahlung verweigert und ein Tribunal-Fall eröffnet, gegen den du Einspruch einlegen kannst."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "KI-Analysedaten: Wenn du die KI-Analyse einer beendeten Partie freischaltest, werden ihre Züge, deren Bewertung durch die Engine sowie die Nicknames und Wertungen beider Spieler an unseren KI-Anbieter gesendet, um den Rückblick zu schreiben; wenn du dem Coach eine Frage stellst, werden auch deine Frage und die vorherigen Nachrichten dieser Unterhaltung gesendet. Wir speichern deine Käufe von Analyse-Credits und welche Partien du freigeschaltet hast; deine Unterhaltungen mit dem Coach speichern wir nicht.",
           "Verifizierungsdaten: wenn eine Identitätsprüfung erforderlich ist, ein Foto deines Ausweisdokuments und ein Selfie sowie das Ergebnis der Prüfung.",
           "Aufzeichnungsdaten: Wenn du die Aufzeichnung für eine Partie einschaltest, werden deine Kamera und dein Mikrofon über unseren Videoanbieter live an deinen Gegner und an Zuschauer übertragen.",
-          "Geräte- und Verbindungsdaten: deine IP-Adresse, das Land, dem sie zugeordnet ist, Browser- und Gerätetyp sowie Sitzungsinformationen. Wir nutzen sie, um zu entscheiden, welche Dienste in deiner Region verfügbar sind, um dein Konto zu schützen und um Betrug zu erkennen."
+          "Geräte- und Verbindungsdaten: deine IP-Adresse, das Land, dem sie zugeordnet ist, Browser- und Gerätetyp sowie Sitzungsinformationen. Wir nutzen sie, um zu entscheiden, welche Dienste in deiner Region verfügbar sind, um dein Konto zu schützen und um Betrug zu erkennen.",
+          "Fair-Play-Daten in bezahlten Modi: Sobald du zugestimmt hast, trägt jeder Zug einer bezahlten Puzzle-Session Zählwerte mit sich — wie oft das Fenster oder der Tab den Fokus verlor oder verborgen war und wie lange, die Zeigeraktivität auf dem Brett, ob der Zug gezogen oder getippt wurde, ob der Browser meldet, per Automatisierung gesteuert zu werden, und auf welcher Plattform du spielst. Tastenanschläge zeichnen wir nicht auf. Außerdem speichern wir deine Fair-Play-Zustimmung: welcher Version du zugestimmt hast und wann."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "Um unsere rechtlichen Pflichten zu erfüllen, einschließlich Alters- und Regionsprüfungen, Vorschriften zur Bekämpfung von Geldwäsche und Identitätsprüfung.",
           "Um das Spiel fair zu halten: Partien auf Engine-Hilfe prüfen, Meldungen untersuchen und über Einsprüche entscheiden.",
           "Um die von dir festgelegten Limits, Auszeiten und Selbstausschlüsse für verantwortungsvolles Spielen durchzusetzen.",
-          "Um den Dienst funktionsfähig zu halten: Fehler diagnostizieren, Missbrauch verhindern und dir die Benachrichtigungen senden, die du ausgewählt hast."
+          "Um den Dienst funktionsfähig zu halten: Fehler diagnostizieren, Missbrauch verhindern und dir die Benachrichtigungen senden, die du ausgewählt hast.",
+          "Damit bezahlte Modi fair bleiben: Die Fair-Play-Daten einer bezahlten Session und deine Lösungszeiten im Vergleich zu deiner Wertung und der Schwierigkeit jeder Aufgabe werden geprüft, bevor Gewinne gutgeschrieben werden. Niemand wird allein von einem Algorithmus bestraft — ein Moderator entscheidet, und du kannst beim Tribunal Einspruch einlegen."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "Kontodaten speichern wir, solange dein Konto besteht. Wenn du dein Konto schließt, werden dein Profil und deine personenbezogenen Daten innerhalb von 30 Tagen entfernt.",
           "Rückblicke der KI-Analyse werden zusammen mit der Analyse der Partie so lange gespeichert, wie die Partie aufbewahrt wird. Deine Credit-Käufe und die von dir freigeschalteten Partien sind Teil deines Wallet-Verlaufs und werden als Finanzunterlagen aufbewahrt.",
-          "Partien, Tribunal-Einträge und die Finanzunterlagen, die wir gesetzlich aufbewahren müssen, bleiben nach der Schließung erhalten, soweit dies für den Prüfpfad nötig ist, und für die von den geltenden Vorschriften festgelegten Fristen."
+          "Partien, Tribunal-Einträge und die Finanzunterlagen, die wir gesetzlich aufbewahren müssen, bleiben nach der Schließung erhalten, soweit dies für den Prüfpfad nötig ist, und für die von den geltenden Vorschriften festgelegten Fristen.",
+          "Fair-Play-Daten werden mit dem Puzzle-Versuch gespeichert, aus dem sie stammen, als Teil des Protokolls dieser bezahlten Session, und nur für die Fair-Play-Prüfung und Tribunal-Fälle verwendet."
         ]
       },
       {
         "heading": "7. Deine Rechte",
         "body": [
           "Je nach Wohnort hast du möglicherweise das Recht, Auskunft über die Daten zu erhalten, die wir über dich speichern, sie berichtigen oder löschen zu lassen, ihre Verarbeitung einzuschränken oder ihr zu widersprechen und eine Kopie in einem übertragbaren Format zu erhalten. Du kannst dich außerdem bei deiner örtlichen Datenschutzbehörde beschweren.",
-          "Vieles davon kannst du selbst in den Einstellungen erledigen: dein Profil bearbeiten, Benachrichtigungen verwalten, Sitzungen beenden und dein Konto schließen. Für alles andere schreib uns."
+          "Vieles davon kannst du selbst in den Einstellungen erledigen: dein Profil bearbeiten, Benachrichtigungen verwalten, Sitzungen beenden und dein Konto schließen. Für alles andere schreib uns.",
+          "Wir verarbeiten Fair-Play-Daten auf Grundlage deiner Zustimmung, die nur bezahlte Modi verlangen. Du kannst sie jederzeit unter Einstellungen → Privatsphäre widerrufen; bezahlte Modi schließen sich dann für dich, kostenloses und gewertetes Spiel bleiben offen."
         ]
       },
       {

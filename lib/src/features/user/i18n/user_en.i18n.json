@@ -911,16 +911,53 @@
   },
   "fairPlayPage": {
     "title": "Fair play",
-    "lede": "What protects a staked puzzle session — and, for staked chess games, how a case is decided and what happens to the money after a verdict.",
+    "lede": "When money is on the line, one player with an engine takes it from everyone else. Here is exactly what we check, what we collect, how we use it and what you agree to.",
+    "why": {
+      "title": "Why it matters",
+      "body": "A paid puzzle pays out of the other players' stakes. Paid modes are built so that cheating does not pay off: every check below exists to protect the honest players at the table."
+    },
     "server": {
       "title": "What the server does, every puzzle session",
       "moves": "Every move is validated on our servers. Your browser proposes a move; the server decides whether it counts — and an illegal one is rejected outright, not scored as a miss.",
       "solution": "The solution never reaches your browser — there is nothing on your device to read it out of.",
       "checks": "Time is kept on the server clock, from the moment a puzzle is served. Whatever your browser reports about elapsed time is logged, never scored."
     },
+    "free": {
+      "title": "Free and rated play",
+      "body": "No telemetry and no consent needed. Moves are checked on our server, solutions never leave it and time is kept by our clock — the three checks above, and nothing more."
+    },
+    "paid": {
+      "title": "Paid modes: what we collect",
+      "lede": "To enter a paid duel, race, tournament or rush you agree, before your first paid session, that each of your moves carries what happened while its position was on the board:",
+      "focus": "Focus and tab changes: how often the window or tab lost focus or was hidden, and for how long.",
+      "pointer": "Pointer activity on the board: how many presses and moves, whether a mouse hovered it, and whether the move was dragged or tapped.",
+      "automation": "Automation flags: whether the browser reports being driven by a script, and which platform you play on.",
+      "timing": "Your solve times, compared with your rating and with the difficulty of each puzzle.",
+      "never": "No keystrokes and nothing about any other app — only the counts above, and only in paid modes."
+    },
+    "use": {
+      "title": "How it is used",
+      "signals": "Each signal is tied to the move it came before. A single glance away means nothing — people look away to think. A pattern repeated before strong moves is a reason for a person to look.",
+      "people": "No one is banned by an algorithm: a flag sends the session to a moderator, and a confirmed case goes to the Tribunal, where you can appeal."
+    },
+    "payouts": {
+      "title": "Payouts after review",
+      "body": "Winnings from paid modes are credited after the fair-play review, usually within a few hours; a flagged session is looked at by a moderator first. If cheating is confirmed, the payout is refused and a case is opened in the Tribunal, where it can be appealed."
+    },
+    "keep": {
+      "title": "What we keep",
+      "body": "The counts are stored with the puzzle attempt they came from, as part of that paid session's record. They are used for fair-play review and Tribunal cases only — never shown to other players, never sold and never used for advertising."
+    },
+    "choice": {
+      "title": "Your choice",
+      "paidOnly": "Consent is needed for paid modes only. You give it explicitly before your first paid session, and again whenever what we check changes.",
+      "withdraw": "You can withdraw it at any time in Settings → Privacy. Paid modes then close for you, and everything else stays open.",
+      "rules": "If you do not want these checks, do not play paid modes. If you do, you agree to follow the fair-play rules.",
+      "cta": "Open Settings → Privacy →"
+    },
     "chess": {
       "heading": "For staked chess games",
-      "note": "Cases, panels and refunds exist for chess games. A puzzle session has no case to open: what the server rejects never counts, and what it scores is its own record."
+      "note": "Cases, panels and refunds were built for chess games, and a paid puzzle payout refused after its review goes to the same Tribunal. The refund below is the chess game's."
     },
     "tribunal": {
       "cta": "Open the Tribunal →"

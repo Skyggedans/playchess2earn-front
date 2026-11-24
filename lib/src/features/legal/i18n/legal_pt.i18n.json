@@ -64,7 +64,9 @@
         "body": [
           "Os puzzles podem ser jogados por uma aposta. Uma sessão de puzzles é liquidada pelo resultado mostrado ao final, e as mesmas regras de fair play se aplicam.",
           "Os torneios seguem a inscrição, a estrutura de prêmios e o calendário publicados na página de cada torneio. Um torneio pode ser cancelado se não atingir o número mínimo de jogadores; nesse caso, as inscrições são reembolsadas.",
-          "Marcas podem patrocinar partidas, torneios ou prêmios. As recompensas patrocinadas estão sujeitas às condições mostradas com elas. Os bônus de indicação só são pagos por jogadores novos de verdade; recompensas obtidas com contas falsas ou duplicadas são perdidas."
+          "Marcas podem patrocinar partidas, torneios ou prêmios. As recompensas patrocinadas estão sujeitas às condições mostradas com elas. Os bônus de indicação só são pagos por jogadores novos de verdade; recompensas obtidas com contas falsas ou duplicadas são perdidas.",
+          "Os modos de problemas pagos só ficam abertos com o seu consentimento às verificações de fair play descritas na página Fair play. Você pode retirá-lo em Configurações, o que fecha os modos pagos para você e nada mais.",
+          "Os ganhos de uma sessão de problemas paga são creditados após uma revisão de fair play. Se a trapaça for confirmada, o pagamento é recusado e um caso é aberto no Tribunal, do qual você pode recorrer."
         ]
       },
       {
@@ -137,7 +139,8 @@
           "Dados da análise por IA: quando você desbloqueia a análise por IA de uma partida encerrada, os lances dela, a avaliação da engine e os apelidos e ratings dos dois jogadores são enviados ao nosso provedor de IA para escrever o resumo; quando você faz uma pergunta ao coach, a sua pergunta e as mensagens anteriores dessa conversa também são enviadas. Registramos as suas compras de créditos de análise e quais partidas você desbloqueou; não armazenamos as suas conversas com o coach.",
           "Dados de verificação: quando uma verificação de identidade é necessária, uma foto do seu documento de identidade e uma selfie, além do resultado da análise.",
           "Dados de gravação: quando você ativa a gravação em uma partida, a sua câmera e o seu microfone são transmitidos ao vivo, por meio do nosso provedor de vídeo, para o seu adversário e para os espectadores.",
-          "Dados do dispositivo e da conexão: o seu endereço IP, o país a que ele corresponde, o tipo de navegador e de dispositivo e informações da sessão. Usamos esses dados para decidir quais serviços estão disponíveis na sua região, manter a sua conta segura e detectar fraudes."
+          "Dados do dispositivo e da conexão: o seu endereço IP, o país a que ele corresponde, o tipo de navegador e de dispositivo e informações da sessão. Usamos esses dados para decidir quais serviços estão disponíveis na sua região, manter a sua conta segura e detectar fraudes.",
+          "Dados de fair play nos modos pagos: depois do seu consentimento, cada lance de uma sessão de problemas paga leva contagens de quantas vezes a janela ou a aba perdeu o foco ou ficou oculta e por quanto tempo, a atividade do ponteiro no tabuleiro, se o lance foi arrastado ou tocado, se o navegador informa ser controlado por automação e a plataforma em que você joga. Não registramos teclas digitadas. Também guardamos o seu consentimento de fair play: a versão que você aceitou e quando."
         ]
       },
       {
@@ -148,7 +151,8 @@
           "Para cumprir as nossas obrigações legais, incluindo verificações de idade e região, regras de prevenção à lavagem de dinheiro e verificação de identidade.",
           "Para manter o jogo justo: analisar partidas em busca de assistência de engine, investigar denúncias e decidir recursos.",
           "Para aplicar os limites de jogo responsável, as pausas e as autoexclusões que você definir.",
-          "Para manter o serviço funcionando: diagnosticar erros, evitar abusos e enviar as notificações que você escolheu receber."
+          "Para manter o serviço funcionando: diagnosticar erros, evitar abusos e enviar as notificações que você escolheu receber.",
+          "Para manter os modos pagos justos: os dados de fair play de uma sessão paga e os seus tempos de resolução, comparados com o seu rating e a dificuldade de cada problema, são revisados antes de os ganhos serem creditados. Ninguém é punido apenas por um algoritmo — um moderador decide, e você pode recorrer pelo Tribunal."
         ]
       },
       {
@@ -172,14 +176,16 @@
         "body": [
           "Mantemos os dados da conta enquanto ela estiver aberta. Quando você encerra a sua conta, o seu perfil e os seus dados pessoais são removidos em até 30 dias.",
           "Os resumos da análise por IA ficam armazenados com a análise da partida enquanto a partida for mantida. As suas compras de créditos e as partidas que você desbloqueou fazem parte do histórico da sua carteira e são mantidas como registros financeiros.",
-          "As partidas, os registros do Tribunal e os registros financeiros que a lei nos obriga a manter são guardados após o encerramento, conforme necessário para a trilha de auditoria e pelos prazos definidos pelas regras aplicáveis."
+          "As partidas, os registros do Tribunal e os registros financeiros que a lei nos obriga a manter são guardados após o encerramento, conforme necessário para a trilha de auditoria e pelos prazos definidos pelas regras aplicáveis.",
+          "Os dados de fair play ficam guardados com a tentativa de problema de onde vieram, como parte do registro dessa sessão paga, e são usados apenas na revisão de fair play e em casos do Tribunal."
         ]
       },
       {
         "heading": "7. Seus direitos",
         "body": [
           "Dependendo de onde você mora, você pode ter o direito de acessar os dados que temos sobre você, corrigi-los, pedir a exclusão, restringir ou se opor à forma como os usamos e receber uma cópia em formato portátil. Você também pode apresentar uma reclamação à autoridade de proteção de dados do seu país.",
-          "Muitas dessas ações você mesmo pode fazer em Configurações: editar o seu perfil, gerenciar notificações, encerrar sessões e encerrar a sua conta. Para qualquer outra coisa, escreva para nós."
+          "Muitas dessas ações você mesmo pode fazer em Configurações: editar o seu perfil, gerenciar notificações, encerrar sessões e encerrar a sua conta. Para qualquer outra coisa, escreva para nós.",
+          "Tratamos os dados de fair play com base no seu consentimento, exigido apenas pelos modos pagos. Você pode retirá-lo a qualquer momento em Configurações → Privacidade; os modos pagos então se fecham para você, e o jogo grátis e ranqueado continua aberto."
         ]
       },
       {

@@ -2,7 +2,7 @@
   "consent": {
     "title": "Fair play di mode berbayar",
     "lede": "Mode berbayar terbuka bagi pemain yang menyetujui pemeriksaan fair play kami. Permainan gratis dan berperingkat tidak pernah memerlukannya.",
-    "telemetry": "Telemetri langkah: seberapa sering tab atau jendela kehilangan fokus atau tersembunyi, aktivitas penunjuk di papan, dan tanda otomatisasi seperti browser yang dikendalikan skrip — dihitung untuk setiap posisi dan dikirim bersama langkah Anda. Tanpa ketikan tombol, tanpa isi layar.",
+    "telemetry": "Telemetri langkah: seberapa sering tab atau jendela kehilangan fokus atau tersembunyi, aktivitas penunjuk di papan, dan tanda otomatisasi seperti browser yang dikendalikan skrip — dihitung untuk setiap posisi dan dikirim bersama langkah Anda. Tanpa ketikan tombol.",
     "timing": "Analisis statistik waktu penyelesaian Anda dibandingkan dengan rating Anda dan tingkat kesulitan setiap puzzle.",
     "payouts": "Kemenangan dikreditkan setelah peninjauan fair play.",
     "refusal": "Jika kecurangan terbukti, pembayaran ditolak dan kasusnya dibawa ke Tribunal, tempat Anda dapat mengajukan banding.",
