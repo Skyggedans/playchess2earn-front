@@ -1,0 +1,16 @@
+{
+  "consent": {
+    "title": "Fair play nos modos pagos",
+    "lede": "Os modos pagos estão abertos a quem concorda com as nossas verificações de fair play. O jogo grátis e ranqueado nunca precisa disso.",
+    "telemetry": "Telemetria de lances: quantas vezes a aba ou a janela perde o foco ou fica oculta, a atividade do ponteiro no tabuleiro e sinais de automação como um navegador controlado por script — contados em cada posição e enviados com o seu lance. Nada de teclas digitadas nem conteúdo da tela.",
+    "timing": "Análise estatística dos seus tempos de resolução em relação ao seu rating e à dificuldade de cada problema.",
+    "payouts": "Os ganhos são creditados após uma revisão de fair play.",
+    "refusal": "Se a trapaça for confirmada, o pagamento é recusado e o caso vai para o Tribunal, onde você pode recorrer.",
+    "readMore": "Como funciona o fair play →",
+    "agree": "Li isto e concordo com estas verificações nos modos pagos. Posso retirar meu consentimento a qualquer momento em Configurações.",
+    "version": "Versão {version}",
+    "accept": "Aceitar",
+    "notNow": "Agora não",
+    "failed": "Não foi possível salvar seu consentimento. Tente novamente."
+  }
+}

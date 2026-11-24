@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/network/api/conflict.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/fair_play/integration/fair_play_consent_adapter.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_format.dart';
@@ -62,6 +63,18 @@ class PuzzleEntryDialog extends HookConsumerWidget {
       if (isBusy.value || !hasFunds) return;
 
       isBusy.value = true;
+
+      // Paid modes open only with consent to the fair-play checks (EG-825);
+      // the player is asked here rather than refused by the server.
+      final isConsented = await ensurePaidPlayConsent(context, ref);
+
+      if (!context.mounted) return;
+
+      if (!isConsented) {
+        isBusy.value = false;
+
+        return;
+      }
 
       try {
         final session = await ref

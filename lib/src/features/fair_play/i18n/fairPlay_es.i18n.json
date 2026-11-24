@@ -1,0 +1,16 @@
+{
+  "consent": {
+    "title": "Juego limpio en los modos de pago",
+    "lede": "Los modos de pago están abiertos a quienes aceptan nuestras comprobaciones de juego limpio. El juego gratuito y con rating nunca lo necesita.",
+    "telemetry": "Telemetría de jugadas: cuántas veces la pestaña o la ventana pierde el foco o se oculta, la actividad del puntero sobre el tablero y señales de automatización como un navegador controlado por script — contadas en cada posición y enviadas con tu jugada. Nada de pulsaciones de teclas ni contenido de pantalla.",
+    "timing": "Análisis estadístico de tus tiempos de resolución frente a tu rating y la dificultad de cada problema.",
+    "payouts": "Las ganancias se acreditan tras una revisión de juego limpio.",
+    "refusal": "Si se confirman trampas, el pago se rechaza y el caso pasa al Tribunal, donde puedes apelar.",
+    "readMore": "Cómo funciona el juego limpio →",
+    "agree": "He leído esto y acepto estas comprobaciones en los modos de pago. Puedo retirar mi consentimiento en cualquier momento en Ajustes.",
+    "version": "Versión {version}",
+    "accept": "Aceptar",
+    "notNow": "Ahora no",
+    "failed": "No se pudo guardar tu consentimiento. Inténtalo de nuevo."
+  }
+}

@@ -8,6 +8,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/fair_play/integration/fair_play_consent_adapter.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -139,6 +140,13 @@ class _SolveBody extends ConsumerWidget {
 
         return;
       }
+
+      // A paid replay is a paid entry like any other (EG-825).
+      if (session.mode.isPaid && !await ensurePaidPlayConsent(context, ref)) {
+        return;
+      }
+
+      if (!context.mounted) return;
 
       try {
         final next = session.mode.isPaid

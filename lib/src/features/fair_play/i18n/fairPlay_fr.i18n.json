@@ -1,0 +1,16 @@
+{
+  "consent": {
+    "title": "Le fair-play dans les modes payants",
+    "lede": "Les modes payants sont ouverts aux joueurs qui acceptent nos contrôles de fair-play. Le jeu gratuit et classé n'en a jamais besoin.",
+    "telemetry": "Télémétrie des coups : combien de fois l'onglet ou la fenêtre perd le focus ou est masqué, l'activité du pointeur sur l'échiquier et les indices d'automatisation comme un navigateur piloté par script — comptés pour chaque position et envoyés avec votre coup. Aucune frappe au clavier, aucun contenu d'écran.",
+    "timing": "Analyse statistique de vos temps de résolution au regard de votre classement et de la difficulté de chaque problème.",
+    "payouts": "Les gains sont crédités après un contrôle fair-play.",
+    "refusal": "Si une triche est confirmée, le paiement est refusé et le dossier part au Tribunal, où vous pouvez faire appel.",
+    "readMore": "Comment fonctionne le fair-play →",
+    "agree": "J'ai lu ceci et j'accepte ces contrôles dans les modes payants. Je peux retirer mon consentement à tout moment dans les Paramètres.",
+    "version": "Version {version}",
+    "accept": "Accepter",
+    "notNow": "Pas maintenant",
+    "failed": "Impossible d'enregistrer votre consentement. Réessayez."
+  }
+}
