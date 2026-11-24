@@ -16,8 +16,8 @@ import 'package:playchess2earn/src/features/shell/presentation/widgets/main_scaf
 import 'package:playchess2earn/src/features/shell/presentation/widgets/main_tab_bar.dart';
 
 const _withdrawnGame =
-    'You stopped sharing your screen, so your game left the lobby and any '
-    'stake is back in your balance.';
+    'You stopped sharing your screen, so your game left the lobby. If it had '
+    'a stake, the stake is back on your balance.';
 
 GoRouter _buildRouter({bool hasOwnBottomBar = false}) => GoRouter(
   routes: [

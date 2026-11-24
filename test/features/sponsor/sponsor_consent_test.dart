@@ -100,7 +100,9 @@ void main() {
     expect(find.text('NORDWING'), findsOneWidget);
     expect(find.textContaining('email,nickname'), findsOneWidget);
     expect(
-      find.textContaining('takes nothing back that a mission already paid'),
+      find.textContaining(
+        "doesn't take back any reward a mission has already paid",
+      ),
       findsOneWidget,
     );
     expect(find.text('Withdraw'), findsOneWidget);

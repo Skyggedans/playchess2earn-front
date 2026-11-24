@@ -38,7 +38,7 @@ const _analyst = BrandMember(
   isBilling: false,
 );
 
-const _billingTip = 'Only an Owner or Finance member can hold the budget';
+const _billingTip = 'Only an Owner or a Finance member can hold the budget';
 
 FakeSponsorRepository _team({SponsorRole myRole = .owner}) =>
     FakeSponsorRepository()
@@ -194,7 +194,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Remove s.ek?'), findsOneWidget);
-    expect(find.text('They lose access to NORDWING at once.'), findsOneWidget);
+    expect(
+      find.text('They lose access to NORDWING right away.'),
+      findsOneWidget,
+    );
     expect(repository.teamCalls, isEmpty);
 
     await tester.tap(find.byKey(E2eKeys.brandMemberRemoveConfirm));
@@ -262,6 +265,6 @@ void main() {
     await tester.tap(find.byKey(E2eKeys.brandMemberMakeBilling));
     await tester.pumpAndSettle();
 
-    expect(find.text('That did not go through. Try again.'), findsOneWidget);
+    expect(find.text("That didn't go through. Try again."), findsOneWidget);
   });
 }

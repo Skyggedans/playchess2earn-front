@@ -30,7 +30,7 @@ void main() {
     expect(find.text('Mission catalog'), findsOneWidget);
     expect(
       find.text(
-        'Typed templates: a brand sets the budget and caps, never what is measured.',
+        'Fixed templates: a brand sets the budget and limits, never what is counted.',
       ),
       findsOneWidget,
     );

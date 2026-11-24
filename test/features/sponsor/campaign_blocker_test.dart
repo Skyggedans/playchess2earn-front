@@ -43,8 +43,8 @@ void main() {
           "A youth event can't run money missions. Remove the money missions "
           'or the youth event.',
       'eventsAlreadyRun':
-          'Every event in this campaign has already run; add an upcoming one '
-          'or take them out.',
+          'Every event in this campaign has already run. Add an upcoming one '
+          'or remove them.',
     };
 
     for (final entry in sentences.entries) {

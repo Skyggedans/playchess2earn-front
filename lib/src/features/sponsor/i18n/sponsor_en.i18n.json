@@ -67,46 +67,46 @@
   },
   "cta": {
     "title": "Want your brand here?",
-    "body": "Fund a prize pool from {amount} per event — a branded header, a badge in the lobby, and a page like this one.",
-    "bodyNoAmount": "Fund a prize pool for your events — a branded header, a badge in the lobby, and a page like this one.",
+    "body": "Fund a prize pool from {amount} per event. You get a branded header, a badge in the lobby and a page like this one.",
+    "bodyNoAmount": "Fund the prize pool of your events. You get a branded header, a badge in the lobby and a page like this one.",
     "action": "Become a sponsor"
   },
   "directory": {
     "title": "Sponsors",
-    "subtitle": "Brands backing chess on PlayInChess.",
+    "subtitle": "Brands that fund tournaments on PlayInChess.",
     "empty": "No sponsors yet.",
     "loadFailed": "Could not load the sponsor directory."
   },
   "packages": {
-    "title": "Partnership packages — self-serve",
-    "subtitle": "Launch a sponsorship without a single call: pick, brand, schedule, fund. Prize money sits in escrow; unused budget comes back.",
-    "mostPopular": "Most popular",
+    "title": "Partnership packages",
+    "subtitle": "Set up a sponsorship yourself, no calls needed: pick a package, add your brand, schedule events, fund them. Prize money is held in escrow until the event ends; whatever isn't paid out comes back.",
+    "mostPopular": "Recommended",
     "from": "from",
     "custom": "Custom",
     "perEvent": "/ event",
     "perMonth": "/ month",
     "startNow": "Start now",
     "talkToUs": "Talk to us",
-    "notSelfServeHint": "Not self-serve yet — these placements are still being built.",
+    "notSelfServeHint": "Not available to set up yourself yet — these placements are still being built.",
     "registerBrand": "Register a brand",
-    "registerHint": "Registering is free — you fund an event only when you launch one.",
+    "registerHint": "Registering is free. You pay only when you launch an event.",
     "loadFailed": "Could not load the partnership packages."
   },
   "flow": {
     "pick": "Pick a package",
     "pickHint": "Fixed pricing, no calls",
     "brand": "Upload logo & accent",
-    "brandHint": "Live preview of every placement",
+    "brandHint": "Preview every placement as you go",
     "events": "Pick or launch events",
     "eventsHint": "The tournament wizard, with your brand on it",
-    "fund": "Fund in escrow",
+    "fund": "Fund it in escrow",
     "fundHint": "Unused budget comes back",
     "live": "Go live & track",
-    "liveHint": "Page opens, joins, code copies"
+    "liveHint": "Page opens, entries, code copies"
   },
   "catalog": {
     "title": "Mission catalog",
-    "subtitle": "Typed templates: a brand sets the budget and caps, never what is measured.",
+    "subtitle": "Fixed templates: a brand sets the budget and limits, never what is counted.",
     "loadFailed": "Couldn't load the catalog",
     "presence": "Presence",
     "audience": "Audience",
@@ -116,13 +116,13 @@
     "cash": "◎ cash",
     "promoCode": "promo code",
     "meta": "{reward} · {cap} / player",
-    "banHead": "✕ Never in the catalog — missions that change how people play",
+    "banHead": "✕ Never in the catalog: missions that change how people play",
     "ban1": "“Win a game with the Scandinavian Defence”",
-    "ban1Why": "pays for in-game choices → distorts rated play. This is exactly why the old mission felt wrong.",
+    "ban1Why": "pays for choices on the board, which distorts rated play.",
     "ban2": "“Win 2 games in a row”",
-    "ban2Why": "pays for results → collusion & sandbagging incentive. Results are paid by the prize pool, never by missions.",
+    "ban2Why": "pays for results, which invites collusion and sandbagging. Results are paid by the prize pool, never by missions.",
     "ban3": "“Finish in the top 10”",
-    "ban3Why": "duplicates the prize pool and pressures outcomes — a sponsor boosts prizes instead (gate 5)."
+    "ban3Why": "duplicates the prize pool and puts pressure on results — a sponsor adds to the prizes instead."
   },
   "placements": {
     "title": "Brand placements",
@@ -139,7 +139,7 @@
     "sponsorPage": "Sponsor page",
     "sponsorPageBody": "A public page of your own, listing every event you funded.",
     "dashboard": "Sponsor dashboard",
-    "dashboardBody": "Players reached, page opens, tournament entries and code copies — for the brand, with the last seven days of opens.",
+    "dashboardBody": "Players reached, page opens, tournament entries and code copies, with page opens for the last seven days.",
     "boardWatermark": "Board watermark",
     "boardWatermarkBody": "A subtle logo on the board in sponsored games.",
     "winnerBadge": "Winner profile badge",
@@ -149,7 +149,7 @@
     "broadcast": "Broadcast overlay",
     "broadcastBody": "Featured games and streams carry a \"presented by\" bar.",
     "promoCodes": "Promo-code rewards",
-    "promoCodesBody": "A code every visitor can copy from your page, plus one-per-player codes from your own pool as quiz rewards — copies are counted, redemptions never (they happen at your till).",
+    "promoCodesBody": "A code any visitor can copy from your page, plus one-per-player codes from your own pool as quiz rewards. We count copies, not redemptions — those happen at your checkout.",
     "sampleEvent": "Scandinavian Defence Rapid",
     "sample": {
       "brand": "Nordwing",
@@ -163,8 +163,8 @@
   },
   "brands": {
     "title": "My brands",
-    "subtitle": "Brands you act for.",
-    "empty": "You do not act for a brand yet.",
+    "subtitle": "Brands you work for.",
+    "empty": "You don't work for a brand yet.",
     "emptyHint": "Register one and you can fund tournaments under its name.",
     "register": "Register a brand",
     "open": "Open",
@@ -183,9 +183,9 @@
     "allowed": "Allowed {date}",
     "readWording": "Read the wording",
     "hideWording": "Hide the wording",
-    "footnote": "Nothing is paid for this. You can withdraw any time in Settings → Privacy.",
-    "saveFailed": "That could not be saved. Try again.",
-    "withdrawFailed": "That could not be withdrawn. Try again."
+    "footnote": "You're not paid for this. You can withdraw at any time in Settings → Privacy.",
+    "saveFailed": "Your answer wasn't saved. Try again.",
+    "withdrawFailed": "Your consent wasn't withdrawn. Try again."
   },
   "brand": {
     "checks": {
@@ -193,7 +193,7 @@
       "gate": {
         "category": "Category",
         "eventClass": "Event class",
-        "integrity": "Play integrity",
+        "integrity": "Fair play",
         "consent": "Consent",
         "money": "Money"
       },
@@ -209,21 +209,21 @@
         "eventClassOk": "No youth event clashes with money missions.",
         "youthMoneyMission": "A youth event can't run money missions. Remove the money missions or the youth event.",
         "youthCategory": "Youth events take only brands we carry for all ages.",
-        "integrityOk": "Every mission is non-play or off-board.",
+        "integrityOk": "No mission pays for moves or results.",
         "winnersOptIn": "Winners must opt in before the brand names them.",
-        "escrowCovered": "The billing member's balance covers the fee and mission budget.",
+        "escrowCovered": "The billing member's balance covers the fee and the mission budget.",
         "escrowHeld": "Held in escrow since launch.",
         "escrowSettled": "Settled when the campaign closed.",
-        "boostsNotCovered": "Fee and missions are covered; prize boosts are held per event as you create them.",
+        "boostsNotCovered": "Fee and missions are covered; prize boosts go into escrow event by event, as you create each one.",
         "moneyOff": "Brand money is switched off; nothing is held.",
-        "feeNotCovered": "The billing member's balance can't cover the fee and mission budget.",
-        "noBillingMember": "Nobody is set to be billed."
+        "feeNotCovered": "The billing member's balance doesn't cover the fee and the mission budget. Add funds or pick another billing member.",
+        "noBillingMember": "Nobody is set to be billed. Pick a billing member in Team."
       }
     },
     "consents": {
       "title": "Who you may name",
       "empty": "Nobody yet. Winners are asked after each event ends.",
-      "loadFailed": "Couldn't load who agreed to what.",
+      "loadFailed": "Couldn't load the consents. Try again.",
       "person": "{nickname} · since {date}"
     },
     "status": {
@@ -236,7 +236,7 @@
       "unknown": "Unknown"
     },
     "statusHint": {
-      "draft": "Submit it for review and we will take a look.",
+      "draft": "Submit it for review; a person reads every application.",
       "pendingReview": "A person is reading your application.",
       "verified": "Your page is live and you can fund tournaments.",
       "restricted": "Your page stays up; funding is paused.",
@@ -245,15 +245,15 @@
     },
     "submit": "Submit for review",
     "viewPublicPage": "View public page",
-    "moneyOff": "Brand money is switched off on this environment, so nothing is escrowed and no contribution is charged.",
+    "moneyOff": "Brand money is switched off here, so nothing is held in escrow and no contribution is charged.",
     "budget": {
       "title": "Budget",
       "reserved": "Committed",
-      "spent": "Reached winners",
-      "refunded": "Came back",
-      "heldBy": "Held on @{nickname}'s balance",
+      "spent": "Paid to winners",
+      "refunded": "Returned",
+      "heldBy": "Held in escrow on @{nickname}'s balance",
       "heldByNobody": "Nobody is set to be billed yet",
-      "explainer": "A brand has no pool of its own — escrow sits on one member's balance, and their available balance drops while an event is running.",
+      "explainer": "A brand has no account of its own. Escrow sits on one member's balance, so their available balance is lower while an event runs.",
       "perEvent": "Between {min} and {max} per event"
     },
     "statement": {
@@ -265,11 +265,11 @@
       "colPayer": "Paid by",
       "colAmount": "Amount",
       "kind": {
-        "campaignReserved": "Campaign hold (fee + missions)",
-        "campaignReleased": "Released from campaign hold",
+        "campaignReserved": "Held for the campaign (fee + missions)",
+        "campaignReleased": "Released from the campaign hold",
         "missionPaid": "Mission reward paid",
         "feeCharged": "Platform fee",
-        "boostEscrowed": "Prize boost held",
+        "boostEscrowed": "Prize boost held in escrow",
         "boostReleased": "Prize boost released",
         "boostPaid": "Prize boost paid to winners",
         "unknown": "Other"
@@ -278,10 +278,10 @@
       "loadMore": "Load more",
       "loadMoreFailed": "Couldn't load the next page. Try again.",
       "downloadCsv": "Download CSV",
-      "downloadFailed": "Couldn't download the statement",
-      "downloadTruncated": "The file holds the newest movements only — older ones were left out. Filter by campaign to reach them.",
+      "downloadFailed": "Couldn't download the statement. Try again.",
+      "downloadTruncated": "The file holds only the newest entries. Filter by campaign to get older ones.",
       "empty": "No money has moved yet.",
-      "loadFailed": "Couldn't load the statement",
+      "loadFailed": "Couldn't load the statement. Try again.",
       "retry": "Retry"
     },
     "members": {
@@ -294,13 +294,13 @@
       "roleUnknown": "Member",
       "add": "Add member",
       "changeRole": "Change role",
-      "makeBilling": "Make billing",
-      "billingDisabled": "Only an Owner or Finance member can hold the budget",
+      "makeBilling": "Make billing member",
+      "billingDisabled": "Only an Owner or a Finance member can hold the budget",
       "remove": "Remove",
       "removeTitle": "Remove {nickname}?",
-      "removeBody": "They lose access to {brand} at once.",
+      "removeBody": "They lose access to {brand} right away.",
       "menu": "Member actions",
-      "actionFailed": "That did not go through. Try again.",
+      "actionFailed": "That didn't go through. Try again.",
       "dialog": {
         "title": "Add a team member",
         "nickname": "Nickname",
@@ -315,33 +315,33 @@
       "title": "Brand kit",
       "logo": "Logo",
       "uploadLogo": "Upload a logo",
-      "logoHint": "PNG, JPEG or WebP, up to 512 KB, between 1:4 and 4:1.",
+      "logoHint": "PNG or JPEG, up to 512 KB, between 1:4 and 4:1.",
       "logoTooBig": "That file is over 512 KB.",
       "logoWrongType": "A logo must be a PNG or JPEG image.",
-      "logoFailed": "Could not upload that logo.",
+      "logoFailed": "Couldn't upload that logo. Try again.",
       "accent": "Accent",
-      "accentFailed": "Could not save that accent.",
+      "accentFailed": "Couldn't save that accent. Try again.",
       "perkCode": "Player perk code",
       "perkDescription": "What the code gives"
     },
     "campaigns": {
       "title": "Campaigns",
-      "subtitle": "A budget you commit once, and the events it pays for. A draft costs nothing; launching one holds the platform fee.",
+      "subtitle": "A budget you commit once and the events it pays for. A draft costs nothing; launching holds the platform fee and the mission budget in escrow.",
       "newCampaign": "New campaign",
       "empty": "No campaigns yet. A tournament can still be funded without one.",
       "loadFailed": "Could not load your campaigns.",
-      "actionFailed": "That did not go through. Try again.",
+      "actionFailed": "That didn't go through. Try again.",
       "saveFailed": "Could not save the campaign.",
       "newTitle": "New campaign",
       "editTitle": "Edit campaign",
       "name": "Campaign name",
       "budget": "Prize-boost budget",
-      "budgetHint": "What you plan to add to prize pools across the campaign. Nothing is charged until you launch it.",
+      "budgetHint": "How much you plan to add to prize pools over the campaign. Nothing is charged until you launch it.",
       "missionBudget": "Mission budget",
       "packageChip": "{name} · from ◎{min}",
       "packageChipTerm": "{name} · from ◎{min} · {days} days",
       "belowMinimum": "{name} starts at ◎{min}: prize boosts plus missions.",
-      "missionBudgetHint": "Set aside for what players can earn — missions pay out of this, and whatever they do not use comes back. Leave it empty to run no missions.",
+      "missionBudgetHint": "Set aside for mission rewards. Rewards are paid from it, and whatever isn't used comes back. Leave it empty to run no missions.",
       "save": "Save",
       "cancel": "Cancel",
       "launch": "Launch",
@@ -358,11 +358,11 @@
         "fee": "Platform fee",
         "funded": "Launched {at}",
         "settled": "Closed {at}",
-        "notFunded": "Not launched yet — nothing is held.",
+        "notFunded": "Not launched yet — no money is held.",
         "budgetTitle": "Where the budget stands",
         "uncommitted": "Not committed",
         "eventsTitle": "Events this campaign funded",
-        "eventsEmpty": "No events yet. Fund one from here and it will show up with what it promised and what it paid.",
+        "eventsEmpty": "No events yet. Fund one from here and it shows up with what it promised and what it paid.",
         "launchHere": "Fund a tournament from this campaign",
         "addEvents": "Add events",
         "newEvent": "+ New event",
@@ -397,11 +397,11 @@
         "settledChip": "settled",
         "runningChip": "running",
         "goneTitle": "Tournament {id}",
-        "goneBody": "This event is no longer on the platform. What the campaign was charged for it is still below."
+        "goneBody": "This event is no longer on the platform. What the campaign was charged for it is still listed below."
       },
       "missions": {
         "title": "Missions",
-        "subtitle": "What players can earn from this campaign, on top of the prize boosts. Nothing here pays for how somebody plays.",
+        "subtitle": "Rewards players can get from this campaign on top of the prize boosts. Nothing here pays for how anyone plays.",
         "add": "Add a mission",
         "empty": "No missions yet.",
         "emptyLive": "This campaign runs no missions.",
@@ -410,7 +410,7 @@
         "removeFailed": "Could not remove that mission.",
         "fixedOnceLive": "A launched campaign's missions are fixed.",
         "budgetLeft": "{amount} of the mission budget left to hand out",
-        "noBudget": "This campaign set nothing aside for missions. Add a mission budget to it first.",
+        "noBudget": "This campaign has no mission budget. Add one first.",
         "reward": "Reward each",
         "fund": "Mission fund",
         "claims": "{reached} reached · {paid} paid",
@@ -423,11 +423,11 @@
         "target": "How many",
         "budget": "Mission budget",
         "eventOnly": "Which tournament",
-        "needsEvent": "This mission belongs to one tournament, and the campaign has none yet. Fund a tournament from it first, or pick a mission that spans the whole campaign.",
+        "needsEvent": "This mission belongs to one tournament, and the campaign has none yet. Fund a tournament from it first, or pick a mission that covers the whole campaign.",
         "save": "Add",
         "cancel": "Cancel",
         "saveFailed": "Could not add that mission.",
-        "youthEvent": "This campaign has a youth event, so it can't pay money missions.",
+        "youthEvent": "This campaign has a youth event, so it can't run money missions.",
         "templates": {
           "finishEvent": "Join and finish the tournament",
           "playGames": "Play {count} games in the tournament",
@@ -448,13 +448,13 @@
           "unknown": "Unknown"
         },
         "codes": "Your codes",
-        "codesHint": "One per line. The pool is the mission's ceiling, and we never invent a code — an invented one means nothing at your till.",
+        "codesHint": "One per line. The number of codes caps the mission. We never make up codes: a made-up one wouldn't work at your checkout.",
         "codesRequired": "Paste at least one code.",
-        "needsReview": "What you write for this one is read by somebody here before any player sees it.",
+        "needsReview": "Someone on our team reads what you write for this mission before any player sees it.",
         "quiz": {
           "open": "Quiz",
           "heading": "Brand quiz",
-          "moderation": "A quiz reaches players only after somebody here has read it, and every edit sends it back to the start.",
+          "moderation": "Players see a quiz only after someone on our team has read it. Every edit sends it back for review.",
           "quizTitle": "Quiz title",
           "passScore": "Correct answers needed",
           "question": "Question {number}",
@@ -477,7 +477,7 @@
           "submitFailed": "Could not send that quiz for review.",
           "status": {
             "draft": "Draft",
-            "pendingReview": "Waiting to be read",
+            "pendingReview": "In review",
             "approved": "Live",
             "rejected": "Sent back",
             "unknown": "Unknown"
@@ -498,14 +498,14 @@
         "belowPackageMinimum": "Below the package minimum: raise the budget.",
         "belowPackageMinimumFigure": "Below the package minimum: raise the budget to ◎{min}.",
         "youthMoneyMission": "A youth event can't run money missions. Remove the money missions or the youth event.",
-        "eventsAlreadyRun": "Every event in this campaign has already run; add an upcoming one or take them out.",
+        "eventsAlreadyRun": "Every event in this campaign has already run. Add an upcoming one or remove them.",
         "quizNotReviewed": "A quiz is waiting for platform review",
         "noBillingMember": "Nobody is set to be billed for this brand.",
         "noBillingMemberLink": "Set a billing member in Team",
-        "feeNotCovered": "The billing member cannot cover the platform fee.",
+        "feeNotCovered": "The billing member's balance can't cover the platform fee. Add funds or pick another billing member.",
         "alreadyClosed": "This campaign is already closed.",
-        "eventsStillRunning": "An event is still running. It can be closed once every event settles.",
-        "eventsStillRunningNamed": "{event} is still running. It can be closed once every event settles.",
+        "eventsStillRunning": "An event is still running. You can close the campaign once every event settles.",
+        "eventsStillRunningNamed": "{event} is still running. You can close the campaign once every event settles.",
         "unknown": "Not available right now."
       },
       "status": {
@@ -529,7 +529,7 @@
       "costPerPlayer": "Cost per player",
       "noFigureYet": "—",
       "opensWeek": "Page opens · last 7 days",
-      "noImpressions": "Nothing of yours has been shown yet, so there is no click-through rate to publish. Everything above is a count of something that actually happened."
+      "noImpressions": "Nothing of yours has been shown yet, so there is no click-through rate to report. Every figure above counts something that actually happened."
     },
     "register": {
       "title": "Register a brand",
@@ -542,8 +542,8 @@
       "about": "About",
       "submit": "Register",
       "cancel": "Cancel",
-      "failed": "Could not register that brand.",
-      "restrictedHint": "This industry needs a person to review it before the brand goes live.",
+      "failed": "Couldn't register that brand. Try again.",
+      "restrictedHint": "A person reviews brands in this industry before they go live.",
       "blockedHint": "We do not carry brands in this industry."
     },
     "launch": "Launch a tournament"
@@ -551,7 +551,7 @@
   "missions": {
     "title": "Sponsor missions",
     "fund": "Mission fund",
-    "fundLeft": "{left} of {total} left · in escrow",
+    "fundLeft": "{left} of {total} left · held in escrow",
     "claim": "Claim",
     "claimed": "✓ paid",
     "toastCash": "+◎{amount} to your balance",
@@ -560,8 +560,8 @@
     "retry": "Retry",
     "ended": "Ended",
     "progress": "{done}/{total}",
-    "footer": "Verified server-side and paid from sponsor escrow. Missions never pay for moves or results — that is a fair-play rule.",
-    "claimFailed": "That reward could not be collected. Try again.",
+    "footer": "Checked on our server and paid from the sponsor's money held in escrow. Missions never pay for moves or results — that is a fair-play rule.",
+    "claimFailed": "The reward wasn't collected. Try again.",
     "templates": {
       "finishEvent": "Finish the tournament",
       "playGames": "Play {count} games",
@@ -581,7 +581,7 @@
       "bringAFriend": "Pays once they play a staked game — on top of the referral bonus",
       "watchMinutes": "Counted while a game of this event is open on your screen — never what you do on the board",
       "brandQuiz": "About the brand, not about chess. Retries are free.",
-      "newsletterOptIn": "Your email and nickname go to the sponsor. Withdraw whenever you like and keep the reward."
+      "newsletterOptIn": "Your email and nickname go to the sponsor. You can withdraw at any time and keep the reward."
     },
     "categories": {
       "PRESENCE": "Presence",
@@ -597,19 +597,19 @@
       "close": "Close",
       "answerAll": "Answer every question first.",
       "passed": "Passed — {correct} of {total} right. The reward is yours to collect.",
-      "failed": "{correct} of {total} right, and {need} is the bar.",
-      "failedNote": "Which ones is not shown. Try again whenever you like.",
+      "failed": "{correct} of {total} right; you need {need}.",
+      "failedNote": "We don't show which ones. Try again whenever you like.",
       "loadFailed": "This quiz could not be opened.",
-      "sendFailed": "Those answers could not be sent. Try again."
+      "sendFailed": "Your answers weren't sent. Try again."
     },
     "consent": {
       "title": "What {brand} is asking for",
       "shares": "What leaves the platform",
       "agree": "I agree",
       "decline": "Not now",
-      "version": "Wording {version}. This exact text is what gets stored with your consent.",
+      "version": "Wording {version}. This exact text is stored with your consent.",
       "loadFailed": "That could not be opened.",
-      "failed": "That could not be recorded. Try again."
+      "failed": "Your answer wasn't recorded. Try again."
     },
     "code": {
       "title": "Your code",
@@ -619,13 +619,13 @@
     "consents": {
       "title": "Sponsor consents",
       "subtitle": "What you have agreed to share with a brand, and when.",
-      "empty": "You have not agreed to share anything with a sponsor.",
+      "empty": "You haven't agreed to share anything with a sponsor.",
       "shares": "Shares {shares}",
       "granted": "Agreed {date}",
       "withdrawn": "Withdrawn {date}",
       "withdraw": "Withdraw",
-      "withdrawFailed": "That could not be withdrawn. Try again.",
-      "keepsReward": "Withdrawing takes nothing back that a mission already paid.",
+      "withdrawFailed": "Your consent wasn't withdrawn. Try again.",
+      "keepsReward": "Withdrawing doesn't take back any reward a mission has already paid.",
       "loadFailed": "Could not load your consents."
     },
     "takeQuiz": "Take the quiz",
@@ -633,7 +633,7 @@
   },
   "launch": {
     "title": "Launch a sponsored tournament",
-    "subtitle": "Seven steps, five of which are the ordinary create wizard.",
+    "subtitle": "Seven steps; five are the usual create wizard.",
     "steps": {
       "brand": "Brand & budget",
       "format": "Format",
@@ -651,31 +651,31 @@
     },
     "preflight": {
       "title": "Funding this from {brand}",
-      "budgetHeld": "Held on @{nickname}'s balance",
-      "budgetNobody": "Nobody is set to be billed yet — set a billing member first.",
+      "budgetHeld": "Held in escrow on @{nickname}'s balance",
+      "budgetNobody": "Nobody is set to be billed yet. Pick a billing member first.",
       "amount": "Contribution to the prize pool",
-      "amountHint": "Escrowed when the tournament is created, and whatever the field does not win comes back.",
+      "amountHint": "Held in escrow when the tournament is created; whatever the players don't win comes back.",
       "belowMin": "At least ◎{min}",
       "aboveMax": "At most ◎{max} per event",
       "cannotSpend": "{brand} cannot fund an event yet.",
       "campaign": "Fund it from a campaign",
       "campaignOption": "{name} · {remaining} left",
       "noCampaign": "No campaign — fund this event on its own",
-      "campaignHint": "Only running campaigns can take an event. A draft holds nothing yet.",
+      "campaignHint": "Only a running campaign can take an event. A draft holds no money yet.",
       "startCampaign": "Start a campaign instead",
       "aboveCampaign": "This campaign has ◎{left} left",
       "aboveBalance": "More than your balance (◎{balance})",
-      "moneyOff": "Brand money is switched off here, so the brand will be named but nothing is escrowed.",
+      "moneyOff": "Brand money is switched off here, so the brand is named but nothing is held in escrow.",
       "continueLabel": "Continue to the wizard",
-      "brandFailed": "Couldn't load this brand",
-      "campaignsFailed": "Couldn't load campaigns",
-      "budgetFailed": "Couldn't load the brand's budget",
+      "brandFailed": "Couldn't load this brand. Try again.",
+      "campaignsFailed": "Couldn't load campaigns. Try again.",
+      "budgetFailed": "Couldn't load the brand's budget. Try again.",
       "retry": "Retry"
     },
     "visibility": {
       "title": "Where {brand} will show up",
       "titleLive": "Where {brand} shows up now",
-      "subtitle": "Placements, not impressions — nothing here counts a render, so nothing here claims one.",
+      "subtitle": "Placements, not impressions. We don't count renders, so we don't claim any.",
       "lobby": "Lobby row",
       "lobbyBody": "The event's row in the lobby carries a Sponsored badge in your accent.",
       "header": "Tournament header",
@@ -683,7 +683,7 @@
       "rail": "Card in the rail",
       "railBody": "A card of your own beside the arena chat, linking back to your page.",
       "hub": "Your brand page",
-      "hubBody": "The public hub every other placement points at, listing each event you funded.",
+      "hubBody": "The public page every other placement links to, listing each event you funded.",
       "hubVerified": "✓ Verified · {industry}",
       "totalPools": "added to pools",
       "totalEvents": "events",
@@ -697,8 +697,8 @@
       "winnerBadgeBody": "A permanent champion badge on the winners' profiles."
     },
     "live": {
-      "title": "It is live",
-      "body": "{brand} is on the header, the lobby row carries a Sponsored badge, and the contribution is held until the event settles.",
+      "title": "Your tournament is live",
+      "body": "{brand} is in the header, the lobby row carries a Sponsored badge, and the contribution is held in escrow until the event settles.",
       "openTournament": "Open the tournament"
     }
   },
@@ -720,9 +720,9 @@
       "note": "Note for the brand",
       "loadFailed": "Could not load the quizzes waiting for review."
     },
-    "empty": "Nothing waiting.",
+    "empty": "Nothing waiting for review.",
     "cancel": "Cancel",
     "retry": "Retry",
-    "actionFailed": "That did not go through. Try again."
+    "actionFailed": "That didn't go through. Try again."
   }
 }

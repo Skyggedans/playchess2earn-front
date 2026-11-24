@@ -1,29 +1,29 @@
 {
   "consent": {
-    "title": "Fair play in paid modes",
-    "lede": "Paid modes are open to players who agree to our fair-play checks. Free and rated play never need this.",
-    "telemetry": "Move telemetry: how often the tab or window loses focus or is hidden, pointer activity on the board, and automation flags such as a scripted browser — counted for each position and sent with your move. No keystrokes.",
-    "timing": "Statistical analysis of your solve times against your rating and each puzzle's difficulty.",
-    "payouts": "Winnings are credited after a fair-play review.",
-    "refusal": "If cheating is confirmed, the payout is refused and the case goes to the Tribunal, where you can appeal.",
+    "title": "Fair play in paid puzzles",
+    "lede": "Paid puzzle modes open once you agree to the fair-play checks below. Free puzzles and chess games don't need this.",
+    "telemetry": "With each move the puzzle page sends counts, not content: how often the window lost focus and how long it was hidden, pointer movement over the board, whether you dragged, tapped or used the keyboard, and whether a script drives the browser. No keystrokes, nothing of what is on your display.",
+    "timing": "Your solve times are compared statistically with your rating and each puzzle's difficulty.",
+    "payouts": "If the checks flag a session, a person reviews it, and your withdrawals are held until the review is done.",
+    "refusal": "If the Tribunal confirms cheating, the winnings are not paid out. You can appeal its decision.",
     "readMore": "Read how fair play works →",
-    "agree": "I have read this and agree to these checks in paid modes. I can withdraw my consent at any time in Settings.",
+    "agree": "I have read this and agree to these checks in paid puzzles. I can withdraw my consent at any time in Settings.",
     "version": "Version {version}",
     "accept": "Accept",
     "notNow": "Not now",
-    "failed": "Could not save your consent. Try again.",
-    "changed": "The fair-play terms have changed. Read the current version first."
+    "failed": "Your consent wasn't saved. Try again.",
+    "changed": "The fair-play terms have changed. Read the new version first."
   },
   "settings": {
     "title": "Fair play",
-    "subtitle": "Paid modes are open only with your consent to the fair-play checks. Free and rated play never need it.",
+    "subtitle": "Paid puzzle modes open only with your consent to the fair-play checks. Free puzzles and chess games don't need it.",
     "given": "Consent given on {date} · version {version}",
-    "outdated": "You agreed to an earlier version. You will be asked again before your next paid session.",
-    "none": "No consent given. You will be asked before your first paid session.",
+    "outdated": "You agreed to an earlier version. We'll ask again before your next paid session.",
+    "none": "No consent given. We'll ask before your first paid session.",
     "withdraw": "Withdraw",
-    "withdrawNote": "Withdrawing closes paid modes for you; everything else stays open.",
+    "withdrawNote": "Withdrawing closes paid puzzles to you; everything else stays open.",
     "withdrawFailed": "Could not withdraw your consent. Try again.",
-    "loadFailed": "Could not load your fair-play consent.",
+    "loadFailed": "Couldn't load your fair-play consent. Try again later.",
     "link": "How fair play works →"
   }
 }

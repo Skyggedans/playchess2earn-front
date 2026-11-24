@@ -49,10 +49,13 @@ void main() {
     await _pump(tester, repository);
 
     expect(
-      find.textContaining('only after somebody here has read it'),
+      find.textContaining('only after someone on our team has read it'),
       findsOneWidget,
     );
-    expect(find.textContaining('sends it back to the start'), findsOneWidget);
+    expect(
+      find.textContaining('Every edit sends it back for review'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('saving sends the wording and the answer key', (tester) async {
@@ -162,7 +165,7 @@ void main() {
 
     await _pump(tester, repository);
 
-    expect(find.text('Waiting to be read'), findsOneWidget);
+    expect(find.text('In review'), findsOneWidget);
     expect(find.text('Save'), findsNothing);
     expect(find.text('Send for review'), findsNothing);
     expect(find.text('Add a question'), findsNothing);

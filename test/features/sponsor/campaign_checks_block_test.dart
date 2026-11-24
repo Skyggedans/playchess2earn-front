@@ -83,7 +83,7 @@ void main() {
         .youthCategory,
         'Youth events take only brands we carry for all ages.',
       ),
-      (.pass, .integrityOk, 'Every mission is non-play or off-board.'),
+      (.pass, .integrityOk, 'No mission pays for moves or results.'),
       (
         .warn,
         .winnersOptIn,
@@ -92,21 +92,26 @@ void main() {
       (
         .pass,
         .escrowCovered,
-        "The billing member's balance covers the fee and mission budget.",
+        "The billing member's balance covers the fee and the mission budget.",
       ),
       (
         .warn,
         .boostsNotCovered,
-        'Fee and missions are covered; prize boosts are held per event as you '
-            'create them.',
+        'Fee and missions are covered; prize boosts go into escrow event by '
+            'event, as you create each one.',
       ),
       (.warn, .moneyOff, 'Brand money is switched off; nothing is held.'),
       (
         .block,
         .feeNotCovered,
-        "The billing member's balance can't cover the fee and mission budget.",
+        "The billing member's balance doesn't cover the fee and the mission "
+            'budget. Add funds or pick another billing member.',
       ),
-      (.block, .noBillingMember, 'Nobody is set to be billed.'),
+      (
+        .block,
+        .noBillingMember,
+        'Nobody is set to be billed. Pick a billing member in Team.',
+      ),
     ];
 
     for (final (status, code, sentence) in sentences) {

@@ -203,10 +203,7 @@ void main() {
   ) async {
     await _pump(tester, _repository(status: .draft));
 
-    expect(
-      find.textContaining('set nothing aside for missions'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('has no mission budget'), findsOneWidget);
     expect(find.text('Add a mission'), findsNothing);
   });
 
@@ -437,8 +434,8 @@ void main() {
 
     expect(
       find.text(
-        'Every event in this campaign has already run; add an upcoming one or '
-        'take them out.',
+        'Every event in this campaign has already run. Add an upcoming one or '
+        'remove them.',
       ),
       findsOneWidget,
     );

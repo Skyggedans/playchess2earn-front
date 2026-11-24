@@ -212,7 +212,7 @@ void main() {
 
     expect(find.byKey(E2eKeys.adminSponsorsEmptyBrands), findsOneWidget);
     expect(find.byKey(E2eKeys.adminSponsorsEmptyQuizzes), findsOneWidget);
-    expect(find.text('Nothing waiting.'), findsNWidgets(2));
+    expect(find.text('Nothing waiting for review.'), findsNWidgets(2));
   });
 
   testWidgets('acting on the last row leaves the empty message', (

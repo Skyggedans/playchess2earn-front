@@ -1,7 +1,7 @@
 {
   "roles": {
     "title": "User roles",
-    "subtitle": "Grant and revoke the admin and moderator roles. A change applies from the account's next request, and every change is recorded below.",
+    "subtitle": "Grant and revoke the admin and moderator roles. A change takes effect from the account's next request, and every change is listed below.",
     "searchLabel": "Nickname",
     "search": "Search",
     "searchHint": "Type the start of a nickname to find an account.",
@@ -34,7 +34,7 @@
     },
     "history": {
       "title": "Recent changes",
-      "empty": "No role has been changed here yet.",
+      "empty": "No roles have been changed here yet.",
       "granted": "{actor} granted {role} to {target}",
       "revoked": "{actor} revoked {role} from {target}",
       "unknownAccount": "a deleted account"

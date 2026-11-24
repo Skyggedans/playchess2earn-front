@@ -10,12 +10,13 @@ import 'package:playchess2earn/src/features/recording/integration/providers.dart
 import '../../support/fake_capture.dart';
 
 const _howToAllow =
-    "Allow them for this site in your browser's site settings, then try again.";
+    "Allow access for this site in your browser's site settings, then try "
+    'again.';
 
 const _wholeScreenOnly = 'Share your entire screen, not a tab or a window.';
 
 const _fullTableHeld =
-    'You already have a recorded game open. Finish or cancel it before taking '
+    'You already have a recorded game open. Finish or cancel it to start '
     'another.';
 
 /// Reads [read] with a real translation context.

@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('0 of 1 right'), findsOneWidget);
-    expect(find.textContaining('Which ones is not shown'), findsOneWidget);
+    expect(find.textContaining("We don't show which ones"), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 

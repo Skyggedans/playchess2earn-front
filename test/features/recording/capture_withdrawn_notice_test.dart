@@ -9,11 +9,11 @@ import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 const _withdrawnGame =
-    'You stopped sharing your screen, so your game left the lobby and any '
-    'stake is back in your balance.';
+    'You stopped sharing your screen, so your game left the lobby. If it had '
+    'a stake, the stake is back on your balance.';
 
 const _withdrawnSearch =
-    'You stopped sharing your screen, so your search was stopped.';
+    'You stopped sharing your screen, so the search for an opponent stopped.';
 
 const _balance = WalletBalance(
   availableUsd: 25,

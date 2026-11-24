@@ -146,9 +146,9 @@ void main() {
     expect(find.byKey(E2eKeys.brandStatement), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementRow(0)), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
-    expect(find.text('Campaign hold (fee + missions)'), findsOneWidget);
-    expect(find.text('Prize boost held'), findsOneWidget);
-    expect(find.text('Released from campaign hold'), findsOneWidget);
+    expect(find.text('Held for the campaign (fee + missions)'), findsOneWidget);
+    expect(find.text('Prize boost held in escrow'), findsOneWidget);
+    expect(find.text('Released from the campaign hold'), findsOneWidget);
     expect(find.text('−1,200'), findsOneWidget);
     expect(find.text('+250.50'), findsOneWidget);
     expect(find.text('2026-10-01'), findsOneWidget);
@@ -230,13 +230,16 @@ void main() {
 
     await _pump(tester, repository);
 
-    expect(find.text("Couldn't load the statement"), findsOneWidget);
+    expect(
+      find.text("Couldn't load the statement. Try again."),
+      findsOneWidget,
+    );
 
     repository.failWith = null;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text("Couldn't load the statement"), findsNothing);
+    expect(find.text("Couldn't load the statement. Try again."), findsNothing);
     expect(find.byKey(E2eKeys.brandStatementRow(0)), findsOneWidget);
   });
 
@@ -265,7 +268,7 @@ void main() {
     expect(repository.statementCalls.last.after, '1');
     expect(find.byKey(E2eKeys.brandStatementRow(2)), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsNothing);
-    expect(find.text('Prize boost held'), findsOneWidget);
+    expect(find.text('Prize boost held in escrow'), findsOneWidget);
     expect(find.byKey(E2eKeys.brandStatementMore), findsNothing);
   });
 
@@ -354,7 +357,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(E2eKeys.brandStatementRow(3)), findsOneWidget);
-    expect(find.text('Released from campaign hold'), findsNWidgets(2));
+    expect(find.text('Released from the campaign hold'), findsNWidgets(2));
   });
 
   test('leaving while Load more is in flight throws nothing and the new '

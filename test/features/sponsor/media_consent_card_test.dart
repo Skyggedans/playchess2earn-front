@@ -55,7 +55,7 @@ void main() {
     );
     expect(
       find.text(
-        'Nothing is paid for this. You can withdraw any time in '
+        "You're not paid for this. You can withdraw at any time in "
         'Settings → Privacy.',
       ),
       findsOneWidget,
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.mediaOfferCalls, greaterThan(reads));
-    expect(find.text('That could not be saved. Try again.'), findsNothing);
+    expect(find.text("Your answer wasn't saved. Try again."), findsNothing);
     expect(
       find.byKey(E2eKeys.mediaConsentWithdraw('WINNER_BADGE')),
       findsOneWidget,
@@ -163,7 +163,7 @@ void main() {
     await tester.tap(find.byKey(E2eKeys.mediaConsentAllow('WINNER_BADGE')));
     await tester.pumpAndSettle();
 
-    expect(find.text('That could not be saved. Try again.'), findsOneWidget);
+    expect(find.text("Your answer wasn't saved. Try again."), findsOneWidget);
     expect(
       find.byKey(E2eKeys.mediaConsentAllow('WINNER_BADGE')),
       findsOneWidget,
@@ -209,7 +209,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('That could not be withdrawn. Try again.'),
+      find.text("Your consent wasn't withdrawn. Try again."),
       findsOneWidget,
     );
     expect(find.text('Allowed Oct 3, 2020'), findsOneWidget);

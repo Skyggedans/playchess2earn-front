@@ -30,7 +30,10 @@ void main() {
     expect(find.text('Mission budget'), findsNothing);
     expect(find.text('Reward each'), findsNothing);
     // And it says the copy waits for a person before anybody sees it.
-    expect(find.textContaining('read by somebody here'), findsOneWidget);
+    expect(
+      find.textContaining('Someone on our team reads what you write'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an empty pool is refused before anything is bought', (
@@ -102,7 +105,7 @@ void main() {
 
     expect(
       find.text(
-        "This campaign has a youth event, so it can't pay money missions.",
+        "This campaign has a youth event, so it can't run money missions.",
       ),
       findsOneWidget,
     );

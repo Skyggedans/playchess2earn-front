@@ -25,9 +25,7 @@ void main() {
 
     expect(find.byKey(E2eKeys.sponsorBanList), findsOneWidget);
     expect(
-      find.text(
-        '✕ Never in the catalog — missions that change how people play',
-      ),
+      find.text('✕ Never in the catalog: missions that change how people play'),
       findsOneWidget,
     );
     expect(
@@ -37,15 +35,21 @@ void main() {
     expect(find.text('“Win 2 games in a row”'), findsOneWidget);
     expect(find.text('“Finish in the top 10”'), findsOneWidget);
     expect(
-      find.textContaining('pays for in-game choices → distorts rated play'),
+      find.textContaining(
+        'pays for choices on the board, which distorts rated play',
+      ),
       findsOneWidget,
     );
     expect(
-      find.textContaining('pays for results → collusion & sandbagging'),
+      find.textContaining(
+        'pays for results, which invites collusion and sandbagging',
+      ),
       findsOneWidget,
     );
     expect(
-      find.textContaining('duplicates the prize pool and pressures outcomes'),
+      find.textContaining(
+        'duplicates the prize pool and puts pressure on results',
+      ),
       findsOneWidget,
     );
   });

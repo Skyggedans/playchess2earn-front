@@ -298,7 +298,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('#5b6cf0')));
     await tester.pumpAndSettle();
 
-    final message = find.text('Could not save that accent.');
+    final message = find.text("Couldn't save that accent. Try again.");
 
     expect(message, findsOneWidget);
     expect(

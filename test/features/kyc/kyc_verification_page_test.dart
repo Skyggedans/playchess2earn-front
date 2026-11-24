@@ -151,7 +151,7 @@ void main() {
     await _pump(tester, _standing);
 
     expect(find.text('One-time identity check'), findsOneWidget);
-    expect(find.text('Government ID'), findsOneWidget);
+    expect(find.text('Identity document'), findsOneWidget);
     expect(find.text('Selfie'), findsOneWidget);
     expect(find.text('Not uploaded yet'), findsNWidgets(2));
   });
@@ -165,7 +165,7 @@ void main() {
     );
 
     expect(
-      find.text('Both photos are needed before this can be reviewed.'),
+      find.text('Add both photos to send them for review.'),
       findsOneWidget,
     );
 
@@ -191,10 +191,7 @@ void main() {
       ),
     );
 
-    expect(
-      find.text('Both photos are needed before this can be reviewed.'),
-      findsNothing,
-    );
+    expect(find.text('Add both photos to send them for review.'), findsNothing);
 
     final dimmed = tester.widget<Opacity>(
       find
@@ -307,11 +304,14 @@ void main() {
       find.textContaining("You've withdrawn \$420 of the \$500"),
       findsOneWidget,
     );
-    expect(find.text('\$420 withdrawn without KYC'), findsOneWidget);
+    expect(find.text('\$420 withdrawn without verification'), findsOneWidget);
     expect(find.text('\$500 allowance'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(
-      find.text('Stored privately and seen only by the verification team'),
+      find.text(
+        'Stored privately. Only PlayInChess staff can open it, and the photos '
+        'are deleted no later than 30 days after the decision.',
+      ),
       findsOneWidget,
     );
   });
@@ -322,7 +322,7 @@ void main() {
     await _pump(tester, _standing, quote: _quote());
 
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.textContaining('withdrawn without KYC'), findsNothing);
+    expect(find.textContaining('withdrawn without verification'), findsNothing);
     expect(find.textContaining('without it'), findsNothing);
     expect(find.text('One-time identity check'), findsOneWidget);
 
@@ -336,8 +336,8 @@ void main() {
 
     expect(
       find.text(
-        'Your \$80 withdrawal is waiting for this check and goes out by '
-        "itself once you're verified.",
+        'Your \$80 withdrawal is reserved on your balance and waits for this '
+        "check. It goes out by itself once you're verified.",
       ),
       findsOneWidget,
     );
@@ -395,7 +395,7 @@ void main() {
     );
 
     const sentence =
-        "Your withdrawal stays queued and proceeds automatically the moment "
+        "Your withdrawal stays in the queue and goes out by itself as soon as "
         "you're approved.";
 
     await _pump(tester, inReview, withdrawals: [_withdrawal()]);
@@ -507,8 +507,8 @@ void main() {
 
     expect(
       find.text(
-        'Your \$80 withdrawal is waiting for this check and goes out by '
-        "itself once you're verified.",
+        'Your \$80 withdrawal is reserved on your balance and waits for this '
+        "check. It goes out by itself once you're verified.",
       ),
       findsOneWidget,
     );

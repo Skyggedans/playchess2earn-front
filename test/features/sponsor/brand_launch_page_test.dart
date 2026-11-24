@@ -607,7 +607,7 @@ void main() {
     // The wizard hands the id back rather than drawing a second confirmation
     // or walking off to the tournament by itself.
     expect(find.byType(TournamentCreateDialog), findsNothing);
-    expect(find.text('It is live'), findsOneWidget);
+    expect(find.text('Your tournament is live'), findsOneWidget);
     expect(find.text('Open the tournament'), findsOneWidget);
     expect(find.text('Continue to the wizard'), findsNothing);
 
@@ -1057,7 +1057,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('It is live'), findsNothing);
+    expect(find.text('Your tournament is live'), findsNothing);
     expect(find.text('Continue to the wizard'), findsOneWidget);
   });
 
