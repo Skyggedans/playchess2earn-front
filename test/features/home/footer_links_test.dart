@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../support/pump_at.dart';
 
@@ -120,14 +121,30 @@ void main() {
     }
   });
 
-  testWidgets('the social chips stay inert, because they do not lie', (
+  testWidgets('the social chips are our three channels, each a new tab', (
     tester,
   ) async {
     await _pump(tester);
 
-    for (final label in ['X', 'Discord', 'Telegram', 'Twitch']) {
-      expect(find.text(label), findsOneWidget);
-      expect(_isClickable(tester, label), isFalse, reason: label);
+    final expected = {
+      'Facebook': 'https://www.facebook.com/playinchess',
+      'X': 'https://x.com/playinchess_com',
+      'LinkedIn': 'https://www.linkedin.com/company/playinchess/',
+    };
+
+    for (final MapEntry(key: label, value: url) in expected.entries) {
+      final link = tester.widget<Link>(
+        find.ancestor(of: find.text(label), matching: find.byType(Link)),
+      );
+
+      expect(link.uri, Uri.parse(url), reason: label);
+      expect(link.target, LinkTarget.blank, reason: label);
+      expect(_isClickable(tester, label), isTrue, reason: label);
+    }
+
+    // The placeholders named channels that do not exist.
+    for (final label in ['Discord', 'Telegram', 'Twitch']) {
+      expect(find.text(label), findsNothing, reason: label);
     }
   });
 

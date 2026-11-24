@@ -16,6 +16,7 @@ import 'package:playchess2earn/src/features/landing/presentation/blocks/final_ct
 import 'package:playchess2earn/src/features/landing/presentation/blocks/footer_block.dart';
 import 'package:playchess2earn/src/features/landing/presentation/blocks/public_nav_block.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../support/pump_at.dart';
 
@@ -279,6 +280,31 @@ void main() {
 
     expect(find.text('USDT'), findsOneWidget);
     expect(find.text('USDC'), findsOneWidget);
+  });
+
+  testWidgets('the footer links our three social channels, each a new tab', (
+    tester,
+  ) async {
+    await _pump(tester, FooterBlock(onFollow: (_) {}));
+
+    final expected = {
+      'Facebook': 'https://www.facebook.com/playinchess',
+      'X': 'https://x.com/playinchess_com',
+      'LinkedIn': 'https://www.linkedin.com/company/playinchess/',
+    };
+
+    for (final MapEntry(key: label, value: url) in expected.entries) {
+      final link = tester.widget<Link>(
+        find.ancestor(of: find.text(label), matching: find.byType(Link)),
+      );
+
+      expect(link.uri, Uri.parse(url), reason: label);
+      expect(link.target, LinkTarget.blank, reason: label);
+    }
+
+    for (final label in ['Discord', 'Telegram', 'Twitch']) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
   });
 
   testWidgets('only the footer entries with somewhere to go are live', (
