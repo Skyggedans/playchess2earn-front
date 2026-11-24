@@ -44,6 +44,10 @@ Future<GoRouter> _openMenu(WidgetTester tester, {required bool isAdmin}) async {
         path: '/admin/sponsors',
         builder: (_, _) => const Scaffold(body: Text('the review page')),
       ),
+      GoRoute(
+        path: '/admin/users',
+        builder: (_, _) => const Scaffold(body: Text('the roles page')),
+      ),
     ],
   );
 
@@ -103,5 +107,26 @@ void main() {
       '/admin/sponsors',
     );
     expect(find.text('the review page'), findsOneWidget);
+  });
+
+  testWidgets('an administrator\'s menu leads to the user roles page', (
+    tester,
+  ) async {
+    final router = await _openMenu(tester, isAdmin: true);
+
+    expect(find.text('User roles'), findsOneWidget);
+
+    await tester.tap(find.byKey(E2eKeys.userMenuUserRoles));
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/admin/users');
+    expect(find.text('the roles page'), findsOneWidget);
+  });
+
+  testWidgets('a player\'s menu has no user roles row', (tester) async {
+    await _openMenu(tester, isAdmin: false);
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byKey(E2eKeys.userMenuUserRoles), findsNothing);
   });
 }
