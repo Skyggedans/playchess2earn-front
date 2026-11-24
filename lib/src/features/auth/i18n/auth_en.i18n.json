@@ -14,8 +14,8 @@
     "errorInvalidCredentials": "Incorrect e-mail or password",
     "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
-    "errorServer": "Server error. Please try again later",
-    "errorUnknown": "Couldn't sign in. Please try again",
+    "errorServer": "Something went wrong on our side. Try again in a few minutes",
+    "errorUnknown": "Couldn't sign in. Try again",
     "errorEmailNotConfirmed": "Confirm your e-mail to sign in. We sent a link when you signed up.",
     "errorEmailNotConfirmedAction": "Send the link again",
     "errorProviderEmailNotVerified": "Google hasn't verified the e-mail on that account. Verify it with Google first, or sign in another way.",
@@ -24,11 +24,11 @@
     "errorWalletUnavailable": "No browser wallet found. Install MetaMask, or sign in with your e-mail.",
     "errorWalletPending": "Check your wallet — a request is already open there.",
     "errorWalletNoAccount": "Unlock your wallet and try again.",
-    "errorWalletProvider": "Your wallet refused the request. Please try again."
+    "errorWalletProvider": "Your wallet refused the request. Try again."
   },
   "signUp": {
     "title": "Create your account",
-    "subtitle": "Chess for a stake you choose, or for free. Skill decides the outcome — the house takes no side.",
+    "subtitle": "Play chess for free or for a stake you choose. The result is decided on the board, and the platform never plays against you.",
     "email": "E-mail",
     "userName": "Username",
     "password": "Password",
@@ -41,8 +41,8 @@
     "signUp": "Create account",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "invalidEmail": "Email should contain @ character",
-    "invalidUserNameLength": "Username should be 5-16 characters long",
+    "invalidEmail": "An e-mail address needs an @",
+    "invalidUserNameLength": "A username is 5–16 characters",
     "verifyTitle": "Verify your email",
     "emailSent": "We sent a confirmation link to {email}. Click it and your account is ready — deposits and stakes unlock after verification.",
     "resend": "Resend email",
@@ -53,8 +53,8 @@
     "consentRequired": "Accept the Terms and confirm you're 18 or older to continue",
     "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
-    "errorServer": "Server error. Please try again later",
-    "errorUnknown": "Couldn't create your account. Please try again",
+    "errorServer": "Something went wrong on our side. Try again in a few minutes",
+    "errorUnknown": "Couldn't create your account. Try again",
     "errorEmailTaken": "That e-mail is already registered.",
     "errorEmailTakenAction": "Sign in instead",
     "errorNicknameTaken": "That username is taken. Try another.",
@@ -64,7 +64,7 @@
     "errorWalletUnavailable": "No browser wallet found. Install MetaMask, or sign in with your e-mail.",
     "errorWalletPending": "Check your wallet — a request is already open there.",
     "errorWalletNoAccount": "Unlock your wallet and try again.",
-    "errorWalletProvider": "Your wallet refused the request. Please try again."
+    "errorWalletProvider": "Your wallet refused the request. Try again."
   },
   "forgotPassword": {
     "title": "Reset your password",
@@ -91,11 +91,11 @@
     "successBody": "Your password has been changed. Sign in with your new password.",
     "invalidToken": "This reset link has expired or is invalid. Request a new one.",
     "requestNewLink": "Request a new link",
-    "errorUnknown": "Couldn't change your password. Please try again",
+    "errorUnknown": "Couldn't change your password. Try again",
     "weakPassword": "Password is too weak — complete the checklist above.",
     "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again",
     "errorNetwork": "No connection. Check your internet and try again",
-    "errorServer": "Server error. Please try again later"
+    "errorServer": "Something went wrong on our side. Try again in a few minutes"
   },
   "verifyEmail": {
     "verifyingTitle": "Verifying your email",
@@ -137,8 +137,8 @@
     "privacy": "Privacy"
   },
   "rail": {
-    "tagline": "Skill is the only house edge.",
-    "markAntiCheat": "Fair-play anti-cheat"
+    "tagline": "The result is decided on the board.",
+    "markAntiCheat": "Fair-play checks"
   },
   "userMenu": {
     "addFunds": "Add funds",

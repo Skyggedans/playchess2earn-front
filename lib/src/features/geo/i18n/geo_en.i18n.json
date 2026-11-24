@@ -2,8 +2,8 @@
   "block": {
     "pill": "Service availability",
     "title": "Not available in your region yet",
-    "bodyKnown": "You seem to be connecting from {country}, where real-money skill gaming isn't licensed yet. We only operate where we're allowed to — that's part of playing fair.",
-    "bodyUnknown": "We couldn't confirm your region, and real-money skill gaming isn't licensed everywhere. We only operate where we're allowed to — that's part of playing fair.",
+    "bodyKnown": "You seem to be connecting from {country}, where real-money skill games are not allowed yet. We only operate where the law allows us to.",
+    "bodyUnknown": "We couldn't confirm your region, and real-money skill games are not allowed everywhere. We only operate where the law allows us to.",
     "eligibleLink": "See the list of eligible jurisdictions",
     "emailHint": "you@example.com",
     "notifyCta": "Notify me",
@@ -15,16 +15,16 @@
     "privacy": "Privacy"
   },
   "free": {
-    "pill": "Open for a limited time",
+    "pill": "Free play is open",
     "title": "Free play is available in your region",
-    "body": "Practice games, puzzles and unranked matches — no stakes, no deposit.",
+    "body": "Free games and puzzles — no stake, no deposit.",
     "cta": "Play for free",
     "stakeLabel": "Free play",
-    "stakeNote": "Stakes aren't available in your region — this game is for practice."
+    "stakeNote": "Stakes aren't available in your region — this game is free."
   },
   "jurisdictions": {
     "title": "Where PlayInChess is available",
-    "subtitle": "Real-money play is offered only where skill-based gaming is licensed. This list reflects the current deployment.",
+    "subtitle": "Real-money play is offered only where skill-based gaming is licensed. This is the list in force today.",
     "allowedHeading": "Real-money play",
     "freeHeading": "Free play only",
     "blockedHeading": "Not available",

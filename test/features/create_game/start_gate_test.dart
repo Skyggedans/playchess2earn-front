@@ -79,7 +79,7 @@ void main() {
   testWidgets('under the cap both actions stay live', (tester) async {
     await _pump(tester, bet: 5, stakeCapUsd: 10);
 
-    expect(_isLive(tester, 'Start the battle & win'), isTrue);
+    expect(_isLive(tester, 'Start the game'), isTrue);
     expect(_isLive(tester, 'Find an opponent'), isTrue);
   });
 
@@ -91,7 +91,7 @@ void main() {
     // refusal the player only met after pressing it.
     await _pump(tester, bet: 25, stakeCapUsd: 10);
 
-    expect(_isLive(tester, 'Start the battle & win'), isFalse);
+    expect(_isLive(tester, 'Start the game'), isFalse);
     expect(_isLive(tester, 'Find an opponent'), isFalse);
     expect(find.textContaining('Above your \$10 stake limit'), findsOneWidget);
   });
@@ -101,7 +101,7 @@ void main() {
     (tester) async {
       await _pump(tester, bet: 5, isOnBreather: true);
 
-      expect(_isLive(tester, 'Start the battle & win'), isFalse);
+      expect(_isLive(tester, 'Start the game'), isFalse);
       expect(_isLive(tester, 'Find an opponent'), isFalse);
       expect(find.textContaining('money play resumes in'), findsOneWidget);
     },
@@ -123,6 +123,6 @@ void main() {
     await _pump(tester, bet: 0);
 
     expect(_isLive(tester, 'Start a free game'), isTrue);
-    expect(find.text('Start the battle & win'), findsNothing);
+    expect(find.text('Start the game'), findsNothing);
   });
 }

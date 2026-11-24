@@ -53,7 +53,7 @@
     "lede": "The people behind PlayInChess, how we build it, and how to reach us.",
     "who": {
       "title": "Who we are",
-      "body": "PlayInChess is a small team building a place where chess skill is played for real stakes — fairly, with every staked game recorded and every fair-play case decided by a review panel. We work on the game, the money behind it and the tools that keep it honest."
+      "body": "PlayInChess is a small team building the best place to play chess, for money or just for the game. Every fair-play case here is decided by a panel of players, not by an algorithm. We work on the game, the money behind it and the tools that keep it clean."
     },
     "how": {
       "title": "How we work",
@@ -61,7 +61,7 @@
         "Remote, and in writing: every change starts as a ticket and lands as a reviewed commit.",
         "Tests first — a failing test lands before the change that makes it pass.",
         "One trunk, small steps and a suite that stays green before anything is pushed.",
-        "Honest product copy: a screen says only what the system really does."
+        "Product copy without spin: a screen says only what the system really does."
       ]
     },
     "openings": {

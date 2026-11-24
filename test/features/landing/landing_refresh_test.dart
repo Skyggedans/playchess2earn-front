@@ -129,7 +129,7 @@ const _sectionOrder = [
   'HOW IT WORKS',
   'WHY PLAY HERE',
   'AI COACH',
-  'FAIR PLAY & ANTI-CHEAT',
+  'FAIR PLAY',
   'WAYS TO PLAY',
   'TRY IT RIGHT HERE',
   'FOR STREAMERS, CLUBS & BRANDS',

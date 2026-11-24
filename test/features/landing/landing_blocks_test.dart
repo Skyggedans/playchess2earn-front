@@ -57,7 +57,7 @@ void main() {
 
     // Anchored on a clause, not the whole answer: this is a test of the
     // accordion, and marketing gets to rewrite the prose without breaking it.
-    final firstAnswer = find.textContaining('outcomes are decided by play');
+    final firstAnswer = find.textContaining('the result is decided by play');
 
     // The first item is open by default.
     expect(firstAnswer, findsOneWidget);
@@ -205,7 +205,7 @@ void main() {
 
     // The section head promises three layers; without these kickers the cards
     // never say which layer each one is.
-    expect(find.text('AI DETECTION'), findsOneWidget);
+    expect(find.text('AUTOMATIC CHECKS'), findsOneWidget);
     expect(find.text('COMMUNITY'), findsOneWidget);
     expect(find.text('REVIEW & APPEAL'), findsOneWidget);
   });

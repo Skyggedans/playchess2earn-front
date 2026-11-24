@@ -153,7 +153,7 @@ void main() {
 
       expect(repository.signInCount, 1);
       expect(
-        find.text('Your wallet refused the request. Please try again.'),
+        find.text('Your wallet refused the request. Try again.'),
         findsOneWidget,
       );
     },

@@ -140,7 +140,7 @@ void main() {
     await tester.tap(find.text('Create account'));
     await tester.pump();
 
-    expect(find.text('Email should contain @ character'), findsOneWidget);
+    expect(find.text('An e-mail address needs an @'), findsOneWidget);
   });
 
   testWidgets('Google is gated on the consent boxes too', (tester) async {

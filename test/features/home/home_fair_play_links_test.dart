@@ -103,9 +103,7 @@ void main() {
     expect(router.routerDelegate.currentConfiguration.uri.path, '/fair-play');
   });
 
-  testWidgets('the footer\'s Fair-play & anti-cheat opens the explainer', (
-    tester,
-  ) async {
+  testWidgets('the footer\'s Fair play opens the explainer', (tester) async {
     final (router, _) = await _pump(tester);
 
     final entry = find.descendant(

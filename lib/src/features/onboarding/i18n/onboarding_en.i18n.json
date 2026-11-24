@@ -52,17 +52,17 @@
     "notYet": "We couldn't find the code yet. Add it to your profile and try again.",
     "verifiedChip": "{username} on {platform} · {speed} {rating} → you'll start at {seed}",
     "emptyImport": "{username} on {platform} is linked, but it has too few rated games to import a rating — pick your level above instead.",
-    "linkFailed": "Couldn't link that account. Please try again."
+    "linkFailed": "Couldn't link that account. Try again."
   },
   "money": {
     "title": "Where the money goes",
-    "subtitle": "Every staked game works the same way. No house bets against you — the platform only takes a small fee from decided games.",
+    "subtitle": "Every staked game works the same way. The platform never plays against you; it takes a fixed fee, and only from games that have a winner.",
     "stakeTag": "Stake",
     "stakeAmount": "{stake} + {stake}",
     "stakeSub": "You and your opponent each put up the same stake.",
     "escrowTag": "Escrow",
     "escrowAmount": "{pot}",
-    "escrowSub": "Locked until the game ends. Neither side can touch it.",
+    "escrowSub": "Held until the game ends. Neither side can touch it.",
     "payoutTag": "Payout",
     "payoutAmount": "{payout}",
     "payoutSub": "Goes to the winner's balance as the game ends.",
@@ -72,24 +72,24 @@
     "pointEscrow": "Never peer-to-peer. Money moves through escrow, not through your opponent."
   },
   "fairPlay": {
-    "title": "Fair play, enforced",
-    "subtitle": "Real money only works if the game is honest. Here's how we keep it that way — and what's in it for you.",
+    "title": "How fair play works",
+    "subtitle": "Playing for money only makes sense if nobody cheats. Here is how it is checked, and what it means for you.",
     "recordingTitle": "Recording — Off or Full, the creator decides",
     "recordingDesc": "Off records nothing. Full records both players' camera, microphone and screen for the whole game — you allow them before you sit down, and the recording is kept 30 days in case a result is disputed. Hiding the video on your screen never stops it.",
     "spectators": "Spectators can see me",
     "spectatorsHint": "Off by default — only your opponent and the recording see you. Streamers turn it on.",
     "catchTitle": "How cheaters get caught",
     "catchDesc": "Every staked game is screened for engine-matching patterns. Anything suspicious goes to a human review — nobody is banned by an algorithm alone, and every decision can be appealed.",
-    "guaranteeTitle": "Money-back guarantee",
-    "guaranteeDesc": "If a review confirms your opponent cheated, your stake comes back in full — fee included. Confirmed cheaters forfeit their balance and their account."
+    "guaranteeTitle": "Your stake back if they cheated",
+    "guaranteeDesc": "If a review confirms your opponent cheated, your stake comes back in full, fee included, and the cheater's account is locked."
   },
   "start": {
     "title": "Pick your first move",
-    "subtitle": "No pressure — two of these are completely free, and all three stay available in the lobby.",
+    "subtitle": "No pressure — two of these are free, and all three stay available in the lobby.",
     "puzzleTitle": "Solve a free puzzle",
     "puzzleDesc": "Rated — helps calibrate your starting number.",
     "freeGameTitle": "Play a free game",
-    "freeGameDesc": "Unranked, no stakes. Just chess.",
+    "freeGameDesc": "Unrated, no stake — the full game, for free.",
     "depositTitle": "Make a deposit",
     "depositDesc": "Stake from $1 · winnings reach your balance as the game ends.",
     "note": "You can do all of these later — nothing here is a one-time offer.",

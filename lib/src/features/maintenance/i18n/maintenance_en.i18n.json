@@ -14,7 +14,7 @@
   },
   "money": {
     "title": "Your money is untouched.",
-    "body": "Balances, escrowed stakes and pending withdrawals live on separate infrastructure and are not affected by this work."
+    "body": "Balances, stakes held in escrow and pending withdrawals stay exactly as they were. This work does not change them."
   },
   "games": {
     "title": "What happens to active games",

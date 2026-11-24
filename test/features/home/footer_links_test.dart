@@ -18,7 +18,7 @@ const _live = <String>[
   'Tournaments',
   'Watch live',
   'Puzzles',
-  'Fair-play & anti-cheat',
+  'Fair play',
   'Variants guide',
   'About & mission',
   'Careers',
