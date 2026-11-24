@@ -117,14 +117,14 @@ void main() {
 
     expect(find.text('Win '), findsOneWidget);
     expect(find.text('200'), findsOneWidget);
-    expect(find.text(' pool'), findsNothing);
+    expect(find.text(' pot'), findsNothing);
     expect(find.byType(ReputationPill), findsNWidgets(2));
   });
 
   testWidgets('the grid card says the same thing shorter', (tester) async {
     await _pump(tester, .grid);
 
-    expect(find.text(' pool'), findsOneWidget);
+    expect(find.text(' pot'), findsOneWidget);
     expect(find.text('200'), findsOneWidget);
     expect(find.text('Win '), findsNothing);
     // No room for the trust pill next to a rating at 300 px.
