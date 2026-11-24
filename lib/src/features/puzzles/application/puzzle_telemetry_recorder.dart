@@ -2,6 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_focus_signals.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 
+/// The ranges the server accepts (EG-821). A count past one would turn the
+/// whole move into a 400, so a tab left open for days sends the ceiling.
+const _maxBlurCount = 10000;
+const _maxHiddenMs = 86400000;
+const _maxPointerEvents = 100000;
+
 /// Keeps the counts a paid move carries (EG-821), for the position on screen.
 ///
 /// Everything is counted from the moment a position is shown and starts over
@@ -69,9 +75,13 @@ class PuzzleTelemetryRecorder {
   /// What the move about to be sent carries.
   PuzzleMoveTelemetry snapshot({required PuzzleInputKind inputKind}) =>
       PuzzleMoveTelemetry(
-        blurCount: _blurCount,
-        hiddenMs: (_hidden + _openHidden()).inMilliseconds,
-        pointerEvents: _pointerEvents,
+        blurCount: _blurCount.clamp(0, _maxBlurCount),
+        // A device clock set back mid-gap would otherwise report a negative.
+        hiddenMs: (_hidden + _openHidden()).inMilliseconds.clamp(
+          0,
+          _maxHiddenMs,
+        ),
+        pointerEvents: _pointerEvents.clamp(0, _maxPointerEvents),
         hasHoveredBeforeMove: _hasHovered,
         inputKind: inputKind,
         isWebdriver: _isWebdriver,
