@@ -120,7 +120,9 @@
     "sendRemainingAction": "Envoyer les {amount} restants",
     "keepAction": "Garder {amount}",
     "contactSupport": "Contacter le support",
-    "supportSubject": "Dépôt rejeté n° {id}"
+    "supportSubject": "Dépôt rejeté n° {id}",
+    "kycNote": "Les retraits exigent une vérification d'identité unique.",
+    "kycVerify": "Vérifier maintenant"
   },
   "withdraw": {
     "title": "Retirer des fonds",

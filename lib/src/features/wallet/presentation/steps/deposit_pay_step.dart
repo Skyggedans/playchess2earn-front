@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/withdrawal_kyc_hint.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Step 2 — the address, the exact amount, and a calm wait.
@@ -89,6 +90,9 @@ class DepositPayStep extends HookWidget {
             ),
           ],
         ),
+        // Said here, beside the money going in, so the check is no surprise
+        // when it comes out (EG-845).
+        const WithdrawalKycHint(),
         const SizedBox(height: 14),
         Row(
           mainAxisAlignment: .spaceBetween,

@@ -120,7 +120,9 @@
     "sendRemainingAction": "أرسل المتبقي {amount}",
     "keepAction": "احتفظ بـ{amount}",
     "contactSupport": "تواصل مع الدعم",
-    "supportSubject": "إيداع مرفوض #{id}"
+    "supportSubject": "إيداع مرفوض #{id}",
+    "kycNote": "يتطلب السحب تحققًا لمرة واحدة من الهوية.",
+    "kycVerify": "وثّق الآن"
   },
   "withdraw": {
     "title": "سحب الأموال",

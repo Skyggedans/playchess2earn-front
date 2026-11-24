@@ -120,7 +120,9 @@
     "sendRemainingAction": "发送剩余的 {amount}",
     "keepAction": "保留 {amount}",
     "contactSupport": "联系客服",
-    "supportSubject": "被拒绝的充值 #{id}"
+    "supportSubject": "被拒绝的充值 #{id}",
+    "kycNote": "提现需要完成一次性身份验证。",
+    "kycVerify": "立即验证"
   },
   "withdraw": {
     "title": "提现",

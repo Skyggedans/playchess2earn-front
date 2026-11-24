@@ -120,7 +120,9 @@
     "sendRemainingAction": "Enviar los {amount} restantes",
     "keepAction": "Quedarme con {amount}",
     "contactSupport": "Contactar soporte",
-    "supportSubject": "Depósito rechazado #{id}"
+    "supportSubject": "Depósito rechazado #{id}",
+    "kycNote": "Los retiros requieren una verificación de identidad única.",
+    "kycVerify": "Verificar ahora"
   },
   "withdraw": {
     "title": "Retirar fondos",

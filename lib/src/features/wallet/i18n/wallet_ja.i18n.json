@@ -120,7 +120,9 @@
     "sendRemainingAction": "残りの {amount} を送金",
     "keepAction": "{amount} のままにする",
     "contactSupport": "サポートに連絡",
-    "supportSubject": "拒否された入金 #{id}"
+    "supportSubject": "拒否された入金 #{id}",
+    "kycNote": "出金には一度だけの本人確認が必要です。",
+    "kycVerify": "今すぐ確認"
   },
   "withdraw": {
     "title": "出金する",

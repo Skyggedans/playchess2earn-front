@@ -120,7 +120,9 @@
     "sendRemainingAction": "Enviar os {amount} restantes",
     "keepAction": "Ficar com {amount}",
     "contactSupport": "Falar com o suporte",
-    "supportSubject": "Depósito rejeitado #{id}"
+    "supportSubject": "Depósito rejeitado #{id}",
+    "kycNote": "Saques exigem uma verificação de identidade única.",
+    "kycVerify": "Verificar agora"
   },
   "withdraw": {
     "title": "Sacar",

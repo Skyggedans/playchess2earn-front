@@ -68,7 +68,7 @@
     "payoutSub": "Masuk ke saldo pemenang saat permainan berakhir.",
     "payoutFee": "− biaya platform {fee} ({percent}% dari kemenangan)",
     "pointDraw": "Remis? Kedua taruhan kembali utuh — tanpa biaya.",
-    "pointWithdraw": "Kemenangan masuk ke saldo Anda begitu permainan berakhir. Penarikan diperiksa sebelum dikirim.",
+    "pointWithdraw": "Kemenangan masuk ke saldo Anda begitu permainan berakhir. Penarikan memerlukan verifikasi identitas satu kali.",
     "pointEscrow": "Tidak pernah antar-pengguna langsung. Uang bergerak melalui escrow, bukan melalui lawan Anda."
   },
   "fairPlay": {

@@ -68,7 +68,7 @@
     "payoutSub": "Geht bei Partieende auf das Guthaben des Gewinners.",
     "payoutFee": "− {fee} Plattformgebühr ({percent} % des Gewinns)",
     "pointDraw": "Remis? Beide Einsätze kommen voll zurück – ohne Gebühr.",
-    "pointWithdraw": "Gewinne landen im Moment des Partieendes auf deinem Guthaben. Eine Auszahlung wird vor dem Versand geprüft.",
+    "pointWithdraw": "Gewinne landen im Moment des Partieendes auf deinem Guthaben. Auszahlungen erfordern eine einmalige Identitätsprüfung.",
     "pointEscrow": "Nie direkt von Spieler zu Spieler. Das Geld läuft über die Treuhand, nicht über deinen Gegner."
   },
   "fairPlay": {

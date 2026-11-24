@@ -68,7 +68,7 @@
     "payoutSub": "Va al saldo del ganador al terminar la partida.",
     "payoutFee": "− {fee} de comisión ({percent}% de la ganancia)",
     "pointDraw": "¿Tablas? Ambas apuestas se devuelven completas, sin comisión.",
-    "pointWithdraw": "Las ganancias llegan a tu saldo en cuanto termina la partida. Cada retiro se revisa antes de enviarse.",
+    "pointWithdraw": "Las ganancias llegan a tu saldo en cuanto termina la partida. Los retiros requieren una verificación de identidad única.",
     "pointEscrow": "Nunca de persona a persona. El dinero pasa por un depósito de garantía, no por tu rival."
   },
   "fairPlay": {

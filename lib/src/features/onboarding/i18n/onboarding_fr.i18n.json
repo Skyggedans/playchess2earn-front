@@ -68,7 +68,7 @@
     "payoutSub": "Versé au solde du gagnant dès la fin de la partie.",
     "payoutFee": "− {fee} de frais de plateforme ({percent} % des gains)",
     "pointDraw": "Nulle ? Les deux mises sont rendues intégralement — sans frais.",
-    "pointWithdraw": "Les gains arrivent sur votre solde dès la fin de la partie. Chaque retrait est contrôlé avant l'envoi.",
+    "pointWithdraw": "Les gains arrivent sur votre solde dès la fin de la partie. Les retraits exigent une vérification d'identité unique.",
     "pointEscrow": "Jamais de pair à pair. L'argent passe par un séquestre, pas par votre adversaire."
   },
   "fairPlay": {

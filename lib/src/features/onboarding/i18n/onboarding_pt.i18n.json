@@ -68,7 +68,7 @@
     "payoutSub": "Vai para o saldo do vencedor assim que a partida termina.",
     "payoutFee": "− {fee} de taxa da plataforma ({percent}% do prêmio)",
     "pointDraw": "Empate? As duas apostas voltam integralmente — sem taxa.",
-    "pointWithdraw": "O prêmio cai no seu saldo assim que a partida termina. Cada saque é verificado antes do envio.",
+    "pointWithdraw": "O prêmio cai no seu saldo assim que a partida termina. Saques exigem uma verificação de identidade única.",
     "pointEscrow": "Nunca de pessoa para pessoa. O dinheiro passa por uma custódia, não pelo seu adversário."
   },
   "fairPlay": {

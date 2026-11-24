@@ -120,7 +120,9 @@
     "sendRemainingAction": "Отправить оставшиеся {amount}",
     "keepAction": "Оставить {amount}",
     "contactSupport": "Написать в поддержку",
-    "supportSubject": "Отклонённое пополнение #{id}"
+    "supportSubject": "Отклонённое пополнение #{id}",
+    "kycNote": "Для вывода нужна разовая проверка личности.",
+    "kycVerify": "Пройти сейчас"
   },
   "withdraw": {
     "title": "Вывод средств",
