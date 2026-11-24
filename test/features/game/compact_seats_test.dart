@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
@@ -76,9 +76,13 @@ void main() {
       const Size.square(54),
     );
 
-    final clock = tester.widget<Text>(find.text('05:00').first);
+    // As painted: the clock's figures take their style from the animated
+    // default style around them, which eases their colour between turns.
+    final clock = tester.renderObject<RenderParagraph>(
+      find.text('05:00').first,
+    );
 
-    expect(clock.style?.fontSize, 19);
+    expect(clock.text.style?.fontSize, 19);
     expect(tester.takeException(), isNull);
   });
 

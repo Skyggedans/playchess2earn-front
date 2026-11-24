@@ -348,15 +348,16 @@ class _Board extends StatelessWidget {
         Stack(
           children: [
             BoardBlock(gameId: _gameId, isEvalBarUnder: _isEvalBarUnder),
+            // The edge nearest the player to move, while the game is live.
+            Positioned.fill(child: BoardTurnGlow(gameId: _gameId)),
             // Under the overlay: a waiting room or a result covers it.
             FirstMoveCall(gameId: _gameId),
             Positioned.fill(child: _BoardOverlay(gameId: _gameId)),
           ],
         ),
         BoardPocket(gameId: _gameId, edge: .bottom),
-        // Under the board, where the mockup puts it and where the player is
-        // already looking — on a wide layout the info bar's own pill is a long
-        // way from the pieces.
+        // A first move's countdown, under the board. Whose move it is is
+        // said by the players' strips themselves (EG-809).
         TurnBanner(gameId: _gameId),
       ],
     );

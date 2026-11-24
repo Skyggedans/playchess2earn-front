@@ -274,9 +274,6 @@
     "title": "Make your first move"
   },
   "turnBanner": {
-    "yourMove": "Your move",
-    "thinking": "{nickname} is thinking…",
-    "spectating": "{nickname} to move · live",
     "yourFirstMove": "{time} to make your first move",
     "theirFirstMove": "{nickname} has {time} to make the first move"
   },

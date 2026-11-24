@@ -9,20 +9,17 @@ import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/game_deadline.dart';
 
-/// Whose move it is, said under the board where the mockup puts it.
-///
-/// The information was already on screen — a pill beside a nickname in the info
-/// bar — but the board is where a player is looking, and on a wide layout the
-/// bar is a long way from it. Gold and pulsing when the move is yours, quiet
-/// when it is not.
+/// A first move's countdown, said under the board.
 ///
 /// Until both sides have moved in a round with a clock, it counts down to the
 /// first move that is due, for both players (GR-CLOCK-08): no clock runs yet,
 /// and a side that does not move in time has the round voided against it.
+/// Kept here rather than moved into the players' strips with the rest of
+/// whose move it is (EG-809): it carries a running timer and a sentence that
+/// names the deadline, which a strip has no room for.
 ///
-/// Deliberately silent about a disconnected opponent, which the mockup also
-/// shows here: [OpponentOfflineBanner] already says exactly that a few pixels
-/// above, with a countdown and a claim button this banner could not carry.
+/// Otherwise silent: the strip of the player to move is lit and says so, and
+/// a disconnected opponent is [OpponentOfflineBanner]'s, a few pixels above.
 class TurnBanner extends HookConsumerWidget {
   const TurnBanner({super.key, required this._gameId});
 
@@ -67,13 +64,12 @@ class TurnBanner extends HookConsumerWidget {
             ),
           );
 
-    final label = switch (firstMoveLeft) {
-      final left? when isMine => l10n.yourFirstMove(time: left),
-      final left? => l10n.theirFirstMove(nickname: nickname, time: left),
-      null when isMine => l10n.yourMove,
-      null when gameState.isSpectator => l10n.spectating(nickname: nickname),
-      null => l10n.thinking(nickname: nickname),
-    };
+    // Whose move it is, once no first move is counting down, is the strips'.
+    if (firstMoveLeft == null) return const SizedBox.shrink();
+
+    final label = isMine
+        ? l10n.yourFirstMove(time: firstMoveLeft)
+        : l10n.theirFirstMove(nickname: nickname, time: firstMoveLeft);
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),

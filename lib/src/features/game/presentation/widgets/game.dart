@@ -10,3 +10,4 @@ export 'opponent_back_banner.dart';
 export 'opponent_offline_banner.dart';
 export 'raw_board.dart';
 export 'turn_banner.dart';
+export 'turn_highlight.dart';

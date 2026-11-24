@@ -226,10 +226,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(
-        find.text(_l10n.turnBanner.thinking(nickname: _them)),
-        findsNothing,
-      );
+      expect(find.textContaining('is thinking'), findsNothing);
     });
   });
 

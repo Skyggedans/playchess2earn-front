@@ -106,6 +106,10 @@ abstract final class Palette {
   static const yellowFill16 = Color(0x29E3B172);
   static const yellowFill20 = Color(0x33E3B172);
 
+  /// The strip of the player to move (EG-809): a gold read across a room,
+  /// under which ink and the gold label still pass AA on the navy surfaces.
+  static const yellowFill25 = Color(0x40E3B172);
+
   static const greenFill08 = Color(0x1438CC5D);
   static const greenFill16 = Color(0x2938CC5D);
   static const greenFill20 = Color(0x3338CC5D);

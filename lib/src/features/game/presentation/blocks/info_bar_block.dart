@@ -11,7 +11,6 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
-import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/game/application/game_connection.dart';
 import 'package:playchess2earn/src/features/game/application/game_layout_controller.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
@@ -31,6 +30,7 @@ import 'package:playchess2earn/src/features/game/presentation/widgets/icons/piec
 import 'package:playchess2earn/src/features/game/presentation/widgets/rematch_control.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_metrics.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/seat_order.dart';
+import 'package:playchess2earn/src/features/game/presentation/widgets/turn_highlight.dart';
 import 'package:playchess2earn/src/features/recording/integration/media_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/integration/widgets.dart';
@@ -336,6 +336,13 @@ class _CompactRows extends StatelessWidget {
     // a small phone's bar does not, and keeps the captures row under them.
     final hasInlineScore = !_metrics.isTight;
 
+    // The gold of the plate to move, over the row's padding short of the
+    // bar's edge and of the divider between the plates.
+    final turnBleed = EdgeInsets.symmetric(
+      horizontal: _metrics.isTight ? 3 : 5,
+      vertical: _metrics.isTight ? 5 : 6,
+    );
+
     final recChip = RecModeChip(
       key: E2eKeys.gameRecChip,
       isOn: game.recordable,
@@ -447,6 +454,7 @@ class _CompactRows extends StatelessWidget {
                       hidden: _isHidden,
                       metrics: _metrics,
                       hasCaptures: hasInlineScore,
+                      turnBleed: turnBleed,
                     ),
                   ),
                   if (hasInlineScore)
@@ -477,6 +485,7 @@ class _CompactRows extends StatelessWidget {
                       hidden: _isHidden,
                       metrics: _metrics,
                       hasCaptures: hasInlineScore,
+                      turnBleed: turnBleed,
                     ),
                   ),
                 ],
@@ -712,6 +721,7 @@ class _CompactPlayer extends StatelessWidget {
     required this._metrics,
     this._hasCaptures = false,
     this._hasScoreChip = false,
+    this._turnBleed = EdgeInsets.zero,
   });
 
   final String _gameId;
@@ -720,6 +730,10 @@ class _CompactPlayer extends StatelessWidget {
   final GameSide _side;
   final bool _hidden;
 
+  /// How far the gold of the player to move reaches past the plate, into
+  /// the padding around it (see [TurnSurface]).
+  final EdgeInsets _turnBleed;
+
   /// Tile, badge and clock sizes for this tier.
   final SeatMetrics _metrics;
 
@@ -727,7 +741,7 @@ class _CompactPlayer extends StatelessWidget {
   /// the opponent's strip on a phone, where the bar's own chip is not drawn.
   final bool _hasScoreChip;
 
-  /// Whether the captured material and "· to move" ride on the plate: hugging
+  /// Whether the captured material rides on the plate: hugging
   /// the board, where the bar rows that carry them are not on screen, and in
   /// a stacked bar with the room, which has no captures row under the plates.
   final bool _hasCaptures;
@@ -782,129 +796,147 @@ class _CompactPlayer extends StatelessWidget {
       );
     }
 
-    return Row(
-      key: E2eKeys.gameSeat(player.nickname),
-      spacing: 6,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: active
-                ? const [
-                    BoxShadow(color: Palette.yellowGlow, spreadRadius: 1.5),
-                  ]
-                : null,
+    final isWaitingTurn = _phase == .live && !active;
+
+    return TurnSurface(
+      key: E2eKeys.gameTurnStrip(player.nickname),
+      isLit: active,
+      bleed: _turnBleed,
+      child: Row(
+        key: E2eKeys.gameSeat(player.nickname),
+        spacing: 6,
+        children: [
+          TurnRing(
+            isLit: active,
+            child: game.recordable
+                // A live camera is not dimmed: the ring says enough, and a
+                // video under a fade is a picture of a fault.
+                ? RecordingMiniTile(
+                    gameId: _gameId,
+                    nickname: player.nickname,
+                    isSpectator: _gameState.isSpectator,
+                    isConnectable: canJoinRecordingRoom(_gameState.status),
+                    hidden: _hidden,
+                    size: tileSize,
+                    badgeSize: _metrics.badgeSize,
+                    isOwn: isOwn,
+                    opponentNickname: isOwn
+                        ? (_side == .white
+                                  ? game.blackPlayer
+                                  : game.whitePlayer)
+                              ?.nickname
+                        : null,
+                  )
+                : TurnDim(
+                    isDimmed: isWaitingTurn,
+                    child: TileAvatar(
+                      name: player.nickname,
+                      imageUrl: player.avatarUrl,
+                      size: tileSize,
+                    ),
+                  ),
           ),
-          child: game.recordable
-              ? RecordingMiniTile(
-                  gameId: _gameId,
-                  nickname: player.nickname,
-                  isSpectator: _gameState.isSpectator,
-                  isConnectable: canJoinRecordingRoom(_gameState.status),
-                  hidden: _hidden,
-                  size: tileSize,
-                  badgeSize: _metrics.badgeSize,
-                  isOwn: isOwn,
-                  opponentNickname: isOwn
-                      ? (_side == .white ? game.blackPlayer : game.whitePlayer)
-                            ?.nickname
-                      : null,
-                )
-              : TileAvatar(
-                  name: player.nickname,
-                  imageUrl: player.avatarUrl,
-                  size: tileSize,
-                ),
-        ),
-        Expanded(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [
-              Row(
-                spacing: 5,
+          Expanded(
+            child: TurnDim(
+              isDimmed: isWaitingTurn,
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .start,
                 children: [
-                  // Half a small phone's bar has no room for them beside the
-                  // name: the clock already turns gold for the side to move,
-                  // and the captures under the plates carry the colours.
-                  if (!isCramped) ...[
-                    if (active)
-                      const PulsingDot(color: Palette.yellow, size: 6),
-                    _SideSwatch(side: _side),
-                  ],
-                  Flexible(
-                    child: GestureDetector(
-                      onTap: () => openUserProfile(context, player.nickname),
-                      behavior: .opaque,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: Text(
-                          player.nickname,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: AppText.captionStrong,
+                  Row(
+                    spacing: 5,
+                    children: [
+                      // Half a small phone's bar has no room for it beside
+                      // the name: the captures under the plates carry the
+                      // colours.
+                      if (!isCramped) _SideSwatch(side: _side),
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: () =>
+                              openUserProfile(context, player.nickname),
+                          behavior: .opaque,
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: Text(
+                              player.nickname,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: AppText.captionStrong,
+                            ),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  // Scales down rather than overflowing: a rating chip beside
+                  // a status word does not fit half a 390px bar at its
+                  // natural size, and the seat status is the longer half. The
+                  // wide bar already does this with its own tag.
+                  FittedBox(
+                    fit: .scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: .min,
+                      spacing: 6,
+                      children: [
+                        _RatingChip(rating: player.rating),
+                        if (won)
+                          const _WinnerTag()
+                        else if (_phase == .waiting)
+                          _SeatStatusTag(
+                            gameId: _gameId,
+                            gameState: _gameState,
+                            side: _side,
+                          ),
+                        // Whose move it is, said where the player is looking
+                        // rather than in a pill under the board (EG-809).
+                        if (active)
+                          TurnTag(
+                            label: _turnLabel(context, _gameState, _side),
+                          ),
+                        if (_hasCaptures)
+                          _CapturedRow(
+                            gameState: _gameState,
+                            side: _side,
+                            right: false,
+                          ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 3),
-              // Scales down rather than overflowing: a rating chip beside a
-              // status word does not fit half a 390px bar at its natural size,
-              // and the seat status is the longer half. The wide bar already
-              // does this with its own tag.
-              FittedBox(
-                fit: .scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 6,
-                  children: [
-                    _RatingChip(rating: player.rating),
-                    if (won)
-                      const _WinnerTag()
-                    else if (_phase == .waiting)
-                      _SeatStatusTag(
-                        gameId: _gameId,
-                        gameState: _gameState,
-                        side: _side,
-                      ),
-                    if (_hasCaptures) ...[
-                      _CapturedRow(
-                        gameState: _gameState,
-                        side: _side,
-                        right: false,
-                      ),
-                      if (active)
-                        Text(
-                          '· ${context.t.game.infoBar.toMove}',
-                          style: AppText.statusLabel.copyWith(
-                            color: Palette.yellowSoft,
-                          ),
-                        ),
-                    ],
-                  ],
-                ),
+            ),
+          ),
+          if (_hasScoreChip)
+            TurnDim(
+              isDimmed: isWaitingTurn,
+              child: _ScoreChip(
+                gameId: _gameId,
+                gameState: _gameState,
+                isFinished: _phase == .finished,
               ),
-            ],
-          ),
-        ),
-        if (_hasScoreChip)
-          _ScoreChip(
-            gameId: _gameId,
+            ),
+          _Clock(
             gameState: _gameState,
-            isFinished: _phase == .finished,
+            side: _side,
+            phase: _phase,
+            metrics: _metrics,
           ),
-        _Clock(
-          gameState: _gameState,
-          side: _side,
-          phase: _phase,
-          metrics: _metrics,
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// What the strip of the player to move says: "Your move" to that player,
+/// "Thinking…" to the one waiting on them, and "to move" to a spectator.
+String _turnLabel(BuildContext context, GameState gameState, GameSide side) {
+  final l10n = context.t.game.infoBar;
+
+  if (gameState.isSpectator) return l10n.toMove;
+
+  return side == gameState.ownSide ? l10n.yourMove : l10n.thinking;
 }
 
 /// One player's strip, for a layout that seats them around the board instead of
@@ -915,6 +947,10 @@ class _CompactPlayer extends StatelessWidget {
 /// move it is — travels down here with them. Deliberately the same widget the
 /// compact bar uses: two implementations of a player plate is how they drift.
 class BoardPlayerStrip extends ConsumerWidget {
+  /// The gold of the player to move reaches over the strip's own padding and
+  /// most of the card's around it, short of the card's edge.
+  static const _stripBleed = EdgeInsets.symmetric(horizontal: 6, vertical: 6);
+
   const BoardPlayerStrip({
     super.key,
     required this._gameId,
@@ -955,6 +991,7 @@ class BoardPlayerStrip extends ConsumerWidget {
           ),
           hasCaptures: true,
           hasScoreChip: _hasScoreChip,
+          turnBleed: _stripBleed,
         ),
       ),
     );
@@ -1405,41 +1442,67 @@ class _Clock extends HookWidget {
         ? Palette.yellow
         : Palette.ink;
 
-    if (_metrics case final metrics?) {
-      // Beside the board the clock that is not running steps back, so the one
-      // that is reads at a glance (EG-799). Low time stays red either way.
-      final plateColor = _phase == .live && !active && !low
-          ? Palette.inkDim
-          : timeColor;
+    // While the game is live the plate says whose move it is: filled gold for
+    // the side to move, red instead once its time runs low, outlined grey for
+    // the side that waits (EG-809). Outside play it keeps its old face.
+    final face = _phase == .live
+        ? ClockFace.of(isToMove: active, isLow: low)
+        : null;
 
-      return Container(
+    final game = _gameState.lobbyGame!;
+
+    final nickname =
+        (_side == .white ? game.whitePlayer : game.blackPlayer)?.nickname;
+
+    final key = nickname == null ? null : E2eKeys.gameTurnClock(nickname);
+    final duration = turnSwitchDurationOf(context);
+    final ambient = DefaultTextStyle.of(context).style;
+
+    if (_metrics case final metrics?) {
+      return AnimatedContainer(
+        key: key,
+        duration: duration,
+        curve: Curves.easeOut,
         padding: metrics.clockPadding,
         decoration: BoxDecoration(
-          color: active ? Palette.yellowFill08 : Palette.navy1,
+          color: face?.fill(Palette.navy1) ?? Palette.navy1,
           border: Border.all(
-            color: active || won ? Palette.yellow : Palette.line,
+            color: face?.border ?? (won ? Palette.yellow : Palette.line),
           ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: AnimatedOpacity(
           opacity: timeOpacity,
           duration: _clockBeat,
-          child: Text(
-            timeText,
-            style: AppText.bodyStrong.copyWith(
-              fontSize: metrics.clockFontSize,
-              fontWeight: FontWeight.w900,
-              height: 1,
-              letterSpacing: -0.4,
-              color: plateColor,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            curve: Curves.easeOut,
+            // Merged over the ambient style, as a `Text`'s own style is:
+            // the family comes from the theme.
+            style: ambient.merge(
+              AppText.bodyStrong.copyWith(
+                fontSize: metrics.clockFontSize,
+                fontWeight: FontWeight.w900,
+                height: 1,
+                letterSpacing: -0.4,
+                color: face?.digits ?? timeColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
+            child: Text(timeText),
           ),
         ),
       );
     }
 
-    return Container(
+    final idleFill = _side == .white
+        ? Palette.whiteSideOverlay
+        : Palette.blackSideOverlay;
+
+    return AnimatedContainer(
+      key: key,
+      duration: duration,
+      curve: Curves.easeOut,
       // Finished plates show only the single-digit result, so they don't need
       // the live clock's width floor — keeping it would squeeze the player
       // plates past their avatar's minimum and overflow near the desktop/tablet
@@ -1447,14 +1510,10 @@ class _Clock extends HookWidget {
       constraints: BoxConstraints(minWidth: _phase == .finished ? 56 : 104),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
       decoration: BoxDecoration(
-        color: won
-            ? Palette.yellowFill20
-            : active
-            ? Palette.yellowFill08
-            : _side == .white
-            ? Palette.whiteSideOverlay
-            : Palette.blackSideOverlay,
-        border: Border.all(color: won ? Palette.yellow : Palette.line),
+        color: face?.fill(idleFill) ?? (won ? Palette.yellowFill20 : idleFill),
+        border: Border.all(
+          color: face?.border ?? (won ? Palette.yellow : Palette.line),
+        ),
         borderRadius: BorderRadius.circular(11),
       ),
       child: Column(
@@ -1463,16 +1522,20 @@ class _Clock extends HookWidget {
           AnimatedOpacity(
             opacity: timeOpacity,
             duration: _clockBeat,
-            child: Text(
-              timeText,
-              style: AppText.bodyStrong.copyWith(
-                fontSize: _phase == .finished && !won ? 22 : 27,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-                height: 1,
-                color: timeColor,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            child: AnimatedDefaultTextStyle(
+              duration: duration,
+              curve: Curves.easeOut,
+              style: ambient.merge(
+                AppText.bodyStrong.copyWith(
+                  fontSize: _phase == .finished && !won ? 22 : 27,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                  height: 1,
+                  color: face?.digits ?? timeColor,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
+              child: Text(timeText),
             ),
           ),
           const SizedBox(height: 3),
@@ -1481,7 +1544,10 @@ class _Clock extends HookWidget {
             style: AppText.label.copyWith(
               fontSize: 10,
               letterSpacing: 1.4,
-              color: active ? Palette.yellow : Palette.inkFaint,
+              color: switch (face) {
+                .lit || .urgent => Palette.navy1,
+                _ => Palette.inkFaint,
+              },
             ),
           ),
         ],
@@ -1515,8 +1581,11 @@ class _PlayerSide extends StatelessWidget {
 
     final active = _phase == .live && _gameState.currentSide == _side;
     final won = _phase == .finished && _gameState.winnerSide == _side;
+    final direction = _right ? TextDirection.rtl : TextDirection.ltr;
+    const padding = EdgeInsets.fromLTRB(6, 5, 8, 5);
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 5, 8, 5),
+      padding: padding,
       decoration: BoxDecoration(
         color: _side == .white
             ? Palette.whiteSideOverlay
@@ -1527,90 +1596,98 @@ class _PlayerSide extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: Row(
-        textDirection: _right ? TextDirection.rtl : TextDirection.ltr,
-        spacing: 9,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: active
-                  ? const [
-                      BoxShadow(color: Palette.yellowGlow, spreadRadius: 1.5),
-                    ]
-                  : null,
-            ),
-            // The wide bar sits beside the desktop video panel, which carries
-            // the feeds; the compact tiers' camera tiles are [_CompactPlayer]'s.
-            child: TileAvatar(
-              name: _player.nickname,
-              imageUrl: _player.avatarUrl,
-              size: 38,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: _right ? .end : .start,
-              children: [
-                // Scale the identity line and the status tag down rather than
-                // overflow when the plate is squeezed (narrow windows or the
-                // global zoom shrinking the logical width).
-                FittedBox(
-                  fit: .scaleDown,
-                  alignment: _right
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Row(
-                    textDirection: _right
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                    mainAxisSize: .min,
-                    spacing: 6,
-                    children: [
-                      _SideSwatch(side: _side),
-                      GestureDetector(
-                        onTap: () => openUserProfile(context, _player.nickname),
-                        behavior: .opaque,
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Text(
-                            _player.nickname,
-                            maxLines: 1,
-                            style: AppText.captionStrong,
+      child: TurnSurface(
+        key: E2eKeys.gameTurnStrip(_player.nickname),
+        isLit: active,
+        // Over the plate's own padding, to its border.
+        bleed: padding,
+        edgeDirection: direction,
+        radius: 8.5,
+        child: TurnDim(
+          isDimmed: _phase == .live && !active,
+          child: Row(
+            textDirection: direction,
+            spacing: 9,
+            children: [
+              TurnRing(
+                isLit: active,
+                radius: 10,
+                // The wide bar sits beside the desktop video panel, which
+                // carries the feeds; the compact tiers' camera tiles are
+                // [_CompactPlayer]'s.
+                child: TileAvatar(
+                  name: _player.nickname,
+                  imageUrl: _player.avatarUrl,
+                  size: 38,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: _right ? .end : .start,
+                  children: [
+                    // Scale the identity line and the status tag down rather
+                    // than overflow when the plate is squeezed (narrow
+                    // windows or the global zoom shrinking the logical
+                    // width).
+                    FittedBox(
+                      fit: .scaleDown,
+                      alignment: _right
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Row(
+                        textDirection: direction,
+                        mainAxisSize: .min,
+                        spacing: 6,
+                        children: [
+                          _SideSwatch(side: _side),
+                          GestureDetector(
+                            onTap: () =>
+                                openUserProfile(context, _player.nickname),
+                            behavior: .opaque,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Text(
+                                _player.nickname,
+                                maxLines: 1,
+                                style: AppText.captionStrong,
+                              ),
+                            ),
                           ),
-                        ),
+                          _RatingChip(rating: _player.rating),
+                        ],
                       ),
-                      _RatingChip(rating: _player.rating),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: .scaleDown,
+                      alignment: _right
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: _phase == .waiting
+                          ? _SeatStatusTag(
+                              gameId: _gameId,
+                              gameState: _gameState,
+                              side: _side,
+                            )
+                          : won
+                          ? const _WinnerTag()
+                          : active
+                          ? TurnTag(
+                              label: _turnLabel(context, _gameState, _side),
+                            )
+                          : _CapturedRow(
+                              gameState: _gameState,
+                              side: _side,
+                              right: _right,
+                            ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: .scaleDown,
-                  alignment: _right
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: _phase == .waiting
-                      ? _SeatStatusTag(
-                          gameId: _gameId,
-                          gameState: _gameState,
-                          side: _side,
-                        )
-                      : won
-                      ? const _WinnerTag()
-                      : active
-                      ? const _ToMoveTag()
-                      : _CapturedRow(
-                          gameState: _gameState,
-                          side: _side,
-                          right: _right,
-                        ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1659,29 +1736,6 @@ class _RatingChip extends StatelessWidget {
         _rating?.toString() ?? '—',
         style: AppText.pill.copyWith(fontSize: 10.5, height: 16 / 10.5),
       ),
-    );
-  }
-}
-
-class _ToMoveTag extends StatelessWidget {
-  const _ToMoveTag();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: .min,
-      spacing: 5,
-      children: [
-        const PulsingDot(color: Palette.yellow, size: 5),
-        Text(
-          context.t.game.infoBar.toMove.toUpperCase(),
-          style: AppText.label.copyWith(
-            fontSize: 9.5,
-            letterSpacing: 1.1,
-            color: Palette.yellowSoft,
-          ),
-        ),
-      ],
     );
   }
 }
