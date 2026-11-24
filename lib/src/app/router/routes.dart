@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/pages/dialog_page.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/admin/integration/pages.dart';
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
 import 'package:playchess2earn/src/features/content/integration/pages.dart';
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
@@ -165,6 +166,8 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<AdminPromotionEditRoute>(
       path: '/admin/promotions/:campaignId',
     ),
+    // Granting and revoking ADMIN and MODERATOR (EG-827).
+    TypedGoRoute<AdminUsersRoute>(path: '/admin/users'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -1020,6 +1023,20 @@ class PromotionRoute extends GoRouteData with $PromotionRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return PromotionPage(campaignId: campaignId);
+  }
+}
+
+/// The user roles admin (EG-827). Authenticated; the page itself answers
+/// not-found to anyone who is not an administrator.
+class AdminUsersRoute extends GoRouteData with $AdminUsersRoute {
+  const AdminUsersRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminUsersPage();
   }
 }
 

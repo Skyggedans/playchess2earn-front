@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "Roles de usuario",
+    "subtitle": "Concede y revoca los roles de administrador y moderador. Un cambio se aplica desde la siguiente solicitud de la cuenta, y cada cambio queda registrado abajo.",
+    "searchLabel": "Apodo",
+    "search": "Buscar",
+    "searchHint": "Escribe el inicio de un apodo para encontrar una cuenta.",
+    "noMatches": "Ninguna cuenta tiene un apodo que empiece por «{query}».",
+    "loadFailed": "No se pudo cargar. Inténtalo de nuevo.",
+    "you": "tú",
+    "role": {
+      "admin": "Administrador",
+      "moderator": "Moderador",
+      "user": "Jugador",
+      "service": "Cuenta de servicio",
+      "anonymous": "Invitado",
+      "unknown": "Otro"
+    },
+    "grant": "Conceder {role}",
+    "revoke": "Revocar {role}",
+    "confirmGrantTitle": "¿Conceder {role}?",
+    "confirmGrantBody": "{nickname} tendrá el rol {role} desde su siguiente solicitud.",
+    "confirmRevokeTitle": "¿Revocar {role}?",
+    "confirmRevokeBody": "{nickname} perderá el rol {role} desde su siguiente solicitud.",
+    "cancel": "Cancelar",
+    "refusal": {
+      "notGrantable": "Aquí solo se pueden cambiar los roles de administrador y moderador.",
+      "selfRevoke": "No puedes revocar tu propio rol de administrador. Pídeselo a otro administrador.",
+      "lastAdmin": "Es el último administrador. Concede el rol de administrador a otra persona primero.",
+      "serviceAccount": "Una cuenta de servicio no puede tener un rol de personal.",
+      "notFound": "Esta cuenta ya no existe.",
+      "forbidden": "Ya no eres administrador.",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "history": {
+      "title": "Cambios recientes",
+      "empty": "Aún no se ha cambiado ningún rol aquí.",
+      "granted": "{actor} concedió {role} a {target}",
+      "revoked": "{actor} revocó {role} a {target}",
+      "unknownAccount": "una cuenta eliminada"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "用户角色",
+    "subtitle": "授予或撤销管理员和版主角色。更改从该账户的下一次请求起生效，所有更改都记录在下方。",
+    "searchLabel": "昵称",
+    "search": "搜索",
+    "searchHint": "输入昵称的开头以查找账户。",
+    "noMatches": "没有昵称以“{query}”开头的账户。",
+    "loadFailed": "无法加载，请重试。",
+    "you": "你",
+    "role": {
+      "admin": "管理员",
+      "moderator": "版主",
+      "user": "玩家",
+      "service": "服务账户",
+      "anonymous": "访客",
+      "unknown": "其他"
+    },
+    "grant": "授予{role}",
+    "revoke": "撤销{role}",
+    "confirmGrantTitle": "授予{role}？",
+    "confirmGrantBody": "{nickname} 将从下一次请求起拥有{role}角色。",
+    "confirmRevokeTitle": "撤销{role}？",
+    "confirmRevokeBody": "{nickname} 将从下一次请求起失去{role}角色。",
+    "cancel": "取消",
+    "refusal": {
+      "notGrantable": "此处只能更改管理员和版主角色。",
+      "selfRevoke": "你不能撤销自己的管理员角色，请让其他管理员操作。",
+      "lastAdmin": "这是最后一位管理员。请先将管理员授予其他人。",
+      "serviceAccount": "服务账户不能拥有工作人员角色。",
+      "notFound": "该账户已不存在。",
+      "forbidden": "你已不再是管理员。",
+      "failed": "出了点问题，请重试。"
+    },
+    "history": {
+      "title": "最近的更改",
+      "empty": "这里还没有更改过任何角色。",
+      "granted": "{actor} 将{role}授予 {target}",
+      "revoked": "{actor} 撤销了 {target} 的{role}",
+      "unknownAccount": "已删除的账户"
+    }
+  }
+}

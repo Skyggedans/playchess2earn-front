@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "Funções de usuário",
+    "subtitle": "Conceda e revogue as funções de administrador e moderador. Uma mudança vale a partir da próxima solicitação da conta, e cada mudança fica registrada abaixo.",
+    "searchLabel": "Apelido",
+    "search": "Buscar",
+    "searchHint": "Digite o começo de um apelido para encontrar uma conta.",
+    "noMatches": "Nenhuma conta tem um apelido que comece com “{query}”.",
+    "loadFailed": "Não foi possível carregar. Tente de novo.",
+    "you": "você",
+    "role": {
+      "admin": "Administrador",
+      "moderator": "Moderador",
+      "user": "Jogador",
+      "service": "Conta de serviço",
+      "anonymous": "Visitante",
+      "unknown": "Outra"
+    },
+    "grant": "Conceder {role}",
+    "revoke": "Revogar {role}",
+    "confirmGrantTitle": "Conceder {role}?",
+    "confirmGrantBody": "{nickname} terá a função {role} a partir da próxima solicitação.",
+    "confirmRevokeTitle": "Revogar {role}?",
+    "confirmRevokeBody": "{nickname} perderá a função {role} a partir da próxima solicitação.",
+    "cancel": "Cancelar",
+    "refusal": {
+      "notGrantable": "Aqui só é possível mudar as funções de administrador e moderador.",
+      "selfRevoke": "Você não pode revogar sua própria função de administrador. Peça a outro administrador.",
+      "lastAdmin": "Este é o último administrador. Conceda a função de administrador a outra pessoa primeiro.",
+      "serviceAccount": "Uma conta de serviço não pode ter uma função de equipe.",
+      "notFound": "Esta conta não existe mais.",
+      "forbidden": "Você não é mais administrador.",
+      "failed": "Algo deu errado. Tente de novo."
+    },
+    "history": {
+      "title": "Mudanças recentes",
+      "empty": "Nenhuma função foi alterada aqui ainda.",
+      "granted": "{actor} concedeu {role} a {target}",
+      "revoked": "{actor} revogou {role} de {target}",
+      "unknownAccount": "uma conta excluída"
+    }
+  }
+}

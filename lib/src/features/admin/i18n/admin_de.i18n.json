@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "Benutzerrollen",
+    "subtitle": "Vergib und entziehe die Rollen Admin und Moderator. Eine Änderung gilt ab der nächsten Anfrage des Kontos, und jede Änderung wird unten festgehalten.",
+    "searchLabel": "Spitzname",
+    "search": "Suchen",
+    "searchHint": "Gib den Anfang eines Spitznamens ein, um ein Konto zu finden.",
+    "noMatches": "Kein Konto hat einen Spitznamen, der mit „{query}“ beginnt.",
+    "loadFailed": "Konnte nicht geladen werden. Versuche es erneut.",
+    "you": "du",
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "user": "Spieler",
+      "service": "Dienstkonto",
+      "anonymous": "Gast",
+      "unknown": "Andere"
+    },
+    "grant": "{role} vergeben",
+    "revoke": "{role} entziehen",
+    "confirmGrantTitle": "{role} vergeben?",
+    "confirmGrantBody": "{nickname} hat die Rolle {role} ab der nächsten Anfrage.",
+    "confirmRevokeTitle": "{role} entziehen?",
+    "confirmRevokeBody": "{nickname} verliert die Rolle {role} ab der nächsten Anfrage.",
+    "cancel": "Abbrechen",
+    "refusal": {
+      "notGrantable": "Hier lassen sich nur die Rollen Admin und Moderator ändern.",
+      "selfRevoke": "Du kannst dir die Admin-Rolle nicht selbst entziehen. Bitte einen anderen Admin darum.",
+      "lastAdmin": "Das ist der letzte Admin. Vergib die Admin-Rolle zuerst an jemand anderen.",
+      "serviceAccount": "Ein Dienstkonto kann keine Team-Rolle haben.",
+      "notFound": "Dieses Konto gibt es nicht mehr.",
+      "forbidden": "Du bist kein Admin mehr.",
+      "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+    },
+    "history": {
+      "title": "Letzte Änderungen",
+      "empty": "Hier wurde noch keine Rolle geändert.",
+      "granted": "{actor} hat {target} die Rolle {role} vergeben",
+      "revoked": "{actor} hat {target} die Rolle {role} entzogen",
+      "unknownAccount": "ein gelöschtes Konto"
+    }
+  }
+}

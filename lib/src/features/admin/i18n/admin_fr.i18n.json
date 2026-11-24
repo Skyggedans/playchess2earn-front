@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "Rôles des utilisateurs",
+    "subtitle": "Accordez et retirez les rôles d’administrateur et de modérateur. Un changement s’applique dès la requête suivante du compte, et chaque changement est consigné ci-dessous.",
+    "searchLabel": "Pseudo",
+    "search": "Rechercher",
+    "searchHint": "Tapez le début d’un pseudo pour trouver un compte.",
+    "noMatches": "Aucun compte n’a un pseudo commençant par « {query} ».",
+    "loadFailed": "Chargement impossible. Réessayez.",
+    "you": "vous",
+    "role": {
+      "admin": "Administrateur",
+      "moderator": "Modérateur",
+      "user": "Joueur",
+      "service": "Compte de service",
+      "anonymous": "Invité",
+      "unknown": "Autre"
+    },
+    "grant": "Accorder {role}",
+    "revoke": "Retirer {role}",
+    "confirmGrantTitle": "Accorder {role} ?",
+    "confirmGrantBody": "{nickname} aura le rôle {role} dès sa requête suivante.",
+    "confirmRevokeTitle": "Retirer {role} ?",
+    "confirmRevokeBody": "{nickname} perdra le rôle {role} dès sa requête suivante.",
+    "cancel": "Annuler",
+    "refusal": {
+      "notGrantable": "Seuls les rôles d’administrateur et de modérateur se changent ici.",
+      "selfRevoke": "Vous ne pouvez pas retirer votre propre rôle d’administrateur. Demandez à un autre administrateur.",
+      "lastAdmin": "C’est le dernier administrateur. Accordez d’abord ce rôle à quelqu’un d’autre.",
+      "serviceAccount": "Un compte de service ne peut pas avoir de rôle d’équipe.",
+      "notFound": "Ce compte n’existe plus.",
+      "forbidden": "Vous n’êtes plus administrateur.",
+      "failed": "Une erreur s’est produite. Réessayez."
+    },
+    "history": {
+      "title": "Changements récents",
+      "empty": "Aucun rôle n’a encore été changé ici.",
+      "granted": "{actor} a accordé {role} à {target}",
+      "revoked": "{actor} a retiré {role} à {target}",
+      "unknownAccount": "un compte supprimé"
+    }
+  }
+}

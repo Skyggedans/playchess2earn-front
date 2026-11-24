@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "User roles",
+    "subtitle": "Grant and revoke the admin and moderator roles. A change applies from the account's next request, and every change is recorded below.",
+    "searchLabel": "Nickname",
+    "search": "Search",
+    "searchHint": "Type the start of a nickname to find an account.",
+    "noMatches": "No account's nickname starts with “{query}”.",
+    "loadFailed": "Could not load this. Try again.",
+    "you": "you",
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "user": "Player",
+      "service": "Service account",
+      "anonymous": "Guest",
+      "unknown": "Other"
+    },
+    "grant": "Grant {role}",
+    "revoke": "Revoke {role}",
+    "confirmGrantTitle": "Grant {role}?",
+    "confirmGrantBody": "{nickname} will hold the {role} role from their next request.",
+    "confirmRevokeTitle": "Revoke {role}?",
+    "confirmRevokeBody": "{nickname} will lose the {role} role from their next request.",
+    "cancel": "Cancel",
+    "refusal": {
+      "notGrantable": "Only the admin and moderator roles can be changed here.",
+      "selfRevoke": "You cannot revoke your own admin role. Ask another admin to do it.",
+      "lastAdmin": "This is the last admin. Grant admin to someone else first.",
+      "serviceAccount": "A service account cannot hold a staff role.",
+      "notFound": "This account no longer exists.",
+      "forbidden": "You are no longer an admin.",
+      "failed": "Something went wrong. Try again."
+    },
+    "history": {
+      "title": "Recent changes",
+      "empty": "No role has been changed here yet.",
+      "granted": "{actor} granted {role} to {target}",
+      "revoked": "{actor} revoked {role} from {target}",
+      "unknownAccount": "a deleted account"
+    }
+  }
+}

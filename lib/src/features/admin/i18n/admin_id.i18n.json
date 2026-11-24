@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "Peran pengguna",
+    "subtitle": "Berikan dan cabut peran admin dan moderator. Perubahan berlaku sejak permintaan berikutnya dari akun itu, dan setiap perubahan dicatat di bawah.",
+    "searchLabel": "Nama panggilan",
+    "search": "Cari",
+    "searchHint": "Ketik awal nama panggilan untuk menemukan akun.",
+    "noMatches": "Tidak ada akun yang nama panggilannya diawali “{query}”.",
+    "loadFailed": "Tidak dapat memuat. Coba lagi.",
+    "you": "Anda",
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "user": "Pemain",
+      "service": "Akun layanan",
+      "anonymous": "Tamu",
+      "unknown": "Lainnya"
+    },
+    "grant": "Berikan {role}",
+    "revoke": "Cabut {role}",
+    "confirmGrantTitle": "Berikan {role}?",
+    "confirmGrantBody": "{nickname} akan memegang peran {role} sejak permintaan berikutnya.",
+    "confirmRevokeTitle": "Cabut {role}?",
+    "confirmRevokeBody": "{nickname} akan kehilangan peran {role} sejak permintaan berikutnya.",
+    "cancel": "Batal",
+    "refusal": {
+      "notGrantable": "Hanya peran admin dan moderator yang dapat diubah di sini.",
+      "selfRevoke": "Anda tidak dapat mencabut peran admin Anda sendiri. Minta admin lain melakukannya.",
+      "lastAdmin": "Ini admin terakhir. Berikan admin kepada orang lain terlebih dahulu.",
+      "serviceAccount": "Akun layanan tidak dapat memegang peran staf.",
+      "notFound": "Akun ini sudah tidak ada.",
+      "forbidden": "Anda bukan admin lagi.",
+      "failed": "Terjadi kesalahan. Coba lagi."
+    },
+    "history": {
+      "title": "Perubahan terbaru",
+      "empty": "Belum ada peran yang diubah di sini.",
+      "granted": "{actor} memberikan {role} kepada {target}",
+      "revoked": "{actor} mencabut {role} dari {target}",
+      "unknownAccount": "akun yang dihapus"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "أدوار المستخدمين",
+    "subtitle": "امنح دوري المسؤول والمشرف أو اسحبهما. يسري التغيير من الطلب التالي للحساب، وكل تغيير مسجَّل أدناه.",
+    "searchLabel": "الاسم المستعار",
+    "search": "بحث",
+    "searchHint": "اكتب بداية اسم مستعار للعثور على حساب.",
+    "noMatches": "لا يوجد حساب يبدأ اسمه المستعار بـ «{query}».",
+    "loadFailed": "تعذّر التحميل. حاول مرة أخرى.",
+    "you": "أنت",
+    "role": {
+      "admin": "مسؤول",
+      "moderator": "مشرف",
+      "user": "لاعب",
+      "service": "حساب خدمة",
+      "anonymous": "زائر",
+      "unknown": "أخرى"
+    },
+    "grant": "منح دور {role}",
+    "revoke": "سحب دور {role}",
+    "confirmGrantTitle": "منح دور {role}؟",
+    "confirmGrantBody": "سيحمل {nickname} دور {role} من طلبه التالي.",
+    "confirmRevokeTitle": "سحب دور {role}؟",
+    "confirmRevokeBody": "سيفقد {nickname} دور {role} من طلبه التالي.",
+    "cancel": "إلغاء",
+    "refusal": {
+      "notGrantable": "لا يمكن هنا تغيير سوى دوري المسؤول والمشرف.",
+      "selfRevoke": "لا يمكنك سحب دور المسؤول من نفسك. اطلب ذلك من مسؤول آخر.",
+      "lastAdmin": "هذا آخر مسؤول. امنح دور المسؤول لشخص آخر أولًا.",
+      "serviceAccount": "لا يمكن لحساب خدمة أن يحمل دورًا من أدوار الفريق.",
+      "notFound": "هذا الحساب لم يعد موجودًا.",
+      "forbidden": "لم تعد مسؤولًا.",
+      "failed": "حدث خطأ ما. حاول مرة أخرى."
+    },
+    "history": {
+      "title": "التغييرات الأخيرة",
+      "empty": "لم يُغيَّر أي دور هنا بعد.",
+      "granted": "منح {actor} دور {role} إلى {target}",
+      "revoked": "سحب {actor} دور {role} من {target}",
+      "unknownAccount": "حساب محذوف"
+    }
+  }
+}

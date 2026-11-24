@@ -892,4 +892,22 @@ abstract final class E2eKeys {
   static const settingsShowInPromoWinners = ValueKey<String>(
     'e2e-settings-show-in-promo-winners',
   );
+
+  // The admin roles page (EG-827).
+  static const userMenuUserRoles = ValueKey<String>('e2e-user-menu-user-roles');
+  static const adminUsersSearchField = ValueKey<String>(
+    'e2e-admin-users-search-field',
+  );
+  static const adminUsersSearch = ValueKey<String>('e2e-admin-users-search');
+
+  /// The grant or revoke button of [role] (`ADMIN`, `MODERATOR`) on
+  /// [userId]'s card.
+  static ValueKey<String> adminUsersRoleToggle(int userId, String role) =>
+      ValueKey<String>('e2e-admin-users-role-toggle:$userId:$role');
+
+  /// [userId]'s card in the search results.
+  static ValueKey<String> adminUsersAccount(int userId) =>
+      ValueKey<String>('e2e-admin-users-account:$userId');
+  static const adminUsersConfirm = ValueKey<String>('e2e-admin-users-confirm');
+  static const adminUsersHistory = ValueKey<String>('e2e-admin-users-history');
 }

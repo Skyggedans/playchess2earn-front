@@ -156,6 +156,7 @@ class _UserMenuCard extends ConsumerWidget {
     final testMoneyLocation = const AdminTestMoneyRoute().location;
     final promotionsLocation = const PromotionsRoute().location;
     final promotionsAdminLocation = const AdminPromotionsRoute().location;
+    final userRolesLocation = const AdminUsersRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
     final language = ref.watch(appLanguageProvider);
 
@@ -229,6 +230,18 @@ class _UserMenuCard extends ConsumerWidget {
               onTap: () {
                 close();
                 router.go(promotionsAdminLocation);
+              },
+            ),
+          // Granting and revoking ADMIN and MODERATOR (EG-827).
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuUserRoles,
+              icon: Icons.admin_panel_settings,
+              label: menu.userRoles,
+              active: location == userRolesLocation,
+              onTap: () {
+                close();
+                router.go(userRolesLocation);
               },
             ),
           const _MenuDivider(),

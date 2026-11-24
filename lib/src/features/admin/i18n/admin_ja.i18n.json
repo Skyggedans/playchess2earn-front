@@ -1,0 +1,43 @@
+{
+  "roles": {
+    "title": "ユーザーの役割",
+    "subtitle": "管理者とモデレーターの役割を付与・取り消します。変更はそのアカウントの次のリクエストから適用され、すべての変更は下に記録されます。",
+    "searchLabel": "ニックネーム",
+    "search": "検索",
+    "searchHint": "ニックネームの先頭を入力してアカウントを探します。",
+    "noMatches": "「{query}」で始まるニックネームのアカウントはありません。",
+    "loadFailed": "読み込めませんでした。もう一度お試しください。",
+    "you": "あなた",
+    "role": {
+      "admin": "管理者",
+      "moderator": "モデレーター",
+      "user": "プレイヤー",
+      "service": "サービスアカウント",
+      "anonymous": "ゲスト",
+      "unknown": "その他"
+    },
+    "grant": "{role}を付与",
+    "revoke": "{role}を取り消す",
+    "confirmGrantTitle": "{role}を付与しますか？",
+    "confirmGrantBody": "{nickname} は次のリクエストから{role}の役割を持ちます。",
+    "confirmRevokeTitle": "{role}を取り消しますか？",
+    "confirmRevokeBody": "{nickname} は次のリクエストから{role}の役割を失います。",
+    "cancel": "キャンセル",
+    "refusal": {
+      "notGrantable": "ここで変更できるのは管理者とモデレーターの役割だけです。",
+      "selfRevoke": "自分の管理者の役割は取り消せません。別の管理者に依頼してください。",
+      "lastAdmin": "最後の管理者です。先に他の人に管理者を付与してください。",
+      "serviceAccount": "サービスアカウントはスタッフの役割を持てません。",
+      "notFound": "このアカウントはもう存在しません。",
+      "forbidden": "あなたはもう管理者ではありません。",
+      "failed": "問題が発生しました。もう一度お試しください。"
+    },
+    "history": {
+      "title": "最近の変更",
+      "empty": "ここではまだ役割が変更されていません。",
+      "granted": "{actor} が {target} に{role}を付与",
+      "revoked": "{actor} が {target} の{role}を取り消し",
+      "unknownAccount": "削除されたアカウント"
+    }
+  }
+}
