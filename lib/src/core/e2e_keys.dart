@@ -705,6 +705,9 @@ abstract final class E2eKeys {
   /// (EG-826).
   static const drawerLanguage = ValueKey<String>('e2e-drawer-language');
 
+  /// The drawer's close button, level with its wordmark (EG-838).
+  static const drawerClose = ValueKey<String>('e2e-drawer-close');
+
   /// Settings → Game's language control, which opens the picker (EG-804).
   static const settingsLanguage = ValueKey<String>('e2e-settings-language');
 
