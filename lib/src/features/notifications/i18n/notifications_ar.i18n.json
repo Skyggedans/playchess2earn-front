@@ -61,7 +61,9 @@
     "kycApproved": "تم التحقق من هويتك",
     "kycRejected": "لم يُقبل أحد مستنداتك",
     "lobbyGameOutbid": "تراجعت مباراتك في الردهة",
-    "unknown": "إشعار جديد"
+    "unknown": "إشعار جديد",
+    "puzzlePayoutCredited": "أُضيفت أرباح الألغاز",
+    "puzzlePayoutRefused": "رُفض دفع الألغاز بعد مراجعة اللعب النظيف"
   },
   "row": {
     "startsIn": "تبدأ خلال {time}",

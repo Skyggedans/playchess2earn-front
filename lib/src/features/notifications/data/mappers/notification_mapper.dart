@@ -88,6 +88,8 @@ NotificationType notificationModelTypeToNotificationType(
   .KYC_APPROVED => .kycApproved,
   .KYC_REJECTED => .kycRejected,
   .LOBBY_GAME_OUTBID => .lobbyGameOutbid,
+  .PUZZLE_PAYOUT_CREDITED => .puzzlePayoutCredited,
+  .PUZZLE_PAYOUT_REFUSED => .puzzlePayoutRefused,
   .UNKNOWN => .unknown,
 };
 

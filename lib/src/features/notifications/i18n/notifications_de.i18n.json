@@ -61,7 +61,9 @@
     "kycApproved": "Du bist verifiziert",
     "kycRejected": "Eines deiner Dokumente wurde nicht akzeptiert",
     "lobbyGameOutbid": "Deine Partie ist in der Lobby abgerutscht",
-    "unknown": "Neue Benachrichtigung"
+    "unknown": "Neue Benachrichtigung",
+    "puzzlePayoutCredited": "Puzzle-Gewinn gutgeschrieben",
+    "puzzlePayoutRefused": "Puzzle-Auszahlung nach Fair-Play-Prüfung verweigert"
   },
   "row": {
     "startsIn": "Beginnt in {time}",

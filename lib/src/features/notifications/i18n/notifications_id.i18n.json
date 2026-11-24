@@ -61,7 +61,9 @@
     "kycApproved": "Anda terverifikasi",
     "kycRejected": "Salah satu dokumen Anda tidak lolos",
     "lobbyGameOutbid": "Posisi permainan Anda turun di lobi",
-    "unknown": "Notifikasi baru"
+    "unknown": "Notifikasi baru",
+    "puzzlePayoutCredited": "Kemenangan puzzle dikreditkan",
+    "puzzlePayoutRefused": "Pembayaran puzzle ditolak setelah peninjauan fair play"
   },
   "row": {
     "startsIn": "Mulai dalam {time}",

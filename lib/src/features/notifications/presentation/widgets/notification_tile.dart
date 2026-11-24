@@ -113,6 +113,8 @@ abstract class NotificationTile extends ConsumerWidget {
       .kycApproved ||
       .kycRejected ||
       .lobbyGameOutbid ||
+      .puzzlePayoutCredited ||
+      .puzzlePayoutRefused ||
       .unknown => _InfoNotificationTile(
         key: key,
         notification: notification,
@@ -779,6 +781,8 @@ class _InfoNotificationTile extends NotificationTile {
       .kycApproved => t.kycApproved,
       .kycRejected => t.kycRejected,
       .lobbyGameOutbid => t.lobbyGameOutbid,
+      .puzzlePayoutCredited => t.puzzlePayoutCredited,
+      .puzzlePayoutRefused => t.puzzlePayoutRefused,
       _ => t.unknown,
     };
   }

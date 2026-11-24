@@ -61,7 +61,9 @@
     "kycApproved": "你已通过身份验证",
     "kycRejected": "你的一份文件未通过审核",
     "lobbyGameOutbid": "你的对局在大厅中排名下滑",
-    "unknown": "新通知"
+    "unknown": "新通知",
+    "puzzlePayoutCredited": "解题奖金已到账",
+    "puzzlePayoutRefused": "经公平竞赛审核，解题派奖已被拒绝"
   },
   "row": {
     "startsIn": "{time}后开始",

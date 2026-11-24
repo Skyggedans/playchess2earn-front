@@ -61,7 +61,9 @@
     "kycApproved": "Vous êtes vérifié",
     "kycRejected": "Un de vos documents a été refusé",
     "lobbyGameOutbid": "Votre partie a reculé dans le salon",
-    "unknown": "Nouvelle notification"
+    "unknown": "Nouvelle notification",
+    "puzzlePayoutCredited": "Gains de problèmes crédités",
+    "puzzlePayoutRefused": "Paiement de problèmes refusé après contrôle fair-play"
   },
   "row": {
     "startsIn": "Débute dans {time}",

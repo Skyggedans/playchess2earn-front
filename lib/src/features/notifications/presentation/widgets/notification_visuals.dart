@@ -63,7 +63,7 @@ extension NotificationTypeVisuals on NotificationType {
 
     // Green and money-shaped, not gavel-shaped: for the person receiving it
     // this is a refund landing, and the case behind it was somebody else's.
-    .fairPlayRefundPaid => (
+    .fairPlayRefundPaid || .puzzlePayoutCredited => (
       icon: Icons.savings_outlined,
       background: Palette.greenFill16,
       color: Palette.green,
@@ -82,6 +82,13 @@ extension NotificationTypeVisuals on NotificationType {
     ),
     .autoWithdrawalPaused => (
       icon: Icons.pause_circle_outline_rounded,
+      background: Palette.redFill16,
+      color: Palette.red,
+    ),
+    // The gavel, in red: a payout refused after review is a case against the
+    // reader, and the row leads to it.
+    .puzzlePayoutRefused => (
+      icon: Icons.gavel_rounded,
       background: Palette.redFill16,
       color: Palette.red,
     ),

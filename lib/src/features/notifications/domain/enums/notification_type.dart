@@ -39,5 +39,13 @@ enum NotificationType {
   /// list — the one notification the boost panel promises before it takes the
   /// money for the bid (EG-372).
   lobbyGameOutbid,
+
+  /// A paid puzzle payout cleared its fair-play review and is on the balance
+  /// (EG-824).
+  puzzlePayoutCredited,
+
+  /// A paid puzzle payout was refused after its fair-play review; the case is
+  /// in the Tribunal.
+  puzzlePayoutRefused,
   unknown,
 }

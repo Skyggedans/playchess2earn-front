@@ -61,7 +61,9 @@
     "kycApproved": "You're verified",
     "kycRejected": "One of your documents didn't pass",
     "lobbyGameOutbid": "Your game slipped down the lobby",
-    "unknown": "New notification"
+    "unknown": "New notification",
+    "puzzlePayoutCredited": "Puzzle winnings credited",
+    "puzzlePayoutRefused": "Puzzle payout refused after fair-play review"
   },
   "row": {
     "startsIn": "Starts in {time}",

@@ -61,7 +61,9 @@
     "kycApproved": "本人確認が完了しました",
     "kycRejected": "書類の一つが承認されませんでした",
     "lobbyGameOutbid": "ロビーでの対局の順位が下がりました",
-    "unknown": "新しい通知"
+    "unknown": "新しい通知",
+    "puzzlePayoutCredited": "パズルの賞金が入金されました",
+    "puzzlePayoutRefused": "フェアプレー審査の結果、パズルの支払いは拒否されました"
   },
   "row": {
     "startsIn": "{time}後に開始",
