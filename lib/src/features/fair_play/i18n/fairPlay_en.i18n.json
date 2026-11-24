@@ -12,5 +12,17 @@
     "accept": "Accept",
     "notNow": "Not now",
     "failed": "Could not save your consent. Try again."
+  },
+  "settings": {
+    "title": "Fair play",
+    "subtitle": "Paid modes are open only with your consent to the fair-play checks. Free and rated play never need it.",
+    "given": "Consent given on {date} · version {version}",
+    "outdated": "You agreed to an earlier version. You will be asked again before your next paid session.",
+    "none": "No consent given. You will be asked before your first paid session.",
+    "withdraw": "Withdraw",
+    "withdrawNote": "Withdrawing closes paid modes for you; everything else stays open.",
+    "withdrawFailed": "Could not withdraw your consent. Try again.",
+    "loadFailed": "Could not load your fair-play consent.",
+    "link": "How fair play works →"
   }
 }

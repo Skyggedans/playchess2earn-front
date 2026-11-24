@@ -12,5 +12,17 @@
     "accept": "Accepter",
     "notNow": "Pas maintenant",
     "failed": "Impossible d'enregistrer votre consentement. Réessayez."
+  },
+  "settings": {
+    "title": "Fair-play",
+    "subtitle": "Les modes payants ne sont ouverts qu'avec votre consentement aux contrôles de fair-play. Le jeu gratuit et classé n'en a jamais besoin.",
+    "given": "Consentement donné le {date} · version {version}",
+    "outdated": "Vous avez accepté une version antérieure. La question vous sera reposée avant votre prochaine session payante.",
+    "none": "Aucun consentement donné. La question vous sera posée avant votre première session payante.",
+    "withdraw": "Retirer",
+    "withdrawNote": "Le retirer ferme les modes payants pour vous ; tout le reste reste ouvert.",
+    "withdrawFailed": "Impossible de retirer votre consentement. Réessayez.",
+    "loadFailed": "Impossible de charger votre consentement fair-play.",
+    "link": "Comment fonctionne le fair-play →"
   }
 }

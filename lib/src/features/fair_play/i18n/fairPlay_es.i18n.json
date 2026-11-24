@@ -12,5 +12,17 @@
     "accept": "Aceptar",
     "notNow": "Ahora no",
     "failed": "No se pudo guardar tu consentimiento. Inténtalo de nuevo."
+  },
+  "settings": {
+    "title": "Juego limpio",
+    "subtitle": "Los modos de pago solo están abiertos con tu consentimiento a las comprobaciones de juego limpio. El juego gratuito y con rating nunca lo necesita.",
+    "given": "Consentimiento dado el {date} · versión {version}",
+    "outdated": "Aceptaste una versión anterior. Te lo preguntaremos de nuevo antes de tu próxima sesión de pago.",
+    "none": "No has dado tu consentimiento. Te lo preguntaremos antes de tu primera sesión de pago.",
+    "withdraw": "Retirar",
+    "withdrawNote": "Retirarlo cierra los modos de pago para ti; todo lo demás sigue abierto.",
+    "withdrawFailed": "No se pudo retirar tu consentimiento. Inténtalo de nuevo.",
+    "loadFailed": "No se pudo cargar tu consentimiento de juego limpio.",
+    "link": "Cómo funciona el juego limpio →"
   }
 }

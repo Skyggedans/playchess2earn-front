@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/features/fair_play/integration/widgets.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/entities/user_settings.dart';
 import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
@@ -13,8 +14,9 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/sponsor/integration/blocks.dart';
 
 /// Settings → Privacy: who can challenge/message the user, online-status
-/// visibility, public-profile ratings and whether a promotion's winners feed
-/// names them.
+/// visibility, public-profile ratings, whether a promotion's winners feed
+/// names them, and the consents the player gave — to the fair-play checks of
+/// paid modes and to brands.
 class PrivacySection extends ConsumerWidget {
   const PrivacySection({super.key});
 
@@ -100,6 +102,8 @@ class PrivacySection extends ConsumerWidget {
             ),
         const SizedBox(height: 18),
         const BlockedPlayersCard(),
+        const SizedBox(height: 18),
+        const FairPlayConsentCard(),
         const SizedBox(height: 18),
         const SponsorConsentsBlock(),
       ],

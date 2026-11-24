@@ -12,5 +12,17 @@
     "accept": "Setuju",
     "notNow": "Nanti saja",
     "failed": "Persetujuan Anda tidak dapat disimpan. Coba lagi."
+  },
+  "settings": {
+    "title": "Fair play",
+    "subtitle": "Mode berbayar hanya terbuka dengan persetujuan Anda atas pemeriksaan fair play. Permainan gratis dan berperingkat tidak pernah memerlukannya.",
+    "given": "Persetujuan diberikan pada {date} · versi {version}",
+    "outdated": "Anda menyetujui versi sebelumnya. Anda akan ditanya lagi sebelum sesi berbayar berikutnya.",
+    "none": "Belum ada persetujuan. Anda akan ditanya sebelum sesi berbayar pertama.",
+    "withdraw": "Tarik",
+    "withdrawNote": "Menarik persetujuan menutup mode berbayar untuk Anda; semua yang lain tetap terbuka.",
+    "withdrawFailed": "Persetujuan Anda tidak dapat ditarik. Coba lagi.",
+    "loadFailed": "Persetujuan fair play Anda tidak dapat dimuat.",
+    "link": "Cara kerja fair play →"
   }
 }

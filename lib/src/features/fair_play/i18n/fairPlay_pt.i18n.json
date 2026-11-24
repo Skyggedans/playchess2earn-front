@@ -12,5 +12,17 @@
     "accept": "Aceitar",
     "notNow": "Agora não",
     "failed": "Não foi possível salvar seu consentimento. Tente novamente."
+  },
+  "settings": {
+    "title": "Fair play",
+    "subtitle": "Os modos pagos só ficam abertos com o seu consentimento às verificações de fair play. O jogo grátis e ranqueado nunca precisa dele.",
+    "given": "Consentimento dado em {date} · versão {version}",
+    "outdated": "Você concordou com uma versão anterior. Perguntaremos de novo antes da sua próxima sessão paga.",
+    "none": "Nenhum consentimento dado. Perguntaremos antes da sua primeira sessão paga.",
+    "withdraw": "Retirar",
+    "withdrawNote": "Retirar fecha os modos pagos para você; todo o resto continua aberto.",
+    "withdrawFailed": "Não foi possível retirar seu consentimento. Tente novamente.",
+    "loadFailed": "Não foi possível carregar seu consentimento de fair play.",
+    "link": "Como funciona o fair play →"
   }
 }

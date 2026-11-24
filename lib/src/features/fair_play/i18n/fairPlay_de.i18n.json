@@ -12,5 +12,17 @@
     "accept": "Zustimmen",
     "notNow": "Nicht jetzt",
     "failed": "Deine Zustimmung konnte nicht gespeichert werden. Versuch es noch einmal."
+  },
+  "settings": {
+    "title": "Fair Play",
+    "subtitle": "Bezahlte Modi sind nur mit deiner Zustimmung zu den Fair-Play-Prüfungen offen. Kostenloses und gewertetes Spiel braucht sie nie.",
+    "given": "Zustimmung erteilt am {date} · Version {version}",
+    "outdated": "Du hast einer früheren Version zugestimmt. Vor deiner nächsten bezahlten Session wirst du erneut gefragt.",
+    "none": "Keine Zustimmung erteilt. Vor deiner ersten bezahlten Session wirst du gefragt.",
+    "withdraw": "Widerrufen",
+    "withdrawNote": "Ein Widerruf schließt die bezahlten Modi für dich; alles andere bleibt offen.",
+    "withdrawFailed": "Deine Zustimmung konnte nicht widerrufen werden. Versuch es noch einmal.",
+    "loadFailed": "Deine Fair-Play-Zustimmung konnte nicht geladen werden.",
+    "link": "So funktioniert Fair Play →"
   }
 }
