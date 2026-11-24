@@ -101,6 +101,10 @@
       "gamesCount": "{games} Partien",
       "notPlayed": "nicht gespielt",
       "notPlayedVariants": "Nicht gespielt · {count} Varianten",
+      "notPlayedChip(param=n)": {
+        "one": "{n} Variante nicht gespielt",
+        "other": "{n} Varianten nicht gespielt"
+      },
       "hideStats": "Details ausblenden ▴",
       "allStats": "Alle Statistiken ▾",
       "overall": "Gesamt",
@@ -175,6 +179,47 @@
         "r2": "In der markierten Partie verlorene Wertung wird wiederhergestellt.",
         "r3": "Das Urteil ist öffentlich: Jede Stimme und Begründung der Prüfer steht im Tribunal-Archiv.",
         "r4": "Vermutest du, dass eine Partie nicht fair war? Fecht sie über den Ergebnisbildschirm der Partie an – Anfechtungen eröffnen Fälle."
+      },
+      "colOpponent": "Gegner",
+      "free": "Gratis",
+      "moves(param=n)": {
+        "one": "{n} Zug",
+        "other": "{n} Züge"
+      },
+      "matchRounds(param=n)": {
+        "one": "Match · {n} Runde",
+        "other": "Match · {n} Runden"
+      },
+      "showRounds": "Runden zeigen",
+      "hideRounds": "Runden ausblenden",
+      "playedWhite": "Mit Weiß",
+      "playedBlack": "Mit Schwarz",
+      "badge": {
+        "win": "Sieg",
+        "loss": "Niederlage",
+        "draw": "Remis",
+        "annulled": "Annulliert"
+      },
+      "ending": {
+        "checkmate": "Schachmatt",
+        "resignation": "Aufgabe",
+        "timeout": "Zeit",
+        "disconnect": "Verbindungsabbruch",
+        "agreement": "Remis durch Vereinbarung",
+        "stalemate": "Patt",
+        "fiftyMove": "50-Züge-Regel",
+        "insufficientMaterial": "Ungenügendes Material",
+        "aborted": "Abgebrochen",
+        "noFirstMove": "Kein erster Zug",
+        "timeoutInsufficientMaterial": "Zeit, ungenügendes Material",
+        "captureLost": "Aufzeichnung verloren"
+      },
+      "when": {
+        "justNow": "gerade eben",
+        "minutes": "vor {n} Min.",
+        "hours": "vor {n} Std.",
+        "yesterday": "Gestern",
+        "days": "vor {n} T."
       }
     },
     "result": {
@@ -184,7 +229,20 @@
       "annulled": "Annulliert"
     },
     "chart": {
-      "today": "Heute"
+      "today": "Heute",
+      "range30d": "30 Tage",
+      "range3m": "3 Monate",
+      "range6m": "6 Monate",
+      "range1y": "Jahr",
+      "ratedGames(param=n)": {
+        "one": "{n} gewertete Partie",
+        "other": "{n} gewertete Partien"
+      },
+      "staked": "Mit Einsatz",
+      "rated": "Gewertet",
+      "free": "Gratis",
+      "dayGames": "{date} · {staked} mit Einsatz · {rated} gewertet · {free} gratis",
+      "weekGames": "Woche vom {date} · {staked} mit Einsatz · {rated} gewertet · {free} gratis"
     },
     "reputation": {
       "title": "Reputation",

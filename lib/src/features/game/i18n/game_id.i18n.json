@@ -92,6 +92,8 @@
     "resignConfirmYes": "Ya, menyerah",
     "timeControl": "{minutes} mnt+{seconds} dtk",
     "toMove": "jalan",
+    "yourMove": "Giliran Anda",
+    "thinking": "Berpikir…",
     "watchingLive": "menonton langsung",
     "spectators": "Penonton",
     "followers": "Pengikut",
@@ -272,9 +274,6 @@
     "title": "Buat langkah pertama Anda"
   },
   "turnBanner": {
-    "yourMove": "Giliran Anda",
-    "thinking": "{nickname} sedang berpikir…",
-    "spectating": "{nickname} jalan · langsung",
     "yourFirstMove": "{time} untuk membuat langkah pertama",
     "theirFirstMove": "{nickname} punya {time} untuk membuat langkah pertama"
   },

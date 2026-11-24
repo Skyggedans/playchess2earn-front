@@ -28,6 +28,7 @@
     "addFunds": "Einzahlen",
     "withdraw": "Auszahlen",
     "historyTitle": "Ein- & Auszahlungen",
+    "chainHistoryTitle": "Krypto-Ein- & Auszahlungen",
     "filterAll": "Alle",
     "filterDeposits": "Einzahlungen",
     "filterWithdrawals": "Auszahlungen",
@@ -243,7 +244,7 @@
     "addFunds": "Einzahlen",
     "withdraw": "Auszahlen",
     "inFlight": "Auszahlung {amount} – {status}",
-    "fullHistory": "Gesamter Verlauf – Profil → Guthaben",
+    "fullHistory": "Gesamter Verlauf – Profil → Wallet",
     "cantLoad": "Dein Guthaben konnte nicht geladen werden"
   },
   "withdrawStatus": {

@@ -92,6 +92,8 @@
     "resignConfirmYes": "Ja, aufgeben",
     "timeControl": "{minutes} Min. + {seconds} Sek.",
     "toMove": "am Zug",
+    "yourMove": "Du bist am Zug",
+    "thinking": "Denkt nach…",
     "watchingLive": "schauen live zu",
     "spectators": "Zuschauer",
     "followers": "Follower",
@@ -272,9 +274,6 @@
     "title": "Mach deinen ersten Zug"
   },
   "turnBanner": {
-    "yourMove": "Du bist am Zug",
-    "thinking": "{nickname} denkt nach…",
-    "spectating": "{nickname} am Zug · live",
     "yourFirstMove": "{time} für deinen ersten Zug",
     "theirFirstMove": "{nickname} hat {time} für den ersten Zug"
   },

@@ -101,6 +101,9 @@
       "gamesCount": "{games} 局",
       "notPlayed": "未下过",
       "notPlayedVariants": "未下过 · {count} 种变体",
+      "notPlayedChip(param=n)": {
+        "other": "{n} 种变体未下过"
+      },
       "hideStats": "隐藏详细数据 ▴",
       "allStats": "全部数据 ▾",
       "overall": "总体",
@@ -175,6 +178,45 @@
         "r2": "在被标记对局中损失的等级分会恢复。",
         "r3": "裁决公开：每位评审的投票和理由都在仲裁庭档案中。",
         "r4": "怀疑某盘对局不公平？在对局结果页面提出争议——争议会开启案件。"
+      },
+      "colOpponent": "对手",
+      "free": "免费",
+      "moves(param=n)": {
+        "other": "{n} 步"
+      },
+      "matchRounds(param=n)": {
+        "other": "比赛 · {n} 轮"
+      },
+      "showRounds": "显示各轮",
+      "hideRounds": "隐藏各轮",
+      "playedWhite": "执白",
+      "playedBlack": "执黑",
+      "badge": {
+        "win": "胜",
+        "loss": "负",
+        "draw": "和",
+        "annulled": "作废"
+      },
+      "ending": {
+        "checkmate": "将死",
+        "resignation": "认输",
+        "timeout": "超时",
+        "disconnect": "断线",
+        "agreement": "协议和棋",
+        "stalemate": "逼和",
+        "fiftyMove": "五十步规则",
+        "insufficientMaterial": "子力不足",
+        "aborted": "已中止",
+        "noFirstMove": "未走第一步",
+        "timeoutInsufficientMaterial": "超时，子力不足",
+        "captureLost": "录制中断"
+      },
+      "when": {
+        "justNow": "刚刚",
+        "minutes": "{n} 分钟前",
+        "hours": "{n} 小时前",
+        "yesterday": "昨天",
+        "days": "{n} 天前"
       }
     },
     "result": {
@@ -184,7 +226,19 @@
       "annulled": "已作废"
     },
     "chart": {
-      "today": "今天"
+      "today": "今天",
+      "range30d": "30 天",
+      "range3m": "3 个月",
+      "range6m": "6 个月",
+      "range1y": "一年",
+      "ratedGames(param=n)": {
+        "other": "{n} 局计分对局"
+      },
+      "staked": "押注",
+      "rated": "计分",
+      "free": "免费",
+      "dayGames": "{date} · 押注 {staked} · 计分 {rated} · 免费 {free}",
+      "weekGames": "{date} 当周 · 押注 {staked} · 计分 {rated} · 免费 {free}"
     },
     "reputation": {
       "title": "信誉",

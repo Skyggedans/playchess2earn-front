@@ -101,6 +101,10 @@
       "gamesCount": "{games} parties",
       "notPlayed": "non joué",
       "notPlayedVariants": "Non joué · {count} variantes",
+      "notPlayedChip(param=n)": {
+        "one": "{n} variante non jouée",
+        "other": "{n} variantes non jouées"
+      },
       "hideStats": "Masquer les stats ▴",
       "allStats": "Toutes les stats ▾",
       "overall": "Global",
@@ -175,6 +179,47 @@
         "r2": "Le classement perdu dans la partie signalée est rétabli.",
         "r3": "Le verdict est public : le vote et le raisonnement de chaque juré figurent dans l’archive du Tribunal.",
         "r4": "Vous soupçonnez une partie déloyale ? Contestez-la depuis l’écran de résultat — ce sont les contestations qui ouvrent les dossiers."
+      },
+      "colOpponent": "Adversaire",
+      "free": "Gratuit",
+      "moves(param=n)": {
+        "one": "{n} coup",
+        "other": "{n} coups"
+      },
+      "matchRounds(param=n)": {
+        "one": "Match · {n} ronde",
+        "other": "Match · {n} rondes"
+      },
+      "showRounds": "Voir les rondes",
+      "hideRounds": "Masquer les rondes",
+      "playedWhite": "Avec les Blancs",
+      "playedBlack": "Avec les Noirs",
+      "badge": {
+        "win": "Victoire",
+        "loss": "Défaite",
+        "draw": "Nulle",
+        "annulled": "Annulée"
+      },
+      "ending": {
+        "checkmate": "Échec et mat",
+        "resignation": "Abandon",
+        "timeout": "Temps",
+        "disconnect": "Déconnexion",
+        "agreement": "Nulle par accord mutuel",
+        "stalemate": "Pat",
+        "fiftyMove": "Règle des 50 coups",
+        "insufficientMaterial": "Matériel insuffisant",
+        "aborted": "Interrompue",
+        "noFirstMove": "Pas de premier coup",
+        "timeoutInsufficientMaterial": "Temps, matériel insuffisant",
+        "captureLost": "Enregistrement perdu"
+      },
+      "when": {
+        "justNow": "à l’instant",
+        "minutes": "il y a {n} min",
+        "hours": "il y a {n} h",
+        "yesterday": "Hier",
+        "days": "il y a {n} j"
       }
     },
     "result": {
@@ -184,7 +229,20 @@
       "annulled": "Annulée"
     },
     "chart": {
-      "today": "Aujourd’hui"
+      "today": "Aujourd’hui",
+      "range30d": "30 jours",
+      "range3m": "3 mois",
+      "range6m": "6 mois",
+      "range1y": "Année",
+      "ratedGames(param=n)": {
+        "one": "{n} partie classée",
+        "other": "{n} parties classées"
+      },
+      "staked": "Avec mise",
+      "rated": "Classées",
+      "free": "Gratuites",
+      "dayGames": "{date} · {staked} avec mise · {rated} classées · {free} gratuites",
+      "weekGames": "Semaine du {date} · {staked} avec mise · {rated} classées · {free} gratuites"
     },
     "reputation": {
       "title": "Réputation",

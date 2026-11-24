@@ -28,6 +28,7 @@
     "addFunds": "Ajouter des fonds",
     "withdraw": "Retirer",
     "historyTitle": "Dépôts et retraits",
+    "chainHistoryTitle": "Dépôts et retraits crypto",
     "filterAll": "Tout",
     "filterDeposits": "Dépôts",
     "filterWithdrawals": "Retraits",
@@ -243,7 +244,7 @@
     "addFunds": "Ajouter des fonds",
     "withdraw": "Retirer",
     "inFlight": "Retrait de {amount} — {status}",
-    "fullHistory": "Historique complet — Profil → Solde",
+    "fullHistory": "Historique complet — Profil → Portefeuille",
     "cantLoad": "Impossible de charger votre solde"
   },
   "withdrawStatus": {

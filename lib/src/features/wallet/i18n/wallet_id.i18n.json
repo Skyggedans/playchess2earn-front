@@ -28,6 +28,7 @@
     "addFunds": "Tambah dana",
     "withdraw": "Tarik",
     "historyTitle": "Deposit & penarikan",
+    "chainHistoryTitle": "Deposit & penarikan kripto",
     "filterAll": "Semua",
     "filterDeposits": "Deposit",
     "filterWithdrawals": "Penarikan",
@@ -243,7 +244,7 @@
     "addFunds": "Tambah dana",
     "withdraw": "Tarik",
     "inFlight": "Penarikan {amount} — {status}",
-    "fullHistory": "Riwayat lengkap — Profil → Saldo",
+    "fullHistory": "Riwayat lengkap — Profil → Dompet",
     "cantLoad": "Gagal memuat saldo Anda"
   },
   "withdrawStatus": {

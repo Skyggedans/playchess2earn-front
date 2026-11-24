@@ -92,6 +92,8 @@
     "resignConfirmYes": "是，认输",
     "timeControl": "{minutes}分+{seconds}秒",
     "toMove": "走棋",
+    "yourMove": "轮到你",
+    "thinking": "思考中…",
     "watchingLive": "正在观战",
     "spectators": "观众",
     "followers": "关注者",
@@ -272,9 +274,6 @@
     "title": "走出你的第一步"
   },
   "turnBanner": {
-    "yourMove": "轮到你走",
-    "thinking": "{nickname}正在思考…",
-    "spectating": "轮到{nickname}走 · 直播",
     "yourFirstMove": "你须在{time}内走出第一步",
     "theirFirstMove": "{nickname}须在{time}内走出第一步"
   },

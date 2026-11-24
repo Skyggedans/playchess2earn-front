@@ -28,6 +28,7 @@
     "addFunds": "入金する",
     "withdraw": "出金",
     "historyTitle": "入出金",
+    "chainHistoryTitle": "暗号資産の入出金",
     "filterAll": "すべて",
     "filterDeposits": "入金",
     "filterWithdrawals": "出金",
@@ -243,7 +244,7 @@
     "addFunds": "入金する",
     "withdraw": "出金",
     "inFlight": "出金 {amount} — {status}",
-    "fullHistory": "全履歴 — プロフィール → 残高",
+    "fullHistory": "全履歴 — プロフィール → ウォレット",
     "cantLoad": "残高を読み込めませんでした"
   },
   "withdrawStatus": {

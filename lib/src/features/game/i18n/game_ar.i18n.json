@@ -92,6 +92,8 @@
     "resignConfirmYes": "نعم، أستسلم",
     "timeControl": "{minutes} د + {seconds} ث",
     "toMove": "الدور",
+    "yourMove": "دورك",
+    "thinking": "يفكر…",
     "watchingLive": "يشاهدون مباشرةً",
     "spectators": "المشاهدون",
     "followers": "المتابعون",
@@ -272,9 +274,6 @@
     "title": "العب نقلتك الأولى"
   },
   "turnBanner": {
-    "yourMove": "دورك",
-    "thinking": "{nickname} يفكر…",
-    "spectating": "دور {nickname} · مباشر",
     "yourFirstMove": "{time} للعب نقلتك الأولى",
     "theirFirstMove": "أمام {nickname} {time} للعب النقلة الأولى"
   },

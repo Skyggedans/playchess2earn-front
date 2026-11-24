@@ -92,6 +92,8 @@
     "resignConfirmYes": "Да, сдаться",
     "timeControl": "{minutes} мин + {seconds} с",
     "toMove": "ходит",
+    "yourMove": "Ваш ход",
+    "thinking": "Думает…",
     "watchingLive": "смотрят вживую",
     "spectators": "Зрители",
     "followers": "Подписчики",
@@ -272,9 +274,6 @@
     "title": "Сделайте первый ход"
   },
   "turnBanner": {
-    "yourMove": "Ваш ход",
-    "thinking": "{nickname} думает…",
-    "spectating": "Ход {nickname} · в эфире",
     "yourFirstMove": "{time} на первый ход",
     "theirFirstMove": "У {nickname} {time} на первый ход"
   },

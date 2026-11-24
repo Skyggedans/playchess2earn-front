@@ -101,6 +101,9 @@
       "gamesCount": "{games} permainan",
       "notPlayed": "belum dimainkan",
       "notPlayedVariants": "Belum dimainkan · {count} varian",
+      "notPlayedChip(param=n)": {
+        "other": "{n} varian belum dimainkan"
+      },
       "hideStats": "Sembunyikan statistik ▴",
       "allStats": "Semua statistik ▾",
       "overall": "Keseluruhan",
@@ -175,6 +178,45 @@
         "r2": "Rating yang hilang di permainan yang ditandai dipulihkan.",
         "r3": "Putusannya publik: suara dan alasan setiap peninjau ada di arsip Tribunal.",
         "r4": "Curiga suatu permainan tidak adil? Ajukan sengketa dari layar hasil permainan — sengketalah yang membuka kasus."
+      },
+      "colOpponent": "Lawan",
+      "free": "Gratis",
+      "moves(param=n)": {
+        "other": "{n} langkah"
+      },
+      "matchRounds(param=n)": {
+        "other": "Pertandingan · {n} ronde"
+      },
+      "showRounds": "Tampilkan ronde",
+      "hideRounds": "Sembunyikan ronde",
+      "playedWhite": "Main Putih",
+      "playedBlack": "Main Hitam",
+      "badge": {
+        "win": "Menang",
+        "loss": "Kalah",
+        "draw": "Remis",
+        "annulled": "Batal"
+      },
+      "ending": {
+        "checkmate": "Skakmat",
+        "resignation": "Menyerah",
+        "timeout": "Waktu habis",
+        "disconnect": "Terputus",
+        "agreement": "Remis sepakat",
+        "stalemate": "Pat",
+        "fiftyMove": "Aturan 50 langkah",
+        "insufficientMaterial": "Materi tidak cukup",
+        "aborted": "Dibatalkan",
+        "noFirstMove": "Tanpa langkah pertama",
+        "timeoutInsufficientMaterial": "Waktu habis, materi tidak cukup",
+        "captureLost": "Rekaman terputus"
+      },
+      "when": {
+        "justNow": "baru saja",
+        "minutes": "{n} mnt lalu",
+        "hours": "{n} jam lalu",
+        "yesterday": "Kemarin",
+        "days": "{n} hr lalu"
       }
     },
     "result": {
@@ -184,7 +226,19 @@
       "annulled": "Dibatalkan"
     },
     "chart": {
-      "today": "Hari ini"
+      "today": "Hari ini",
+      "range30d": "30 hari",
+      "range3m": "3 bulan",
+      "range6m": "6 bulan",
+      "range1y": "1 tahun",
+      "ratedGames(param=n)": {
+        "other": "{n} permainan berperingkat"
+      },
+      "staked": "Taruhan",
+      "rated": "Berperingkat",
+      "free": "Gratis",
+      "dayGames": "{date} · {staked} taruhan · {rated} berperingkat · {free} gratis",
+      "weekGames": "Minggu {date} · {staked} taruhan · {rated} berperingkat · {free} gratis"
     },
     "reputation": {
       "title": "Reputasi",

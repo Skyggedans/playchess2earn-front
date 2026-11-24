@@ -28,6 +28,7 @@
     "addFunds": "Adicionar saldo",
     "withdraw": "Sacar",
     "historyTitle": "Depósitos e saques",
+    "chainHistoryTitle": "Depósitos e saques cripto",
     "filterAll": "Tudo",
     "filterDeposits": "Depósitos",
     "filterWithdrawals": "Saques",
@@ -243,7 +244,7 @@
     "addFunds": "Adicionar saldo",
     "withdraw": "Sacar",
     "inFlight": "Saque de {amount} — {status}",
-    "fullHistory": "Histórico completo — Perfil → Saldo",
+    "fullHistory": "Histórico completo — Perfil → Carteira",
     "cantLoad": "Não foi possível carregar seu saldo"
   },
   "withdrawStatus": {

@@ -28,6 +28,7 @@
     "addFunds": "充值",
     "withdraw": "提现",
     "historyTitle": "充值与提现",
+    "chainHistoryTitle": "加密货币充值与提现",
     "filterAll": "全部",
     "filterDeposits": "充值",
     "filterWithdrawals": "提现",
@@ -243,7 +244,7 @@
     "addFunds": "充值",
     "withdraw": "提现",
     "inFlight": "提现 {amount} — {status}",
-    "fullHistory": "完整记录 — 个人资料 → 余额",
+    "fullHistory": "完整记录 — 个人资料 → 钱包",
     "cantLoad": "无法加载你的余额"
   },
   "withdrawStatus": {

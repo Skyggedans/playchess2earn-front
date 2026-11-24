@@ -92,6 +92,8 @@
     "resignConfirmYes": "Sim, desistir",
     "timeControl": "{minutes} min+{seconds} s",
     "toMove": "a jogar",
+    "yourMove": "Sua vez",
+    "thinking": "Pensando…",
     "watchingLive": "assistindo ao vivo",
     "spectators": "Espectadores",
     "followers": "Seguidores",
@@ -272,9 +274,6 @@
     "title": "Faça seu primeiro lance"
   },
   "turnBanner": {
-    "yourMove": "Sua vez",
-    "thinking": "{nickname} está pensando…",
-    "spectating": "Vez de {nickname} · ao vivo",
     "yourFirstMove": "{time} para fazer seu primeiro lance",
     "theirFirstMove": "{nickname} tem {time} para fazer o primeiro lance"
   },

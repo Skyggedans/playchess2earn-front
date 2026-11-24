@@ -28,6 +28,7 @@
     "addFunds": "إضافة رصيد",
     "withdraw": "سحب",
     "historyTitle": "الإيداعات والسحوبات",
+    "chainHistoryTitle": "إيداعات وسحوبات العملات المشفرة",
     "filterAll": "الكل",
     "filterDeposits": "الإيداعات",
     "filterWithdrawals": "السحوبات",
@@ -243,7 +244,7 @@
     "addFunds": "إضافة رصيد",
     "withdraw": "سحب",
     "inFlight": "سحب {amount}: {status}",
-    "fullHistory": "السجل الكامل: الملف الشخصي ← الرصيد",
+    "fullHistory": "السجل الكامل: الملف الشخصي ← المحفظة",
     "cantLoad": "تعذّر تحميل رصيدك"
   },
   "withdrawStatus": {

@@ -92,6 +92,8 @@
     "resignConfirmYes": "Oui, abandonner",
     "timeControl": "{minutes} min+{seconds} s",
     "toMove": "au trait",
+    "yourMove": "À vous",
+    "thinking": "Réflexion…",
     "watchingLive": "regardent en direct",
     "spectators": "Spectateurs",
     "followers": "Abonnés",
@@ -272,9 +274,6 @@
     "title": "Jouez votre premier coup"
   },
   "turnBanner": {
-    "yourMove": "À vous",
-    "thinking": "{nickname} réfléchit…",
-    "spectating": "{nickname} au trait · en direct",
     "yourFirstMove": "{time} pour jouer votre premier coup",
     "theirFirstMove": "{nickname} a {time} pour jouer le premier coup"
   },

@@ -28,6 +28,7 @@
     "addFunds": "Пополнить",
     "withdraw": "Вывести",
     "historyTitle": "Пополнения и выводы",
+    "chainHistoryTitle": "Криптопополнения и выводы",
     "filterAll": "Все",
     "filterDeposits": "Пополнения",
     "filterWithdrawals": "Выводы",
@@ -243,7 +244,7 @@
     "addFunds": "Пополнить",
     "withdraw": "Вывести",
     "inFlight": "Вывод {amount} — {status}",
-    "fullHistory": "Вся история — Профиль → Баланс",
+    "fullHistory": "Вся история — Профиль → Кошелёк",
     "cantLoad": "Не удалось загрузить баланс"
   },
   "withdrawStatus": {

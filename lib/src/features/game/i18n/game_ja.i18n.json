@@ -92,6 +92,8 @@
     "resignConfirmYes": "はい、投了します",
     "timeControl": "{minutes}分+{seconds}秒",
     "toMove": "の手番",
+    "yourMove": "あなたの手番",
+    "thinking": "考慮中…",
     "watchingLive": "ライブ観戦中",
     "spectators": "観戦者",
     "followers": "フォロワー",
@@ -272,9 +274,6 @@
     "title": "最初の一手を指してください"
   },
   "turnBanner": {
-    "yourMove": "あなたの手番",
-    "thinking": "{nickname} が考慮中…",
-    "spectating": "{nickname} の手番 · ライブ",
     "yourFirstMove": "最初の一手まで残り {time}",
     "theirFirstMove": "{nickname} の最初の一手まで残り {time}"
   },
