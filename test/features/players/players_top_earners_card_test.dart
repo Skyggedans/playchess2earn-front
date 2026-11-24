@@ -41,7 +41,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Top earners'), findsOneWidget);
+    expect(find.text('Biggest winners'), findsOneWidget);
     expect(find.text('This week ›'), findsOneWidget);
     expect(find.text('Inventing_Invention'), findsOneWidget);
     expect(find.text('5,486'), findsOneWidget);
@@ -56,7 +56,7 @@ void main() {
       PlayersTopEarners(period: 'week', rows: const IListConst([])),
     );
 
-    expect(find.text('Nobody is up on the week yet.'), findsOneWidget);
+    expect(find.text('Nobody is ahead on the week yet.'), findsOneWidget);
     expect(find.byType(EmptyState), findsOneWidget);
   });
 

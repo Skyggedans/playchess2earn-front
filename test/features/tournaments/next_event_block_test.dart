@@ -118,7 +118,7 @@ void main() {
       );
 
       // Nothing was ever going to be paid.
-      expect(free, 'Free & rated — points and rating only');
+      expect(free, 'Free to enter · points and rating');
       expect(paid, 'Paid out');
     });
   });

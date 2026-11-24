@@ -105,7 +105,7 @@ void main() {
         _refusal('SPONSOR_YOUTH_CATEGORY', statusCode: 403),
         brandName: 'NORDWING',
       ),
-      "NORDWING can't sponsor a youth event: its category is not carried for "
+      "NORDWING can't sponsor a youth event: its category isn't approved for "
       'all ages.',
     );
   });
@@ -118,7 +118,7 @@ void main() {
         tester,
         _refusal('SPONSOR_YOUTH_MONEY_MISSION', statusCode: 403),
       ),
-      "This campaign pays money missions, so it can't take a youth event.",
+      "This campaign pays money for missions, so it can't back a youth event.",
     );
   });
 

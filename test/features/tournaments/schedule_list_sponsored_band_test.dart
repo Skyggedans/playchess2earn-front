@@ -210,6 +210,6 @@ void main() {
     await _pump(tester, [_nordwingFriday]);
 
     expect(find.text('About the sponsors →'), findsNothing);
-    expect(find.text('Guaranteed fund · money only'), findsNothing);
+    expect(find.text('Guaranteed prize fund'), findsNothing);
   });
 }

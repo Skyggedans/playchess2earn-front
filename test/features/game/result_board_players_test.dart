@@ -175,7 +175,7 @@ void main() {
                     whiteScore: '1',
                     blackScore: '0',
                     outcome: .whiteWon,
-                    headline: 'White is victorious',
+                    headline: 'White wins',
                     endingText: 'by resignation',
                     white: AnalysisPlayerInfo(rating: 1163),
                     black: AnalysisPlayerInfo(rating: 1269),

@@ -85,7 +85,7 @@ Future<void> _pump(
 }
 
 /// The scoreboard over the analysis names the winner, as the mockup's does —
-/// "qwerty56 wins", not "Black is victorious" — while a draw stays a draw
+/// "qwerty56 wins", not "Black wins" — while a draw stays a draw
 /// (EG-773).
 void main() {
   testWidgets('a decided round names its winner', (tester) async {

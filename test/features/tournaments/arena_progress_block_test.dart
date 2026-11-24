@@ -61,7 +61,7 @@ void main() {
 
     await _pump(tester, tournament);
 
-    expect(find.text('Your first pairing is on its way'), findsNothing);
+    expect(find.text('Finding your first opponent'), findsNothing);
   });
 }
 

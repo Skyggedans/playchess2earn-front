@@ -25,7 +25,7 @@ void main() {
     ) async {
       await _pumpJoin(tester, fee: 10, availableUsd: 4);
 
-      expect(find.text('Top up to join'), findsOneWidget);
+      expect(find.text('Add funds to join'), findsOneWidget);
       expect(find.text('Join for 10'), findsNothing);
     });
 

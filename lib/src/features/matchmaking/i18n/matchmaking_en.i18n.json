@@ -4,21 +4,21 @@
     "stake": "Stake",
     "poolBoth": "{count} searching at this stake · avg wait {wait}s",
     "poolCountOnly": "{count} searching at this stake",
-    "poolAlone": "You're first at this stake — hang on",
+    "poolAlone": "You're the first at this stake — hang on",
     "cancel": "Cancel search",
-    "timeLeft": "Gives up in {time}"
+    "timeLeft": "Search ends in {time}"
   },
   "noOpponent": {
     "title": "No opponent found",
-    "body": "Nobody took these terms within {seconds} seconds. Search again, or pick a game from the lobby.",
+    "body": "Nobody took these terms within {seconds} seconds. Search again, or pick a game in the lobby.",
     "searchAgain": "Search again",
     "browseLobby": "Browse the lobby"
   },
   "found": {
     "tag": "Opponent found",
-    "bothStake": "Both stake",
+    "bothStake": "Each stakes",
     "winnerTakes": "winner takes",
-    "expiresIn": "auto-declines in {time}",
+    "expiresIn": "declined automatically in {time}",
     "decline": "Decline",
     "accept": "Accept · stake",
     "opponentAccepted": "{nickname} has already accepted"
@@ -28,19 +28,19 @@
     "casual": "casual"
   },
   "escrow": {
-    "title": "Stake escrowed",
-    "subtitle": "Your stake is held safely. The game begins the moment {nickname} matches it.",
+    "title": "Stake held in escrow",
+    "subtitle": "Your stake is held in escrow. The game begins as soon as {nickname} puts in theirs.",
     "waiting": "Waiting for {nickname} to confirm their stake…",
-    "cancel": "Cancel & refund"
+    "cancel": "Cancel and get the stake back"
   },
   "entry": {
     "quickPair": "Find an opponent",
     "searching": "Searching…"
   },
   "errors": {
-    "signIn": "Sign in to play for stakes",
-    "expired": "That match offer expired — searching again",
-    "failed": "Something went wrong. Try again.",
+    "signIn": "Sign in to play for a stake",
+    "expired": "That offer expired — searching again",
+    "failed": "The search didn't go through. Try again.",
     "stalled": "Matchmaking isn't answering. Check your connection and try again.",
     "retry": "Try again",
     "leave": "Leave",

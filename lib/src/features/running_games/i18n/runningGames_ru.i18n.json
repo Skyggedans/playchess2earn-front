@@ -1,7 +1,7 @@
 {
   "runningGamesCard": {
-    "active": "Активных: {count}",
-    "empty": "Нет текущих партий",
+    "active": "Идёт: {count}",
+    "empty": "Сейчас нет партий",
     "title": "Мои партии"
   },
   "runningGameTile": {

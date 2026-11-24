@@ -84,8 +84,8 @@ void main() {
   testWidgets('both boards render, with the day\'s numbers', (tester) async {
     await _pump(tester, highlights: _highlights);
 
-    expect(find.text('Top pools today'), findsOneWidget);
-    expect(find.text('Top earners today'), findsOneWidget);
+    expect(find.text('Biggest pots today'), findsOneWidget);
+    expect(find.text('Biggest winnings today'), findsOneWidget);
     expect(find.text('kingslayer_x vs angryswan732'), findsOneWidget);
     expect(find.text('2140'), findsOneWidget);
     expect(find.text('zugzwang_zoe'), findsOneWidget);
@@ -116,7 +116,7 @@ void main() {
       await _pump(tester);
 
       expect(find.text('No money boards yet today.'), findsOneWidget);
-      expect(find.text('Nobody is up on the day yet.'), findsOneWidget);
+      expect(find.text('Nobody is ahead on the day yet.'), findsOneWidget);
     },
   );
 }

@@ -145,7 +145,7 @@ void main() {
   // button, menu and questions the phone tiers show beside the move bar. It
   // used to have a simpler set of its own, in which a move-back went out
   // unasked and there was no fifteen seconds.
-  testWidgets("the menu's Request move-back asks first, then sends the "
+  testWidgets("the menu's Ask for a takeback asks first, then sends the "
       'take-back request', (tester) async {
     final commands = _RecordingCommands();
 
@@ -164,7 +164,7 @@ void main() {
     expect(commands.offerDrawCalls, 0);
   });
 
-  testWidgets("the menu's Propose a draw sends the draw offer", (tester) async {
+  testWidgets("the menu's Offer a draw sends the draw offer", (tester) async {
     final commands = _RecordingCommands();
 
     await _pump(tester, _live(), commands);

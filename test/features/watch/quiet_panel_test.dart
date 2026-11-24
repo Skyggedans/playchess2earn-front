@@ -163,7 +163,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text("Sign in and we'll ping you before it starts."),
+      find.text("Sign in and we'll remind you before it starts."),
       findsOneWidget,
     );
   });
@@ -217,10 +217,10 @@ void main() {
       ],
     );
 
-    // `design/watch-data.jsx:81`: "Blitz 3+2 · open", then the buy-in.
-    expect(find.textContaining('Blitz 3+2 · open · buy-in'), findsOneWidget);
+    // `design/watch-data.jsx:81`: "Blitz 3+2 · open", then the entry fee.
+    expect(find.textContaining('Blitz 3+2 · open · entry'), findsOneWidget);
     expect(
-      find.textContaining('Blitz 3+2 · 1200–1600 · buy-in'),
+      find.textContaining('Blitz 3+2 · 1200–1600 · entry'),
       findsOneWidget,
     );
   });

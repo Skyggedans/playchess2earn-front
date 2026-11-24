@@ -131,8 +131,8 @@ void main() {
     expect(find.text('Pending review'), findsOneWidget);
     expect(
       find.text(
-        "Zenith isn't verified yet, so it can't fund this event. Run it "
-        'credit-only: the name and colour go on the event, and no money '
+        "Zenith isn't verified yet, so it can't fund this event. You can "
+        'still credit it: the name and colour go on the event, and no money '
         'moves.',
       ),
       findsOneWidget,

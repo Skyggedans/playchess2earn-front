@@ -12,7 +12,7 @@
       "one": "{count} партия идёт",
       "few": "{count} партии идут",
       "many": "{count} партий идёт",
-      "other": "{count} партии идёт"
+      "other": "{count} партии идут"
     },
     "inLobby": "{count} в лобби",
     "showOnline": "Показать, кто онлайн"
@@ -60,7 +60,7 @@
     },
     "statusOnline": "Онлайн",
     "statusPlaying": "Играет",
-    "statusIdle": "Неактивен",
+    "statusIdle": "Не играет",
     "statusOffline": "Офлайн",
     "memberSince": "с {year}",
     "showing": "Показано {from}–{to} из {total}",
@@ -91,15 +91,15 @@
   },
   "rail": {
     "quickTitle": "Найти соперника сейчас",
-    "quickSub": "Без списка — подберём соперника с вашим рейтингом и ставкой за секунды.",
+    "quickSub": "Без списка: подберём соперника близкого рейтинга с вашей ставкой.",
     "quickOnline(param=n)": {
       "one": "Сейчас онлайн {count} игрок",
       "few": "Сейчас онлайн {count} игрока",
       "many": "Сейчас онлайн {count} игроков",
       "other": "Сейчас онлайн {count} игрока"
     },
-    "quickCta": "Быстрая игра",
-    "earnersTitle": "Лучшие по выигрышу",
+    "quickCta": "Быстрый подбор",
+    "earnersTitle": "Больше всех выиграли",
     "earnersPeriod": "За неделю",
     "earnersSub": "{cc} · {winPct}% побед",
     "earnersEmpty": "За эту неделю пока никто не в плюсе."
@@ -114,7 +114,7 @@
     "noRating": "Нет рейтинга в этой категории",
     "recentForm": "Форма",
     "noForm": "Завершённых партий пока нет",
-    "joined": "С нами с {year}",
+    "joined": "На сайте с {year}",
     "viewProfile": "Открыть профиль",
     "close": "Закрыть",
     "selectHint": "Выберите игрока, чтобы увидеть его карточку"

@@ -1,13 +1,13 @@
 {
   "boardClosed": {
     "awayTitle": "Your game was closed",
-    "awaySubtitle": "You were away, so it left the lobby and nobody can join it. Any stake is back on your balance.",
+    "awaySubtitle": "You were away, so it left the lobby and nobody can join it. If it had a stake, the stake is back on your balance.",
     "title": "This game is closed",
     "subtitle": "It is no longer open to join."
   },
   "boardWaiting": {
-    "title": "Waiting for opponent to join…",
-    "subtitle": "The board unlocks and clocks start when both players are ready."
+    "title": "Waiting for an opponent…",
+    "subtitle": "The board unlocks when your opponent sits down. The clocks start once you've both moved."
   },
   "chatWaiting": "Chat opens when your opponent joins.",
   "checkmate": "Checkmate",
@@ -15,17 +15,17 @@
   "gameAborted": "Game aborted",
   "gameControls": {
     "offerDraw": "Offer a draw",
-    "offerRevertMove": "Offer revert move",
+    "offerRevertMove": "Ask for a takeback",
     "resign": "Resign",
-    "revertMoveOfferReceived": "Your opponent proposes a takeback"
+    "revertMoveOfferReceived": "Your opponent asks for a takeback"
   },
   "gameHistory": {
     "collapse": "Collapse",
     "expand": "Expand",
-    "itsYourTurn": "It's your turn!",
+    "itsYourTurn": "Your move",
     "youPlayPieces(context = SideContext)": {
-      "white": "You play white pieces",
-      "black": "You play black pieces"
+      "white": "You play White",
+      "black": "You play Black"
     },
     "moves": "Moves",
     "noMovesYet": "No moves yet",
@@ -80,9 +80,9 @@
     "finished": "finished",
     "matchingSub": "Matching a player at your level",
     "noLimit": "No time limit",
-    "offerDraw": "Propose a draw",
+    "offerDraw": "Offer a draw",
     "playingNow": "playing now",
-    "proposeMoveBack": "Request move-back",
+    "proposeMoveBack": "Ask for a takeback",
     "rated": "Rated",
     "ready": "ready",
     "notShared": "not shared",
@@ -97,7 +97,7 @@
     "watchingLive": "watching live",
     "spectators": "Spectators",
     "followers": "Followers",
-    "prizePool": "Prize pool",
+    "prizePool": "Winnings",
     "stakeEach": "Stake {amount} each",
     "waiting": "waiting to start",
     "waitingForOpponent": "Waiting for opponent…",
@@ -109,14 +109,14 @@
   "rematch": "Rematch",
   "rematchAccept": "Accept rematch",
   "rematchOfferSent": "Rematch offer sent",
-  "rematchOffered": "Your opponent wants to play a new game with you",
+  "rematchOffered": "Your opponent offers a rematch",
   "rematchWithdraw": "Withdraw offer",
   "rematchWithStake": "Rematch · ${stake}",
   "result": {
     "gameOver": "Game over",
     "youLost": "You lost",
     "youWon": "You won!",
-    "forfeitTitle": "Forfeit — connection timed out",
+    "forfeitTitle": "Forfeit — connection lost",
     "forfeitSubtitle": "Offline for the full {grace} grace window · counted as a loss",
     "opponentForfeitSubtitle": "{opponent} didn't return within the {grace} grace window",
     "abandonmentTitle": "You win by abandonment",
@@ -127,15 +127,15 @@
     "refund": "refund",
     "noRatingChange": "Your rating is unchanged",
     "analyze": "Analyze game",
-    "findNewGame": "Find new game",
+    "findNewGame": "New game",
     "sharePgn": "Share · Download PGN",
     "pgnEmpty": "This game has no moves to export",
     "pgnFailed": "The game could not be downloaded"
   },
   "playerWins": "{nickname} wins",
   "sideIsVictorious(context = SideContext)": {
-    "white": "White is victorious",
-    "black": "Black is victorious"
+    "white": "White wins",
+    "black": "Black wins"
   },
   "sideResigned(context = SideContext)": {
     "white": "White resigned",
@@ -144,15 +144,15 @@
   "spectators": {
     "title": "Spectators",
     "watching": "watching",
-    "note": "People are watching this game live — following every move.",
+    "note": "These people are watching the game live.",
     "empty": "No spectators are watching yet.",
-    "guestsOnly": "Nobody signed in is watching — the count above includes guests, who have no name to show.",
+    "guestsOnly": "No signed-in players are watching — the count above is guests, who have no name to show.",
     "live": "live",
     "you(nickname)": "{nickname} (you)"
   },
   "sideTimedOut(context = SideContext)": {
-    "white": "White timeout",
-    "black": "Black timeout"
+    "white": "White ran out of time",
+    "black": "Black ran out of time"
   },
   "stalemate": "Stalemate",
   "tabs": {
@@ -183,12 +183,12 @@
     "spectatorsNote": "Spectators can watch live once the game starts",
     "spectatorsWatching": "{count} already watching — they see the game the moment it starts"
   },
-  "welcomeMessage": "Hi {name}. Let's play and win money!",
+  "welcomeMessage": "Hi {name}. Ready for a game?",
   "connection": {
     "lost": {
       "title": "Connection lost",
       "escrowLead": "Your ",
-      "escrowTail": " stake is safe in escrow.",
+      "escrowTail": " stake stays in escrow.",
       "escrowNote": " Nothing is settled while we reconnect — the game state is stored on the server.",
       "escrowCasual": "Nothing is settled while we reconnect — the game state is stored on the server.",
       "untilForfeit": "until forfeit",
@@ -211,8 +211,8 @@
     },
     "opponentOffline": {
       "lead": "Your ",
-      "leadTail": " stake is safe — you can't lose while {opponent} is offline.",
-      "leadCasual": "{opponent} is offline — you can't lose while they are away.",
+      "leadTail": " stake stays in escrow while {opponent} is offline.",
+      "leadCasual": "{opponent} has gone offline.",
       "rule": "Their clock keeps running, same rule as for you.",
       "winIn": " If they don't reconnect within {time}, you win by abandonment.",
       "winInWithAmount": " If they don't reconnect within {time}, you win by abandonment — {amount} credited to your balance.",
@@ -222,7 +222,7 @@
       "claimWin": "Claim win"
     },
     "captureLapse": {
-      "title": "Restore your screen sharing",
+      "title": "Your recording stopped",
       "countdown": "The game is lost in {time} unless your camera, microphone and screen are shared again.",
       "countdownNoScreen": "The game is lost in {time} unless your camera and microphone are shared again.",
       "notShared": "Your camera, microphone and screen must stay shared for the whole game. Share again now, or a 30-second countdown starts.",
@@ -255,14 +255,14 @@
     "drawByFiftyMove": "Draw by the fifty-move rule",
     "drawByInsufficientMaterial": "Draw — neither side can mate",
     "youTimedOutNoMate": "You ran out of time, but {nickname} couldn't mate — draw",
-    "opponentTimedOutNoMate": "{nickname} ran out of time, but couldn't be mated — draw",
+    "opponentTimedOutNoMate": "{nickname} ran out of time, but you couldn't mate — draw",
     "drawByTimeoutNoMate": "Time ran out, but the other side couldn't mate — draw",
-    "aborted": "The game was aborted before it finished",
+    "aborted": "The game was aborted",
     "rated": "rated",
     "casual": "casual"
   },
   "dispute": {
-    "link": "Think this was our fault? File a dispute — we check the server logs.",
+    "link": "Think this was our fault? File a dispute — we'll check the server's record of the game.",
     "title": "Dispute this result",
     "body": "Tell us what happened. We keep the server's record of every move and every connection for this game, and we will read it against what you describe.",
     "hint": "What went wrong?",
@@ -280,24 +280,24 @@
   "controls": {
     "abort": "Abort",
     "addTime": "15 sec",
-    "addTimeOffer": "Offer +15 seconds",
+    "addTimeOffer": "Give your opponent 15 seconds",
     "more": "More actions"
   },
   "payout": {
     "yourStake": "Your stake",
     "opponentStake": "{opponent}'s stake",
     "pot": "Pot",
-    "rake": "Platform rake",
-    "rakePercent": "Platform rake ({percent}% of the winnings)",
+    "rake": "Platform fee",
+    "rakePercent": "Platform fee ({percent}% of the winnings)",
     "paidToOpponent": "Paid to {opponent}",
     "creditedToBalance": "Credited to balance",
     "refunded": "Stakes refunded",
     "balanceNow": "Balance now {balance}",
     "notSettled": "Nothing has moved on your balance — settlement is switched off in this environment.",
-    "symmetry": "The same maths works in your favour when an opponent abandons a game against you.",
-    "symmetryWin": "Abandonment is settled by the server — claiming just speeds it up. The same grace window protected {opponent} to the last second."
+    "symmetry": "The same rule pays you when an opponent abandons a game.",
+    "symmetryWin": "The server settles an abandoned game on its own — claiming only speeds it up. The same grace window protected {opponent} to the last second."
   },
-  "unavailable": "This game could not be loaded",
+  "unavailable": "Couldn't load this game",
   "retry": "Try again",
   "stakeRefusal": {
     "mine": "You can't stake {amount} on this rematch right now.",
@@ -306,7 +306,7 @@
   "rematchStake": {
     "needMore": "Need {amount} more to play the rematch",
     "needMoreShort": "Need {amount} more",
-    "paused": "Money play is paused — the rematch can wait for your break to end",
+    "paused": "Money games are paused for your break — the rematch can wait until it ends",
     "pausedShort": "Money play paused"
   },
   "refusal": {
@@ -321,7 +321,7 @@
     "cannotTakeBack": "That move can't be taken back.",
     "noClock": "There's no running clock to give time to.",
     "gameGone": "This game is no longer available.",
-    "generic": "That didn't go through."
+    "generic": "That didn't go through. Try again."
   },
   "pocket": {
     "white": "White's pieces in hand",

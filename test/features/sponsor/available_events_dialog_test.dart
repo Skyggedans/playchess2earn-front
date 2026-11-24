@@ -188,12 +188,12 @@ void main() {
       (
         'SPONSOR_YOUTH_MONEY_MISSION',
         409,
-        "This campaign pays money missions, so it can't take a youth event.",
+        "This campaign pays money for missions, so it can't back a youth event.",
       ),
       (
         'SPONSOR_YOUTH_CATEGORY',
         403,
-        "NORDWING can't sponsor a youth event: its category is not carried for all ages.",
+        "NORDWING can't sponsor a youth event: its category isn't approved for all ages.",
       ),
     ]) {
       testWidgets(code, (tester) async {

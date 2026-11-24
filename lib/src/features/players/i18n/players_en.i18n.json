@@ -85,16 +85,16 @@
   },
   "rail": {
     "quickTitle": "Find an opponent now",
-    "quickSub": "Skip the list — we'll match you with someone at your rating and stake in seconds.",
+    "quickSub": "Skip the list — we'll look for an opponent near your rating at your stake.",
     "quickOnline(param=n)": {
       "one": "{count} player online right now",
       "other": "{count} players online right now"
     },
     "quickCta": "Quick match",
-    "earnersTitle": "Top earners",
+    "earnersTitle": "Biggest winners",
     "earnersPeriod": "This week",
     "earnersSub": "{cc} · {winPct}% win rate",
-    "earnersEmpty": "Nobody is up on the week yet."
+    "earnersEmpty": "Nobody is ahead on the week yet."
   },
   "preview": {
     "wins": "Wins",

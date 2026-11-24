@@ -1,10 +1,10 @@
 {
   "runningGamesCard": {
     "active": "{count} active",
-    "empty": "No running games",
+    "empty": "No games in progress",
     "title": "My games"
   },
   "runningGameTile": {
-    "madeMove": "Opponent played"
+    "madeMove": "Opponent moved"
   }
 }

@@ -196,8 +196,8 @@ void main() {
       tweaks: const WatchTweaks(hasRail: false),
     );
 
-    expect(find.text('Top pools today'), findsNothing);
-    expect(find.text('Top earners today'), findsNothing);
+    expect(find.text('Biggest pots today'), findsNothing);
+    expect(find.text('Biggest winnings today'), findsNothing);
   });
 
   testWidgets('narrowing the filters asks the server, not the snapshot', (

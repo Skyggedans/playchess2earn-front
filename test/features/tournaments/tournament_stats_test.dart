@@ -57,7 +57,7 @@ void main() {
       _record(bySpeed: [_speed(.blitz, tournaments: 8, points: 96)]),
     );
 
-    expect(find.text('Earned'.toUpperCase()), findsNothing);
+    expect(find.text('Won'.toUpperCase()), findsNothing);
   });
 
   testWidgets('winnings show when there are some', (tester) async {
@@ -68,7 +68,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Earned'.toUpperCase()), findsOneWidget);
+    expect(find.text('Won'.toUpperCase()), findsOneWidget);
     expect(find.text('250'), findsOneWidget);
   });
 }

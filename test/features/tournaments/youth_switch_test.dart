@@ -215,7 +215,7 @@ void main() {
 
       expect(
         tester.widget<Text>(find.byKey(E2eKeys.wizardRefusal)).data,
-        "NORDWING can't sponsor a youth event: its category is not carried "
+        "NORDWING can't sponsor a youth event: its category isn't approved "
         'for all ages.',
       );
     }),
@@ -237,7 +237,7 @@ void main() {
 
       expect(
         tester.widget<Text>(find.byKey(E2eKeys.wizardRefusal)).data,
-        "This campaign pays money missions, so it can't take a youth event.",
+        "This campaign pays money for missions, so it can't back a youth event.",
       );
     }),
   );

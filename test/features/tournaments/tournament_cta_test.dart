@@ -85,7 +85,7 @@ void main() {
 
     expect(find.text('Join now'), findsOneWidget);
     expect(
-      find.text('Late join open — you are paired into the next game'),
+      find.text("Late join is open — you're paired into the next game"),
       findsOneWidget,
     );
   });

@@ -1,28 +1,28 @@
 {
   "balanceCard": {
     "addFunds": "Add funds",
-    "frozenAmount": "Frozen {amount}",
+    "frozenAmount": "Held {amount}",
     "yourBalance": "Your balance",
-    "frozenComment": "Money is frozen pending consideration of the complaint"
+    "frozenComment": "This money is held while a report about one of your games is reviewed"
   },
   "gameAmountCard": {
-    "orChooseQuickBet": "or choose quick bet",
-    "setAmountForStartGame": "Set amount for start game",
-    "title": "Set game amount"
+    "orChooseQuickBet": "or pick a quick stake",
+    "setAmountForStartGame": "Set a stake to start the game",
+    "title": "Stake"
   },
   "gameTimeCard": {
     "addIncrement": "+ add increment",
-    "limited": "Limited",
+    "limited": "Timed",
     "removeIncrement": "- remove increment",
-    "title": "Game time",
-    "unlimited": "Unlimited"
+    "title": "Time control",
+    "unlimited": "No time limit"
   },
   "title": "Lobby",
   "recordedJoin": {
     "title": "This game is recorded",
-    "body": "Its creator chose Full fair-play, so both players share their camera, microphone and screen for the whole game. Your browser asks for them next.",
-    "note": "Encrypted, kept 30 days, reviewed by a moderator only if reported.",
-    "ownSetting": "Fair-play in the form beside the lobby is for a game you create. It does not change this one.",
+    "body": "Its creator chose Full fair play, so both players share their camera, microphone and screen for the whole game. Your browser asks for them next.",
+    "note": "Encrypted and kept 30 days. Opened only if the game is reported.",
+    "ownSetting": "The fair-play setting in the form beside the lobby is for a game you create. It doesn't change this one.",
     "confirm": "Join and share",
     "cancel": "Not now"
   },
@@ -49,12 +49,12 @@
     "sortBoostedFirst": "Boosted games stay on top",
     "retry": "Try again",
     "yourGame": "Your game · ",
-    "waitingFor": "waiting {wait} for an opponent · starts when you both move",
+    "waitingFor": "waiting {wait} for an opponent · the clock starts once you've both moved",
     "openBoard": "Open board",
     "noMatch": "No open games match this filter.",
     "noMatchHint": "Widen the filter, or clear it to see the whole lobby.",
     "noGames": "No open games right now",
-    "noGamesHint": "Create one and it shows up here for others to join, or check back in a moment.",
+    "noGamesHint": "Create one and it shows up here for others to join — or check back in a moment.",
     "playersOnline(param=n)": {
       "one": "{count} player online right now",
       "other": "{count} players online right now"
@@ -82,8 +82,8 @@
     "filterAll": "All",
     "joinError": "Could not join the game",
     "joinRatingClosed": "This game is not open to your rating",
-    "ratingClosedHint": "Open to ratings {range}. Yours is outside it.",
-    "boostApplied": "Boosted! Your game is now #{pos} of {total}",
+    "ratingClosedHint": "Open to ratings {range}. Yours is outside that range.",
+    "boostApplied": "Boosted — your game is now #{pos} of {total}",
     "boostError": "Could not boost the game",
     "filterButton": "Filter games",
     "filterTitle": "Filter the lobby",
@@ -100,23 +100,23 @@
     "pageNext": "Next page"
   },
   "boost": {
-    "heading": "Move your game higher — find an opponent faster",
-    "sub": "The lobby puts boosted games first, then orders the rest by {sort}. Yours sits at #{pos} of {total}. Pay once to move it up — games near the top get joined sooner.",
-    "note": "It's competitive: another player can boost past you. We'll tell you if you slip, so you can decide whether to top up.",
+    "heading": "Move your game up the lobby",
+    "sub": "The lobby shows boosted games first, then sorts the rest by {sort}. Yours is #{pos} of {total}. Pay once to move it up — games near the top are the first ones players see.",
+    "note": "Another player can boost past you. We'll tell you if you slip, so you can decide whether to boost again.",
     "payLine": "You pay",
     "balanceAfter": "balance after",
-    "insufficient": "Not enough funds — add",
+    "insufficient": "Not enough on your balance — add",
     "insufficientSuffix": "to boost to #{pos}",
     "balanceFailed": "Could not load your balance.",
     "recommended": "Recommended",
     "oneOff": "one-off",
     "fromPosition": "from #{pos}",
     "topAlready": "Your game is already at the top of the lobby — there is nothing above it to outbid.",
-    "cannotPrice": "We can't price a boost from here — the top of the lobby didn't load. Try again in a moment.",
+    "cannotPrice": "We can't price a boost right now — the top of the lobby didn't load. Try again in a moment.",
     "tierSurfaceName": "Surface",
     "tierSurfaceBenefit": "Onto the first screen of the lobby, just past third place.",
     "tierFrontName": "Front of the list",
-    "tierFrontBenefit": "Outbid the top game — first one everyone sees.",
+    "tierFrontBenefit": "Above the current top game — the first one everyone sees.",
     "tierSpotName": "Spotlight",
     "tierSpotBenefit": "Top of the list, plus {headroom} of headroom before another boost overtakes you.",
     "to": "Boost to #{pos}"
@@ -124,7 +124,7 @@
   "lobbyGrid": {
     "actionsColumn": "Actions",
     "awaitingColumn": "Awaiting",
-    "betColumn": "Bet",
+    "betColumn": "Stake",
     "boost": "Boost",
     "increasePosition": "Increase position in list",
     "modeColumn": "Mode",
@@ -134,24 +134,24 @@
     "sortBy": "Sort by:"
   },
   "opponentRatingCard": {
-    "selectChessColor": "Select chess color",
-    "title": "Select an opponent rating range"
+    "selectChessColor": "Pick your colour",
+    "title": "Opponent's rating range"
   },
   "randomPlayCard": {
-    "title": "Play for Money",
-    "yourBet": "Your bet on this game",
-    "selectChessColor": "Select chess color",
-    "startBattle": "START THE BATTLE AND WIN"
+    "title": "Play for a stake",
+    "yourBet": "Your stake on this game",
+    "selectChessColor": "Pick your colour",
+    "startBattle": "FIND AN OPPONENT"
   },
   "webCamAndMicCard": {
     "dontShow": "Don't show in game",
-    "grantAccess": "For each game you should grant access to",
+    "grantAccess": "Each game needs access to your",
     "mic": "Microphone",
-    "requirement": "Require the player to turn on the camera at the start of the game",
+    "requirement": "Require the camera to be on from the start of the game",
     "screenSharing": "Screen sharing",
     "show": "Show in game",
-    "storageComment": "The video recording is stored for 3 days, so as not to lose it, you can save the recording to your computer",
-    "title": "Web Camera and Microphone",
-    "webCam": "Web Camera"
+    "storageComment": "Recordings are encrypted and kept 30 days.",
+    "title": "Camera and microphone",
+    "webCam": "Camera"
   }
 }
