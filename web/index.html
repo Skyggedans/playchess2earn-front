@@ -26,12 +26,14 @@
 
   <!-- Per-route SEO: title, description, canonical, Open Graph, Twitter card and
        JSON-LD are server-rendered per entity by the backend `seo` module and
-       injected here by nginx SSI. Placed before the fallback <title> so the
-       per-route <title> wins; if the backend is unreachable the include resolves
-       to empty, the fallback below applies, and the app still boots. The in-app
-       meta service (lib/src/core/seo/) keeps these in sync during client-side
-       navigation for JS crawlers. -->
-  <!--# include virtual="/__seo_head" -->
+       injected here by nginx SSI. The block is the include's stub: nginx prints
+       it only when the fragment comes back empty (backend unreachable), so a
+       page carries exactly one title (EG-832) and the app still boots. Without
+       nginx (a local run) the SSI comments are inert and the block is plain
+       markup. The in-app meta service (lib/src/core/seo/) keeps the head in
+       sync during client-side navigation for JS crawlers. -->
+  <!--# block name="seo_head_fallback" --><title>PlayInChess — Play Live Chess for Stakes</title><!--# endblock -->
+  <!--# include virtual="/__seo_head" stub="seo_head_fallback" -->
 
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -120,9 +122,6 @@
     })();
   </script>
 
-  <!-- Fallback title, used only when the SSI include above is empty (backend
-       unreachable). The per-route <title> from the include wins when present. -->
-  <title>PlayInChess — Play Live Chess for Stakes</title>
   <link rel="manifest" href="manifest.json">
 
   <!-- What the browser paints before the engine does (EG-733). Without it the
