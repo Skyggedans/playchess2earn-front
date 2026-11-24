@@ -152,7 +152,8 @@
     "fairPlay": "Fair-play protected · escrowed stake · payout after review",
     "failed": "Could not start the session. Try again.",
     "tableGone": "That table is no longer open. Pick another one.",
-    "reviewNotice": "Winnings are credited after a fair-play review."
+    "reviewNotice": "Winnings are credited after a fair-play review.",
+    "consentRequired": "Paid modes need your consent to the fair-play checks. Try again to see them."
   },
   "rails": {
     "rush": {

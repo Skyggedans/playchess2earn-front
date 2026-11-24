@@ -11,7 +11,8 @@
     "version": "Version {version}",
     "accept": "Accepter",
     "notNow": "Pas maintenant",
-    "failed": "Impossible d'enregistrer votre consentement. Réessayez."
+    "failed": "Impossible d'enregistrer votre consentement. Réessayez.",
+    "changed": "Les conditions de fair-play ont changé. Lisez d'abord la version actuelle."
   },
   "settings": {
     "title": "Fair-play",

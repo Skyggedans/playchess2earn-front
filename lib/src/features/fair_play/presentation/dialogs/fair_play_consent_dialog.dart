@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/network/api/conflict.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/fair_play/application/fair_play_consent_provider.dart';
@@ -32,6 +33,10 @@ class FairPlayConsentDialog extends HookConsumerWidget {
     final isBusy = useState(false);
     final error = useState<String?>(null);
 
+    // The text on screen. A grant of a version that is no longer current is
+    // refused with a 409, and the player is shown the new one to read.
+    final version = useState(_version);
+
     Future<void> accept() async {
       if (isBusy.value) return;
 
@@ -41,16 +46,26 @@ class FairPlayConsentDialog extends HookConsumerWidget {
       try {
         await ref
             .read(grantFairPlayConsentUseCaseProvider)
-            .call(scope: .proctoring, version: _version);
+            .call(scope: .proctoring, version: version.value);
 
         ref.invalidate(fairPlayConsentProvider);
 
         if (context.mounted) Navigator.of(context).pop(true);
-      } catch (_) {
-        if (context.mounted) {
-          isBusy.value = false;
+      } catch (failure) {
+        if (!context.mounted) return;
+
+        if (isConflictError(failure)) {
+          await _showCurrentVersion(ref, version);
+
+          if (!context.mounted) return;
+
+          isChecked.value = false;
+          error.value = t.changed;
+        } else {
           error.value = t.failed;
         }
+
+        isBusy.value = false;
       }
     }
 
@@ -103,7 +118,7 @@ class FairPlayConsentDialog extends HookConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                t.version(version: _version),
+                t.version(version: version.value),
                 style: AppText.captionFaint,
                 textAlign: .end,
               ),
@@ -132,6 +147,22 @@ class FairPlayConsentDialog extends HookConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Re-reads the record after a 409 and puts its current version on screen.
+/// A read that fails too leaves the old number: the next Accept gets the same
+/// 409 and tries again.
+Future<void> _showCurrentVersion(
+  WidgetRef ref,
+  ValueNotifier<int> version,
+) async {
+  try {
+    final consent = await ref.read(getFairPlayConsentUseCaseProvider).call();
+
+    version.value = consent.currentVersion;
+  } catch (_) {
+    // See above.
   }
 }
 

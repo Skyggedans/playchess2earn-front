@@ -152,7 +152,8 @@
     "fairPlay": "Dilindungi fair play · taruhan di escrow · pembayaran setelah peninjauan",
     "failed": "Gagal memulai sesi. Coba lagi.",
     "tableGone": "Meja itu sudah tidak terbuka. Pilih yang lain.",
-    "reviewNotice": "Kemenangan dikreditkan setelah peninjauan fair play."
+    "reviewNotice": "Kemenangan dikreditkan setelah peninjauan fair play.",
+    "consentRequired": "Mode berbayar memerlukan persetujuan Anda atas pemeriksaan fair play. Coba lagi untuk melihatnya."
   },
   "rails": {
     "rush": {

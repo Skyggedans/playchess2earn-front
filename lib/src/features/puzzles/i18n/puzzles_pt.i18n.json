@@ -152,7 +152,8 @@
     "fairPlay": "Fair play · aposta retida · pagamento após revisão",
     "failed": "Não foi possível iniciar a sessão. Tente de novo.",
     "tableGone": "Essa mesa não está mais aberta. Escolha outra.",
-    "reviewNotice": "Os ganhos são creditados após uma revisão de fair play."
+    "reviewNotice": "Os ganhos são creditados após uma revisão de fair play.",
+    "consentRequired": "Os modos pagos precisam do seu consentimento às verificações de fair play. Tente de novo para vê-las."
   },
   "rails": {
     "rush": {

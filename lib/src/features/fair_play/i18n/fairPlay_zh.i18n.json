@@ -11,7 +11,8 @@
     "version": "版本 {version}",
     "accept": "同意",
     "notNow": "暂不",
-    "failed": "无法保存你的同意，请重试。"
+    "failed": "无法保存你的同意，请重试。",
+    "changed": "公平竞赛条款已更新，请先阅读当前版本。"
   },
   "settings": {
     "title": "公平竞赛",

@@ -11,7 +11,8 @@
     "version": "Version {version}",
     "accept": "Zustimmen",
     "notNow": "Nicht jetzt",
-    "failed": "Deine Zustimmung konnte nicht gespeichert werden. Versuch es noch einmal."
+    "failed": "Deine Zustimmung konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "changed": "Die Fair-Play-Bedingungen haben sich geändert. Lies zuerst die aktuelle Version."
   },
   "settings": {
     "title": "Fair Play",

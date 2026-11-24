@@ -152,7 +152,8 @@
     "fairPlay": "公平竞赛保护 · 押注托管 · 审核后派奖",
     "failed": "无法开始对局。请重试。",
     "tableGone": "该桌已不再开放。请选择其他桌。",
-    "reviewNotice": "奖金在公平竞赛审核后到账。"
+    "reviewNotice": "奖金在公平竞赛审核后到账。",
+    "consentRequired": "付费模式需要你同意公平竞赛检查。请重试以查看。"
   },
   "rails": {
     "rush": {

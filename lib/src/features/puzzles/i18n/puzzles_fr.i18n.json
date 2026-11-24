@@ -152,7 +152,8 @@
     "fairPlay": "Fair-play · mise bloquée · paiement après contrôle",
     "failed": "Impossible de lancer la session. Réessayez.",
     "tableGone": "Cette table n'est plus ouverte. Choisissez-en une autre.",
-    "reviewNotice": "Les gains sont crédités après un contrôle fair-play."
+    "reviewNotice": "Les gains sont crédités après un contrôle fair-play.",
+    "consentRequired": "Les modes payants nécessitent votre consentement aux contrôles de fair-play. Réessayez pour les voir."
   },
   "rails": {
     "rush": {

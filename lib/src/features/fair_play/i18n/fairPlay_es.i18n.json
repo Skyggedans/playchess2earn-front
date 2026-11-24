@@ -11,7 +11,8 @@
     "version": "Versión {version}",
     "accept": "Aceptar",
     "notNow": "Ahora no",
-    "failed": "No se pudo guardar tu consentimiento. Inténtalo de nuevo."
+    "failed": "No se pudo guardar tu consentimiento. Inténtalo de nuevo.",
+    "changed": "Las condiciones de juego limpio han cambiado. Lee primero la versión actual."
   },
   "settings": {
     "title": "Juego limpio",

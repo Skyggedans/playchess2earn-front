@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -103,11 +104,18 @@ class PuzzleEntryDialog extends HookConsumerWidget {
 
           if (isTableGone) ref.invalidate(puzzleHubProvider);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(isTableGone ? t.entry.tableGone : t.entry.failed),
-            ),
-          );
+          // A 403 here is the server's own consent check (EG-825), reached
+          // when the pre-check above could not read the record.
+          final isConsentMissing =
+              error is DioException && error.response?.statusCode == 403;
+
+          final message = isTableGone
+              ? t.entry.tableGone
+              : (isConsentMissing ? t.entry.consentRequired : t.entry.failed);
+
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
         }
       }
     }

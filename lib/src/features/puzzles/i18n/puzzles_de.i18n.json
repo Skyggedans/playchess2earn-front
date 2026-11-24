@@ -152,7 +152,8 @@
     "fairPlay": "Fair-Play-geschützt · Einsatz verwahrt · Auszahlung nach Prüfung",
     "failed": "Die Session konnte nicht gestartet werden. Versuch es erneut.",
     "tableGone": "Dieser Tisch ist nicht mehr offen. Wähle einen anderen.",
-    "reviewNotice": "Gewinne werden nach einer Fair-Play-Prüfung gutgeschrieben."
+    "reviewNotice": "Gewinne werden nach einer Fair-Play-Prüfung gutgeschrieben.",
+    "consentRequired": "Bezahlte Modi brauchen deine Zustimmung zu den Fair-Play-Prüfungen. Versuch es noch einmal, um sie zu sehen."
   },
   "rails": {
     "rush": {

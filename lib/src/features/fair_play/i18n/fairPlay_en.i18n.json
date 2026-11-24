@@ -11,7 +11,8 @@
     "version": "Version {version}",
     "accept": "Accept",
     "notNow": "Not now",
-    "failed": "Could not save your consent. Try again."
+    "failed": "Could not save your consent. Try again.",
+    "changed": "The fair-play terms have changed. Read the current version first."
   },
   "settings": {
     "title": "Fair play",

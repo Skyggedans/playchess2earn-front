@@ -152,7 +152,8 @@
     "fairPlay": "Juego limpio · apuesta retenida · pago tras revisión",
     "failed": "No se pudo iniciar la sesión. Reintenta.",
     "tableGone": "Esa mesa ya no está abierta. Elige otra.",
-    "reviewNotice": "Las ganancias se acreditan tras una revisión de juego limpio."
+    "reviewNotice": "Las ganancias se acreditan tras una revisión de juego limpio.",
+    "consentRequired": "Los modos de pago necesitan tu consentimiento a las comprobaciones de juego limpio. Vuelve a intentarlo para verlas."
   },
   "rails": {
     "rush": {

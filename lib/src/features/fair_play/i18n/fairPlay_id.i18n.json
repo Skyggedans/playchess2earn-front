@@ -11,7 +11,8 @@
     "version": "Versi {version}",
     "accept": "Setuju",
     "notNow": "Nanti saja",
-    "failed": "Persetujuan Anda tidak dapat disimpan. Coba lagi."
+    "failed": "Persetujuan Anda tidak dapat disimpan. Coba lagi.",
+    "changed": "Ketentuan fair play telah berubah. Baca versi terbaru terlebih dahulu."
   },
   "settings": {
     "title": "Fair play",
