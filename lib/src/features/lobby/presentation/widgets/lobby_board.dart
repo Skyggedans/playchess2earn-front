@@ -622,23 +622,36 @@ class _Header extends StatelessWidget {
           // hidden at any breakpoint in `design/homepage.css`.
           final isCompact = c.isNarrowerThan(480);
 
-          final title = Row(
-            children: [
-              const GreenDot(),
-              const SizedBox(width: 12),
-              Text(context.t.lobby.title, style: AppText.h2),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  _isBare
-                      ? context.t.lobby.board.liveUpdates
-                      : context.t.lobby.board.gamesWaiting(count: _total),
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.caption,
-                ),
-              ),
-            ],
-          );
+          final caption = _isBare
+              ? context.t.lobby.board.liveUpdates
+              : context.t.lobby.board.gamesWaiting(count: _total);
+
+          // On a phone the caption leaves the title's row for a line of its
+          // own: beside "Lobby" it had a third of the width and was cut to
+          // "live games update in real ti…" (EG-826).
+          final title = isCompact
+              ? Row(
+                  children: [
+                    const GreenDot(),
+                    const SizedBox(width: 12),
+                    Text(context.t.lobby.title, style: AppText.h2),
+                  ],
+                )
+              : Row(
+                  children: [
+                    const GreenDot(),
+                    const SizedBox(width: 12),
+                    Text(context.t.lobby.title, style: AppText.h2),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        caption,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption,
+                      ),
+                    ),
+                  ],
+                );
 
           // The live strip sits under the title rather than in its row: the
           // row already shares its width with the sort and the filter, and a
@@ -649,6 +662,11 @@ class _Header extends StatelessWidget {
             mainAxisSize: .min,
             children: [
               title,
+              if (isCompact)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 20, top: 4),
+                  child: Text(caption, maxLines: 2, style: AppText.caption),
+                ),
               const Padding(
                 padding: EdgeInsetsDirectional.only(start: 20, top: 6),
                 child: PlayersLiveCounts(isLinkingToBoard: true),

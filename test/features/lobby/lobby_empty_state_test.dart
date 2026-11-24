@@ -147,14 +147,15 @@ void main() {
   // left", ours pointed "above"; the form is beside the lobby on a desktop and
   // over it on a phone, so neither is true at every width and the sentence
   // points nowhere.
-  testWidgets('the empty waiting list speaks the mockup and points nowhere', (
+  //
+  // EG-826: the mockup's money-first headline gave way to a plain one.
+  testWidgets('the empty waiting list says so plainly and points nowhere', (
     tester,
   ) async {
     await _pump(tester, onClear: null);
 
-    expect(board.noGames, 'Ready to make your move and win money?');
-    expect(board.noGamesHint, startsWith('No open games yet.'));
-    expect(board.noGamesHint, contains('the moment it’s live'));
+    expect(board.noGames, 'No open games right now');
+    expect(board.noGamesHint, startsWith('Create one'));
     expect(find.text(board.noGames), findsOneWidget);
     expect(find.text(board.noGamesHint), findsOneWidget);
 

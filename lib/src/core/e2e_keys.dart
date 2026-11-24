@@ -701,7 +701,7 @@ abstract final class E2eKeys {
   /// visitor's way to the picker on every page inside the shell (EG-826).
   static const shellLanguage = ValueKey<String>('e2e-shell-language');
 
-  /// The drawer's "Language · <current>" row, for a signed-out visitor
+  /// The drawer's `Language · <current>` row, for a signed-out visitor
   /// (EG-826).
   static const drawerLanguage = ValueKey<String>('e2e-drawer-language');
 

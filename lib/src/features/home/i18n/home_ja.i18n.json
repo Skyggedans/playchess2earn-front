@@ -104,8 +104,10 @@
     "watch": "観戦",
     "win": "獲得",
     "pool": "プール",
-    "inProgress": "{count}件のマネー対局が進行中",
-    "inProgressAtLeast": "{count}件以上のマネー対局が進行中",
+    "inProgress(param=count)": {
+      "other": "{count}件の対局が進行中"
+    },
+    "inProgressAtLeast": "{count}件以上の対局が進行中",
     "openWatch": "観戦を開く →",
     "loading": "ライブ対局を探しています…",
     "empty": "現在ライブ対局はありません — 少し後にまた確認してください。",

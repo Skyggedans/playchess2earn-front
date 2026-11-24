@@ -1,8 +1,12 @@
 {
   "titleLead": "Watch",
   "titleAccent": "live",
-  "subtitle": "Live money games, streamed board-first. Follow the rated boards that matter — every game is a real-stakes battle for the pot.",
-  "liveCount": "{count} live boards",
+  "subtitle": "Live games, board first. Pick a board and follow every move as it happens.",
+  "liveCount(param=count)": {
+    "one": "{count} live board",
+    "other": "{count} live boards"
+  },
+  "liveNone": "No live games right now",
   "watching": "{count} watching",
   "filters": {
     "all": "All",
@@ -39,9 +43,10 @@
   },
   "quiet": {
     "title(param=count)": {
-      "one": "Quiet hours — only {count} money board live",
-      "other": "Quiet hours — only {count} money boards live"
+      "one": "Quiet hours — {count} board live",
+      "other": "Quiet hours — {count} boards live"
     },
+    "titleNone": "Quiet hours — no live games right now",
     "body": "Most of the action runs 12:00–02:00 UTC, and boards fill back up as players come online. Meanwhile, here's what's scheduled next — set a reminder and we'll ping you.",
     "utc": "UTC",
     "buyIn": "buy-in",

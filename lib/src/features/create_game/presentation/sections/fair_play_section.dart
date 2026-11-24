@@ -57,11 +57,13 @@ class FairPlaySection extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         IntrinsicHeight(
+          // Equal halves: with the badge on Full's name line and the glyphs
+          // under it, Full needs no more width than Off, and the 10:17 split
+          // left Off too narrow for "recording" on the smallest phones.
           child: Row(
             crossAxisAlignment: .stretch,
             children: [
               Expanded(
-                flex: 10,
                 child: _FpOption(
                   name: l10n.fpOff,
                   sub: Text(
@@ -77,7 +79,6 @@ class FairPlaySection extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                flex: 17,
                 child: _FpOption(
                   name: l10n.fpFull,
                   // Glyphs rather than the words "Cam · screen · mic", as the
@@ -147,7 +148,7 @@ class _Caps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: .centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: FittedBox(
         fit: .scaleDown,
         child: Row(
@@ -206,23 +207,49 @@ class _FpOption extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: Row(
+        // The name and its badge on one line, what it records under them: the
+        // three used to share one row, so on a phone Off's "No recording" had
+        // a sliver of width and broke as "No rec" over "ording", and Full's
+        // REC chip was squeezed against the edge (EG-826).
+        child: Column(
+          crossAxisAlignment: .stretch,
+          mainAxisSize: .min,
           children: [
-            Text(_name, style: AppText.captionStrong.copyWith(fontSize: 13.5)),
-            const SizedBox(width: 8),
-            Expanded(child: _sub),
-            if (_hasRecBadge)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: const BoxDecoration(
-                  color: Palette.yellow,
-                  borderRadius: BorderRadius.all(Radius.circular(5)),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    _name,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: AppText.captionStrong.copyWith(fontSize: 13.5),
+                  ),
                 ),
-                child: Text(
-                  context.t.home.cg.rec.toUpperCase(),
-                  style: AppText.badge.copyWith(fontSize: 9, letterSpacing: .3),
-                ),
-              ),
+                if (_hasRecBadge) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Palette.yellow,
+                      borderRadius: BorderRadius.all(Radius.circular(5)),
+                    ),
+                    child: Text(
+                      context.t.home.cg.rec.toUpperCase(),
+                      maxLines: 1,
+                      style: AppText.badge.copyWith(
+                        fontSize: 9,
+                        letterSpacing: .3,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+            _sub,
           ],
         ),
       ),

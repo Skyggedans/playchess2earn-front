@@ -60,8 +60,9 @@ class WatchHeader extends StatelessWidget {
             children: [
               _LiveDot(color: _accent),
               const SizedBox(width: 10),
+              // "0 live boards" read as a broken counter (EG-826).
               Text(
-                t.liveCount(count: _liveCount),
+                _liveCount == 0 ? t.liveNone : t.liveCount(count: _liveCount),
                 style: AppText.captionStrong,
               ),
               if (_watching case final watching?) ...[

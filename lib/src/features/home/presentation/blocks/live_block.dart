@@ -294,6 +294,10 @@ class _LiveCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final live = context.t.home.live;
 
+    // Nothing live: the empty line under the chips already says so, and
+    // "0 games in progress" beside it read as a broken counter (EG-826).
+    if (!_isResolving && _count == 0) return const SizedBox.shrink();
+
     return Text(
       _isResolving
           ? live.loading

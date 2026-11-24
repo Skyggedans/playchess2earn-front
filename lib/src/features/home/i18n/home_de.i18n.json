@@ -104,8 +104,11 @@
     "watch": "Zuschauen",
     "win": "Gewinn",
     "pool": "Pot",
-    "inProgress": "{count} Echtgeld-Partien laufen",
-    "inProgressAtLeast": "{count}+ Echtgeld-Partien laufen",
+    "inProgress(param=count)": {
+      "one": "{count} Partie läuft",
+      "other": "{count} Partien laufen"
+    },
+    "inProgressAtLeast": "{count}+ Partien laufen",
     "openWatch": "Zu Live →",
     "loading": "Suche Live-Partien…",
     "empty": "Gerade keine Live-Partien – schau gleich noch mal vorbei.",

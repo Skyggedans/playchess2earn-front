@@ -104,8 +104,13 @@
     "watch": "Смотреть",
     "win": "Выигрыш",
     "pool": "банк",
-    "inProgress": "Партий на деньги в игре: {count}",
-    "inProgressAtLeast": "Партий на деньги в игре: {count}+",
+    "inProgress(param=count)": {
+      "one": "{count} партия идёт",
+      "few": "{count} партии идут",
+      "many": "{count} партий идёт",
+      "other": "{count} партии идёт"
+    },
+    "inProgressAtLeast": "Партий в игре: {count}+",
     "openWatch": "Открыть трансляции →",
     "loading": "Ищем партии в эфире…",
     "empty": "Сейчас партий в эфире нет — загляните чуть позже.",

@@ -1,8 +1,12 @@
 {
   "titleLead": "Assista",
   "titleAccent": "ao vivo",
-  "subtitle": "Partidas valendo dinheiro ao vivo, com o tabuleiro em destaque. Acompanhe os tabuleiros com rating que importam — cada partida é uma disputa real pelo pote.",
-  "liveCount": "{count} tabuleiros ao vivo",
+  "subtitle": "Partidas ao vivo, com o tabuleiro em primeiro lugar. Escolha um tabuleiro e acompanhe cada lance na hora.",
+  "liveCount(param=count)": {
+    "one": "{count} tabuleiro ao vivo",
+    "other": "{count} tabuleiros ao vivo"
+  },
+  "liveNone": "Nenhuma partida ao vivo no momento",
   "watching": "{count} assistindo",
   "filters": {
     "all": "Todos",
@@ -39,9 +43,10 @@
   },
   "quiet": {
     "title(param=count)": {
-      "one": "Horário tranquilo — só {count} tabuleiro valendo dinheiro ao vivo",
-      "other": "Horário tranquilo — só {count} tabuleiros valendo dinheiro ao vivo"
+      "one": "Horário tranquilo — {count} tabuleiro ao vivo",
+      "other": "Horário tranquilo — {count} tabuleiros ao vivo"
     },
+    "titleNone": "Horário tranquilo — nenhuma partida ao vivo no momento",
     "body": "A maior parte da ação rola das 12:00 às 02:00 UTC, e os tabuleiros voltam a encher conforme os jogadores entram. Enquanto isso, veja o que vem a seguir — ative um lembrete e avisamos você.",
     "utc": "UTC",
     "buyIn": "entrada",

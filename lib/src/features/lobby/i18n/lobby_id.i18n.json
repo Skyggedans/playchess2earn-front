@@ -52,8 +52,8 @@
     "openBoard": "Buka papan",
     "noMatch": "Tidak ada permainan terbuka yang cocok dengan filter ini.",
     "noMatchHint": "Perluas filter, atau hapus untuk melihat seluruh lobi.",
-    "noGames": "Siap melangkah dan menangkan uang?",
-    "noGamesHint": "Belum ada permainan terbuka. Buat satu dan tantang lawan — permainan Anda muncul di sini begitu live.",
+    "noGames": "Belum ada permainan terbuka saat ini",
+    "noGamesHint": "Buat satu dan permainan Anda muncul di sini agar orang lain bisa bergabung, atau cek lagi sebentar lagi.",
     "playersOnline(param=n)": {
       "other": "{count} pemain online saat ini"
     },

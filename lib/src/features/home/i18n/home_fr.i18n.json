@@ -104,8 +104,11 @@
     "watch": "Regarder",
     "win": "Gain",
     "pool": "cagnotte",
-    "inProgress": "{count} parties avec enjeu en cours",
-    "inProgressAtLeast": "{count}+ parties avec enjeu en cours",
+    "inProgress(param=count)": {
+      "one": "{count} partie en cours",
+      "other": "{count} parties en cours"
+    },
+    "inProgressAtLeast": "{count}+ parties en cours",
     "openWatch": "Ouvrir Direct →",
     "loading": "Recherche de parties en direct…",
     "empty": "Aucune partie en direct pour l'instant — revenez dans un moment.",

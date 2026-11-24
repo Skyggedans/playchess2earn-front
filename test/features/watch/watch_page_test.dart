@@ -121,8 +121,8 @@ void main() {
     await _pump(tester, live: Stream.value(const IListConst<GameState>([])));
 
     expect(find.textContaining('Quiet hours'), findsOneWidget);
-    // The masthead still renders, reporting zero live boards.
-    expect(find.textContaining('0 live boards'), findsOneWidget);
+    // The masthead still renders, saying there are none (EG-826: not "0").
+    expect(find.text('No live games right now'), findsOneWidget);
   });
 
   testWidgets('the masthead reports the platform, not the snapshot', (
@@ -153,7 +153,7 @@ void main() {
 
     await _pump(tester, live: Stream.value(IList(boards)), seeded: boards);
 
-    expect(find.text('Quiet hours — only 2 money boards live'), findsOneWidget);
+    expect(find.text('Quiet hours — 2 boards live'), findsOneWidget);
     // Both boards are in the grid: the quiet panel replaces the featured
     // board, not the grid under it.
     expect(find.text('Live →'), findsNWidgets(2));

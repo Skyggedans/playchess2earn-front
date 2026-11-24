@@ -95,7 +95,11 @@ class _Masthead extends StatelessWidget {
             crossAxisAlignment: .start,
             mainAxisSize: .min,
             children: [
-              Text(t.title(count: _liveCount), style: AppText.h3),
+              // "Only 0 boards live" is no way to say none (EG-826).
+              Text(
+                _liveCount == 0 ? t.titleNone : t.title(count: _liveCount),
+                style: AppText.h3,
+              ),
               const SizedBox(height: 8),
               Text(t.body, style: AppText.bodyDim.copyWith(height: 1.6)),
             ],
@@ -122,6 +126,35 @@ class _ScheduleRow extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.isNarrowerThan(Breakpoints.phone);
+        // A prize of nothing is not a prize: "0" beside a free arena read as
+        // a broken number (EG-826).
+        final prize = _tournament.prizePool.round();
+
+        // The name takes the row, on up to two lines: squeezed between the
+        // clock and the button on a phone it was cut to "Ho…" (EG-826).
+        final details = GestureDetector(
+          onTap: () => context.go('/tournament/${_tournament.id}'),
+          behavior: .opaque,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  _tournament.name,
+                  maxLines: 2,
+                  overflow: .ellipsis,
+                  style: AppText.bodyBold,
+                ),
+                const SizedBox(height: 3),
+                _Format(tournament: _tournament, buyInLabel: t.buyIn),
+              ],
+            ),
+          ),
+        );
+
+        final remind = _RemindButton(tournament: _tournament, accent: _accent);
 
         return DecoratedBox(
           decoration: const BoxDecoration(
@@ -129,55 +162,52 @@ class _ScheduleRow extends ConsumerWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                _StartTime(at: startsAt, accent: _accent),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => context.go('/tournament/${_tournament.id}'),
-                    behavior: .opaque,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        mainAxisSize: .min,
+            // On a phone the clock and the button share the top line and the
+            // name has the whole width under them.
+            child: isCompact
+                ? Column(
+                    crossAxisAlignment: .stretch,
+                    mainAxisSize: .min,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            _tournament.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.bodyBold,
-                          ),
-                          const SizedBox(height: 3),
-                          _Format(tournament: _tournament, buyInLabel: t.buyIn),
+                          _StartTime(at: startsAt, accent: _accent),
+                          const Spacer(),
+                          remind,
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      details,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      _StartTime(at: startsAt, accent: _accent),
+                      const SizedBox(width: 16),
+                      Expanded(child: details),
+                      if (prize > 0) ...[
+                        const SizedBox(width: 14),
+                        CoinAmount(
+                          amount: '$prize',
+                          size: 12,
+                          style: AppText.captionStrong.copyWith(color: _accent),
+                        ),
+                      ],
+                      const SizedBox(width: 14),
+                      const Icon(
+                        Icons.person_outline,
+                        size: 12,
+                        color: Palette.inkFaint,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${_tournament.playerCount}',
+                        style: AppText.captionFaint,
+                      ),
+                      const SizedBox(width: 14),
+                      remind,
+                    ],
                   ),
-                ),
-                if (!isCompact) ...[
-                  const SizedBox(width: 14),
-                  CoinAmount(
-                    amount: '${_tournament.prizePool.round()}',
-                    size: 12,
-                    style: AppText.captionStrong.copyWith(color: _accent),
-                  ),
-                  const SizedBox(width: 14),
-                  const Icon(
-                    Icons.person_outline,
-                    size: 12,
-                    color: Palette.inkFaint,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${_tournament.playerCount}',
-                    style: AppText.captionFaint,
-                  ),
-                ],
-                const SizedBox(width: 14),
-                _RemindButton(tournament: _tournament, accent: _accent),
-              ],
-            ),
           ),
         );
       },

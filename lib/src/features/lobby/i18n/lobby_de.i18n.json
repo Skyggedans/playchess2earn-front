@@ -53,8 +53,8 @@
     "openBoard": "Brett öffnen",
     "noMatch": "Keine offenen Partien passen zu diesem Filter.",
     "noMatchHint": "Erweitere den Filter oder setze ihn zurück, um die ganze Lobby zu sehen.",
-    "noGames": "Bereit für deinen Zug und echtes Geld?",
-    "noGamesHint": "Noch keine offenen Partien. Erstelle eine und fordere Gegner heraus – deine Partie erscheint hier, sobald sie live ist.",
+    "noGames": "Gerade keine offenen Partien",
+    "noGamesHint": "Erstelle eine – sie erscheint hier, damit andere beitreten können. Oder schau gleich noch einmal vorbei.",
     "playersOnline(param=n)": {
       "one": "{count} Spieler gerade online",
       "other": "{count} Spieler gerade online"

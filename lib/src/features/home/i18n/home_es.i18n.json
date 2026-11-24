@@ -104,8 +104,11 @@
     "watch": "Ver",
     "win": "Premio",
     "pool": "bote",
-    "inProgress": "{count} partidas con dinero en curso",
-    "inProgressAtLeast": "{count}+ partidas con dinero en curso",
+    "inProgress(param=count)": {
+      "one": "{count} partida en curso",
+      "other": "{count} partidas en curso"
+    },
+    "inProgressAtLeast": "{count}+ partidas en curso",
     "openWatch": "Abrir Ver →",
     "loading": "Buscando partidas en vivo…",
     "empty": "No hay partidas en vivo ahora — vuelve en un momento.",

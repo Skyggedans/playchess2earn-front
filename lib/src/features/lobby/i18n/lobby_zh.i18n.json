@@ -52,8 +52,8 @@
     "openBoard": "打开棋盘",
     "noMatch": "没有符合此筛选条件的开放对局。",
     "noMatchHint": "放宽筛选条件，或清除筛选查看整个大厅。",
-    "noGames": "准备好出手赢钱了吗？",
-    "noGamesHint": "暂时还没有开放对局。创建一局并挑战对手——对局一上线就会出现在这里。",
+    "noGames": "目前没有开放的对局",
+    "noGamesHint": "创建一局，它会出现在这里等待对手加入；也可以稍后再来看看。",
     "playersOnline(param=n)": {
       "other": "当前 {count} 名棋手在线"
     },

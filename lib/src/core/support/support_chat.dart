@@ -11,14 +11,21 @@ const String supportChatOrigin = 'https://support.playinchess.com';
 /// The "Website" inbox the widget writes into.
 const String supportChatWebsiteToken = 'QEQ6BuKEFZ3kEkorqeS7xWGb';
 
-/// Lifts the floating button over the phone tab bar (`MainTabBar`), which
-/// takes the bottom of every window up to the phone breakpoint — 720 real
-/// pixels, the CSS the browser applies — and would otherwise sit under it.
+/// The floating button on a phone: lifted over the tab bar (`MainTabBar`),
+/// which takes the bottom of every window up to the phone breakpoint — 720
+/// real pixels, the CSS the browser applies — and would otherwise sit under
+/// it; and drawn at 48 px tucked 10 px from the edge rather than Chatwoot's
+/// 64 at 20, because at full size it covered the lobby rows' stake and Join
+/// and the create form's REC chip (EG-826). The glyph inside, and the close
+/// cross drawn in its place while the chat is open, are re-centred for the
+/// smaller box. Still always on the page: it is a guest's way to support.
 ///
 /// Here rather than in the web bridge so a test can read it.
 const String supportBubblePhoneCss = '''
 @media (max-width: 720px) {
-  .woot-widget-bubble.woot-elements--right { bottom: 92px !important; }
+  .woot-widget-bubble.woot-elements--right { bottom: 92px !important; right: 10px !important; width: 48px !important; height: 48px !important; }
+  .woot-widget-bubble svg { width: 20px !important; height: 20px !important; margin: 14px !important; }
+  .woot-widget-bubble.woot--close::before, .woot-widget-bubble.woot--close::after { left: 23px !important; top: 12px !important; height: 24px !important; }
 }
 ''';
 

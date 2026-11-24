@@ -104,8 +104,10 @@
     "watch": "观战",
     "win": "奖金",
     "pool": "奖池",
-    "inProgress": "{count} 局奖金对局进行中",
-    "inProgressAtLeast": "{count}+ 局奖金对局进行中",
+    "inProgress(param=count)": {
+      "other": "{count} 局对局进行中"
+    },
+    "inProgressAtLeast": "{count}+ 局对局进行中",
     "openWatch": "进入观战 →",
     "loading": "正在寻找实时对局…",
     "empty": "当前没有实时对局——请稍后再来。",

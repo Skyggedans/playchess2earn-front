@@ -1,8 +1,12 @@
 {
   "titleLead": "Live",
   "titleAccent": "zuschauen",
-  "subtitle": "Echtgeld-Partien live, das Brett im Mittelpunkt. Verfolge die gewerteten Bretter, auf die es ankommt – jede Partie ist ein echter Kampf um den Pot.",
-  "liveCount": "{count} Bretter live",
+  "subtitle": "Live-Partien, das Brett im Mittelpunkt. Wähle ein Brett und verfolge jeden Zug, sobald er gespielt wird.",
+  "liveCount(param=count)": {
+    "one": "{count} Brett live",
+    "other": "{count} Bretter live"
+  },
+  "liveNone": "Gerade keine Live-Partien",
   "watching": "{count} schauen zu",
   "filters": {
     "all": "Alle",
@@ -39,9 +43,10 @@
   },
   "quiet": {
     "title(param=count)": {
-      "one": "Ruhige Stunden – nur {count} Echtgeld-Brett live",
-      "other": "Ruhige Stunden – nur {count} Echtgeld-Bretter live"
+      "one": "Ruhige Stunden – {count} Brett live",
+      "other": "Ruhige Stunden – {count} Bretter live"
     },
+    "titleNone": "Ruhige Stunden – gerade keine Live-Partien",
     "body": "Die meiste Action läuft von 12:00 bis 02:00 UTC, und die Bretter füllen sich wieder, sobald Spieler online kommen. Hier ist, was als Nächstes geplant ist – stell eine Erinnerung und wir melden uns.",
     "utc": "UTC",
     "buyIn": "Buy-in",

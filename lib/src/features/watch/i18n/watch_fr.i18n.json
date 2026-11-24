@@ -1,8 +1,12 @@
 {
   "titleLead": "Regarder",
   "titleAccent": "en direct",
-  "subtitle": "Des parties à enjeu en direct, l'échiquier au premier plan. Suivez les échiquiers classés qui comptent — chaque partie est une vraie bataille pour le pot.",
-  "liveCount": "{count} échiquiers en direct",
+  "subtitle": "Des parties en direct, l’échiquier d’abord. Choisissez un échiquier et suivez chaque coup en temps réel.",
+  "liveCount(param=count)": {
+    "one": "{count} échiquier en direct",
+    "other": "{count} échiquiers en direct"
+  },
+  "liveNone": "Aucune partie en direct pour le moment",
   "watching": "{count} spectateurs",
   "filters": {
     "all": "Tous",
@@ -39,9 +43,10 @@
   },
   "quiet": {
     "title(param=count)": {
-      "one": "Heures creuses — seulement {count} échiquier à enjeu en direct",
-      "other": "Heures creuses — seulement {count} échiquiers à enjeu en direct"
+      "one": "Heures creuses — {count} échiquier en direct",
+      "other": "Heures creuses — {count} échiquiers en direct"
     },
+    "titleNone": "Heures creuses — aucune partie en direct pour le moment",
     "body": "L'essentiel de l'action a lieu de 12:00 à 02:00 UTC, et les échiquiers se remplissent à mesure que les joueurs se connectent. En attendant, voici ce qui est prévu — activez un rappel et nous vous préviendrons.",
     "utc": "UTC",
     "buyIn": "entrée",

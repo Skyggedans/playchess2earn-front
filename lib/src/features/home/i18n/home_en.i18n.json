@@ -104,8 +104,11 @@
     "watch": "Watch",
     "win": "Win",
     "pool": "pool",
-    "inProgress": "{count} money games in progress",
-    "inProgressAtLeast": "{count}+ money games in progress",
+    "inProgress(param=count)": {
+      "one": "{count} game in progress",
+      "other": "{count} games in progress"
+    },
+    "inProgressAtLeast": "{count}+ games in progress",
     "openWatch": "Open Watch →",
     "loading": "Looking for live games…",
     "empty": "No live games right now — check back in a moment.",

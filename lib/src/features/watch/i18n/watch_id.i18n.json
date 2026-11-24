@@ -1,8 +1,11 @@
 {
   "titleLead": "Tonton",
   "titleAccent": "langsung",
-  "subtitle": "Permainan uang secara langsung, dengan papan sebagai fokus. Ikuti papan berperingkat yang penting — setiap permainan adalah duel taruhan nyata untuk memperebutkan pot.",
-  "liveCount": "{count} papan langsung",
+  "subtitle": "Permainan langsung, papan di depan. Pilih satu papan dan ikuti setiap langkah saat terjadi.",
+  "liveCount(param=count)": {
+    "other": "{count} papan langsung"
+  },
+  "liveNone": "Belum ada permainan langsung saat ini",
   "watching": "{count} menonton",
   "filters": {
     "all": "Semua",
@@ -39,8 +42,9 @@
   },
   "quiet": {
     "title(param=count)": {
-      "other": "Jam sepi — hanya {count} papan uang langsung"
+      "other": "Jam sepi — {count} papan langsung"
     },
+    "titleNone": "Jam sepi — belum ada permainan langsung saat ini",
     "body": "Sebagian besar aksi berlangsung pukul 12:00–02:00 UTC, dan papan terisi lagi saat pemain online. Sementara itu, inilah jadwal berikutnya — pasang pengingat dan kami akan memberi tahu Anda.",
     "utc": "UTC",
     "buyIn": "buy-in",

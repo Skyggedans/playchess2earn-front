@@ -104,8 +104,11 @@
     "watch": "Assistir",
     "win": "Prêmio",
     "pool": "pote",
-    "inProgress": "{count} partidas a dinheiro em andamento",
-    "inProgressAtLeast": "{count}+ partidas a dinheiro em andamento",
+    "inProgress(param=count)": {
+      "one": "{count} partida em andamento",
+      "other": "{count} partidas em andamento"
+    },
+    "inProgressAtLeast": "{count}+ partidas em andamento",
     "openWatch": "Abrir Assistir →",
     "loading": "Procurando partidas ao vivo…",
     "empty": "Nenhuma partida ao vivo agora — volte daqui a pouco.",

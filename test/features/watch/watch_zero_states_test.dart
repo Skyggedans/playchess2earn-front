@@ -84,7 +84,7 @@ void main() {
     testWidgets('the lede is calm, with no money pitch', (tester) async {
       await _pumpHeader(tester, 1440, 3);
 
-      final lede = find.textContaining('Follow');
+      final lede = find.textContaining('follow every move');
 
       expect(lede, findsOneWidget);
 

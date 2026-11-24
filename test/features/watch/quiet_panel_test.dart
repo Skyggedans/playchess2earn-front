@@ -117,7 +117,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Quiet hours — only 2 money boards live'), findsOneWidget);
+    expect(find.text('Quiet hours — 2 boards live'), findsOneWidget);
     expect(find.text('06:00'), findsOneWidget);
     expect(find.text('09:00'), findsOneWidget);
     expect(find.text('UTC'), findsNWidgets(2));
@@ -193,7 +193,7 @@ void main() {
   ) async {
     await _pump(tester, liveCount: 1);
 
-    expect(find.text('Quiet hours — only 1 money board live'), findsOneWidget);
+    expect(find.text('Quiet hours — 1 board live'), findsOneWidget);
   });
 
   testWidgets('each scheduled row names its speed, clock and who may enter', (

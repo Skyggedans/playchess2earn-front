@@ -53,8 +53,8 @@
     "openBoard": "Abrir tabuleiro",
     "noMatch": "Nenhuma partida aberta corresponde ao filtro.",
     "noMatchHint": "Amplie o filtro ou limpe-o para ver o lobby inteiro.",
-    "noGames": "Pronto para fazer seu lance e ganhar dinheiro?",
-    "noGamesHint": "Ainda não há partidas abertas. Crie uma e desafie adversários: sua partida aparece aqui assim que estiver ativa.",
+    "noGames": "Nenhuma partida aberta no momento",
+    "noGamesHint": "Crie uma e ela aparece aqui para outros entrarem, ou volte daqui a pouco.",
     "playersOnline(param=n)": {
       "one": "{count} jogador online agora",
       "other": "{count} jogadores online agora"

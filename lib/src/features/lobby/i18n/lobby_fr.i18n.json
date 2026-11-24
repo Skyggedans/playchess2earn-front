@@ -53,8 +53,8 @@
     "openBoard": "Ouvrir l'échiquier",
     "noMatch": "Aucune partie ouverte ne correspond à ce filtre.",
     "noMatchHint": "Élargissez le filtre, ou retirez-le pour voir tout le salon.",
-    "noGames": "Prêt à jouer votre coup et gagner de l'argent ?",
-    "noGamesHint": "Aucune partie ouverte pour l'instant. Créez-en une et défiez des adversaires : votre partie apparaît ici dès qu'elle est en ligne.",
+    "noGames": "Aucune partie ouverte pour le moment",
+    "noGamesHint": "Créez-en une : elle apparaîtra ici pour que d’autres la rejoignent. Ou revenez dans un instant.",
     "playersOnline(param=n)": {
       "one": "{count} joueur en ligne en ce moment",
       "other": "{count} joueurs en ligne en ce moment"

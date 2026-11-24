@@ -104,8 +104,10 @@
     "watch": "Tonton",
     "win": "Menang",
     "pool": "pot",
-    "inProgress": "{count} permainan uang berlangsung",
-    "inProgressAtLeast": "{count}+ permainan uang berlangsung",
+    "inProgress(param=count)": {
+      "other": "{count} permainan berlangsung"
+    },
+    "inProgressAtLeast": "{count}+ permainan berlangsung",
     "openWatch": "Buka Tonton →",
     "loading": "Mencari permainan live…",
     "empty": "Tidak ada permainan live saat ini — kembali sebentar lagi.",

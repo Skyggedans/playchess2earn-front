@@ -1,8 +1,12 @@
 {
   "titleLead": "Mira",
   "titleAccent": "en vivo",
-  "subtitle": "Partidas con dinero en vivo, con el tablero en primer plano. Sigue los tableros con rating que importan: cada partida es una batalla real por el bote.",
-  "liveCount": "{count} tableros en vivo",
+  "subtitle": "Partidas en vivo, con el tablero primero. Elige un tablero y sigue cada jugada en el momento.",
+  "liveCount(param=count)": {
+    "one": "{count} tablero en vivo",
+    "other": "{count} tableros en vivo"
+  },
+  "liveNone": "Ahora mismo no hay partidas en vivo",
   "watching": "{count} viendo",
   "filters": {
     "all": "Todos",
@@ -39,9 +43,10 @@
   },
   "quiet": {
     "title(param=count)": {
-      "one": "Horas tranquilas: solo {count} tablero con dinero en vivo",
-      "other": "Horas tranquilas: solo {count} tableros con dinero en vivo"
+      "one": "Horas tranquilas: {count} tablero en vivo",
+      "other": "Horas tranquilas: {count} tableros en vivo"
     },
+    "titleNone": "Horas tranquilas: ahora mismo no hay partidas en vivo",
     "body": "La mayor parte de la acción va de 12:00 a 02:00 UTC, y los tableros se llenan a medida que los jugadores se conectan. Mientras tanto, esto es lo que viene: activa un recordatorio y te avisamos.",
     "utc": "UTC",
     "buyIn": "entrada",

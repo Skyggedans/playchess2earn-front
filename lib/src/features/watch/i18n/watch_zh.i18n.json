@@ -1,8 +1,11 @@
 {
   "titleLead": "观看",
   "titleAccent": "直播",
-  "subtitle": "实时现金对局，以棋盘为主进行直播。关注重要的计分棋盘 — 每一局都是真金白银的奖池争夺战。",
-  "liveCount": "{count} 个直播棋盘",
+  "subtitle": "实时对局，棋盘优先。选一盘棋，实时跟进每一步。",
+  "liveCount(param=count)": {
+    "other": "{count} 个直播棋盘"
+  },
+  "liveNone": "目前没有直播对局",
   "watching": "{count} 人观战",
   "filters": {
     "all": "全部",
@@ -39,8 +42,9 @@
   },
   "quiet": {
     "title(param=count)": {
-      "other": "冷清时段 — 仅有 {count} 个现金棋盘在直播"
+      "other": "冷清时段 — {count} 个棋盘在直播"
     },
+    "titleNone": "冷清时段 — 目前没有直播对局",
     "body": "大部分对局集中在 UTC 12:00–02:00，棋手上线后棋盘会陆续增多。在此期间，你可以看看接下来的安排 — 设置提醒，我们会通知你。",
     "utc": "UTC",
     "buyIn": "报名费",
