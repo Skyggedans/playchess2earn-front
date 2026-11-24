@@ -102,7 +102,11 @@ class _Tip extends StatelessWidget {
       );
     }
 
-    final side = serve.sideToMove == 'black' ? t.blackToMove : t.whiteToMove;
+    // Off the fen, which the board is drawn from: a paid puzzle is served
+    // colour-flipped per attempt (EG-817), and the bar must name the side the
+    // board actually lets move.
+    final isBlackToMove = serve.fen.split(' ').elementAtOrNull(1) == 'b';
+    final side = isBlackToMove ? t.blackToMove : t.whiteToMove;
     final moves = serve.moveCount <= 1
         ? t.oneMove
         : t.moveCount(count: serve.moveCount);
