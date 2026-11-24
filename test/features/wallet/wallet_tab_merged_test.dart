@@ -7,8 +7,10 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/user/integration/providers.dart';
 import 'package:playchess2earn/src/features/wallet/application/analysis_credits_provider.dart';
+import 'package:playchess2earn/src/features/wallet/application/bonus_provider.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/analysis_credits.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/bonus.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 
@@ -53,7 +55,25 @@ const _referral = ReferralSummary(
   leaderboardPrivacy: .opted,
 );
 
-Future<void> _pump(WidgetTester tester, {required double width}) async {
+const _bonus = BonusBalance(
+  heldUsd: 25,
+  grants: [
+    BonusGrant(
+      id: 7,
+      amountUsd: 25,
+      wageringRequiredUsd: 125,
+      wageredUsd: 12.5,
+      status: .active,
+      source: 'PromotionPrize',
+    ),
+  ],
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required double width,
+  BonusBalance? bonus,
+}) async {
   final size = Size(width, 5000);
 
   await tester.binding.setSurfaceSize(size);
@@ -100,6 +120,7 @@ Future<void> _pump(WidgetTester tester, {required double width}) async {
         walletDepositsProvider.overrideWith((ref) async => [_deposit]),
         walletWithdrawalsProvider.overrideWith((ref) async => []),
         walletWithdrawalLimitsProvider.overrideWith((ref) async => null),
+        bonusBalanceProvider.overrideWith((ref) async => bonus),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -206,6 +227,37 @@ void main() {
       }
     });
   }
+
+  // EG-815: a promotion's cash prize is held, not available — the card says
+  // so beside the balance, and the grant has a card of its own.
+  for (final width in [1440.0, 390.0]) {
+    testWidgets('at $width a held bonus is named in the balance card', (
+      tester,
+    ) async {
+      await _pump(tester, width: width, bonus: _bonus);
+
+      final t = AppLocale.en.buildSync().wallet.bonuses;
+
+      expect(find.text(t.heldInCard(amount: r'$25.00')), findsOneWidget);
+      expect(find.byKey(E2eKeys.walletBonuses), findsOneWidget);
+      expect(
+        _top(tester, find.byKey(E2eKeys.walletBonuses)),
+        greaterThan(_top(tester, find.text('YOUR WINNINGS'))),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('no bonus held leaves the balance card as it was', (
+    tester,
+  ) async {
+    await _pump(tester, width: 1440);
+
+    final t = AppLocale.en.buildSync().wallet.bonuses;
+
+    expect(find.text(t.heldInCard(amount: r'$25.00')), findsNothing);
+    expect(find.byKey(E2eKeys.walletBonuses), findsNothing);
+  });
 
   testWidgets('a signed-out visitor of /@me is asked to sign in', (
     tester,
