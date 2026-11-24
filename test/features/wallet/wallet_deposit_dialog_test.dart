@@ -270,7 +270,7 @@ void main() {
     await _pump(tester, active: _intent(state: .expired));
 
     expect(find.text('This deposit request has expired'), findsOneWidget);
-    expect(find.textContaining('Your address has not changed'), findsOneWidget);
+    expect(find.textContaining("Your address hasn't changed"), findsOneWidget);
     expect(find.textContaining(_ethAddress.address), findsOneWidget);
   });
 
@@ -281,7 +281,7 @@ void main() {
 
     expect(find.text('Transaction rejected'), findsOneWidget);
     expect(
-      find.textContaining('Nothing was debited from your balance.'),
+      find.textContaining('nothing was taken from your balance.'),
       findsOneWidget,
     );
   });
@@ -296,7 +296,7 @@ void main() {
     );
 
     expect(
-      find.text('A transfer arrived that this request did not expect'),
+      find.text("A transfer arrived that this request didn't expect"),
       findsOneWidget,
     );
   });

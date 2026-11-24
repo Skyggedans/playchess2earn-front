@@ -164,7 +164,10 @@ void main() {
     expect(find.text('In progress'), findsOneWidget);
     expect(find.text('Queued'), findsOneWidget);
     expect(
-      find.text('Filed and reserved. It moves as soon as a payout slot opens.'),
+      find.text(
+        'Request filed and the amount set aside. It goes out when its turn in '
+        'the payout queue comes.',
+      ),
       findsOneWidget,
     );
     // Nothing has been broadcast, so there is nothing to link to yet.
@@ -179,8 +182,8 @@ void main() {
     await _pump(tester, withdrawals: [_withdrawal(isUnderReview: true)]);
 
     expect(find.text('Manual review'), findsOneWidget);
-    expect(find.text('Quick manual check'), findsOneWidget);
-    expect(find.textContaining('Your money stays reserved'), findsOneWidget);
+    expect(find.text('Manual check'), findsOneWidget);
+    expect(find.textContaining('The amount stays set aside'), findsOneWidget);
   });
 
   testWidgets('a timed hold shows its clock rather than a review', (
@@ -191,8 +194,8 @@ void main() {
       withdrawals: [_withdrawal(heldUntil: DateTime(2026, 6, 15, 9, 30))],
     );
 
-    expect(find.text('Held until Jun 15, 09:30'), findsOneWidget);
-    expect(find.text('Quick manual check'), findsNothing);
+    expect(find.text('On hold until Jun 15, 09:30'), findsOneWidget);
+    expect(find.text('Manual check'), findsNothing);
   });
 
   testWidgets('an approved request is being signed and has no hash yet', (
@@ -276,7 +279,7 @@ void main() {
     expect(find.text('Rejected'), findsWidgets);
     expect(find.text('Destination address failed screening'), findsOneWidget);
     expect(
-      find.textContaining(r'$50.00 is back on your available'),
+      find.textContaining(r'$50.00 set aside is back on your available'),
       findsOneWidget,
     );
     // A refused request never pretends to still be on its way.
@@ -380,7 +383,7 @@ void main() {
 
     expect(
       find.textContaining(
-        'You can cancel — funds return to your balance instantly.',
+        'You can cancel it — the amount returns to your balance at once.',
       ),
       findsOneWidget,
     );
@@ -433,8 +436,8 @@ void main() {
       expect(find.text('Cancel withdrawal'), findsOneWidget);
       expect(
         find.text(
-          'Cancelling is free and instant while queued — funds go straight '
-          'back to your available balance.',
+          'While it is queued, cancelling is free and immediate — the amount '
+          'goes straight back to your available balance.',
         ),
         findsOneWidget,
       );
@@ -547,18 +550,18 @@ void main() {
 
       expect(find.text('Why this withdrawal is being checked'), findsOneWidget);
       expect(
-        find.textContaining('Some withdrawals get a quick human look'),
+        find.textContaining('Some withdrawals are checked by a person'),
         findsOneWidget,
       );
       expect(
         find.text(
-          r'Your $51.00 stays reserved for this withdrawal the whole time.',
+          r'Your $51.00 stays set aside for this withdrawal the whole time.',
         ),
         findsOneWidget,
       );
       expect(find.text('Most reviews finish within 4 hours.'), findsOneWidget);
       expect(find.text('Nothing is needed from you.'), findsOneWidget);
-      expect(find.text('Talk to a human'), findsOneWidget);
+      expect(find.text('Contact support'), findsOneWidget);
       expect(find.text('Close'), findsOneWidget);
       expect(find.textContaining('fair-play'), findsNothing);
       expect(find.textContaining('e-mail'), findsNothing);
@@ -614,7 +617,7 @@ void main() {
       expect(find.text('Identity check'), findsOneWidget);
       expect(
         find.text(
-          'This withdrawal goes out by itself the moment your identity check passes.',
+          'This withdrawal goes out by itself once your identity check passes.',
         ),
         findsOneWidget,
       );

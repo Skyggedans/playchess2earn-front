@@ -133,7 +133,10 @@ void main() {
   ) async {
     await _pump(tester, const [], isHistoryFailing: true);
 
-    expect(find.text('Could not load your transactions'), findsOneWidget);
+    expect(
+      find.text("Couldn't load your transactions. Try again."),
+      findsOneWidget,
+    );
     expect(find.text('Try again'), findsOneWidget);
     expect(find.text('No transactions yet'), findsNothing);
     expect(find.text('Your winnings'), findsNothing);

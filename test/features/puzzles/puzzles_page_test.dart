@@ -247,13 +247,13 @@ PuzzleHub _hubWithSeat() =>
     _hub(isPaidEnabled: true, openSeats: [_seat('tbl-1', .duel, 25)]);
 
 double? _headlineSize(WidgetTester tester) =>
-    tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
+    tester.widget<Text>(find.textContaining('Solve puzzles')).style?.fontSize;
 
 void main() {
   testWidgets('the hub shows every arena from the mockup', (tester) async {
     await _pump(tester, _hub(isPaidEnabled: true));
 
-    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(find.text('Target Rush'), findsOneWidget);
     expect(find.text('Puzzle Duel'), findsOneWidget);
     expect(find.text('Puzzle Race'), findsOneWidget);
     expect(find.text('Puzzle Tournament'), findsOneWidget);
@@ -264,11 +264,11 @@ void main() {
   ) async {
     // The free mode comes down the wire like any other, but the masthead card
     // is where it lives — a fifth tile would offer the same thing twice and
-    // make the section's own "4 ways to earn" a lie.
+    // make the section's own "4 staked modes" a lie.
     await _pump(tester, _hub(isPaidEnabled: true));
 
     expect(find.text('Free puzzle'), findsNothing);
-    expect(find.text('4 ways to earn'), findsOneWidget);
+    expect(find.text('4 staked modes'), findsOneWidget);
     expect(find.byType(PuzzleModeCard), findsNWidgets(4));
   });
 
@@ -583,13 +583,13 @@ void main() {
     // The second answer has not come back yet, and the page is still the hub,
     // not a spinner: a refresh in flight does not blank the page.
     expect(second.isCompleted, isFalse);
-    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.textContaining('Solve puzzles'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     second.complete(_hub());
     await tester.pump();
 
-    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.textContaining('Solve puzzles'), findsOneWidget);
   });
 
   testWidgets('a refresh that fails keeps the hub it had', (tester) async {
@@ -614,7 +614,7 @@ void main() {
     await tester.pump();
 
     expect(fetches, hasLength(2));
-    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.textContaining('Solve puzzles'), findsOneWidget);
     expect(find.byType(PuzzleResumeStrip), findsOneWidget);
     expect(find.textContaining('Something went wrong'), findsNothing);
   });
@@ -646,7 +646,7 @@ void main() {
 
     expect(fetches, hasLength(2));
     expect(find.text('Find opponent · 25'), findsOneWidget);
-    expect(find.textContaining('Solve sharp'), findsOneWidget);
+    expect(find.textContaining('Solve puzzles'), findsOneWidget);
   });
 
   testWidgets(
@@ -708,7 +708,7 @@ void main() {
     expect(
       tester.getBottomLeft(strip).dy,
       lessThanOrEqualTo(
-        tester.getTopLeft(find.textContaining('Solve sharp')).dy,
+        tester.getTopLeft(find.textContaining('Solve puzzles')).dy,
       ),
     );
   });
@@ -770,7 +770,7 @@ void main() {
     await _pump(tester, _hub(), width: 1440);
 
     final link = tester.getCenter(find.text('How it works →'));
-    final text = tester.getCenter(find.textContaining('Every move is checked'));
+    final text = tester.getCenter(find.textContaining('Moves are checked'));
 
     expect(link.dy, moreOrLessEquals(text.dy, epsilon: 1));
     expect(link.dx, greaterThan(text.dx));
@@ -786,7 +786,7 @@ void main() {
 
       final shield = find.byIcon(Icons.verified_user_outlined);
       final link = find.text('How it works →');
-      final text = find.textContaining('Every move is checked');
+      final text = find.textContaining('Moves are checked');
 
       expect(
         tester.getCenter(link).dy,

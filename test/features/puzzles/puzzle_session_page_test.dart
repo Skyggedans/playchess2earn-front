@@ -217,7 +217,7 @@ void main() {
 
     expect(find.byType(cg.Chessboard), findsOneWidget);
     expect(find.text('That session is no longer available.'), findsNothing);
-    expect(find.text('Could not send that move. Try again.'), findsOneWidget);
+    expect(find.text("Couldn't send that move. Try again."), findsOneWidget);
   });
 
   testWidgets('a hint that failed keeps the board and says so', (tester) async {
@@ -230,7 +230,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(cg.Chessboard), findsOneWidget);
-    expect(find.text('Could not get a hint. Try again.'), findsOneWidget);
+    expect(find.text("Couldn't get a hint. Try again."), findsOneWidget);
   });
 
   testWidgets('a hint lights the from-square on the board', (tester) async {

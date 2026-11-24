@@ -44,7 +44,7 @@ void main() {
   ) async {
     await _pump(tester, _session(.rush));
 
-    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(find.text('Target Rush'), findsOneWidget);
     expect(find.text('RUSH'), findsNothing);
     expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
   });

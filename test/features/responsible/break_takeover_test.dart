@@ -123,10 +123,7 @@ void main() {
       find.text('The money side of this account is closed'),
       findsOneWidget,
     );
-    expect(
-      find.text('It stays closed until you ask us to reopen it.'),
-      findsOneWidget,
-    );
+    expect(find.text('It stays closed for good.'), findsOneWidget);
     expect(find.textContaining('It ends in'), findsNothing);
   });
 
@@ -139,7 +136,7 @@ void main() {
       endsAt: DateTime(2027, 3, 14),
     );
 
-    expect(find.textContaining('It reopens on'), findsOneWidget);
+    expect(find.textContaining('It can reopen on'), findsOneWidget);
   });
 
   testWidgets('a break replaces the create-game form, stake field and all', (

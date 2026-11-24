@@ -69,7 +69,7 @@ void main() {
   testWidgets('a timed-out player is told about their timeout', (tester) async {
     expect(
       await _textFor(tester, _refusal('RG_TIMEOUT_ACTIVE')),
-      'Your timeout is still running — money play is paused until it ends.',
+      'Your timeout is still running — money games are paused until it ends.',
     );
   });
 

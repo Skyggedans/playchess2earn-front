@@ -119,7 +119,7 @@ Future<void> _pumpFrame(WidgetTester tester, double width, {PuzzleHub? hub}) =>
       ),
     );
 
-const _statLabels = ['Solved', 'Win rate', 'Best streak', 'Net earned'];
+const _statLabels = ['Solved', 'Win rate', 'Best streak', 'Net result'];
 
 /// Where a widget sits, in the space the app lays out in.
 ///
@@ -151,7 +151,7 @@ double _tileWidth(WidgetTester tester, String label) =>
     tester.getSize(_tile(label)).width;
 
 double? _headlineSize(WidgetTester tester) =>
-    tester.widget<Text>(find.textContaining('Solve sharp')).style?.fontSize;
+    tester.widget<Text>(find.textContaining('Solve puzzles')).style?.fontSize;
 
 /// The frame's bottom inset, read off the [Padding] that [PageContent] renders
 /// rather than the field it keeps to itself.
@@ -310,9 +310,9 @@ void main() {
       await _pumpFrame(tester, 1440);
 
       // `.muted` inherits the body's 16 (hub.jsx:73,86); the hero's Money is
-      // 16 and Net earned's is 20 (hub.jsx:55,91); `.panel-head` keeps 16
+      // 16 and Net result's is 20 (hub.jsx:55,91); `.panel-head` keeps 16
       // beneath it (hub.css:48).
-      expect(_ledeSize(tester, '4 ways to earn'), 16);
+      expect(_ledeSize(tester, '4 staked modes'), 16);
       expect(_ledeSize(tester, 'all time'), 16);
       expect(_coinSizeIn(tester, find.byType(PuzzleHeroBlock)), 16);
       expect(_coinSizeIn(tester, find.byType(MyPuzzleStatsBlock)), 20);
@@ -341,8 +341,8 @@ void main() {
       await _pumpFrame(tester, 1440);
 
       expect(
-        _baselineOf(tester, find.text('4 ways to earn')),
-        closeTo(_baselineOf(tester, find.text('Choose your arena')), .5),
+        _baselineOf(tester, find.text('4 staked modes')),
+        closeTo(_baselineOf(tester, find.text('Choose a mode')), .5),
       );
       expect(
         _baselineOf(tester, find.text('all time')),

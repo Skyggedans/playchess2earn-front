@@ -112,11 +112,11 @@ void main() {
 
     await _pump(tester, _session(solved: 4), onCashOut: () => wasTapped = true);
 
-    await tester.tap(find.textContaining('Cash out'));
+    await tester.tap(find.textContaining('Collect'));
     await tester.pump();
 
     expect(wasTapped, isFalse);
-    expect(find.textContaining('Hit the target'), findsOneWidget);
+    expect(find.textContaining('Reach the target'), findsOneWidget);
   });
 
   testWidgets('cash out unlocks exactly at the target', (tester) async {
@@ -128,9 +128,9 @@ void main() {
       onCashOut: () => wasTapped = true,
     );
 
-    expect(find.textContaining('Target hit'), findsOneWidget);
+    expect(find.textContaining('Target reached'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Cash out'));
+    await tester.tap(find.textContaining('Collect'));
     await tester.pump();
 
     expect(wasTapped, isTrue);

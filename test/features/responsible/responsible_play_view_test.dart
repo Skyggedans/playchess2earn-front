@@ -124,7 +124,7 @@ void main() {
 
     await _pump(tester, repository);
 
-    expect(find.textContaining('Balance held'), findsOneWidget);
+    expect(find.textContaining('Balance still here'), findsOneWidget);
     expect(find.textContaining('Balance returned'), findsNothing);
   });
 
@@ -156,7 +156,7 @@ void main() {
   ) async {
     await _pump(tester, FakeResponsibleRepository());
 
-    expect(find.textContaining('not being enforced'), findsNothing);
+    expect(find.textContaining("aren't applied"), findsNothing);
   });
 
   testWidgets('a loss limit that cannot fire says so rather than pretend', (
@@ -170,6 +170,6 @@ void main() {
 
     await _pump(tester, repository);
 
-    expect(find.textContaining('not being enforced'), findsOneWidget);
+    expect(find.textContaining("aren't applied"), findsOneWidget);
   });
 }

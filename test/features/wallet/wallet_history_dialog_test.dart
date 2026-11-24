@@ -196,7 +196,7 @@ void main() {
     await _pump(tester, isFailing: true);
 
     expect(
-      find.text('Could not load your deposits and withdrawals'),
+      find.text("Couldn't load your deposits and withdrawals. Try again."),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);

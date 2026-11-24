@@ -357,7 +357,7 @@ void main() {
   testWidgets('the held buckets say what is holding them', (tester) async {
     await _pump(tester);
 
-    expect(find.text('staked in 3 active games'), findsOneWidget);
+    expect(find.text('staked in 3 games in progress'), findsOneWidget);
     expect(find.text('1 request processing'), findsOneWidget);
   });
 
@@ -501,8 +501,8 @@ void main() {
 
     expect(
       find.text(
-        'Paste the address of a wallet you control. Double-check the network '
-        'matches.',
+        'Paste the address of a wallet you control, and check that it is on '
+        'the same network.',
       ),
       findsOneWidget,
     );
@@ -623,7 +623,7 @@ void main() {
     await _continueToSummary(tester);
 
     expect(
-      find.text('Too many codes asked for. Wait a moment.'),
+      find.text('Too many code requests. Wait a little and try again.'),
       findsOneWidget,
     );
     expect(find.text('Confirm withdrawal'), findsNothing);
@@ -640,7 +640,10 @@ void main() {
     await _enterAmount(tester, '50');
     await _continueToSummary(tester);
 
-    expect(find.textContaining('Withdrawal failed'), findsOneWidget);
+    expect(
+      find.textContaining("The withdrawal didn't go through"),
+      findsOneWidget,
+    );
     expect(find.text('Confirm withdrawal'), findsNothing);
     expect(find.byKey(E2eKeys.withdrawContinue), findsOneWidget);
   });
@@ -740,14 +743,17 @@ void main() {
   // button, a wrong one has another try, and a throttled one has a clock. So
   // each says its own thing, and the summary stays put either way.
   for (final (refusal, message) in [
-    (WithdrawalCodeRefusal.invalid, 'That code is not right.'),
+    (
+      WithdrawalCodeRefusal.invalid,
+      "That code isn't right. Check it and try again.",
+    ),
     (
       WithdrawalCodeRefusal.expired,
       'That code has expired. Ask for a new one.',
     ),
     (
       WithdrawalCodeRefusal.throttled,
-      'Too many codes asked for. Wait a moment.',
+      'Too many code requests. Wait a little and try again.',
     ),
   ]) {
     testWidgets('a ${refusal.name} code says so, and keeps the summary', (
@@ -786,7 +792,7 @@ void main() {
 
     expect(find.byKey(E2eKeys.withdrawConfirm), findsOneWidget);
     expect(
-      find.text('You can still cancel for free while the request is queued.'),
+      find.text('While the request is queued, you can cancel it at no cost.'),
       findsOneWidget,
     );
     expect(find.textContaining('cannot be called back'), findsNothing);
@@ -814,8 +820,8 @@ void main() {
       expect(
         find.text(
           "This withdrawal waits for your identity check and goes out by "
-          "itself the moment you're verified. Your \$100.00 stays reserved "
-          'until then.',
+          "itself once you're verified. Until then your \$100.00 is set "
+          'aside.',
         ),
         findsOneWidget,
       );
@@ -1006,7 +1012,7 @@ void main() {
 
     expect(
       find.text(
-        r'$45.00 is in escrow and frees up when your active games end.',
+        r'$45.00 is staked in games in progress. Whatever comes back is available when they end.',
       ),
       findsOneWidget,
     );
@@ -1032,8 +1038,8 @@ void main() {
 
     expect(
       find.text(
-        r'No verification needed — $80.00 left of your $500.00 no-KYC '
-        'allowance.',
+        r'No verification needed — $80.00 left of the $500.00 you can '
+        'withdraw without it.',
       ),
       findsOneWidget,
     );
@@ -1048,8 +1054,8 @@ void main() {
 
     expect(
       find.text(
-        r'This takes you past the $500.00 no-verification allowance ($80.00 '
-        'left). A one-time identity check unlocks it.',
+        r'This goes past the $500.00 you can withdraw without verification '
+        r'($80.00 left). A one-time identity check lifts that limit.',
       ),
       findsOneWidget,
     );
@@ -1112,7 +1118,9 @@ void main() {
     await _enterAmount(tester, '50');
 
     expect(
-      find.text('Withdrawals are temporarily unavailable.'),
+      find.text(
+        'Withdrawals are paused for now. Your money stays on your balance.',
+      ),
       findsOneWidget,
     );
   });

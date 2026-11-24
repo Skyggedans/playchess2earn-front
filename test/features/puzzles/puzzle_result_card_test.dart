@@ -160,7 +160,7 @@ void main() {
       _session(mode: .rush, stake: 10, outcome: .won, payout: 24),
     );
 
-    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(find.text('Target Rush'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
   });
 
@@ -368,7 +368,7 @@ void main() {
       expect(find.text('Under fair-play review'), findsOneWidget);
       expect(colorOf(tester, 'Under fair-play review'), Palette.yellow);
       expect(
-        find.text('Credited after the review, usually within a few hours'),
+        find.text('Credited once the fair-play review is done'),
         findsOneWidget,
       );
       // Nothing has landed yet, so no signed figure says it has.

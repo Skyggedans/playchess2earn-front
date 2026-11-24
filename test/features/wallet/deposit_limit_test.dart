@@ -121,7 +121,7 @@ void main() {
 
     expect(find.byType(RgDepositUsage), findsOneWidget);
     expect(
-      find.text(r'Today: $450 of $500 deposited — $50 of room left'),
+      find.text(r'Today: $450 of $500 deposited, $50 left'),
       findsOneWidget,
     );
   });

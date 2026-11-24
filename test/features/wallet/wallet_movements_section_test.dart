@@ -164,8 +164,8 @@ void main() {
       find.descendant(
         of: row,
         matching: find.textContaining(
-          r'Withdrawals up to $500 lifetime need no verification — '
-          r'$420 used, $80 left.',
+          r'You can withdraw up to $500 in total without verifying your '
+          r'identity — $420 used, $80 left.',
         ),
       ),
       findsOneWidget,
@@ -194,7 +194,10 @@ void main() {
     await _pump(tester, limits: _limits(allowance: null));
 
     expect(find.byKey(E2eKeys.walletNoKycLimit), findsNothing);
-    expect(find.textContaining('need no verification'), findsNothing);
+    expect(
+      find.textContaining('without verifying your identity'),
+      findsNothing,
+    );
 
     await _pump(tester);
 
@@ -209,7 +212,7 @@ void main() {
     expect(find.byKey(E2eKeys.walletNoKycLimit), findsOneWidget);
     expect(find.byKey(E2eKeys.walletNoKycVerify), findsNothing);
     expect(
-      find.textContaining('Your verification is in review'),
+      find.textContaining('Your documents are being reviewed'),
       findsOneWidget,
     );
   });
@@ -388,7 +391,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Held'), findsOneWidget);
+    expect(find.text('On hold'), findsOneWidget);
     expect(find.text('Queued'), findsOneWidget);
     expect(find.text('Processing'), findsOneWidget);
   });
@@ -452,7 +455,7 @@ void main() {
     await _pump(tester, deposits: const [], isWithdrawalsFailing: true);
 
     expect(
-      find.text('Could not load your deposits and withdrawals'),
+      find.text("Couldn't load your deposits and withdrawals. Try again."),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);

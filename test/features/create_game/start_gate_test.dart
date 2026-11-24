@@ -103,7 +103,7 @@ void main() {
 
       expect(_isLive(tester, 'Start the game'), isFalse);
       expect(_isLive(tester, 'Find an opponent'), isFalse);
-      expect(find.textContaining('money play resumes in'), findsOneWidget);
+      expect(find.textContaining('money games resume in'), findsOneWidget);
     },
   );
 

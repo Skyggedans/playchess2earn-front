@@ -163,7 +163,7 @@ void main() {
   ) async {
     await _pump(tester, 2);
 
-    expect(find.textContaining('Not enough balance'), findsOneWidget);
+    expect(find.textContaining('Your balance is too low'), findsOneWidget);
     expect(find.text('Add funds'), findsOneWidget);
     expect(find.textContaining('Start run'), findsNothing);
   });
@@ -206,11 +206,11 @@ void main() {
   ) async {
     await _pump(tester, 100);
 
-    expect(find.text('Rush Bet'), findsOneWidget);
+    expect(find.text('Target Rush'), findsOneWidget);
     expect(
       find.text(
-        'Solve against the clock. Three misses end the run. Reach the target '
-        'to win the multiplier.',
+        'Solve against the clock; three misses end the run. Reach the target '
+        'to win the multiplier on your stake.',
       ),
       findsOneWidget,
     );
@@ -225,7 +225,7 @@ void main() {
     // Not "instant payout" any more: a paid payout waits for its fair-play
     // review (EG-824).
     expect(
-      find.text('Fair-play protected · escrowed stake · payout after review'),
+      find.text('Fair-play checks · stake in escrow · payout after review'),
       findsOneWidget,
     );
     expect(find.textContaining('instant'), findsNothing);
@@ -269,7 +269,7 @@ void main() {
 
       await _pumpWith(tester, (ref) => pending.future);
 
-      expect(find.textContaining('Not enough balance'), findsNothing);
+      expect(find.textContaining('Your balance is too low'), findsNothing);
       expect(find.text('Add funds'), findsNothing);
       expect(find.text('Start run · 10'), findsOneWidget);
 
@@ -309,7 +309,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.textContaining('Not enough balance'), findsOneWidget);
+      expect(find.textContaining('Your balance is too low'), findsOneWidget);
       expect(find.text('Add funds'), findsOneWidget);
     },
   );
@@ -321,9 +321,9 @@ void main() {
       await _pumpWith(tester, (ref) async => throw Exception('offline'));
       await tester.pump(const Duration(milliseconds: 16));
 
-      expect(find.text('Could not load your balance.'), findsOneWidget);
+      expect(find.text("Couldn't load your balance."), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.textContaining('Not enough balance'), findsNothing);
+      expect(find.textContaining('Your balance is too low'), findsNothing);
       expect(find.text('Add funds'), findsNothing);
       expect(_goldButtonTap(tester), isNull);
     },
@@ -352,7 +352,7 @@ void main() {
     await tester.pump();
 
     expect(calls, 2);
-    expect(find.text('Could not load your balance.'), findsNothing);
+    expect(find.text("Couldn't load your balance."), findsNothing);
     expect(_goldButtonTap(tester), isNotNull);
     expect(find.text('Start run · 10'), findsOneWidget);
   });

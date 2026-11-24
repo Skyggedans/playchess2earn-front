@@ -241,7 +241,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The cap in force has not moved, and the screen says why.
-    expect(find.text('Raise scheduled — active in 24 h'), findsOneWidget);
+    expect(find.text('Raise scheduled — takes effect in 24 h'), findsOneWidget);
   });
 
   testWidgets('a refused change says nothing changed', (tester) async {
@@ -265,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('That did not go through. Nothing changed.'),
+      find.text("That didn't go through. Your limits haven't changed."),
       findsOneWidget,
     );
   });

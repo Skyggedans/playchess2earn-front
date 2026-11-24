@@ -112,7 +112,7 @@ void main() {
   testWidgets('a bucket says how many things are holding it', (tester) async {
     await _pump(tester);
 
-    expect(find.text('staked in 1 active game'), findsOneWidget);
+    expect(find.text('staked in 1 game in progress'), findsOneWidget);
     expect(find.text('1 request processing'), findsOneWidget);
   });
 

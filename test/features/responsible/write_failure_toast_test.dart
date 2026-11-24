@@ -62,7 +62,7 @@ void main() {
 
     expect(repository.realityCheckCalls, [30]);
     expect(
-      find.text('That did not go through. Nothing changed.'),
+      find.text("That didn't go through. Your limits haven't changed."),
       findsOneWidget,
     );
   });
@@ -79,7 +79,7 @@ void main() {
 
     expect(repository.realityCheckCalls, [30]);
     expect(
-      find.text('That did not go through. Nothing changed.'),
+      find.text("That didn't go through. Your limits haven't changed."),
       findsNothing,
     );
   });
