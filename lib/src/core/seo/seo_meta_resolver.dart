@@ -28,13 +28,53 @@ const _screenTitles = {
   'forgot-password': 'Reset your password',
   'settings': 'Settings',
   'appeal': 'Appeal',
-  'fair-play': 'Fair play',
-  'eligible-jurisdictions': 'Where you can play',
   'add-funds': 'Add funds',
-  'promotions': 'Promotions',
   // The brand's own workspace. Never a game id, and never indexed.
   'brand': 'Brand workspace',
   '404': 'Page not found',
+};
+
+/// The public documents and policy pages, each with a head of its own: a
+/// search result for one of them has to say what the page is (EG-831).
+///
+/// The backend's `SeoService` serves the same titles and descriptions to a
+/// crawler; a change here is a change there.
+const _contentPages = <String, ({String title, String description})>{
+  'terms': (
+    title: 'Terms of service — $_siteName',
+    description:
+        'The terms of service for playing chess for stakes on $_siteName: '
+        'accounts, deposits and withdrawals, fair play, and what happens when '
+        'the rules are broken.',
+  ),
+  'privacy': (
+    title: 'Privacy policy — $_siteName',
+    description:
+        'How $_siteName collects, uses and protects your personal data — '
+        'account details, verification documents, game records and video — '
+        'and the rights you have over it.',
+  ),
+  'fair-play': (
+    title: 'Fair play — $_siteName',
+    description:
+        'How $_siteName keeps money games fair: anti-cheat analysis of rated '
+        'games, collusion checks between accounts, human review of flagged '
+        'games and the right to appeal.',
+  ),
+  'eligible-jurisdictions': (
+    title: 'Where you can play — $_siteName',
+    description:
+        'The countries and regions where you can play chess for stakes on '
+        '$_siteName, where only free play is open, and where the platform is '
+        'not available.',
+  ),
+  'promotions': (
+    title: 'Promotions — $_siteName',
+    description:
+        'Live promotions on $_siteName: play rated games, earn pawns and push '
+        'them in the Pawn Promotion draw for prizes, with the odds and recent '
+        'winners published.',
+  ),
 };
 
 /// One-segment paths that are never a game id but are either handled by a
@@ -230,6 +270,15 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
   }
 
   if (segments.length == 1) {
+    if (_contentPages[segments.first] case final page?) {
+      return SeoMeta(
+        title: page.title,
+        description: page.description,
+        canonicalUrl: canonical,
+        ogImageUrl: _defaultOgImage,
+      );
+    }
+
     if (_screenTitles[segments.first] case final screen?) {
       return SeoMeta(
         title: '$screen — $_siteName',
