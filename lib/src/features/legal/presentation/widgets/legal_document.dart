@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/home/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// The measure a legal document is set to: about seventy characters of body
@@ -35,26 +36,43 @@ class LegalDocument extends StatelessWidget {
       backgroundColor: Palette.navy1,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 60),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _readingWidth),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const Align(alignment: .centerLeft, child: MainLogo()),
-                  const SizedBox(height: 34),
-                  Text(_title, style: AppText.display.copyWith(fontSize: 31)),
-                  const SizedBox(height: 10),
-                  Text(t.lastUpdated, style: AppText.captionFaint),
-                  const SizedBox(height: 20),
-                  const _DraftNotice(),
-                  const SizedBox(height: 24),
-                  Text(_intro, style: AppText.bodyDim.copyWith(height: 1.65)),
-                  for (final section in _sections) _Section(section: section),
-                ],
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 30, 20, 60),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _readingWidth),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        const Align(alignment: .centerLeft, child: MainLogo()),
+                        const SizedBox(height: 34),
+                        Text(
+                          _title,
+                          style: AppText.display.copyWith(fontSize: 31),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(t.lastUpdated, style: AppText.captionFaint),
+                        const SizedBox(height: 20),
+                        const _DraftNotice(),
+                        const SizedBox(height: 24),
+                        Text(
+                          _intro,
+                          style: AppText.bodyDim.copyWith(height: 1.65),
+                        ),
+                        for (final section in _sections)
+                          _Section(section: section),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
+              // Full-bleed below the column, as on every reading page
+              // (EG-839).
+              const SiteFooter(),
+            ],
           ),
         ),
       ),

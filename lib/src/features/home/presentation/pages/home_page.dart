@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -11,6 +10,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/home/presentation/blocks/site_footer.dart';
 import 'package:playchess2earn/src/features/promotions/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
@@ -82,47 +82,16 @@ class HomePage extends HookConsumerWidget {
       );
     }
 
+    // The lobby and the rail are sections of this page; every other entry
+    // goes where it goes from any page.
     void followFooter(HomeFooterDestination destination) {
       switch (destination) {
         case .lobby:
           scrollTo(lobbyKey);
         case .createGame:
           scrollTo(railKey);
-        case .fairPlay:
-          // The explainer, not the player's own stats further down, which say
-          // nothing about fair play (EG-772).
-          const FairPlayRoute().go(context);
-        case .aboutMission:
-          // The landing is the "about the project" page, and tells the story
-          // the mission band here only opens.
-          const WelcomeRoute().go(context);
-        case .tournaments:
-          const TournamentsRoute().go(context);
-        case .watchLive:
-          const WatchRoute().go(context);
-        case .puzzles:
-          const PuzzlesRoute().go(context);
-        case .variantsGuide:
-          const VariantsGuideRoute().go(context);
-        case .careers:
-          const CareersRoute().go(context);
-        case .blog:
-          const BlogRoute().go(context);
-        case .responsiblePlay:
-          // A section of the settings shell rather than a route of its own —
-          // the same path create_game and the deposit step already use.
-          context.go('/settings/responsible-play');
-        case .amlKyc:
-          const VerificationRoute().go(context);
-        case .jurisdictions:
-          const EligibleJurisdictionsRoute().go(context);
-        case .terms:
-          const TermsRoute().go(context);
-        case .privacy:
-          const PrivacyRoute().go(context);
-        // The page, not the chat — as the landing's footer has it.
-        case .contact:
-          const ContactRoute().go(context);
+        case _:
+          goToFooterDestination(context, destination);
       }
     }
 

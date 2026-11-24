@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/fair_play_page.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
@@ -59,6 +60,11 @@ Future<GoRouter> _pump(WidgetTester tester, {double width = 1440}) async {
   return router;
 }
 
+/// [finder] inside the page's own column — the site footer below it repeats
+/// some of the page's names as links (EG-839).
+Finder _inPage(Finder finder) =>
+    find.descendant(of: find.byType(PageContent), matching: finder);
+
 void main() {
   final t = AppLocale.en.buildSync().user.fairPlayPage;
   final due = AppLocale.en.buildSync().user.profile.reputation;
@@ -66,7 +72,7 @@ void main() {
   testWidgets('says what the server does on a puzzle session', (tester) async {
     await _pump(tester);
 
-    expect(find.text(t.title), findsOneWidget);
+    expect(_inPage(find.text(t.title)), findsOneWidget);
     expect(find.text(t.lede), findsOneWidget);
     expect(find.text(t.server.title), findsOneWidget);
     expect(find.text(t.server.moves), findsOneWidget);
@@ -156,7 +162,7 @@ void main() {
   testWidgets('fits a 390 phone without overflowing', (tester) async {
     await _pump(tester, width: 390);
 
-    expect(find.text(t.title), findsOneWidget);
+    expect(_inPage(find.text(t.title)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

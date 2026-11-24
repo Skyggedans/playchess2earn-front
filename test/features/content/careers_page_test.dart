@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/content/integration/pages.dart';
 
 import '../../support/pump_at.dart';
+
+/// [finder] inside the page's own column — the site footer below it repeats
+/// some of the page's names as links (EG-839).
+Finder _inPage(Finder finder) =>
+    find.descendant(of: find.byType(PageContent), matching: finder);
 
 void main() {
   final t = AppLocale.en.buildSync().content.careers;
@@ -11,7 +17,7 @@ void main() {
   testWidgets('the page says who we are and how we work', (tester) async {
     await pumpAtWidth(tester, 1280, const CareersPage());
 
-    expect(find.text(t.title), findsOneWidget);
+    expect(_inPage(find.text(t.title)), findsOneWidget);
     expect(find.text(t.who.title), findsOneWidget);
     expect(find.text(t.how.title), findsOneWidget);
   });

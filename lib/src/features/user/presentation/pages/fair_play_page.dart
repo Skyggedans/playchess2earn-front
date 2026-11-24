@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/home/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
 
 /// What fair play actually is here: why paid play is checked, what the server
@@ -43,55 +44,65 @@ class FairPlayPage extends StatelessWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: PageContent(
-          top: 28,
-          maxWidth: _maxWidth,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              _Masthead(title: t.title, lede: t.lede),
-              const SizedBox(height: 24),
-              _ProseCard(title: t.why.title, paragraphs: [t.why.body]),
-              const SizedBox(height: 18),
-              const _ServerCard(),
-              const SizedBox(height: 18),
-              _ProseCard(title: t.free.title, paragraphs: [t.free.body]),
-              const SizedBox(height: 18),
-              const _PaidCard(),
-              const SizedBox(height: 18),
-              _ProseCard(
-                title: t.use.title,
-                paragraphs: [t.use.signals, t.use.people],
-              ),
-              const SizedBox(height: 18),
-              _ProseCard(title: t.payouts.title, paragraphs: [t.payouts.body]),
-              const SizedBox(height: 18),
-              _ProseCard(title: t.keep.title, paragraphs: [t.keep.body]),
-              const SizedBox(height: 18),
-              const _ChoiceCard(),
-              const SizedBox(height: 28),
-              _ScopeHeading(heading: t.chess.heading, note: t.chess.note),
-              const SizedBox(height: 14),
-              DueProcessCard(
-                action: OutlinedButton(
-                  onPressed: () =>
-                      const MyProfileTabRoute('tribunal').go(context),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Palette.lineStrong),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            PageContent(
+              top: 28,
+              maxWidth: _maxWidth,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  _Masthead(title: t.title, lede: t.lede),
+                  const SizedBox(height: 24),
+                  _ProseCard(title: t.why.title, paragraphs: [t.why.body]),
+                  const SizedBox(height: 18),
+                  const _ServerCard(),
+                  const SizedBox(height: 18),
+                  _ProseCard(title: t.free.title, paragraphs: [t.free.body]),
+                  const SizedBox(height: 18),
+                  const _PaidCard(),
+                  const SizedBox(height: 18),
+                  _ProseCard(
+                    title: t.use.title,
+                    paragraphs: [t.use.signals, t.use.people],
                   ),
-                  child: Text(
-                    t.tribunal.cta,
-                    style: AppText.captionStrong.copyWith(
-                      color: Palette.yellow,
+                  const SizedBox(height: 18),
+                  _ProseCard(
+                    title: t.payouts.title,
+                    paragraphs: [t.payouts.body],
+                  ),
+                  const SizedBox(height: 18),
+                  _ProseCard(title: t.keep.title, paragraphs: [t.keep.body]),
+                  const SizedBox(height: 18),
+                  const _ChoiceCard(),
+                  const SizedBox(height: 28),
+                  _ScopeHeading(heading: t.chess.heading, note: t.chess.note),
+                  const SizedBox(height: 14),
+                  DueProcessCard(
+                    action: OutlinedButton(
+                      onPressed: () =>
+                          const MyProfileTabRoute('tribunal').go(context),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Palette.lineStrong),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text(
+                        t.tribunal.cta,
+                        style: AppText.captionStrong.copyWith(
+                          color: Palette.yellow,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 18),
+                  const _RefundCard(),
+                ],
               ),
-              const SizedBox(height: 18),
-              const _RefundCard(),
-            ],
-          ),
+            ),
+            // Full-bleed below the column, as on every reading page (EG-839).
+            const SiteFooter(),
+          ],
         ),
       ),
     );

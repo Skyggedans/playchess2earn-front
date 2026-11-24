@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/features/geo/application/geo_provider.dart';
 import 'package:playchess2earn/src/features/geo/domain/entities/geo_status.dart';
+import 'package:playchess2earn/src/features/home/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// The published jurisdiction list, reached from the auth pages' legal footnote
@@ -23,43 +24,56 @@ class EligibleJurisdictionsPage extends ConsumerWidget {
       backgroundColor: Palette.navy1,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 60),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const Align(alignment: .centerLeft, child: MainLogo()),
-                  const SizedBox(height: 34),
-                  Text(t.title, style: AppText.display.copyWith(fontSize: 31)),
-                  const SizedBox(height: 10),
-                  Text(
-                    t.subtitle,
-                    style: AppText.bodyDim.copyWith(
-                      fontSize: 14.5,
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  ref
-                      .watch(geoJurisdictionsProvider)
-                      .when(
-                        data: (data) => _Lists(jurisdictions: data),
-                        loading: () => const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
-                            child: CircularProgressIndicator(),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 30, 20, 60),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        const Align(alignment: .centerLeft, child: MainLogo()),
+                        const SizedBox(height: 34),
+                        Text(
+                          t.title,
+                          style: AppText.display.copyWith(fontSize: 31),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          t.subtitle,
+                          style: AppText.bodyDim.copyWith(
+                            fontSize: 14.5,
+                            height: 1.6,
                           ),
                         ),
-                        error: (_, _) => Text(
-                          t.cantLoad,
-                          style: AppText.bodyDim.copyWith(fontSize: 14),
-                        ),
-                      ),
-                ],
+                        const SizedBox(height: 28),
+                        ref
+                            .watch(geoJurisdictionsProvider)
+                            .when(
+                              data: (data) => _Lists(jurisdictions: data),
+                              loading: () => const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 40),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              ),
+                              error: (_, _) => Text(
+                                t.cantLoad,
+                                style: AppText.bodyDim.copyWith(fontSize: 14),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
+              // Full-bleed below the column, as on every reading page
+              // (EG-839).
+              const SiteFooter(),
+            ],
           ),
         ),
       ),

@@ -4,12 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/content/application/blog_catalog.dart';
 import 'package:playchess2earn/src/features/content/integration/pages.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 
 import '../../support/pump_at.dart';
+
+/// [finder] inside the page's own column — the site footer below it repeats
+/// some of the page's names as links (EG-839).
+Finder _inPage(Finder finder) =>
+    find.descendant(of: find.byType(PageContent), matching: finder);
 
 /// A real router, because the list's one action is a route: `/blog` shows the
 /// list, `/blog/:slug` the post.
@@ -126,7 +132,7 @@ void main() {
     expect(find.text(history!.title), findsOneWidget);
 
     for (final section in history.sections) {
-      expect(find.text(section.heading), findsOneWidget);
+      expect(_inPage(find.text(section.heading)), findsOneWidget);
     }
 
     expect(find.textContaining('Back to'), findsNothing);
@@ -144,7 +150,7 @@ void main() {
     await pumpAtWidth(tester, 1280, const BlogPage());
 
     expect(
-      find.text(AppLocale.en.buildSync().content.blog.title),
+      _inPage(find.text(AppLocale.en.buildSync().content.blog.title)),
       findsOneWidget,
     );
   });

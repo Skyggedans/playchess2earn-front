@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/home/integration/widgets.dart';
 
 /// The one narrow, scrolling column every content page reads in — the fair
 /// play explainer's frame, so the public reading pages are one family.
+///
+/// The site footer closes the scroll, full-bleed below the column (EG-839).
 class ContentColumn extends StatelessWidget {
   const ContentColumn({super.key, required this._children});
 
@@ -17,10 +20,16 @@ class ContentColumn extends StatelessWidget {
     return ColoredBox(
       color: Palette.navy1,
       child: SingleChildScrollView(
-        child: PageContent(
-          top: 28,
-          maxWidth: maxWidth,
-          child: Column(crossAxisAlignment: .stretch, children: _children),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            PageContent(
+              top: 28,
+              maxWidth: maxWidth,
+              child: Column(crossAxisAlignment: .stretch, children: _children),
+            ),
+            const SiteFooter(),
+          ],
         ),
       ),
     );
