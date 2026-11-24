@@ -151,6 +151,29 @@ void main() {
     },
   );
 
+  // The documents and policy pages were read as the site default or, for
+  // /terms and /privacy, as a live game (EG-831): a search result for any of
+  // them said nothing about what the page is.
+  test('the policy and promotions pages carry heads of their own', () {
+    const pages = {
+      '/terms': 'Terms of service — PlayInChess',
+      '/privacy': 'Privacy policy — PlayInChess',
+      '/fair-play': 'Fair play — PlayInChess',
+      '/eligible-jurisdictions': 'Where you can play — PlayInChess',
+      '/promotions': 'Promotions — PlayInChess',
+    };
+
+    final home = resolveSeoMeta(Uri.parse('/')).description;
+
+    for (final MapEntry(key: path, value: title) in pages.entries) {
+      final meta = resolveSeoMeta(Uri.parse(path), origin: origin);
+
+      expect(meta.title, title, reason: path);
+      expect(meta.description, isNot(home), reason: path);
+      expect(meta.canonicalUrl, '$origin$path', reason: path);
+    }
+  });
+
   test('a blog post is an article titled by its slug', () {
     final meta = resolveSeoMeta(
       Uri.parse('/blog/how-playinchess-was-built'),
