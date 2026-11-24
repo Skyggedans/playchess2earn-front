@@ -148,10 +148,12 @@
     "inbox": "Messagerie",
     "profile": "Profil",
     "settings": "Paramètres",
+    "promotions": "Promotions",
     "signOut": "Se déconnecter",
     "helpSupport": "Aide et support",
     "sponsorReview": "Revue des sponsors",
     "testMoney": "Argent de test",
+    "promotionsAdmin": "Admin promotions",
     "language": "Langue"
   }
 }

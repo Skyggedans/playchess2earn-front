@@ -148,10 +148,12 @@
     "inbox": "Kotak masuk",
     "profile": "Profil",
     "settings": "Pengaturan",
+    "promotions": "Promosi",
     "signOut": "Keluar",
     "helpSupport": "Bantuan & dukungan",
     "sponsorReview": "Tinjauan sponsor",
     "testMoney": "Uang uji",
+    "promotionsAdmin": "Admin promosi",
     "language": "Bahasa"
   }
 }

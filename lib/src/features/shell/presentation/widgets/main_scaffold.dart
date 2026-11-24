@@ -6,6 +6,7 @@ import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
@@ -353,6 +354,12 @@ class _MainDrawer extends ConsumerWidget {
                 onTap: () => go('/watch'),
               ),
               _DrawerLink(
+                key: E2eKeys.navPromotions,
+                label: menu.promotions,
+                isActive: currentLocation.startsWith('/promotions'),
+                onTap: () => go('/promotions'),
+              ),
+              _DrawerLink(
                 label: menu.about,
                 onTap: () => go(const WelcomeRoute().location),
               ),
@@ -384,6 +391,7 @@ class _MainDrawer extends ConsumerWidget {
 
 class _DrawerLink extends StatelessWidget {
   const _DrawerLink({
+    super.key,
     required this._label,
     required this._onTap,
     this._count = 0,

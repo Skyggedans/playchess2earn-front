@@ -148,10 +148,12 @@
     "inbox": "Caixa de entrada",
     "profile": "Perfil",
     "settings": "Configurações",
+    "promotions": "Promoções",
     "signOut": "Sair",
     "helpSupport": "Ajuda e suporte",
     "sponsorReview": "Revisão de patrocínios",
     "testMoney": "Dinheiro de teste",
+    "promotionsAdmin": "Admin. de promoções",
     "language": "Idioma"
   }
 }

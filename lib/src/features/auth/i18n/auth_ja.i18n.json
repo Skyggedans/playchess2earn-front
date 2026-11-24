@@ -148,10 +148,12 @@
     "inbox": "受信箱",
     "profile": "プロフィール",
     "settings": "設定",
+    "promotions": "プロモーション",
     "signOut": "ログアウト",
     "helpSupport": "ヘルプとサポート",
     "sponsorReview": "スポンサー審査",
     "testMoney": "テスト資金",
+    "promotionsAdmin": "プロモーション管理",
     "language": "言語"
   }
 }

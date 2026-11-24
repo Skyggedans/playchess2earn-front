@@ -148,10 +148,12 @@
     "inbox": "Posteingang",
     "profile": "Profil",
     "settings": "Einstellungen",
+    "promotions": "Aktionen",
     "signOut": "Abmelden",
     "helpSupport": "Hilfe & Support",
     "sponsorReview": "Sponsorenprüfung",
     "testMoney": "Testgeld",
+    "promotionsAdmin": "Aktionen verwalten",
     "language": "Sprache"
   }
 }

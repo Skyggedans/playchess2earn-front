@@ -154,6 +154,8 @@ class _UserMenuCard extends ConsumerWidget {
     final walletLocation = const MyProfileTabRoute('wallet').location;
     final adminLocation = const AdminSponsorsRoute().location;
     final testMoneyLocation = const AdminTestMoneyRoute().location;
+    final promotionsLocation = const PromotionsRoute().location;
+    final promotionsAdminLocation = const AdminPromotionsRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
     final language = ref.watch(appLanguageProvider);
 
@@ -184,6 +186,18 @@ class _UserMenuCard extends ConsumerWidget {
               router.go(settingsLocation);
             },
           ),
+          // The live campaigns and the player's pawns (EG-815). Here rather
+          // than in the desktop bar, whose width is budgeted to the pixel.
+          _MenuRow(
+            key: E2eKeys.userMenuPromotions,
+            icon: Icons.emoji_events,
+            label: menu.promotions,
+            active: location.startsWith(promotionsLocation),
+            onTap: () {
+              close();
+              router.go(promotionsLocation);
+            },
+          ),
           if (isAdmin)
             _MenuRow(
               key: E2eKeys.userMenuSponsorReview,
@@ -204,6 +218,17 @@ class _UserMenuCard extends ConsumerWidget {
               onTap: () {
                 close();
                 router.go(testMoneyLocation);
+              },
+            ),
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuPromotionsAdmin,
+              icon: Icons.tune,
+              label: menu.promotionsAdmin,
+              active: location.startsWith(promotionsAdminLocation),
+              onTap: () {
+                close();
+                router.go(promotionsAdminLocation);
               },
             ),
           const _MenuDivider(),

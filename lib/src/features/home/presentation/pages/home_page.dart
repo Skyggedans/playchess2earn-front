@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/home/application/home_marketing_provider.dart';
 import 'package:playchess2earn/src/features/home/presentation/blocks/blocks.dart';
+import 'package:playchess2earn/src/features/promotions/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
@@ -243,6 +244,8 @@ class _HomeContent extends StatelessWidget {
           onHowItWorks: _onHowItWorks,
           onCreateGame: _onCreateGame,
         ),
+        // The first live promotion, if any (EG-815); nothing otherwise.
+        const PromotionsTeaser(),
         MarketingToggle(
           isExpanded: _isMarketingExpanded,
           onToggle: _onToggleMarketing,

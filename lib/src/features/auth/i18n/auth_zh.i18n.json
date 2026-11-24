@@ -148,10 +148,12 @@
     "inbox": "收件箱",
     "profile": "个人资料",
     "settings": "设置",
+    "promotions": "活动",
     "signOut": "退出登录",
     "helpSupport": "帮助与支持",
     "sponsorReview": "赞助商审核",
     "testMoney": "测试资金",
+    "promotionsAdmin": "活动管理",
     "language": "语言"
   }
 }

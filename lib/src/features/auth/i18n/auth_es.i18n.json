@@ -148,10 +148,12 @@
     "inbox": "Bandeja",
     "profile": "Perfil",
     "settings": "Configuración",
+    "promotions": "Promociones",
     "signOut": "Cerrar sesión",
     "helpSupport": "Ayuda y soporte",
     "sponsorReview": "Revisión de patrocinios",
     "testMoney": "Dinero de prueba",
+    "promotionsAdmin": "Admin. de promociones",
     "language": "Idioma"
   }
 }

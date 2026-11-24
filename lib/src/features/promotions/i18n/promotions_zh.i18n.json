@@ -1,0 +1,276 @@
+{
+  "title": "活动",
+  "subtitle": "下对局、赚取兵，把兵推进到第八横线即可获得奖励。",
+  "empty": {
+    "title": "当前没有进行中的活动",
+    "subtitle": "新活动开始后会显示在这里和大厅中。"
+  },
+  "notFound": "此活动不可用。",
+  "loadFailed": "无法加载此活动。",
+  "retry": "请重试",
+  "open": "打开",
+  "teaser": {
+    "eyebrow": "活动",
+    "cta": "查看活动"
+  },
+  "period": {
+    "endsIn": "{left}后结束",
+    "startsIn": "{left}后开始",
+    "ended": "已结束",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "other": "{n} 天"
+    },
+    "hours(param=n)": {
+      "other": "{n} 小时"
+    },
+    "minutes(param=n)": {
+      "other": "{n} 分钟"
+    }
+  },
+  "guest": {
+    "title": "登录即可参与",
+    "body": "登录后，你的对局将计入活动。",
+    "signIn": "登录"
+  },
+  "progress": {
+    "title": "你的进度",
+    "games": "{counted} / {total} 局",
+    "opponents": "{counted} / {total} 名不同对手",
+    "eligible": "你已符合资格 — 你的兵已就绪。",
+    "toQualify(param=n)": {
+      "other": "再下 {n} 局计入对局即可获得资格"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "没有可用的兵",
+      "other": "可用的兵：{n} 个"
+    },
+    "toNextPawn(param=n)": {
+      "other": "再下 {n} 局获得下一个兵"
+    },
+    "dailyCap": "今日已使用 {used} / {cap} 个兵",
+    "excludedTitle(param=n)": {
+      "other": "{n} 局未计入"
+    },
+    "excluded": {
+      "annulled": "因公平竞赛裁定被取消：{n}",
+      "serviceOpponent": "对手为服务账户：{n}",
+      "linkedOpponent": "对手为关联账户：{n}",
+      "notRated": "休闲对局，不计分：{n}",
+      "notStaked": "非押注对局：{n}",
+      "tooShort": "对局过短：{n}",
+      "unknown": "其他原因：{n}"
+    }
+  },
+  "tiers": {
+    "gift": "礼物",
+    "knight": "马",
+    "bishop": "象",
+    "rook": "车",
+    "queen": "后",
+    "king": "升变为王",
+    "unknown": "奖励"
+  },
+  "play": {
+    "title": "兵的升变",
+    "intro": "每一步都会让你的兵前进一条横线。途中它可能拾到礼物，也可能被吃掉。到达第八横线时，它将升变为一个棋子。",
+    "rank": "第 {n} 横线",
+    "start": "放置一个兵",
+    "resume": "继续推进你的兵",
+    "advance": "前进",
+    "playAgain": "再放置一个兵",
+    "done": "关闭",
+    "noPawnsHint": "多下计入的对局即可获得兵。",
+    "notEligibleHint": "请先获得资格：完成上方的计入对局。",
+    "dailyCapHint": "今天的兵已用完。明天再来吧。",
+    "notLiveHint": "此活动未在进行中。",
+    "advanced": "你的兵前进到了第 {n} 横线。",
+    "gift": "拾到礼物：{prize}。你的兵前进到了第 {n} 横线。",
+    "captured": "你的兵在第 {n} 横线被吃掉了。",
+    "capturedSummary(param=n)": {
+      "zero": "这次没有礼物。",
+      "other": "你保留已拾到的 {n} 份礼物。"
+    },
+    "promoted": "升变为{piece}！",
+    "kingPromoted": "升变为王！",
+    "collected": "本次获得",
+    "audit": "随机数 {roll} / 10 000"
+  },
+  "prize": {
+    "cash": "{amount} 奖励金",
+    "cashTerms(param=n)": {
+      "other": "在押注对局中押注达到 ×{multiplier} 后可提现 · {n} 天后过期"
+    },
+    "cashNoWagering": "到账后计入你的余额",
+    "credits(param=n)": {
+      "other": "{n} 次 AI 分析"
+    },
+    "creditsBecauseCap": "此档的现金奖励已全部发放，因此改为发放 AI 分析次数。",
+    "creditsBecauseBudget": "活动的现金预算已用完，因此改为发放 AI 分析次数。",
+    "trophy": "奖杯 — 你的名字将登上获奖名单",
+    "trophyFallback": "此档的现金已用完，因此记为奖杯。"
+  },
+  "odds": {
+    "title": "公布的概率",
+    "note": "由服务器根据抽取所用的同一组设置计算得出。现金用完的档位将改为发放备选奖励；落到该档的概率保持不变。",
+    "step": "步",
+    "fromTo": "{from} → {to}",
+    "capture": "被吃",
+    "gift": "礼物",
+    "advance": "前进",
+    "reach": "到达",
+    "piece": "棋子",
+    "chance": "每个兵的概率",
+    "pays": "奖励",
+    "promotion": "到达第八横线的概率：{chance}",
+    "expectedGifts": "每个兵平均礼物数：{n}",
+    "oneIn": "约 {n} 分之 1"
+  },
+  "winners": {
+    "title": "最近获奖者",
+    "empty": "还没有升变 — 第一个将显示在这里。",
+    "credits(param=n)": {
+      "other": "{n} 次"
+    },
+    "trophy": "奖杯"
+  },
+  "rules": {
+    "title": "规则",
+    "period": "活动时间 {range}（UTC）。结束前放置的兵可在结束后继续推进。",
+    "bonus(param=n)": {
+      "other": "现金奖励会存入你的奖励余额。在 {n} 天内于押注对局中押注达到奖励金额的 ×{multiplier}，它就会转入你的余额；在此之前无法提现。"
+    },
+    "bonusNoWagering": "现金奖励通过奖励余额计入你的余额，无押注要求。",
+    "server": "每一步都由服务器决定并记录。重试某一步绝不会重新抽取。",
+    "privacy": "获奖者以隐藏部分字符的昵称显示，除非其在 设置 → 隐私 中另行选择。"
+  },
+  "refusal": {
+    "notLive": "此活动当前未在进行中。",
+    "notEligible": "你尚未获得资格 — 请先完成计入的对局。",
+    "noPawns": "你没有剩余的兵了。多下计入的对局即可获得。",
+    "dailyCap": "今天的兵已全部用完。明天（UTC）再来吧。",
+    "regionExcluded": "此活动在你所在的地区不可用。",
+    "attemptFinished": "这个兵的本次尝试已经结束。",
+    "timeout": "你的理性游戏暂停已开启，活动因此暂停。",
+    "selfExcluded": "你已进行自我排除，因此无法参与活动。",
+    "geoBlocked": "有奖活动在你所在的地区不可用。",
+    "geoFreePlayOnly": "你所在的地区仅允许免费对局，因此有奖活动已关闭。",
+    "accountLocked": "你的账户已被锁定，目前无法参与。",
+    "forbidden": "此账户无法参与活动。",
+    "signInRequired": "登录即可参与。",
+    "notFound": "此活动已不可用。",
+    "failed": "出了点问题。请重试 — 将重新发送同一步，绝不会重复抽取。"
+  },
+  "admin": {
+    "title": "活动",
+    "subtitle": "活动、其规则以及已发放的奖励。活动启用后，公布的概率即被冻结。",
+    "newCampaign": "新建活动",
+    "empty": "还没有活动。",
+    "loadFailed": "无法加载活动。",
+    "status": {
+      "draft": "草稿",
+      "active": "进行中",
+      "closed": "已关闭",
+      "unknown": "未知"
+    },
+    "budget": "预算 {used} / {total}",
+    "edit": "编辑",
+    "view": "查看",
+    "activate": "启用",
+    "close": "关闭",
+    "stats": "统计",
+    "hideStats": "隐藏统计",
+    "confirmActivateTitle": "启用此活动？",
+    "confirmActivateBody": "启用后，其规则和公布的概率将被冻结，之后只能关闭。",
+    "confirmCloseTitle": "关闭此活动？",
+    "confirmCloseBody": "此后不会再有兵开始或前进。关闭后无法撤销。",
+    "cancel": "取消",
+    "actionFailed": "服务器拒绝：{reason}",
+    "actionFailedGeneric": "服务器拒绝了此更改。",
+    "statsView": {
+      "budgetUsed": "已用预算",
+      "budgetLeft": "剩余预算",
+      "participants": "参与者",
+      "attempts": "尝试次数",
+      "inProgress": "进行中",
+      "captured": "被吃",
+      "promoted": "已升变",
+      "tier": "档位",
+      "cash": "现金",
+      "credits": "分析次数",
+      "trophies": "奖杯",
+      "fallbacks": "备选奖励",
+      "paid": "已发放",
+      "cap": "上限"
+    },
+    "form": {
+      "createTitle": "新建活动",
+      "editTitle": "编辑草稿",
+      "readOnly": "已发布的活动无法编辑，只能关闭。",
+      "save": "保存草稿",
+      "sectionBasics": "基本信息",
+      "sectionEligibility": "参与条件",
+      "sectionAttempts": "兵",
+      "sectionPrizes": "奖励表",
+      "sectionOdds": "每步概率",
+      "sectionWeights": "升变权重",
+      "sectionMoney": "预算与发放",
+      "sectionRegions": "地区",
+      "name": "名称",
+      "description": "描述",
+      "artUrl": "图片 URL",
+      "startsAt": "开始（UTC，YYYY-MM-DD HH:MM）",
+      "endsAt": "结束（UTC，YYYY-MM-DD HH:MM）",
+      "badDate": "请使用 YYYY-MM-DD HH:MM",
+      "minGames": "最少计入对局数",
+      "gameKind": "计入的对局",
+      "gameKindAny": "任意",
+      "gameKindRated": "计分",
+      "gameKindStaked": "押注",
+      "minMoves": "每局最少步数",
+      "minDistinctOpponents": "最少不同对手数",
+      "excludeService": "排除与服务账户和机器人的对局",
+      "excludeLinked": "排除与关联账户的对局",
+      "pawnsOnEligibility": "获得资格时的兵数",
+      "extraPawns": "额外兵数",
+      "extraEveryGames": "… 每多 N 局",
+      "dailyCap": "每日上限（留空 = 无）",
+      "campaignCap": "活动上限（留空 = 无）",
+      "include": "列入表中",
+      "kindCash": "现金",
+      "kindTrophy": "奖杯",
+      "amount": "金额，USD",
+      "issueCap": "发放上限",
+      "fallbackCredits": "备选分析次数",
+      "captureOdds": "被吃 %",
+      "giftOdds": "礼物 %",
+      "weight": "权重",
+      "budget": "预算，USD",
+      "wageringMultiplier": "押注倍数",
+      "bonusExpiryDays": "奖励金有效期，天",
+      "allowedCountries": "允许的国家（ISO 代码，逗号分隔）",
+      "blockedCountries": "屏蔽的国家（ISO 代码，逗号分隔）",
+      "fixErrors": "请先修正标出的字段。",
+      "notANumber": "请输入数字",
+      "issue": {
+        "required": "必填",
+        "tooLong": "最多 {max} 个字符",
+        "outOfRange": "必须介于 {min} 和 {max} 之间",
+        "atLeast": "必须至少为 {min}",
+        "endBeforeStart": "结束时间必须晚于开始时间",
+        "needsEveryGames": "额外兵数需要设置对局数",
+        "cashNeedsAmount": "现金奖励需要正数金额",
+        "wholeCents": "仅限整数美分",
+        "stepOddsOverTotal": "第 {step} 步：被吃与礼物之和不能超过 100%",
+        "stepOutOfRange": "第 {step} 步：每个值必须介于 0 和 100% 之间",
+        "weightsAllZero": "至少一个棋子需要权重",
+        "pieceWithoutPrize": "{tier} 有权重但没有奖励行",
+        "giftWithoutLine": "步骤会给出礼物，但没有礼物行",
+        "budgetRequired": "现金奖励需要大于零的预算",
+        "invalidCountry": "{code} 不是 ISO 国家代码"
+      }
+    }
+  }
+}

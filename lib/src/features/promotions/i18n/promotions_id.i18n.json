@@ -1,0 +1,276 @@
+{
+  "title": "Promosi",
+  "subtitle": "Mainkan permainan Anda, kumpulkan pion, dan dorong ke baris kedelapan untuk hadiah.",
+  "empty": {
+    "title": "Tidak ada promosi yang berjalan saat ini",
+    "subtitle": "Saat promosi baru dimulai, promosi itu muncul di sini dan di lobi."
+  },
+  "notFound": "Promosi ini tidak tersedia.",
+  "loadFailed": "Gagal memuat promosi ini.",
+  "retry": "Coba lagi",
+  "open": "Buka",
+  "teaser": {
+    "eyebrow": "Promosi",
+    "cta": "Lihat promosi"
+  },
+  "period": {
+    "endsIn": "Berakhir dalam {left}",
+    "startsIn": "Dimulai dalam {left}",
+    "ended": "Berakhir",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "other": "{n} hari"
+    },
+    "hours(param=n)": {
+      "other": "{n} jam"
+    },
+    "minutes(param=n)": {
+      "other": "{n} menit"
+    }
+  },
+  "guest": {
+    "title": "Masuk untuk ikut",
+    "body": "Permainan Anda dihitung untuk promosi setelah Anda masuk.",
+    "signIn": "Masuk"
+  },
+  "progress": {
+    "title": "Progres Anda",
+    "games": "{counted} / {total} permainan",
+    "opponents": "{counted} / {total} lawan berbeda",
+    "eligible": "Anda memenuhi syarat — pion Anda siap.",
+    "toQualify(param=n)": {
+      "other": "{n} permainan terhitung lagi untuk memenuhi syarat"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "Tidak ada pion untuk dimainkan",
+      "other": "{n} pion untuk dimainkan"
+    },
+    "toNextPawn(param=n)": {
+      "other": "{n} permainan lagi untuk pion berikutnya"
+    },
+    "dailyCap": "{used} / {cap} pion dimainkan hari ini",
+    "excludedTitle(param=n)": {
+      "other": "{n} permainan tidak dihitung"
+    },
+    "excluded": {
+      "annulled": "Dibatalkan oleh keputusan fair play: {n}",
+      "serviceOpponent": "Melawan akun layanan: {n}",
+      "linkedOpponent": "Melawan akun tertaut: {n}",
+      "notRated": "Santai, tidak berperingkat: {n}",
+      "notStaked": "Tanpa taruhan: {n}",
+      "tooShort": "Terlalu singkat: {n}",
+      "unknown": "Alasan lain: {n}"
+    }
+  },
+  "tiers": {
+    "gift": "Hadiah kecil",
+    "knight": "Kuda",
+    "bishop": "Gajah",
+    "rook": "Benteng",
+    "queen": "Ratu",
+    "king": "Promosi ke Raja",
+    "unknown": "Hadiah"
+  },
+  "play": {
+    "title": "Promosi Pion",
+    "intro": "Setiap langkah memajukan pion Anda satu baris. Di jalan, pion bisa memungut hadiah kecil atau dimakan. Capai baris kedelapan dan pion dipromosikan menjadi buah catur.",
+    "rank": "Baris {n}",
+    "start": "Taruh pion",
+    "resume": "Lanjutkan pion Anda",
+    "advance": "Maju",
+    "playAgain": "Taruh pion lain",
+    "done": "Tutup",
+    "noPawnsHint": "Mainkan lebih banyak permainan terhitung untuk mendapat pion.",
+    "notEligibleHint": "Penuhi syarat dulu: mainkan permainan terhitung di atas.",
+    "dailyCapHint": "Anda sudah memainkan pion hari ini. Kembali besok.",
+    "notLiveHint": "Promosi ini tidak sedang berjalan.",
+    "advanced": "Pion Anda maju ke baris {n}.",
+    "gift": "Hadiah kecil didapat: {prize}. Pion Anda maju ke baris {n}.",
+    "captured": "Pion Anda dimakan di baris {n}.",
+    "capturedSummary(param=n)": {
+      "zero": "Tidak ada hadiah kecil kali ini.",
+      "other": "Anda tetap menyimpan {n} hadiah kecil yang Anda dapat."
+    },
+    "promoted": "Dipromosikan menjadi {piece}!",
+    "kingPromoted": "Promosi ke Raja!",
+    "collected": "Didapat di percobaan ini",
+    "audit": "Angka acak {roll} dari 10 000"
+  },
+  "prize": {
+    "cash": "Bonus {amount}",
+    "cashTerms(param=n)": {
+      "other": "Taruhkan ×{multiplier} di permainan bertaruhan untuk menarik · kedaluwarsa dalam {n} hari"
+    },
+    "cashNoWagering": "Ditambahkan ke saldo Anda setelah dikreditkan",
+    "credits(param=n)": {
+      "other": "{n} kredit analisis AI"
+    },
+    "creditsBecauseCap": "Semua hadiah uang di tingkat ini sudah diberikan, jadi tingkat ini memberi kredit analisis AI.",
+    "creditsBecauseBudget": "Anggaran uang promosi sudah habis, jadi hadiahnya berupa kredit analisis AI.",
+    "trophy": "Trofi — nama Anda di daftar pemenang",
+    "trophyFallback": "Uang untuk tingkat ini sudah habis, jadi dicatat sebagai trofi."
+  },
+  "odds": {
+    "title": "Peluang yang dipublikasikan",
+    "note": "Dihitung oleh server dari pengaturan yang sama dengan yang dipakai undian. Tingkat yang uangnya habis memberi hadiah penggantinya; peluang mendapatkannya tetap sama.",
+    "step": "Langkah",
+    "fromTo": "{from} → {to}",
+    "capture": "Dimakan",
+    "gift": "Hadiah kecil",
+    "advance": "Maju",
+    "reach": "Capai",
+    "piece": "Buah",
+    "chance": "Peluang per pion",
+    "pays": "Hadiah",
+    "promotion": "Peluang mencapai baris kedelapan: {chance}",
+    "expectedGifts": "Rata-rata hadiah kecil per pion: {n}",
+    "oneIn": "sekitar 1 dari {n}"
+  },
+  "winners": {
+    "title": "Pemenang terbaru",
+    "empty": "Belum ada pion yang dipromosikan — yang pertama muncul di sini.",
+    "credits(param=n)": {
+      "other": "{n} kredit"
+    },
+    "trophy": "Trofi"
+  },
+  "rules": {
+    "title": "Aturan",
+    "period": "Berlangsung {range} (UTC). Pion yang ditaruh sebelum berakhir tetap bisa dimainkan setelahnya.",
+    "bonus(param=n)": {
+      "other": "Hadiah uang ditambahkan ke saldo bonus Anda. Taruhkan ×{multiplier} dari hadiah di permainan bertaruhan dalam {n} hari, dan hadiah pindah ke saldo Anda; sampai saat itu hadiah tidak bisa ditarik."
+    },
+    "bonusNoWagering": "Hadiah uang dikreditkan ke saldo Anda melalui saldo bonus, tanpa syarat taruhan.",
+    "server": "Setiap langkah ditentukan dan dicatat oleh server. Mengulang langkah tidak pernah mengundinya lagi.",
+    "privacy": "Pemenang ditampilkan dengan nama panggilan tersamar, kecuali mereka memilih lain di Pengaturan → Privasi."
+  },
+  "refusal": {
+    "notLive": "Promosi ini tidak sedang berjalan saat ini.",
+    "notEligible": "Anda belum memenuhi syarat — mainkan permainan terhitung dulu.",
+    "noPawns": "Pion Anda sudah habis. Mainkan lebih banyak permainan terhitung untuk mendapatkannya.",
+    "dailyCap": "Anda sudah memainkan semua pion hari ini. Kembali besok (UTC).",
+    "regionExcluded": "Promosi ini tidak tersedia di wilayah Anda.",
+    "attemptFinished": "Percobaan pion ini sudah selesai.",
+    "timeout": "Jeda bermain bertanggung jawab Anda aktif, jadi promosi dijeda.",
+    "selfExcluded": "Anda telah mengecualikan diri, jadi promosi tertutup untuk Anda.",
+    "geoBlocked": "Promosi berhadiah tidak tersedia di wilayah Anda.",
+    "geoFreePlayOnly": "Wilayah Anda hanya mengizinkan permainan gratis, jadi promosi berhadiah nonaktif.",
+    "accountLocked": "Akun Anda dikunci, jadi Anda tidak bisa ikut saat ini.",
+    "forbidden": "Akun ini tidak bisa ikut promosi.",
+    "signInRequired": "Masuk untuk ikut.",
+    "notFound": "Promosi ini sudah tidak tersedia.",
+    "failed": "Terjadi kesalahan. Coba lagi — langkah yang sama dikirim ulang, tidak pernah diundi dua kali."
+  },
+  "admin": {
+    "title": "Promosi",
+    "subtitle": "Kampanye, aturannya, dan yang sudah dibayarkan. Peluang yang dipublikasikan dibekukan setelah kampanye aktif.",
+    "newCampaign": "Kampanye baru",
+    "empty": "Belum ada kampanye.",
+    "loadFailed": "Gagal memuat kampanye.",
+    "status": {
+      "draft": "Draf",
+      "active": "Aktif",
+      "closed": "Ditutup",
+      "unknown": "Tidak diketahui"
+    },
+    "budget": "Anggaran {used} dari {total}",
+    "edit": "Edit",
+    "view": "Lihat",
+    "activate": "Aktifkan",
+    "close": "Tutup",
+    "stats": "Statistik",
+    "hideStats": "Sembunyikan statistik",
+    "confirmActivateTitle": "Aktifkan kampanye ini?",
+    "confirmActivateBody": "Aturan dan peluang yang dipublikasikan dibekukan setelah aktif. Setelah itu kampanye hanya bisa ditutup.",
+    "confirmCloseTitle": "Tutup kampanye ini?",
+    "confirmCloseBody": "Tidak ada pion yang dimulai atau maju setelah ini. Penutupan tidak bisa dibatalkan.",
+    "cancel": "Batal",
+    "actionFailed": "Server menolak: {reason}",
+    "actionFailedGeneric": "Server menolak perubahan.",
+    "statsView": {
+      "budgetUsed": "Anggaran terpakai",
+      "budgetLeft": "Sisa anggaran",
+      "participants": "Peserta",
+      "attempts": "Percobaan",
+      "inProgress": "Berlangsung",
+      "captured": "Dimakan",
+      "promoted": "Dipromosikan",
+      "tier": "Tingkat",
+      "cash": "Uang",
+      "credits": "Kredit",
+      "trophies": "Trofi",
+      "fallbacks": "Pengganti",
+      "paid": "Dibayar",
+      "cap": "Batas"
+    },
+    "form": {
+      "createTitle": "Kampanye baru",
+      "editTitle": "Edit draf",
+      "readOnly": "Kampanye yang dipublikasikan tidak bisa diedit, hanya ditutup.",
+      "save": "Simpan draf",
+      "sectionBasics": "Dasar",
+      "sectionEligibility": "Siapa yang ikut",
+      "sectionAttempts": "Pion",
+      "sectionPrizes": "Tabel hadiah",
+      "sectionOdds": "Peluang langkah",
+      "sectionWeights": "Bobot promosi",
+      "sectionMoney": "Anggaran dan pembayaran",
+      "sectionRegions": "Wilayah",
+      "name": "Nama",
+      "description": "Deskripsi",
+      "artUrl": "URL gambar",
+      "startsAt": "Mulai (UTC, YYYY-MM-DD HH:MM)",
+      "endsAt": "Selesai (UTC, YYYY-MM-DD HH:MM)",
+      "badDate": "Gunakan YYYY-MM-DD HH:MM",
+      "minGames": "Minimal permainan terhitung",
+      "gameKind": "Permainan yang dihitung",
+      "gameKindAny": "Apa saja",
+      "gameKindRated": "Berperingkat",
+      "gameKindStaked": "Bertaruhan",
+      "minMoves": "Minimal langkah per permainan",
+      "minDistinctOpponents": "Minimal lawan berbeda",
+      "excludeService": "Kecualikan permainan melawan akun layanan dan bot",
+      "excludeLinked": "Kecualikan permainan melawan akun tertaut",
+      "pawnsOnEligibility": "Pion saat memenuhi syarat",
+      "extraPawns": "Pion tambahan",
+      "extraEveryGames": "… setiap N permainan lagi",
+      "dailyCap": "Batas harian (kosong = tanpa batas)",
+      "campaignCap": "Batas kampanye (kosong = tanpa batas)",
+      "include": "Di tabel",
+      "kindCash": "Uang",
+      "kindTrophy": "Trofi",
+      "amount": "Jumlah, USD",
+      "issueCap": "Batas pemberian",
+      "fallbackCredits": "Kredit pengganti",
+      "captureOdds": "Dimakan %",
+      "giftOdds": "Hadiah kecil %",
+      "weight": "Bobot",
+      "budget": "Anggaran, USD",
+      "wageringMultiplier": "Pengali syarat taruhan",
+      "bonusExpiryDays": "Masa berlaku bonus, hari",
+      "allowedCountries": "Negara yang diizinkan (kode ISO, dipisah koma)",
+      "blockedCountries": "Negara yang diblokir (kode ISO, dipisah koma)",
+      "fixErrors": "Perbaiki kolom yang ditandai dulu.",
+      "notANumber": "Masukkan angka",
+      "issue": {
+        "required": "Wajib",
+        "tooLong": "Maksimal {max} karakter",
+        "outOfRange": "Harus antara {min} dan {max}",
+        "atLeast": "Minimal {min}",
+        "endBeforeStart": "Waktu selesai harus setelah waktu mulai",
+        "needsEveryGames": "Pion tambahan memerlukan jumlah permainan",
+        "cashNeedsAmount": "Hadiah uang memerlukan jumlah positif",
+        "wholeCents": "Hanya sen utuh",
+        "stepOddsOverTotal": "Langkah {step}: dimakan dan hadiah kecil bersama tidak boleh melebihi 100%",
+        "stepOutOfRange": "Langkah {step}: setiap nilai harus antara 0 dan 100%",
+        "weightsAllZero": "Setidaknya satu buah memerlukan bobot",
+        "pieceWithoutPrize": "{tier} punya bobot tetapi tidak ada baris hadiah",
+        "giftWithoutLine": "Langkah memberi hadiah kecil, tetapi tidak ada baris Hadiah kecil",
+        "budgetRequired": "Hadiah uang memerlukan anggaran di atas nol",
+        "invalidCountry": "{code} bukan kode negara ISO"
+      }
+    }
+  }
+}

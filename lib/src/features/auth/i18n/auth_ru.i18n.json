@@ -148,10 +148,12 @@
     "inbox": "Входящие",
     "profile": "Профиль",
     "settings": "Настройки",
+    "promotions": "Акции",
     "signOut": "Выйти",
     "helpSupport": "Помощь и поддержка",
     "sponsorReview": "Проверка спонсоров",
     "testMoney": "Тестовые деньги",
+    "promotionsAdmin": "Управление акциями",
     "language": "Язык"
   }
 }

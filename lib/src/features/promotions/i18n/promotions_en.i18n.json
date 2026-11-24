@@ -1,0 +1,288 @@
+{
+  "title": "Promotions",
+  "subtitle": "Play your games, earn pawns, and push them to the eighth rank for a prize.",
+  "empty": {
+    "title": "No promotions running right now",
+    "subtitle": "When a new one starts, it shows up here and in the lobby."
+  },
+  "notFound": "This promotion is not available.",
+  "loadFailed": "Couldn't load this promotion.",
+  "retry": "Try again",
+  "open": "Open",
+  "teaser": {
+    "eyebrow": "Promotion",
+    "cta": "See the promotion"
+  },
+  "period": {
+    "endsIn": "Ends in {left}",
+    "startsIn": "Starts in {left}",
+    "ended": "Ended",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "one": "{n} day",
+      "other": "{n} days"
+    },
+    "hours(param=n)": {
+      "one": "{n} hour",
+      "other": "{n} hours"
+    },
+    "minutes(param=n)": {
+      "one": "{n} minute",
+      "other": "{n} minutes"
+    }
+  },
+  "guest": {
+    "title": "Sign in to take part",
+    "body": "Your games count toward the promotion once you are signed in.",
+    "signIn": "Sign in"
+  },
+  "progress": {
+    "title": "Your progress",
+    "games": "{counted} / {total} games",
+    "opponents": "{counted} / {total} different opponents",
+    "eligible": "You qualify — your pawns are ready.",
+    "toQualify(param=n)": {
+      "one": "{n} more counted game to qualify",
+      "other": "{n} more counted games to qualify"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "No pawns to play",
+      "one": "{n} pawn to play",
+      "other": "{n} pawns to play"
+    },
+    "toNextPawn(param=n)": {
+      "one": "{n} more game for the next pawn",
+      "other": "{n} more games for the next pawn"
+    },
+    "dailyCap": "{used} / {cap} pawns played today",
+    "excludedTitle(param=n)": {
+      "one": "{n} game didn't count",
+      "other": "{n} games didn't count"
+    },
+    "excluded": {
+      "annulled": "Annulled by a fair-play decision: {n}",
+      "serviceOpponent": "Against a service account: {n}",
+      "linkedOpponent": "Against a linked account: {n}",
+      "notRated": "Casual, not rated: {n}",
+      "notStaked": "Not staked: {n}",
+      "tooShort": "Too short: {n}",
+      "unknown": "Other reasons: {n}"
+    }
+  },
+  "tiers": {
+    "gift": "Gift",
+    "knight": "Knight",
+    "bishop": "Bishop",
+    "rook": "Rook",
+    "queen": "Queen",
+    "king": "King promotion",
+    "unknown": "Prize"
+  },
+  "play": {
+    "title": "Pawn Promotion",
+    "intro": "Each step moves your pawn up a rank. It may pick up a gift on the way, or be captured. Reach the eighth rank and it is promoted to a piece.",
+    "rank": "Rank {n}",
+    "start": "Place a pawn",
+    "resume": "Continue your pawn",
+    "advance": "Advance",
+    "playAgain": "Place another pawn",
+    "done": "Close",
+    "noPawnsHint": "Play more counted games to earn a pawn.",
+    "notEligibleHint": "Qualify first: play the counted games above.",
+    "dailyCapHint": "You have played today's pawns. Come back tomorrow.",
+    "notLiveHint": "This promotion is not running.",
+    "advanced": "Your pawn moved up to rank {n}.",
+    "gift": "Gift picked up: {prize}. Your pawn moved up to rank {n}.",
+    "captured": "Your pawn was captured on rank {n}.",
+    "capturedSummary(param=n)": {
+      "zero": "No gifts this time.",
+      "one": "You keep the gift you picked up.",
+      "other": "You keep the {n} gifts you picked up."
+    },
+    "promoted": "Promoted to a {piece}!",
+    "kingPromoted": "King promotion!",
+    "collected": "Collected this attempt",
+    "audit": "Roll {roll} of 10 000"
+  },
+  "prize": {
+    "cash": "{amount} bonus",
+    "cashTerms(param=n)": {
+      "one": "Wager ×{multiplier} in staked games to withdraw · expires in {n} day",
+      "other": "Wager ×{multiplier} in staked games to withdraw · expires in {n} days"
+    },
+    "cashNoWagering": "Added to your balance once credited",
+    "credits(param=n)": {
+      "one": "{n} AI analysis credit",
+      "other": "{n} AI analysis credits"
+    },
+    "creditsBecauseCap": "This tier's cash prizes have all been given, so it pays AI analysis credits instead.",
+    "creditsBecauseBudget": "The promotion's cash budget is spent, so it pays AI analysis credits instead.",
+    "trophy": "Trophy — your name on the winners list",
+    "trophyFallback": "The cash for this tier is spent, so it is recorded as a trophy."
+  },
+  "odds": {
+    "title": "Published odds",
+    "note": "Worked out by the server from the same settings the draw uses. A tier whose cash runs out pays its fallback instead; the chance of landing on it stays the same.",
+    "step": "Step",
+    "fromTo": "{from} → {to}",
+    "capture": "Captured",
+    "gift": "Gift",
+    "advance": "Advance",
+    "reach": "Reach",
+    "piece": "Piece",
+    "chance": "Chance per pawn",
+    "pays": "Pays",
+    "promotion": "Chance to reach the eighth rank: {chance}",
+    "expectedGifts": "Gifts per pawn on average: {n}",
+    "oneIn": "about 1 in {n}"
+  },
+  "winners": {
+    "title": "Recent winners",
+    "empty": "No promotions yet — the first one shows up here.",
+    "credits(param=n)": {
+      "one": "{n} credit",
+      "other": "{n} credits"
+    },
+    "trophy": "Trophy"
+  },
+  "rules": {
+    "title": "Rules",
+    "period": "Runs {range} (UTC). A pawn placed before the end can be played after it.",
+    "bonus(param=n)": {
+      "one": "Cash prizes are added to your bonus balance. Stake ×{multiplier} of a prize in staked games within {n} day and it moves to your balance; until then it can't be withdrawn.",
+      "other": "Cash prizes are added to your bonus balance. Stake ×{multiplier} of a prize in staked games within {n} days and it moves to your balance; until then it can't be withdrawn."
+    },
+    "bonusNoWagering": "Cash prizes are credited to your balance through the bonus balance, with no wagering.",
+    "server": "Every step is decided by the server and recorded. Retrying a step never rolls it again.",
+    "privacy": "Winners are shown with a masked nickname unless they chose otherwise in Settings → Privacy."
+  },
+  "refusal": {
+    "notLive": "This promotion is not running right now.",
+    "notEligible": "You don't qualify yet — play the counted games first.",
+    "noPawns": "You have no pawns left. Play more counted games to earn one.",
+    "dailyCap": "You've played all your pawns for today. Come back tomorrow (UTC).",
+    "regionExcluded": "This promotion isn't available in your region.",
+    "attemptFinished": "This pawn's attempt is already over.",
+    "timeout": "Your responsible-play timeout is on, so promotions are paused.",
+    "selfExcluded": "You've excluded yourself, so promotions are closed to you.",
+    "geoBlocked": "Prize promotions aren't available in your region.",
+    "geoFreePlayOnly": "Your region allows free play only, so prize promotions are off.",
+    "accountLocked": "Your account is locked, so you can't take part right now.",
+    "forbidden": "This account can't take part in promotions.",
+    "signInRequired": "Sign in to take part.",
+    "notFound": "This promotion is no longer available.",
+    "failed": "Something went wrong. Try again — the same step is sent again, never rolled twice."
+  },
+  "admin": {
+    "title": "Promotions",
+    "subtitle": "Campaigns, their rules and what they have paid. Published odds are frozen once a campaign is active.",
+    "newCampaign": "New campaign",
+    "empty": "No campaigns yet.",
+    "loadFailed": "Couldn't load the campaigns.",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "closed": "Closed",
+      "unknown": "Unknown"
+    },
+    "budget": "Budget {used} of {total}",
+    "edit": "Edit",
+    "view": "View",
+    "activate": "Activate",
+    "close": "Close",
+    "stats": "Stats",
+    "hideStats": "Hide stats",
+    "confirmActivateTitle": "Activate this campaign?",
+    "confirmActivateBody": "Its rules and published odds are frozen once active. It can then only be closed.",
+    "confirmCloseTitle": "Close this campaign?",
+    "confirmCloseBody": "No pawn starts or moves after this. Closing can't be undone.",
+    "cancel": "Cancel",
+    "actionFailed": "The server refused: {reason}",
+    "actionFailedGeneric": "The server refused the change.",
+    "statsView": {
+      "budgetUsed": "Budget used",
+      "budgetLeft": "Budget left",
+      "participants": "Participants",
+      "attempts": "Attempts",
+      "inProgress": "In progress",
+      "captured": "Captured",
+      "promoted": "Promoted",
+      "tier": "Tier",
+      "cash": "Cash",
+      "credits": "Credits",
+      "trophies": "Trophies",
+      "fallbacks": "Fallbacks",
+      "paid": "Paid",
+      "cap": "Cap"
+    },
+    "form": {
+      "createTitle": "New campaign",
+      "editTitle": "Edit draft",
+      "readOnly": "Published campaigns can't be edited, only closed.",
+      "save": "Save draft",
+      "sectionBasics": "Basics",
+      "sectionEligibility": "Who takes part",
+      "sectionAttempts": "Pawns",
+      "sectionPrizes": "Prize table",
+      "sectionOdds": "Step odds",
+      "sectionWeights": "Promotion weights",
+      "sectionMoney": "Budget and payout",
+      "sectionRegions": "Regions",
+      "name": "Name",
+      "description": "Description",
+      "artUrl": "Art URL",
+      "startsAt": "Starts (UTC, YYYY-MM-DD HH:MM)",
+      "endsAt": "Ends (UTC, YYYY-MM-DD HH:MM)",
+      "badDate": "Use YYYY-MM-DD HH:MM",
+      "minGames": "Minimum counted games",
+      "gameKind": "Games that count",
+      "gameKindAny": "Any",
+      "gameKindRated": "Rated",
+      "gameKindStaked": "Staked",
+      "minMoves": "Minimum moves per game",
+      "minDistinctOpponents": "Minimum different opponents",
+      "excludeService": "Leave out games against service accounts and bots",
+      "excludeLinked": "Leave out games against linked accounts",
+      "pawnsOnEligibility": "Pawns on qualifying",
+      "extraPawns": "Extra pawns",
+      "extraEveryGames": "… for every N more games",
+      "dailyCap": "Daily cap (empty = none)",
+      "campaignCap": "Campaign cap (empty = none)",
+      "include": "In the table",
+      "kindCash": "Cash",
+      "kindTrophy": "Trophy",
+      "amount": "Amount, USD",
+      "issueCap": "Issue cap",
+      "fallbackCredits": "Fallback credits",
+      "captureOdds": "Capture %",
+      "giftOdds": "Gift %",
+      "weight": "Weight",
+      "budget": "Budget, USD",
+      "wageringMultiplier": "Wagering multiplier",
+      "bonusExpiryDays": "Bonus expiry, days",
+      "allowedCountries": "Allowed countries (ISO codes, comma-separated)",
+      "blockedCountries": "Blocked countries (ISO codes, comma-separated)",
+      "fixErrors": "Fix the highlighted fields first.",
+      "notANumber": "Enter a number",
+      "issue": {
+        "required": "Required",
+        "tooLong": "At most {max} characters",
+        "outOfRange": "Must be between {min} and {max}",
+        "atLeast": "Must be at least {min}",
+        "endBeforeStart": "The end must be after the start",
+        "needsEveryGames": "Extra pawns need a number of games",
+        "cashNeedsAmount": "A cash prize needs a positive amount",
+        "wholeCents": "Whole cents only",
+        "stepOddsOverTotal": "Step {step}: capture and gift together can't pass 100%",
+        "stepOutOfRange": "Step {step}: each value must be between 0 and 100%",
+        "weightsAllZero": "At least one piece needs a weight",
+        "pieceWithoutPrize": "{tier} has a weight but no prize line",
+        "giftWithoutLine": "Steps give gifts, but there is no Gift line",
+        "budgetRequired": "Cash prizes need a budget above zero",
+        "invalidCountry": "{code} is not an ISO country code"
+      }
+    }
+  }
+}

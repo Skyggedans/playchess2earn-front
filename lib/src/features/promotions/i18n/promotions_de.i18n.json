@@ -1,0 +1,288 @@
+{
+  "title": "Aktionen",
+  "subtitle": "Spiel deine Partien, sammle Bauern und bring sie für einen Preis bis zur achten Reihe.",
+  "empty": {
+    "title": "Gerade laufen keine Aktionen",
+    "subtitle": "Sobald eine neue startet, erscheint sie hier und in der Lobby."
+  },
+  "notFound": "Diese Aktion ist nicht verfügbar.",
+  "loadFailed": "Aktion konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "open": "Öffnen",
+  "teaser": {
+    "eyebrow": "Aktion",
+    "cta": "Zur Aktion"
+  },
+  "period": {
+    "endsIn": "Endet in {left}",
+    "startsIn": "Startet in {left}",
+    "ended": "Beendet",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "one": "{n} Tag",
+      "other": "{n} Tagen"
+    },
+    "hours(param=n)": {
+      "one": "{n} Stunde",
+      "other": "{n} Stunden"
+    },
+    "minutes(param=n)": {
+      "one": "{n} Minute",
+      "other": "{n} Minuten"
+    }
+  },
+  "guest": {
+    "title": "Melde dich an, um mitzumachen",
+    "body": "Sobald du angemeldet bist, zählen deine Partien für die Aktion.",
+    "signIn": "Anmelden"
+  },
+  "progress": {
+    "title": "Dein Fortschritt",
+    "games": "{counted} / {total} Partien",
+    "opponents": "{counted} / {total} verschiedene Gegner",
+    "eligible": "Du bist dabei — deine Bauern sind bereit.",
+    "toQualify(param=n)": {
+      "one": "Noch {n} gezählte Partie bis zur Teilnahme",
+      "other": "Noch {n} gezählte Partien bis zur Teilnahme"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "Keine Bauern zum Ziehen",
+      "one": "{n} Bauer zum Ziehen",
+      "other": "{n} Bauern zum Ziehen"
+    },
+    "toNextPawn(param=n)": {
+      "one": "Noch {n} Partie bis zum nächsten Bauern",
+      "other": "Noch {n} Partien bis zum nächsten Bauern"
+    },
+    "dailyCap": "{used} / {cap} Bauern heute gezogen",
+    "excludedTitle(param=n)": {
+      "one": "{n} Partie wurde nicht gezählt",
+      "other": "{n} Partien wurden nicht gezählt"
+    },
+    "excluded": {
+      "annulled": "Durch Fair-Play-Entscheidung annulliert: {n}",
+      "serviceOpponent": "Gegen ein Servicekonto: {n}",
+      "linkedOpponent": "Gegen ein verknüpftes Konto: {n}",
+      "notRated": "Ungewertet: {n}",
+      "notStaked": "Ohne Einsatz: {n}",
+      "tooShort": "Zu kurz: {n}",
+      "unknown": "Andere Gründe: {n}"
+    }
+  },
+  "tiers": {
+    "gift": "Geschenk",
+    "knight": "Springer",
+    "bishop": "Läufer",
+    "rook": "Turm",
+    "queen": "Dame",
+    "king": "Umwandlung in den König",
+    "unknown": "Preis"
+  },
+  "play": {
+    "title": "Bauernumwandlung",
+    "intro": "Jeder Schritt bringt deinen Bauern eine Reihe nach vorn. Unterwegs kann er ein Geschenk aufsammeln oder geschlagen werden. Erreicht er die achte Reihe, wird er in eine Figur umgewandelt.",
+    "rank": "Reihe {n}",
+    "start": "Bauern setzen",
+    "resume": "Bauern weiterziehen",
+    "advance": "Vorrücken",
+    "playAgain": "Weiteren Bauern setzen",
+    "done": "Schließen",
+    "noPawnsHint": "Spiel mehr gezählte Partien, um einen Bauern zu verdienen.",
+    "notEligibleHint": "Qualifiziere dich zuerst: Spiel die gezählten Partien oben.",
+    "dailyCapHint": "Du hast deine Bauern für heute gezogen. Komm morgen wieder.",
+    "notLiveHint": "Diese Aktion läuft nicht.",
+    "advanced": "Dein Bauer ist auf Reihe {n} vorgerückt.",
+    "gift": "Geschenk aufgesammelt: {prize}. Dein Bauer ist auf Reihe {n} vorgerückt.",
+    "captured": "Dein Bauer wurde auf Reihe {n} geschlagen.",
+    "capturedSummary(param=n)": {
+      "zero": "Diesmal keine Geschenke.",
+      "one": "Das aufgesammelte Geschenk behältst du.",
+      "other": "Die {n} aufgesammelten Geschenke behältst du."
+    },
+    "promoted": "Umgewandelt: {piece}!",
+    "kingPromoted": "Umwandlung in den König!",
+    "collected": "In diesem Versuch gesammelt",
+    "audit": "Wurf {roll} von 10 000"
+  },
+  "prize": {
+    "cash": "{amount} Bonus",
+    "cashTerms(param=n)": {
+      "one": "Zum Auszahlen ×{multiplier} in Partien mit Einsatz umsetzen · verfällt in {n} Tag",
+      "other": "Zum Auszahlen ×{multiplier} in Partien mit Einsatz umsetzen · verfällt in {n} Tagen"
+    },
+    "cashNoWagering": "Wird nach der Gutschrift deinem Guthaben hinzugefügt",
+    "credits(param=n)": {
+      "one": "{n} Credit für KI-Analyse",
+      "other": "{n} Credits für KI-Analyse"
+    },
+    "creditsBecauseCap": "Die Geldpreise dieser Stufe sind alle vergeben, daher gibt es stattdessen Credits für KI-Analyse.",
+    "creditsBecauseBudget": "Das Geldbudget der Aktion ist aufgebraucht, daher gibt es stattdessen Credits für KI-Analyse.",
+    "trophy": "Trophäe — dein Name in der Gewinnerliste",
+    "trophyFallback": "Das Geld für diese Stufe ist aufgebraucht, daher wird sie als Trophäe vergeben."
+  },
+  "odds": {
+    "title": "Veröffentlichte Chancen",
+    "note": "Vom Server aus denselben Einstellungen berechnet, die auch die Ziehung nutzt. Ist das Geld einer Stufe aufgebraucht, gibt es stattdessen ihren Ersatzpreis; die Chance, sie zu erreichen, bleibt gleich.",
+    "step": "Schritt",
+    "fromTo": "{from} → {to}",
+    "capture": "Geschlagen",
+    "gift": "Geschenk",
+    "advance": "Vorrücken",
+    "reach": "Erreicht",
+    "piece": "Figur",
+    "chance": "Chance pro Bauer",
+    "pays": "Preis",
+    "promotion": "Chance, die achte Reihe zu erreichen: {chance}",
+    "expectedGifts": "Geschenke pro Bauer im Schnitt: {n}",
+    "oneIn": "etwa 1 zu {n}"
+  },
+  "winners": {
+    "title": "Letzte Gewinner",
+    "empty": "Noch keine Gewinner — der erste erscheint hier.",
+    "credits(param=n)": {
+      "one": "{n} Credit",
+      "other": "{n} Credits"
+    },
+    "trophy": "Trophäe"
+  },
+  "rules": {
+    "title": "Regeln",
+    "period": "Läuft {range} (UTC). Ein vor dem Ende gesetzter Bauer kann auch danach noch gezogen werden.",
+    "bonus(param=n)": {
+      "one": "Geldpreise landen auf deinem Bonusguthaben. Setze innerhalb von {n} Tag das ×{multiplier} eines Preises in Partien mit Einsatz um, dann wandert er auf dein Guthaben; bis dahin ist er nicht auszahlbar.",
+      "other": "Geldpreise landen auf deinem Bonusguthaben. Setze innerhalb von {n} Tagen das ×{multiplier} eines Preises in Partien mit Einsatz um, dann wandert er auf dein Guthaben; bis dahin ist er nicht auszahlbar."
+    },
+    "bonusNoWagering": "Geldpreise werden über das Bonusguthaben ohne Umsatzbedingung deinem Guthaben gutgeschrieben.",
+    "server": "Jeder Schritt wird vom Server entschieden und protokolliert. Ein wiederholter Schritt wird nie neu ausgewürfelt.",
+    "privacy": "Gewinner werden mit maskiertem Nickname angezeigt, außer sie haben unter Einstellungen → Datenschutz etwas anderes gewählt."
+  },
+  "refusal": {
+    "notLive": "Diese Aktion läuft gerade nicht.",
+    "notEligible": "Du bist noch nicht qualifiziert — spiel zuerst die gezählten Partien.",
+    "noPawns": "Du hast keine Bauern mehr. Spiel mehr gezählte Partien, um einen zu verdienen.",
+    "dailyCap": "Du hast alle Bauern für heute gezogen. Komm morgen wieder (UTC).",
+    "regionExcluded": "Diese Aktion ist in deiner Region nicht verfügbar.",
+    "attemptFinished": "Der Versuch dieses Bauern ist bereits beendet.",
+    "timeout": "Deine Spielpause ist aktiv, daher sind Aktionen pausiert.",
+    "selfExcluded": "Du hast dich selbst ausgeschlossen, daher sind Aktionen für dich gesperrt.",
+    "geoBlocked": "Aktionen mit Preisen sind in deiner Region nicht verfügbar.",
+    "geoFreePlayOnly": "In deiner Region ist nur kostenloses Spielen erlaubt, daher sind Aktionen mit Preisen deaktiviert.",
+    "accountLocked": "Dein Konto ist gesperrt, daher kannst du gerade nicht teilnehmen.",
+    "forbidden": "Dieses Konto kann nicht an Aktionen teilnehmen.",
+    "signInRequired": "Melde dich an, um mitzumachen.",
+    "notFound": "Diese Aktion ist nicht mehr verfügbar.",
+    "failed": "Etwas ist schiefgelaufen. Versuch es erneut — derselbe Schritt wird noch einmal gesendet, nie zweimal ausgewürfelt."
+  },
+  "admin": {
+    "title": "Aktionen",
+    "subtitle": "Kampagnen, ihre Regeln und ihre Auszahlungen. Veröffentlichte Chancen werden eingefroren, sobald eine Kampagne aktiv ist.",
+    "newCampaign": "Neue Kampagne",
+    "empty": "Noch keine Kampagnen.",
+    "loadFailed": "Kampagnen konnten nicht geladen werden.",
+    "status": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "closed": "Geschlossen",
+      "unknown": "Unbekannt"
+    },
+    "budget": "Budget {used} von {total}",
+    "edit": "Bearbeiten",
+    "view": "Ansehen",
+    "activate": "Aktivieren",
+    "close": "Schließen",
+    "stats": "Statistik",
+    "hideStats": "Statistik ausblenden",
+    "confirmActivateTitle": "Kampagne aktivieren?",
+    "confirmActivateBody": "Nach der Aktivierung sind Regeln und veröffentlichte Chancen eingefroren. Danach kann sie nur noch geschlossen werden.",
+    "confirmCloseTitle": "Kampagne schließen?",
+    "confirmCloseBody": "Danach startet und zieht kein Bauer mehr. Das Schließen kann nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "actionFailed": "Vom Server abgelehnt: {reason}",
+    "actionFailedGeneric": "Der Server hat die Änderung abgelehnt.",
+    "statsView": {
+      "budgetUsed": "Budget verbraucht",
+      "budgetLeft": "Budget übrig",
+      "participants": "Teilnehmer",
+      "attempts": "Versuche",
+      "inProgress": "Laufend",
+      "captured": "Geschlagen",
+      "promoted": "Umgewandelt",
+      "tier": "Stufe",
+      "cash": "Geld",
+      "credits": "Credits",
+      "trophies": "Trophäen",
+      "fallbacks": "Ersatzpreise",
+      "paid": "Ausgezahlt",
+      "cap": "Limit"
+    },
+    "form": {
+      "createTitle": "Neue Kampagne",
+      "editTitle": "Entwurf bearbeiten",
+      "readOnly": "Veröffentlichte Kampagnen können nicht bearbeitet, nur geschlossen werden.",
+      "save": "Entwurf speichern",
+      "sectionBasics": "Grundlagen",
+      "sectionEligibility": "Wer teilnimmt",
+      "sectionAttempts": "Bauern",
+      "sectionPrizes": "Preistabelle",
+      "sectionOdds": "Schrittchancen",
+      "sectionWeights": "Umwandlungsgewichte",
+      "sectionMoney": "Budget und Auszahlung",
+      "sectionRegions": "Regionen",
+      "name": "Name",
+      "description": "Beschreibung",
+      "artUrl": "Bild-URL",
+      "startsAt": "Beginn (UTC, YYYY-MM-DD HH:MM)",
+      "endsAt": "Ende (UTC, YYYY-MM-DD HH:MM)",
+      "badDate": "Format YYYY-MM-DD HH:MM verwenden",
+      "minGames": "Mindestanzahl gezählter Partien",
+      "gameKind": "Gezählte Partien",
+      "gameKindAny": "Alle",
+      "gameKindRated": "Gewertet",
+      "gameKindStaked": "Mit Einsatz",
+      "minMoves": "Mindestzüge pro Partie",
+      "minDistinctOpponents": "Mindestanzahl verschiedener Gegner",
+      "excludeService": "Partien gegen Servicekonten und Bots ausschließen",
+      "excludeLinked": "Partien gegen verknüpfte Konten ausschließen",
+      "pawnsOnEligibility": "Bauern bei Qualifikation",
+      "extraPawns": "Zusätzliche Bauern",
+      "extraEveryGames": "… für je N weitere Partien",
+      "dailyCap": "Tageslimit (leer = keins)",
+      "campaignCap": "Kampagnenlimit (leer = keins)",
+      "include": "In der Tabelle",
+      "kindCash": "Geld",
+      "kindTrophy": "Trophäe",
+      "amount": "Betrag, USD",
+      "issueCap": "Ausgabelimit",
+      "fallbackCredits": "Ersatz-Credits",
+      "captureOdds": "Schlagen %",
+      "giftOdds": "Geschenk %",
+      "weight": "Gewicht",
+      "budget": "Budget, USD",
+      "wageringMultiplier": "Umsatzfaktor",
+      "bonusExpiryDays": "Bonusablauf, Tage",
+      "allowedCountries": "Erlaubte Länder (ISO-Codes, kommagetrennt)",
+      "blockedCountries": "Gesperrte Länder (ISO-Codes, kommagetrennt)",
+      "fixErrors": "Korrigiere zuerst die markierten Felder.",
+      "notANumber": "Zahl eingeben",
+      "issue": {
+        "required": "Pflichtfeld",
+        "tooLong": "Höchstens {max} Zeichen",
+        "outOfRange": "Muss zwischen {min} und {max} liegen",
+        "atLeast": "Muss mindestens {min} sein",
+        "endBeforeStart": "Das Ende muss nach dem Beginn liegen",
+        "needsEveryGames": "Zusätzliche Bauern brauchen eine Partienanzahl",
+        "cashNeedsAmount": "Ein Geldpreis braucht einen positiven Betrag",
+        "wholeCents": "Nur ganze Cent",
+        "stepOddsOverTotal": "Schritt {step}: Schlagen und Geschenk zusammen dürfen 100 % nicht überschreiten",
+        "stepOutOfRange": "Schritt {step}: Jeder Wert muss zwischen 0 und 100 % liegen",
+        "weightsAllZero": "Mindestens eine Figur braucht ein Gewicht",
+        "pieceWithoutPrize": "{tier} hat ein Gewicht, aber keine Preiszeile",
+        "giftWithoutLine": "Schritte vergeben Geschenke, aber es gibt keine Geschenkzeile",
+        "budgetRequired": "Geldpreise brauchen ein Budget über null",
+        "invalidCountry": "{code} ist kein ISO-Ländercode"
+      }
+    }
+  }
+}

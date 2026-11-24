@@ -1,0 +1,276 @@
+{
+  "title": "プロモーション",
+  "subtitle": "対局してポーンを獲得し、8段目まで進めて賞品を手に入れましょう。",
+  "empty": {
+    "title": "現在開催中のプロモーションはありません",
+    "subtitle": "新しいプロモーションが始まると、こことロビーに表示されます。"
+  },
+  "notFound": "このプロモーションは利用できません。",
+  "loadFailed": "このプロモーションを読み込めませんでした。",
+  "retry": "もう一度お試しください",
+  "open": "開く",
+  "teaser": {
+    "eyebrow": "プロモーション",
+    "cta": "プロモーションを見る"
+  },
+  "period": {
+    "endsIn": "残り {left} で終了",
+    "startsIn": "{left} 後に開始",
+    "ended": "終了",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "other": "{n}日"
+    },
+    "hours(param=n)": {
+      "other": "{n}時間"
+    },
+    "minutes(param=n)": {
+      "other": "{n}分"
+    }
+  },
+  "guest": {
+    "title": "ログインして参加",
+    "body": "ログインすると、あなたの対局がプロモーションにカウントされます。",
+    "signIn": "ログイン"
+  },
+  "progress": {
+    "title": "あなたの進捗",
+    "games": "{counted} / {total} 局",
+    "opponents": "{counted} / {total} 人の異なる対戦相手",
+    "eligible": "参加資格を満たしました — ポーンの準備ができています。",
+    "toQualify(param=n)": {
+      "other": "参加資格まであと {n} 局（対象対局）"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "使えるポーンはありません",
+      "other": "使えるポーン：{n}"
+    },
+    "toNextPawn(param=n)": {
+      "other": "次のポーンまであと {n} 局"
+    },
+    "dailyCap": "本日使用したポーン：{used} / {cap}",
+    "excludedTitle(param=n)": {
+      "other": "{n} 局がカウントされませんでした"
+    },
+    "excluded": {
+      "annulled": "フェアプレー判定により無効：{n}",
+      "serviceOpponent": "サービスアカウントとの対局：{n}",
+      "linkedOpponent": "関連アカウントとの対局：{n}",
+      "notRated": "カジュアル（レートなし）：{n}",
+      "notStaked": "ステークなし：{n}",
+      "tooShort": "短すぎる対局：{n}",
+      "unknown": "その他の理由：{n}"
+    }
+  },
+  "tiers": {
+    "gift": "ギフト",
+    "knight": "ナイト",
+    "bishop": "ビショップ",
+    "rook": "ルーク",
+    "queen": "クイーン",
+    "king": "キングに昇格",
+    "unknown": "賞品"
+  },
+  "play": {
+    "title": "ポーン昇格",
+    "intro": "1ステップごとにポーンが1段進みます。途中でギフトを拾うことも、取られることもあります。8段目に到達すると駒に昇格します。",
+    "rank": "{n}段目",
+    "start": "ポーンを置く",
+    "resume": "ポーンを進め続ける",
+    "advance": "進む",
+    "playAgain": "別のポーンを置く",
+    "done": "閉じる",
+    "noPawnsHint": "対象対局をさらにプレイしてポーンを獲得しましょう。",
+    "notEligibleHint": "まず参加資格を満たしてください：上記の対象対局をプレイしましょう。",
+    "dailyCapHint": "本日のポーンはすべて使いました。また明日どうぞ。",
+    "notLiveHint": "このプロモーションは開催されていません。",
+    "advanced": "ポーンが{n}段目に進みました。",
+    "gift": "ギフトを獲得：{prize}。ポーンが{n}段目に進みました。",
+    "captured": "ポーンは{n}段目で取られました。",
+    "capturedSummary(param=n)": {
+      "zero": "今回はギフトなしです。",
+      "other": "拾った {n} 個のギフトはそのまま受け取れます。"
+    },
+    "promoted": "{piece}に昇格！",
+    "kingPromoted": "キングに昇格！",
+    "collected": "今回の獲得",
+    "audit": "乱数 {roll} / 10 000"
+  },
+  "prize": {
+    "cash": "{amount} ボーナス",
+    "cashTerms(param=n)": {
+      "other": "ステーク対局で ×{multiplier} 分ステークすると出金可能 · {n}日で失効"
+    },
+    "cashNoWagering": "付与されると残高に加算されます",
+    "credits(param=n)": {
+      "other": "AI解析クレジット {n}"
+    },
+    "creditsBecauseCap": "この段階の賞金はすべて付与済みのため、代わりにAI解析クレジットが付与されます。",
+    "creditsBecauseBudget": "プロモーションの賞金予算を使い切ったため、代わりにAI解析クレジットが付与されます。",
+    "trophy": "トロフィー — 受賞者リストにあなたの名前が載ります",
+    "trophyFallback": "この段階の賞金を使い切ったため、トロフィーとして記録されます。"
+  },
+  "odds": {
+    "title": "公開確率",
+    "note": "抽選と同じ設定からサーバーが算出しています。賞金が尽きた段階は代替の賞品を付与しますが、その段階に当たる確率は変わりません。",
+    "step": "ステップ",
+    "fromTo": "{from} → {to}",
+    "capture": "取られる",
+    "gift": "ギフト",
+    "advance": "進む",
+    "reach": "到達",
+    "piece": "駒",
+    "chance": "ポーン1つあたりの確率",
+    "pays": "賞品",
+    "promotion": "8段目に到達する確率：{chance}",
+    "expectedGifts": "ポーン1つあたりの平均ギフト数：{n}",
+    "oneIn": "約 {n} 分の1"
+  },
+  "winners": {
+    "title": "最近の受賞者",
+    "empty": "まだ昇格はありません — 最初の昇格がここに表示されます。",
+    "credits(param=n)": {
+      "other": "クレジット {n}"
+    },
+    "trophy": "トロフィー"
+  },
+  "rules": {
+    "title": "ルール",
+    "period": "開催期間 {range}（UTC）。終了前に置いたポーンは終了後も進められます。",
+    "bonus(param=n)": {
+      "other": "賞金はボーナス残高に加算されます。{n}日以内にステーク対局で賞金の ×{multiplier} 分をステークすると残高に移ります。それまでは出金できません。"
+    },
+    "bonusNoWagering": "賞金はボーナス残高を経由して、ステーク条件なしで残高に付与されます。",
+    "server": "各ステップはサーバーが決定し、記録します。ステップを再試行しても抽選がやり直されることはありません。",
+    "privacy": "受賞者は、設定 → プライバシー で別の選択をしない限り、一部を伏せたニックネームで表示されます。"
+  },
+  "refusal": {
+    "notLive": "このプロモーションは現在開催されていません。",
+    "notEligible": "まだ参加資格がありません — まず対象対局をプレイしてください。",
+    "noPawns": "ポーンが残っていません。対象対局をさらにプレイして獲得しましょう。",
+    "dailyCap": "本日のポーンはすべて使いました。また明日（UTC）どうぞ。",
+    "regionExcluded": "このプロモーションはお住まいの地域では利用できません。",
+    "attemptFinished": "このポーンの挑戦はすでに終了しています。",
+    "timeout": "責任あるプレーの一時停止中のため、プロモーションは停止しています。",
+    "selfExcluded": "自己排除中のため、プロモーションには参加できません。",
+    "geoBlocked": "賞品付きプロモーションはお住まいの地域では利用できません。",
+    "geoFreePlayOnly": "お住まいの地域では無料対局のみ利用できるため、賞品付きプロモーションはオフです。",
+    "accountLocked": "アカウントがロックされているため、現在は参加できません。",
+    "forbidden": "このアカウントはプロモーションに参加できません。",
+    "signInRequired": "ログインして参加してください。",
+    "notFound": "このプロモーションはもう利用できません。",
+    "failed": "問題が発生しました。もう一度お試しください — 同じステップが再送され、抽選が2回行われることはありません。"
+  },
+  "admin": {
+    "title": "プロモーション",
+    "subtitle": "キャンペーン、そのルールと支払い実績。キャンペーンが有効になると公開確率は固定されます。",
+    "newCampaign": "新規キャンペーン",
+    "empty": "キャンペーンはまだありません。",
+    "loadFailed": "キャンペーンを読み込めませんでした。",
+    "status": {
+      "draft": "下書き",
+      "active": "有効",
+      "closed": "終了",
+      "unknown": "不明"
+    },
+    "budget": "予算 {used} / {total}",
+    "edit": "編集",
+    "view": "表示",
+    "activate": "有効化",
+    "close": "終了",
+    "stats": "統計",
+    "hideStats": "統計を隠す",
+    "confirmActivateTitle": "このキャンペーンを有効にしますか？",
+    "confirmActivateBody": "有効にするとルールと公開確率は固定され、以後は終了のみ可能です。",
+    "confirmCloseTitle": "このキャンペーンを終了しますか？",
+    "confirmCloseBody": "以後、ポーンの開始や前進はできなくなります。終了は取り消せません。",
+    "cancel": "キャンセル",
+    "actionFailed": "サーバーが拒否しました：{reason}",
+    "actionFailedGeneric": "サーバーが変更を拒否しました。",
+    "statsView": {
+      "budgetUsed": "使用済み予算",
+      "budgetLeft": "残り予算",
+      "participants": "参加者",
+      "attempts": "挑戦数",
+      "inProgress": "進行中",
+      "captured": "取られた",
+      "promoted": "昇格",
+      "tier": "段階",
+      "cash": "賞金",
+      "credits": "クレジット",
+      "trophies": "トロフィー",
+      "fallbacks": "代替",
+      "paid": "支払済み",
+      "cap": "上限"
+    },
+    "form": {
+      "createTitle": "新規キャンペーン",
+      "editTitle": "下書きを編集",
+      "readOnly": "公開済みのキャンペーンは編集できず、終了のみ可能です。",
+      "save": "下書きを保存",
+      "sectionBasics": "基本情報",
+      "sectionEligibility": "参加条件",
+      "sectionAttempts": "ポーン",
+      "sectionPrizes": "賞品表",
+      "sectionOdds": "ステップ確率",
+      "sectionWeights": "昇格の重み",
+      "sectionMoney": "予算と支払い",
+      "sectionRegions": "地域",
+      "name": "名前",
+      "description": "説明",
+      "artUrl": "画像 URL",
+      "startsAt": "開始（UTC、YYYY-MM-DD HH:MM）",
+      "endsAt": "終了（UTC、YYYY-MM-DD HH:MM）",
+      "badDate": "YYYY-MM-DD HH:MM 形式で入力してください",
+      "minGames": "最小対象対局数",
+      "gameKind": "対象となる対局",
+      "gameKindAny": "すべて",
+      "gameKindRated": "レート戦",
+      "gameKindStaked": "ステーク",
+      "minMoves": "1局あたりの最小手数",
+      "minDistinctOpponents": "最小の異なる対戦相手数",
+      "excludeService": "サービスアカウントやボットとの対局を除外",
+      "excludeLinked": "関連アカウントとの対局を除外",
+      "pawnsOnEligibility": "資格達成時のポーン数",
+      "extraPawns": "追加ポーン",
+      "extraEveryGames": "… N 局ごとに",
+      "dailyCap": "1日の上限（空欄 = なし）",
+      "campaignCap": "キャンペーン上限（空欄 = なし）",
+      "include": "表に含める",
+      "kindCash": "賞金",
+      "kindTrophy": "トロフィー",
+      "amount": "金額、USD",
+      "issueCap": "付与上限",
+      "fallbackCredits": "代替クレジット",
+      "captureOdds": "取られる %",
+      "giftOdds": "ギフト %",
+      "weight": "重み",
+      "budget": "予算、USD",
+      "wageringMultiplier": "ステーク条件の倍率",
+      "bonusExpiryDays": "ボーナス有効期限、日",
+      "allowedCountries": "許可する国（ISO コード、カンマ区切り）",
+      "blockedCountries": "ブロックする国（ISO コード、カンマ区切り）",
+      "fixErrors": "まず強調表示された項目を修正してください。",
+      "notANumber": "数値を入力してください",
+      "issue": {
+        "required": "必須",
+        "tooLong": "最大 {max} 文字",
+        "outOfRange": "{min}〜{max} の範囲で入力してください",
+        "atLeast": "{min} 以上で入力してください",
+        "endBeforeStart": "終了は開始より後にしてください",
+        "needsEveryGames": "追加ポーンには対局数が必要です",
+        "cashNeedsAmount": "賞金には正の金額が必要です",
+        "wholeCents": "セント単位の整数のみ",
+        "stepOddsOverTotal": "ステップ {step}：取られる確率とギフトの合計は100%を超えられません",
+        "stepOutOfRange": "ステップ {step}：各値は0〜100%の範囲にしてください",
+        "weightsAllZero": "少なくとも1つの駒に重みが必要です",
+        "pieceWithoutPrize": "{tier} に重みがありますが、賞品の行がありません",
+        "giftWithoutLine": "ステップでギフトが出ますが、ギフトの行がありません",
+        "budgetRequired": "賞金にはゼロより大きい予算が必要です",
+        "invalidCountry": "{code} は ISO 国コードではありません"
+      }
+    }
+  }
+}

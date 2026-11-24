@@ -1,0 +1,288 @@
+{
+  "title": "Promotions",
+  "subtitle": "Jouez vos parties, gagnez des pions et menez-les jusqu'à la huitième rangée pour un prix.",
+  "empty": {
+    "title": "Aucune promotion en cours",
+    "subtitle": "Dès qu'une nouvelle commence, elle apparaît ici et dans le salon."
+  },
+  "notFound": "Cette promotion n'est pas disponible.",
+  "loadFailed": "Impossible de charger cette promotion.",
+  "retry": "Réessayer",
+  "open": "Ouvrir",
+  "teaser": {
+    "eyebrow": "Promotion",
+    "cta": "Voir la promotion"
+  },
+  "period": {
+    "endsIn": "Se termine dans {left}",
+    "startsIn": "Commence dans {left}",
+    "ended": "Terminée",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "one": "{n} jour",
+      "other": "{n} jours"
+    },
+    "hours(param=n)": {
+      "one": "{n} heure",
+      "other": "{n} heures"
+    },
+    "minutes(param=n)": {
+      "one": "{n} minute",
+      "other": "{n} minutes"
+    }
+  },
+  "guest": {
+    "title": "Connectez-vous pour participer",
+    "body": "Vos parties comptent pour la promotion dès que vous êtes connecté.",
+    "signIn": "Se connecter"
+  },
+  "progress": {
+    "title": "Votre progression",
+    "games": "{counted} / {total} parties",
+    "opponents": "{counted} / {total} adversaires différents",
+    "eligible": "Vous êtes qualifié — vos pions sont prêts.",
+    "toQualify(param=n)": {
+      "one": "Encore {n} partie comptée pour vous qualifier",
+      "other": "Encore {n} parties comptées pour vous qualifier"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "Aucun pion à jouer",
+      "one": "{n} pion à jouer",
+      "other": "{n} pions à jouer"
+    },
+    "toNextPawn(param=n)": {
+      "one": "Encore {n} partie pour le prochain pion",
+      "other": "Encore {n} parties pour le prochain pion"
+    },
+    "dailyCap": "{used} / {cap} pions joués aujourd'hui",
+    "excludedTitle(param=n)": {
+      "one": "{n} partie n'a pas compté",
+      "other": "{n} parties n'ont pas compté"
+    },
+    "excluded": {
+      "annulled": "Annulées par une décision de fair-play : {n}",
+      "serviceOpponent": "Contre un compte de service : {n}",
+      "linkedOpponent": "Contre un compte lié : {n}",
+      "notRated": "Amicales, non classées : {n}",
+      "notStaked": "Sans mise : {n}",
+      "tooShort": "Trop courtes : {n}",
+      "unknown": "Autres raisons : {n}"
+    }
+  },
+  "tiers": {
+    "gift": "Cadeau",
+    "knight": "Cavalier",
+    "bishop": "Fou",
+    "rook": "Tour",
+    "queen": "Dame",
+    "king": "Promotion en roi",
+    "unknown": "Prix"
+  },
+  "play": {
+    "title": "Promotion du pion",
+    "intro": "Chaque étape fait avancer votre pion d'une rangée. En chemin, il peut ramasser un cadeau ou être capturé. S'il atteint la huitième rangée, il est promu en pièce.",
+    "rank": "Rangée {n}",
+    "start": "Placer un pion",
+    "resume": "Reprendre votre pion",
+    "advance": "Avancer",
+    "playAgain": "Placer un autre pion",
+    "done": "Fermer",
+    "noPawnsHint": "Jouez plus de parties comptées pour gagner un pion.",
+    "notEligibleHint": "Qualifiez-vous d'abord : jouez les parties comptées ci-dessus.",
+    "dailyCapHint": "Vous avez joué les pions du jour. Revenez demain.",
+    "notLiveHint": "Cette promotion n'est pas en cours.",
+    "advanced": "Votre pion est monté en rangée {n}.",
+    "gift": "Cadeau ramassé : {prize}. Votre pion est monté en rangée {n}.",
+    "captured": "Votre pion a été capturé en rangée {n}.",
+    "capturedSummary(param=n)": {
+      "zero": "Pas de cadeau cette fois.",
+      "one": "Vous gardez le cadeau ramassé.",
+      "other": "Vous gardez les {n} cadeaux ramassés."
+    },
+    "promoted": "Pion promu en {piece} !",
+    "kingPromoted": "Promotion en roi !",
+    "collected": "Obtenu lors de cette tentative",
+    "audit": "Tirage {roll} sur 10 000"
+  },
+  "prize": {
+    "cash": "{amount} de bonus",
+    "cashTerms(param=n)": {
+      "one": "Misez ×{multiplier} en parties avec mise pour retirer · expire dans {n} jour",
+      "other": "Misez ×{multiplier} en parties avec mise pour retirer · expire dans {n} jours"
+    },
+    "cashNoWagering": "Ajouté à votre solde une fois crédité",
+    "credits(param=n)": {
+      "one": "{n} crédit d'analyse IA",
+      "other": "{n} crédits d'analyse IA"
+    },
+    "creditsBecauseCap": "Tous les prix en argent de ce palier ont été distribués, il verse donc des crédits d'analyse IA.",
+    "creditsBecauseBudget": "Le budget en argent de la promotion est épuisé, il verse donc des crédits d'analyse IA.",
+    "trophy": "Trophée — votre nom sur la liste des gagnants",
+    "trophyFallback": "L'argent de ce palier est épuisé, il est donc enregistré comme trophée."
+  },
+  "odds": {
+    "title": "Probabilités publiées",
+    "note": "Calculées par le serveur à partir des mêmes réglages que le tirage. Un palier dont l'argent est épuisé verse sa compensation ; la probabilité de tomber dessus reste la même.",
+    "step": "Étape",
+    "fromTo": "{from} → {to}",
+    "capture": "Capturé",
+    "gift": "Cadeau",
+    "advance": "Avance",
+    "reach": "Atteinte",
+    "piece": "Pièce",
+    "chance": "Probabilité par pion",
+    "pays": "Gain",
+    "promotion": "Probabilité d'atteindre la huitième rangée : {chance}",
+    "expectedGifts": "Cadeaux par pion en moyenne : {n}",
+    "oneIn": "environ 1 sur {n}"
+  },
+  "winners": {
+    "title": "Gagnants récents",
+    "empty": "Pas encore de promotion — la première apparaîtra ici.",
+    "credits(param=n)": {
+      "one": "{n} crédit",
+      "other": "{n} crédits"
+    },
+    "trophy": "Trophée"
+  },
+  "rules": {
+    "title": "Règles",
+    "period": "Période : {range} (UTC). Un pion placé avant la fin peut être joué après.",
+    "bonus(param=n)": {
+      "one": "Les prix en argent sont ajoutés à votre solde bonus. Misez ×{multiplier} du prix en parties avec mise sous {n} jour et il passe sur votre solde ; d'ici là, il ne peut pas être retiré.",
+      "other": "Les prix en argent sont ajoutés à votre solde bonus. Misez ×{multiplier} du prix en parties avec mise sous {n} jours et il passe sur votre solde ; d'ici là, il ne peut pas être retiré."
+    },
+    "bonusNoWagering": "Les prix en argent sont crédités sur votre solde via le solde bonus, sans condition de mise.",
+    "server": "Chaque étape est décidée par le serveur et enregistrée. Relancer une étape ne refait jamais le tirage.",
+    "privacy": "Les gagnants sont affichés avec un pseudo masqué, sauf s'ils ont choisi autrement dans Paramètres → Confidentialité."
+  },
+  "refusal": {
+    "notLive": "Cette promotion n'est pas en cours.",
+    "notEligible": "Vous n'êtes pas encore qualifié — jouez d'abord les parties comptées.",
+    "noPawns": "Il ne vous reste aucun pion. Jouez plus de parties comptées pour en gagner un.",
+    "dailyCap": "Vous avez joué tous vos pions du jour. Revenez demain (UTC).",
+    "regionExcluded": "Cette promotion n'est pas disponible dans votre région.",
+    "attemptFinished": "La tentative de ce pion est déjà terminée.",
+    "timeout": "Votre pause de jeu responsable est active, les promotions sont donc suspendues.",
+    "selfExcluded": "Vous vous êtes auto-exclu, les promotions vous sont donc fermées.",
+    "geoBlocked": "Les promotions avec prix ne sont pas disponibles dans votre région.",
+    "geoFreePlayOnly": "Votre région n'autorise que le jeu gratuit, les promotions avec prix sont donc désactivées.",
+    "accountLocked": "Votre compte est bloqué, vous ne pouvez donc pas participer pour le moment.",
+    "forbidden": "Ce compte ne peut pas participer aux promotions.",
+    "signInRequired": "Connectez-vous pour participer.",
+    "notFound": "Cette promotion n'est plus disponible.",
+    "failed": "Une erreur est survenue. Réessayez — la même étape est renvoyée, jamais tirée deux fois."
+  },
+  "admin": {
+    "title": "Promotions",
+    "subtitle": "Les campagnes, leurs règles et ce qu'elles ont versé. Les probabilités publiées sont figées dès qu'une campagne est active.",
+    "newCampaign": "Nouvelle campagne",
+    "empty": "Aucune campagne pour l'instant.",
+    "loadFailed": "Impossible de charger les campagnes.",
+    "status": {
+      "draft": "Brouillon",
+      "active": "Active",
+      "closed": "Clôturée",
+      "unknown": "Inconnu"
+    },
+    "budget": "Budget {used} sur {total}",
+    "edit": "Modifier",
+    "view": "Voir",
+    "activate": "Activer",
+    "close": "Clôturer",
+    "stats": "Statistiques",
+    "hideStats": "Masquer les statistiques",
+    "confirmActivateTitle": "Activer cette campagne ?",
+    "confirmActivateBody": "Une fois active, ses règles et ses probabilités publiées sont figées. Elle pourra seulement être clôturée.",
+    "confirmCloseTitle": "Clôturer cette campagne ?",
+    "confirmCloseBody": "Aucun pion ne démarre ni n'avance ensuite. La clôture est irréversible.",
+    "cancel": "Annuler",
+    "actionFailed": "Le serveur a refusé : {reason}",
+    "actionFailedGeneric": "Le serveur a refusé la modification.",
+    "statsView": {
+      "budgetUsed": "Budget utilisé",
+      "budgetLeft": "Budget restant",
+      "participants": "Participants",
+      "attempts": "Tentatives",
+      "inProgress": "En cours",
+      "captured": "Capturés",
+      "promoted": "Promus",
+      "tier": "Palier",
+      "cash": "Argent",
+      "credits": "Crédits",
+      "trophies": "Trophées",
+      "fallbacks": "Compensations",
+      "paid": "Versé",
+      "cap": "Plafond"
+    },
+    "form": {
+      "createTitle": "Nouvelle campagne",
+      "editTitle": "Modifier le brouillon",
+      "readOnly": "Les campagnes publiées ne peuvent pas être modifiées, seulement clôturées.",
+      "save": "Enregistrer le brouillon",
+      "sectionBasics": "Général",
+      "sectionEligibility": "Participants",
+      "sectionAttempts": "Pions",
+      "sectionPrizes": "Table des prix",
+      "sectionOdds": "Probabilités par étape",
+      "sectionWeights": "Poids de promotion",
+      "sectionMoney": "Budget et versement",
+      "sectionRegions": "Régions",
+      "name": "Nom",
+      "description": "Description",
+      "artUrl": "URL du visuel",
+      "startsAt": "Début (UTC, YYYY-MM-DD HH:MM)",
+      "endsAt": "Fin (UTC, YYYY-MM-DD HH:MM)",
+      "badDate": "Format YYYY-MM-DD HH:MM",
+      "minGames": "Parties comptées minimum",
+      "gameKind": "Parties qui comptent",
+      "gameKindAny": "Toutes",
+      "gameKindRated": "Classées",
+      "gameKindStaked": "Avec mise",
+      "minMoves": "Coups minimum par partie",
+      "minDistinctOpponents": "Adversaires différents minimum",
+      "excludeService": "Exclure les parties contre les comptes de service et les bots",
+      "excludeLinked": "Exclure les parties contre les comptes liés",
+      "pawnsOnEligibility": "Pions à la qualification",
+      "extraPawns": "Pions supplémentaires",
+      "extraEveryGames": "… toutes les N parties de plus",
+      "dailyCap": "Plafond quotidien (vide = aucun)",
+      "campaignCap": "Plafond de campagne (vide = aucun)",
+      "include": "Dans la table",
+      "kindCash": "Argent",
+      "kindTrophy": "Trophée",
+      "amount": "Montant, USD",
+      "issueCap": "Plafond d'émission",
+      "fallbackCredits": "Crédits de compensation",
+      "captureOdds": "% capture",
+      "giftOdds": "% cadeau",
+      "weight": "Poids",
+      "budget": "Budget, USD",
+      "wageringMultiplier": "Multiplicateur de mise",
+      "bonusExpiryDays": "Expiration du bonus, jours",
+      "allowedCountries": "Pays autorisés (codes ISO, séparés par des virgules)",
+      "blockedCountries": "Pays bloqués (codes ISO, séparés par des virgules)",
+      "fixErrors": "Corrigez d'abord les champs signalés.",
+      "notANumber": "Saisissez un nombre",
+      "issue": {
+        "required": "Obligatoire",
+        "tooLong": "{max} caractères maximum",
+        "outOfRange": "Doit être entre {min} et {max}",
+        "atLeast": "Doit être au moins {min}",
+        "endBeforeStart": "La fin doit être après le début",
+        "needsEveryGames": "Les pions supplémentaires nécessitent un nombre de parties",
+        "cashNeedsAmount": "Un prix en argent nécessite un montant positif",
+        "wholeCents": "Centimes entiers uniquement",
+        "stepOddsOverTotal": "Étape {step} : capture et cadeau ensemble ne peuvent pas dépasser 100 %",
+        "stepOutOfRange": "Étape {step} : chaque valeur doit être entre 0 et 100 %",
+        "weightsAllZero": "Au moins une pièce doit avoir un poids",
+        "pieceWithoutPrize": "{tier} a un poids mais aucune ligne de prix",
+        "giftWithoutLine": "Les étapes donnent des cadeaux, mais il n'y a pas de ligne Cadeau",
+        "budgetRequired": "Les prix en argent nécessitent un budget supérieur à zéro",
+        "invalidCountry": "{code} n'est pas un code pays ISO"
+      }
+    }
+  }
+}

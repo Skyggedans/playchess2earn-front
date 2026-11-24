@@ -1,0 +1,288 @@
+{
+  "title": "Promociones",
+  "subtitle": "Juega tus partidas, gana peones y llévalos a la octava fila por un premio.",
+  "empty": {
+    "title": "No hay promociones activas ahora",
+    "subtitle": "Cuando empiece una nueva, aparecerá aquí y en el lobby."
+  },
+  "notFound": "Esta promoción no está disponible.",
+  "loadFailed": "No se pudo cargar esta promoción.",
+  "retry": "Reintentar",
+  "open": "Abrir",
+  "teaser": {
+    "eyebrow": "Promoción",
+    "cta": "Ver la promoción"
+  },
+  "period": {
+    "endsIn": "Termina en {left}",
+    "startsIn": "Empieza en {left}",
+    "ended": "Terminada",
+    "range": "{start} – {end}"
+  },
+  "duration": {
+    "days(param=n)": {
+      "one": "{n} día",
+      "other": "{n} días"
+    },
+    "hours(param=n)": {
+      "one": "{n} hora",
+      "other": "{n} horas"
+    },
+    "minutes(param=n)": {
+      "one": "{n} minuto",
+      "other": "{n} minutos"
+    }
+  },
+  "guest": {
+    "title": "Inicia sesión para participar",
+    "body": "Tus partidas cuentan para la promoción en cuanto inicias sesión.",
+    "signIn": "Iniciar sesión"
+  },
+  "progress": {
+    "title": "Tu progreso",
+    "games": "{counted} / {total} partidas",
+    "opponents": "{counted} / {total} rivales distintos",
+    "eligible": "Ya calificas: tus peones están listos.",
+    "toQualify(param=n)": {
+      "one": "Falta {n} partida válida para calificar",
+      "other": "Faltan {n} partidas válidas para calificar"
+    },
+    "pawnsAvailable(param=n)": {
+      "zero": "No tienes peones para jugar",
+      "one": "{n} peón para jugar",
+      "other": "{n} peones para jugar"
+    },
+    "toNextPawn(param=n)": {
+      "one": "Falta {n} partida para el próximo peón",
+      "other": "Faltan {n} partidas para el próximo peón"
+    },
+    "dailyCap": "{used} / {cap} peones jugados hoy",
+    "excludedTitle(param=n)": {
+      "one": "{n} partida no contó",
+      "other": "{n} partidas no contaron"
+    },
+    "excluded": {
+      "annulled": "Anuladas por una decisión de juego limpio: {n}",
+      "serviceOpponent": "Contra una cuenta de servicio: {n}",
+      "linkedOpponent": "Contra una cuenta vinculada: {n}",
+      "notRated": "Casuales, sin rating: {n}",
+      "notStaked": "Sin apuesta: {n}",
+      "tooShort": "Demasiado cortas: {n}",
+      "unknown": "Otros motivos: {n}"
+    }
+  },
+  "tiers": {
+    "gift": "Regalo",
+    "knight": "Caballo",
+    "bishop": "Alfil",
+    "rook": "Torre",
+    "queen": "Dama",
+    "king": "Promoción a rey",
+    "unknown": "Premio"
+  },
+  "play": {
+    "title": "Promoción del peón",
+    "intro": "Cada paso sube tu peón una fila. En el camino puede recoger un regalo o ser capturado. Si llega a la octava fila, se promueve a una pieza.",
+    "rank": "Fila {n}",
+    "start": "Colocar un peón",
+    "resume": "Continuar con tu peón",
+    "advance": "Avanzar",
+    "playAgain": "Colocar otro peón",
+    "done": "Cerrar",
+    "noPawnsHint": "Juega más partidas válidas para ganar un peón.",
+    "notEligibleHint": "Primero califica: juega las partidas válidas de arriba.",
+    "dailyCapHint": "Ya jugaste los peones de hoy. Vuelve mañana.",
+    "notLiveHint": "Esta promoción no está activa.",
+    "advanced": "Tu peón subió a la fila {n}.",
+    "gift": "Regalo recogido: {prize}. Tu peón subió a la fila {n}.",
+    "captured": "Tu peón fue capturado en la fila {n}.",
+    "capturedSummary(param=n)": {
+      "zero": "Esta vez no hubo regalos.",
+      "one": "Conservas el regalo que recogiste.",
+      "other": "Conservas los {n} regalos que recogiste."
+    },
+    "promoted": "¡Peón promovido a {piece}!",
+    "kingPromoted": "¡Promoción a rey!",
+    "collected": "Obtenido en este intento",
+    "audit": "Sorteo {roll} de 10 000"
+  },
+  "prize": {
+    "cash": "{amount} de bono",
+    "cashTerms(param=n)": {
+      "one": "Juega ×{multiplier} en partidas con apuesta para retirar · vence en {n} día",
+      "other": "Juega ×{multiplier} en partidas con apuesta para retirar · vence en {n} días"
+    },
+    "cashNoWagering": "Se suma a tu saldo una vez acreditado",
+    "credits(param=n)": {
+      "one": "{n} crédito de análisis IA",
+      "other": "{n} créditos de análisis IA"
+    },
+    "creditsBecauseCap": "Ya se entregaron todos los premios en efectivo de este nivel, así que paga créditos de análisis IA.",
+    "creditsBecauseBudget": "El presupuesto en efectivo de la promoción se agotó, así que paga créditos de análisis IA.",
+    "trophy": "Trofeo: tu nombre en la lista de ganadores",
+    "trophyFallback": "El efectivo de este nivel se agotó, así que se registra como trofeo."
+  },
+  "odds": {
+    "title": "Probabilidades publicadas",
+    "note": "Las calcula el servidor con la misma configuración que usa el sorteo. Un nivel sin efectivo paga su alternativa; la probabilidad de caer en él no cambia.",
+    "step": "Paso",
+    "fromTo": "{from} → {to}",
+    "capture": "Capturado",
+    "gift": "Regalo",
+    "advance": "Avanza",
+    "reach": "Alcance",
+    "piece": "Pieza",
+    "chance": "Probabilidad por peón",
+    "pays": "Paga",
+    "promotion": "Probabilidad de llegar a la octava fila: {chance}",
+    "expectedGifts": "Regalos por peón en promedio: {n}",
+    "oneIn": "aprox. 1 de cada {n}"
+  },
+  "winners": {
+    "title": "Ganadores recientes",
+    "empty": "Aún no hay promociones: la primera aparecerá aquí.",
+    "credits(param=n)": {
+      "one": "{n} crédito",
+      "other": "{n} créditos"
+    },
+    "trophy": "Trofeo"
+  },
+  "rules": {
+    "title": "Reglas",
+    "period": "Vigente {range} (UTC). Un peón colocado antes del final se puede jugar después.",
+    "bonus(param=n)": {
+      "one": "Los premios en efectivo se suman a tu saldo de bono. Juega ×{multiplier} del premio en partidas con apuesta en {n} día y pasa a tu saldo; hasta entonces no se puede retirar.",
+      "other": "Los premios en efectivo se suman a tu saldo de bono. Juega ×{multiplier} del premio en partidas con apuesta en {n} días y pasa a tu saldo; hasta entonces no se puede retirar."
+    },
+    "bonusNoWagering": "Los premios en efectivo se acreditan a tu saldo a través del saldo de bono, sin requisito de apuesta.",
+    "server": "El servidor decide y registra cada paso. Reintentar un paso nunca lo vuelve a sortear.",
+    "privacy": "Los ganadores se muestran con el apodo enmascarado, salvo que elijan otra cosa en Configuración → Privacidad."
+  },
+  "refusal": {
+    "notLive": "Esta promoción no está activa ahora.",
+    "notEligible": "Aún no calificas: primero juega las partidas válidas.",
+    "noPawns": "No te quedan peones. Juega más partidas válidas para ganar uno.",
+    "dailyCap": "Ya jugaste todos tus peones de hoy. Vuelve mañana (UTC).",
+    "regionExcluded": "Esta promoción no está disponible en tu región.",
+    "attemptFinished": "El intento de este peón ya terminó.",
+    "timeout": "Tienes activa una pausa de juego responsable, así que las promociones están en pausa.",
+    "selfExcluded": "Te autoexcluiste, así que las promociones están cerradas para ti.",
+    "geoBlocked": "Las promociones con premios no están disponibles en tu región.",
+    "geoFreePlayOnly": "Tu región solo permite jugar gratis, así que las promociones con premios están desactivadas.",
+    "accountLocked": "Tu cuenta está bloqueada, así que no puedes participar ahora.",
+    "forbidden": "Esta cuenta no puede participar en promociones.",
+    "signInRequired": "Inicia sesión para participar.",
+    "notFound": "Esta promoción ya no está disponible.",
+    "failed": "Algo salió mal. Reintenta: se envía el mismo paso, nunca se sortea dos veces."
+  },
+  "admin": {
+    "title": "Promociones",
+    "subtitle": "Campañas, sus reglas y lo que han pagado. Las probabilidades publicadas se congelan al activar una campaña.",
+    "newCampaign": "Nueva campaña",
+    "empty": "Aún no hay campañas.",
+    "loadFailed": "No se pudieron cargar las campañas.",
+    "status": {
+      "draft": "Borrador",
+      "active": "Activa",
+      "closed": "Cerrada",
+      "unknown": "Desconocido"
+    },
+    "budget": "Presupuesto {used} de {total}",
+    "edit": "Editar",
+    "view": "Ver",
+    "activate": "Activar",
+    "close": "Cerrar",
+    "stats": "Estadísticas",
+    "hideStats": "Ocultar estadísticas",
+    "confirmActivateTitle": "¿Activar esta campaña?",
+    "confirmActivateBody": "Al activarla, sus reglas y probabilidades publicadas se congelan. Después solo se podrá cerrar.",
+    "confirmCloseTitle": "¿Cerrar esta campaña?",
+    "confirmCloseBody": "Después de esto ningún peón empieza ni avanza. El cierre no se puede deshacer.",
+    "cancel": "Cancelar",
+    "actionFailed": "El servidor rechazó: {reason}",
+    "actionFailedGeneric": "El servidor rechazó el cambio.",
+    "statsView": {
+      "budgetUsed": "Presupuesto usado",
+      "budgetLeft": "Presupuesto restante",
+      "participants": "Participantes",
+      "attempts": "Intentos",
+      "inProgress": "En curso",
+      "captured": "Capturados",
+      "promoted": "Promovidos",
+      "tier": "Nivel",
+      "cash": "Efectivo",
+      "credits": "Créditos",
+      "trophies": "Trofeos",
+      "fallbacks": "Alternativas",
+      "paid": "Pagado",
+      "cap": "Límite"
+    },
+    "form": {
+      "createTitle": "Nueva campaña",
+      "editTitle": "Editar borrador",
+      "readOnly": "Las campañas publicadas no se pueden editar, solo cerrar.",
+      "save": "Guardar borrador",
+      "sectionBasics": "Datos básicos",
+      "sectionEligibility": "Quién participa",
+      "sectionAttempts": "Peones",
+      "sectionPrizes": "Tabla de premios",
+      "sectionOdds": "Probabilidades por paso",
+      "sectionWeights": "Pesos de promoción",
+      "sectionMoney": "Presupuesto y pago",
+      "sectionRegions": "Regiones",
+      "name": "Nombre",
+      "description": "Descripción",
+      "artUrl": "URL de la imagen",
+      "startsAt": "Inicio (UTC, YYYY-MM-DD HH:MM)",
+      "endsAt": "Fin (UTC, YYYY-MM-DD HH:MM)",
+      "badDate": "Usa YYYY-MM-DD HH:MM",
+      "minGames": "Mínimo de partidas válidas",
+      "gameKind": "Partidas que cuentan",
+      "gameKindAny": "Cualquiera",
+      "gameKindRated": "Con rating",
+      "gameKindStaked": "Con apuesta",
+      "minMoves": "Mínimo de jugadas por partida",
+      "minDistinctOpponents": "Mínimo de rivales distintos",
+      "excludeService": "Excluir partidas contra cuentas de servicio y bots",
+      "excludeLinked": "Excluir partidas contra cuentas vinculadas",
+      "pawnsOnEligibility": "Peones al calificar",
+      "extraPawns": "Peones extra",
+      "extraEveryGames": "… por cada N partidas más",
+      "dailyCap": "Límite diario (vacío = ninguno)",
+      "campaignCap": "Límite de campaña (vacío = ninguno)",
+      "include": "En la tabla",
+      "kindCash": "Efectivo",
+      "kindTrophy": "Trofeo",
+      "amount": "Monto, USD",
+      "issueCap": "Límite de emisión",
+      "fallbackCredits": "Créditos alternativos",
+      "captureOdds": "% captura",
+      "giftOdds": "% regalo",
+      "weight": "Peso",
+      "budget": "Presupuesto, USD",
+      "wageringMultiplier": "Multiplicador de apuesta",
+      "bonusExpiryDays": "Vencimiento del bono, días",
+      "allowedCountries": "Países permitidos (códigos ISO, separados por comas)",
+      "blockedCountries": "Países bloqueados (códigos ISO, separados por comas)",
+      "fixErrors": "Primero corrige los campos marcados.",
+      "notANumber": "Ingresa un número",
+      "issue": {
+        "required": "Obligatorio",
+        "tooLong": "Máximo {max} caracteres",
+        "outOfRange": "Debe estar entre {min} y {max}",
+        "atLeast": "Debe ser al menos {min}",
+        "endBeforeStart": "El fin debe ser posterior al inicio",
+        "needsEveryGames": "Los peones extra necesitan un número de partidas",
+        "cashNeedsAmount": "Un premio en efectivo necesita un monto positivo",
+        "wholeCents": "Solo centavos enteros",
+        "stepOddsOverTotal": "Paso {step}: captura y regalo juntos no pueden superar el 100%",
+        "stepOutOfRange": "Paso {step}: cada valor debe estar entre 0 y 100%",
+        "weightsAllZero": "Al menos una pieza necesita un peso",
+        "pieceWithoutPrize": "{tier} tiene peso pero no tiene línea de premio",
+        "giftWithoutLine": "Los pasos dan regalos, pero no hay línea de Regalo",
+        "budgetRequired": "Los premios en efectivo necesitan un presupuesto mayor que cero",
+        "invalidCountry": "{code} no es un código de país ISO"
+      }
+    }
+  }
+}

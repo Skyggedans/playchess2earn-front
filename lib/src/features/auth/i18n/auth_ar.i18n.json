@@ -148,10 +148,12 @@
     "inbox": "الوارد",
     "profile": "الملف الشخصي",
     "settings": "الإعدادات",
+    "promotions": "العروض",
     "signOut": "تسجيل الخروج",
     "helpSupport": "المساعدة والدعم",
     "sponsorReview": "مراجعة الرعاة",
     "testMoney": "أموال تجريبية",
+    "promotionsAdmin": "إدارة العروض",
     "language": "اللغة"
   }
 }

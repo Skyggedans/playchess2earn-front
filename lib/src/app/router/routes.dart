@@ -19,6 +19,7 @@ import 'package:playchess2earn/src/features/messages/integration/pages.dart';
 import 'package:playchess2earn/src/features/notifications/integration/pages.dart';
 import 'package:playchess2earn/src/features/onboarding/integration/pages.dart';
 import 'package:playchess2earn/src/features/players/integration/pages.dart';
+import 'package:playchess2earn/src/features/promotions/integration/pages.dart';
 import 'package:playchess2earn/src/features/puzzles/integration/pages.dart';
 import 'package:playchess2earn/src/features/settings/integration/pages.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -138,6 +139,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The brand's own workspace. Also a literal single segment, so it must
     // precede the catch-all below.
     TypedGoRoute<BrandsRoute>(path: '/brand'),
+    // The promotions list (EG-815). A literal single segment, so it must
+    // precede the catch-all below; one campaign is two segments and is kept
+    // beside it so the pair reads together.
+    TypedGoRoute<PromotionsRoute>(path: '/promotions'),
+    TypedGoRoute<PromotionRoute>(path: '/promotions/:campaignId'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -152,6 +158,13 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // the game catch-all above.
     TypedGoRoute<AdminSponsorsRoute>(path: '/admin/sponsors'),
     TypedGoRoute<AdminTestMoneyRoute>(path: '/admin/test-money'),
+    // The campaign editor (EG-815). `new` before `:campaignId`, so the
+    // literal wins the match rather than reading as an id.
+    TypedGoRoute<AdminPromotionsRoute>(path: '/admin/promotions'),
+    TypedGoRoute<AdminPromotionNewRoute>(path: '/admin/promotions/new'),
+    TypedGoRoute<AdminPromotionEditRoute>(
+      path: '/admin/promotions/:campaignId',
+    ),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -978,6 +991,78 @@ class AdminTestMoneyRoute extends GoRouteData with $AdminTestMoneyRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AdminTestMoneyPage();
+  }
+}
+
+/// The live promotions (EG-815). Public: a guest sees the campaigns and is
+/// asked to sign in where their progress would be.
+class PromotionsRoute extends GoRouteData with $PromotionsRoute {
+  const PromotionsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PromotionsPage();
+  }
+}
+
+/// One promotion's page and its Pawn Promotion board. Public, like the list.
+class PromotionRoute extends GoRouteData with $PromotionRoute {
+  const PromotionRoute(this.campaignId);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final int campaignId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return PromotionPage(campaignId: campaignId);
+  }
+}
+
+/// The promotions admin (EG-815). Authenticated; the page itself answers
+/// not-found to anyone who is not an administrator.
+class AdminPromotionsRoute extends GoRouteData with $AdminPromotionsRoute {
+  const AdminPromotionsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminPromotionsPage();
+  }
+}
+
+/// A new campaign's form. Admin only, as [AdminPromotionsRoute].
+class AdminPromotionNewRoute extends GoRouteData with $AdminPromotionNewRoute {
+  const AdminPromotionNewRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminPromotionEditPage();
+  }
+}
+
+/// One campaign's form: editable while a draft, read-only once published.
+class AdminPromotionEditRoute extends GoRouteData
+    with $AdminPromotionEditRoute {
+  const AdminPromotionEditRoute(this.campaignId);
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  final int campaignId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return AdminPromotionEditPage(campaignId: campaignId);
   }
 }
 
