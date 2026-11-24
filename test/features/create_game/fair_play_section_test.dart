@@ -9,7 +9,7 @@ import 'package:playchess2earn/src/features/create_game/presentation/sections/se
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 
 /// The creator decides whether a game is played on the record, at any stake:
-/// Off and Full are both offered, and what is drawn as chosen is what the
+/// both choices are offered, and what is drawn as chosen is what the
 /// draft will send.
 void main() {
   final cg = t.home.cg;
@@ -60,18 +60,18 @@ void main() {
     return (decoration.border! as Border).top.color;
   }
 
-  testWidgets('a casual game offers Off and Full', (tester) async {
+  testWidgets('a casual game offers both choices', (tester) async {
     await pump(tester, game(bet: '0'));
 
-    expect(find.text('Off'), findsOneWidget);
-    expect(find.text('Full'), findsOneWidget);
+    expect(find.text(cg.fpOff), findsOneWidget);
+    expect(find.text(cg.fpFull), findsOneWidget);
   });
 
-  testWidgets('a staked game offers Off and Full', (tester) async {
+  testWidgets('a staked game offers both choices', (tester) async {
     await pump(tester, game(bet: '10', recordable: true));
 
-    expect(find.text('Off'), findsOneWidget);
-    expect(find.text('Full'), findsOneWidget);
+    expect(find.text(cg.fpOff), findsOneWidget);
+    expect(find.text(cg.fpFull), findsOneWidget);
     expect(find.text('Required'), findsNothing);
   });
 
@@ -84,22 +84,21 @@ void main() {
       onUpdated: (next) => updated = next,
     );
 
-    await tester.tap(find.text('Off'));
+    await tester.tap(find.text(cg.fpOff));
     await tester.pump();
 
     expect(updated?.recordable, isFalse);
   });
 
-  testWidgets('Off at a stake is drawn as chosen and hides the note', (
-    tester,
-  ) async {
-    // The draft sends `recordable: false`; drawing Full as chosen, with the
-    // note under it, would promise a recording the game will not have.
+  testWidgets('Off at a stake is drawn as chosen', (tester) async {
+    // The draft sends `recordable: false`; drawing Recorded as chosen would
+    // promise a recording the game will not have. The note stays — it says
+    // how a recording would be kept, which is what the choice is about
+    // (EG-841).
     await pump(tester, game(bet: '10'));
 
-    expect(borderOf(tester, 'Off'), Palette.yellow);
-    expect(borderOf(tester, 'Full'), isNot(Palette.yellow));
-    expect(find.textContaining(cg.fairPlayNote), findsNothing);
+    expect(borderOf(tester, cg.fpOff), Palette.yellow);
+    expect(borderOf(tester, cg.fpFull), isNot(Palette.yellow));
   });
 
   testWidgets('choosing Full on a free game reports the change', (
@@ -109,7 +108,7 @@ void main() {
 
     await pump(tester, game(bet: '0'), onUpdated: (next) => updated = next);
 
-    await tester.tap(find.text('Full'));
+    await tester.tap(find.text(cg.fpFull));
     await tester.pump();
 
     expect(updated?.recordable, isTrue);
