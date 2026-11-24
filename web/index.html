@@ -98,6 +98,28 @@
     })();
   </script>
 
+  <!-- Google tag (EG-828): the snippet GA4 gives for the playinchess.com web
+       stream, whose tags are configured on Google's side. Same dataLayer and
+       gtag('js') as Google's, but the loader is added from script so it runs
+       only on playinchess.com and its subdomains and local and dev runs send
+       nothing. The app uses the path URL strategy, so client-side navigation
+       is a history change GA4's enhanced measurement counts as a page view. -->
+  <script>
+    (function () {
+      if (!/(^|\.)playinchess\.com$/.test(location.hostname)) return;
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+
+      var tag = document.createElement('script');
+
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + 'GTM-M67CXT86';
+      document.head.appendChild(tag);
+    })();
+  </script>
+
   <!-- Fallback title, used only when the SSI include above is empty (backend
        unreachable). The per-route <title> from the include wins when present. -->
   <title>PlayInChess — Play Live Chess for Stakes</title>
