@@ -155,6 +155,7 @@
     "testMoney": "テスト資金",
     "promotionsAdmin": "プロモーション管理",
     "userRoles": "ユーザーの役割",
+    "kycReview": "本人確認の審査",
     "language": "言語"
   }
 }

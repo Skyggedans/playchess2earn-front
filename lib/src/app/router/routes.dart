@@ -168,6 +168,8 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     ),
     // Granting and revoking ADMIN and MODERATOR (EG-827).
     TypedGoRoute<AdminUsersRoute>(path: '/admin/users'),
+    // The identity review queue (EG-844).
+    TypedGoRoute<AdminKycRoute>(path: '/admin/kyc'),
   ],
 )
 class RootShellRouteData extends ShellRouteData {
@@ -1037,6 +1039,20 @@ class AdminUsersRoute extends GoRouteData with $AdminUsersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AdminUsersPage();
+  }
+}
+
+/// The identity review queue (EG-844). Authenticated; the page itself
+/// answers not-found to anyone who is not an administrator.
+class AdminKycRoute extends GoRouteData with $AdminKycRoute {
+  const AdminKycRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminKycPage();
   }
 }
 

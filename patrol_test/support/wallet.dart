@@ -148,9 +148,19 @@ Future<int> pendingKycId() async {
   return mine.single['id'] as int;
 }
 
-/// The admin approves verification [id].
+/// The admin approves verification [id] with the document read off its photo
+/// (EG-844). The number is unique to the run and the verification, so the
+/// server's duplicate check never holds it as one seen on another account.
 Future<void> approveKyc(int id) async {
-  final response = await apiPost(walletAdminEmail, '/admin/kyc/$id/approve');
+  final response = await apiPost(
+    walletAdminEmail,
+    '/admin/kyc/$id/approve',
+    body: {
+      'country': 'DE',
+      'documentType': 'PASSPORT',
+      'documentNumber': 'E2E$id${DateTime.now().millisecondsSinceEpoch}',
+    },
+  );
 
   expect(
     response.statusCode,

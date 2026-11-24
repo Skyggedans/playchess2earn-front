@@ -157,6 +157,7 @@ class _UserMenuCard extends ConsumerWidget {
     final promotionsLocation = const PromotionsRoute().location;
     final promotionsAdminLocation = const AdminPromotionsRoute().location;
     final userRolesLocation = const AdminUsersRoute().location;
+    final kycReviewLocation = const AdminKycRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
     final language = ref.watch(appLanguageProvider);
 
@@ -242,6 +243,18 @@ class _UserMenuCard extends ConsumerWidget {
               onTap: () {
                 close();
                 router.go(userRolesLocation);
+              },
+            ),
+          // The identity review queue (EG-844).
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuKycReview,
+              icon: Icons.badge,
+              label: menu.kycReview,
+              active: location == kycReviewLocation,
+              onTap: () {
+                close();
+                router.go(kycReviewLocation);
               },
             ),
           const _MenuDivider(),

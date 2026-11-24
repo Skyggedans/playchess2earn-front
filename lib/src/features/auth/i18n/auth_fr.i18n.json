@@ -155,6 +155,7 @@
     "testMoney": "Argent de test",
     "promotionsAdmin": "Admin promotions",
     "userRoles": "Rôles des utilisateurs",
+    "kycReview": "Vérification d'identité",
     "language": "Langue"
   }
 }

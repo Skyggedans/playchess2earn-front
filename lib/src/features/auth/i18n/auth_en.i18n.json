@@ -155,6 +155,7 @@
     "testMoney": "Test money",
     "promotionsAdmin": "Promotions admin",
     "userRoles": "User roles",
+    "kycReview": "Identity review",
     "language": "Language"
   }
 }

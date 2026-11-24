@@ -155,6 +155,7 @@
     "testMoney": "测试资金",
     "promotionsAdmin": "活动管理",
     "userRoles": "用户角色",
+    "kycReview": "身份审核",
     "language": "语言"
   }
 }

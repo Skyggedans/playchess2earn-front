@@ -941,4 +941,44 @@ abstract final class E2eKeys {
       ValueKey<String>('e2e-admin-users-account:$userId');
   static const adminUsersConfirm = ValueKey<String>('e2e-admin-users-confirm');
   static const adminUsersHistory = ValueKey<String>('e2e-admin-users-history');
+
+  // The identity review queue (EG-844).
+  static const userMenuKycReview = ValueKey<String>('e2e-user-menu-kyc-review');
+
+  /// The queue's tab for a status (`PENDING`, `DUPLICATE_SUSPECTED`).
+  static ValueKey<String> adminKycTab(String status) =>
+      ValueKey<String>('e2e-admin-kyc-tab:$status');
+
+  /// Submission [id]'s card, and its two decisions.
+  static ValueKey<String> adminKycCard(int id) =>
+      ValueKey<String>('e2e-admin-kyc-card:$id');
+  static ValueKey<String> adminKycApprove(int id) =>
+      ValueKey<String>('e2e-admin-kyc-approve:$id');
+  static ValueKey<String> adminKycReject(int id) =>
+      ValueKey<String>('e2e-admin-kyc-reject:$id');
+
+  /// The outcome of the last decision, above the queue.
+  static const adminKycNotice = ValueKey<String>('e2e-admin-kyc-notice');
+
+  // The approve form.
+  static const adminKycCountry = ValueKey<String>('e2e-admin-kyc-country');
+
+  /// The document type option [type] (`PASSPORT`, `ID_CARD`, …).
+  static ValueKey<String> adminKycDocumentType(String type) =>
+      ValueKey<String>('e2e-admin-kyc-document-type:$type');
+  static const adminKycDocumentNumber = ValueKey<String>(
+    'e2e-admin-kyc-document-number',
+  );
+  static const adminKycApproveConfirm = ValueKey<String>(
+    'e2e-admin-kyc-approve-confirm',
+  );
+  static const adminKycFormError = ValueKey<String>('e2e-admin-kyc-form-error');
+
+  // The reject form.
+  static const adminKycRejectNote = ValueKey<String>(
+    'e2e-admin-kyc-reject-note',
+  );
+  static const adminKycRejectConfirm = ValueKey<String>(
+    'e2e-admin-kyc-reject-confirm',
+  );
 }

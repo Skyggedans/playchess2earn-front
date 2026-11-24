@@ -155,6 +155,7 @@
     "testMoney": "Testgeld",
     "promotionsAdmin": "Aktionen verwalten",
     "userRoles": "Benutzerrollen",
+    "kycReview": "Identitätsprüfung",
     "language": "Sprache"
   }
 }
