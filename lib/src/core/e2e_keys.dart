@@ -697,6 +697,14 @@ abstract final class E2eKeys {
   /// (EG-816).
   static const landingLanguage = ValueKey<String>('e2e-landing-language');
 
+  /// The app shell's language control beside "Sign in", a signed-out
+  /// visitor's way to the picker on every page inside the shell (EG-826).
+  static const shellLanguage = ValueKey<String>('e2e-shell-language');
+
+  /// The drawer's "Language · <current>" row, for a signed-out visitor
+  /// (EG-826).
+  static const drawerLanguage = ValueKey<String>('e2e-drawer-language');
+
   /// Settings → Game's language control, which opens the picker (EG-804).
   static const settingsLanguage = ValueKey<String>('e2e-settings-language');
 
