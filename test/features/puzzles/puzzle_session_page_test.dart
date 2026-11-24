@@ -85,6 +85,7 @@ class _FakeRepository implements PuzzlesRepository {
     required int ply,
     required String uci,
     int? clientElapsedMs,
+    PuzzleMoveTelemetry? telemetry,
   }) => onSubmit!();
 
   @override

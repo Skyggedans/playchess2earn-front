@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
+import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_focus_signals.dart';
 import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_session_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -119,6 +120,10 @@ class _FakeRepository implements PuzzlesRepository {
   int finishCalls = 0;
   int leaveCalls = 0;
 
+  /// What each submitted move carried, in order — null for a move sent
+  /// without telemetry.
+  final telemetry = <PuzzleMoveTelemetry?>[];
+
   @override
   Future<PuzzleSession> getSession(String sessionId) async {
     final index = getCalls < sessions.length ? getCalls : sessions.length - 1;
@@ -149,7 +154,12 @@ class _FakeRepository implements PuzzlesRepository {
     required int ply,
     required String uci,
     int? clientElapsedMs,
-  }) => onSubmit!();
+    PuzzleMoveTelemetry? telemetry,
+  }) {
+    this.telemetry.add(telemetry);
+
+    return onSubmit!();
+  }
 
   @override
   Future<PuzzleHint> requestHint({
@@ -159,6 +169,19 @@ class _FakeRepository implements PuzzlesRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeFocusSignals implements PuzzleFocusSignals {
+  final controller = StreamController<PuzzleFocusEvent>.broadcast();
+
+  @override
+  Stream<PuzzleFocusEvent> get events => controller.stream;
+
+  @override
+  bool get isWebdriver => true;
+
+  @override
+  void dispose() {}
 }
 
 class _FakeRealtime implements PuzzleSessionRealtimeDataSource {
@@ -178,15 +201,18 @@ typedef _Harness = ({
   ProviderContainer container,
   _FakeRepository repository,
   _FakeRealtime realtime,
+  _FakeFocusSignals focus,
 });
 
 Future<_Harness> _start(_FakeRepository repository) async {
   final realtime = _FakeRealtime();
+  final focus = _FakeFocusSignals();
 
   final container = ProviderContainer.test(
     overrides: [
       puzzlesRepositoryProvider.overrideWithValue(repository),
       puzzleSessionRealtimeProvider(_id).overrideWithValue(realtime),
+      puzzleFocusSignalsProvider.overrideWithValue(focus),
     ],
   );
 
@@ -195,7 +221,12 @@ Future<_Harness> _start(_FakeRepository repository) async {
 
   await container.read(puzzleSessionControllerProvider(_id).future);
 
-  return (container: container, repository: repository, realtime: realtime);
+  return (
+    container: container,
+    repository: repository,
+    realtime: realtime,
+    focus: focus,
+  );
 }
 
 PuzzleSolveState _state(_Harness h) =>
@@ -436,6 +467,126 @@ void main() {
 
       expect(value.hasError, isFalse);
       expect(value.requireValue.hintSquare, isNull);
+    });
+  });
+
+  group('move telemetry (EG-821)', () {
+    PuzzleMoveResult advanced({PuzzleServe? next}) => PuzzleMoveResult(
+      isCorrect: true,
+      isSolved: next != null,
+      result: next != null ? .solved : .pending,
+      points: 1,
+      score: 4,
+      solvedCount: 2,
+      misses: 0,
+      combo: 2,
+      fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 2 2',
+      next: next,
+    );
+
+    PuzzleSessionController notifier(_Harness h) =>
+        h.container.read(puzzleSessionControllerProvider(_id).notifier);
+
+    test(
+      'a paid move carries what happened since its position was shown',
+      () async {
+        final h = await _start(
+          _FakeRepository(
+            sessions: [_session(current: _serve())],
+            onSubmit: () async => advanced(),
+          ),
+        );
+
+        h.focus.controller
+          ..add(.blurred)
+          ..add(.blurred);
+        await _settle();
+
+        notifier(h)
+          ..recordPointer()
+          ..recordPointer()
+          ..recordHover();
+
+        await notifier(h).submitMove('a1a8', inputKind: .drag);
+
+        final sent = h.repository.telemetry.single!;
+
+        expect(sent.blurCount, 2);
+        expect(sent.pointerEvents, 2);
+        expect(sent.hasHoveredBeforeMove, isTrue);
+        expect(sent.inputKind, PuzzleInputKind.drag);
+        expect(sent.isWebdriver, isTrue);
+        // The test platform is forced to Android.
+        expect(sent.platform, PuzzleClientPlatform.android);
+      },
+    );
+
+    test('the counts start over on the next position', () async {
+      final h = await _start(
+        _FakeRepository(
+          sessions: [_session(current: _serve())],
+          onSubmit: () async => advanced(),
+        ),
+      );
+
+      h.focus.controller.add(.blurred);
+      await _settle();
+      notifier(h).recordPointer();
+
+      await notifier(h).submitMove('a1a8', inputKind: .tap);
+
+      // The reply has been played and a new ply is on the board.
+      await notifier(h).submitMove('a8b8', inputKind: .tap);
+
+      final second = h.repository.telemetry.last!;
+
+      expect(h.repository.telemetry, hasLength(2));
+      expect(second.blurCount, 0);
+      expect(second.pointerEvents, 0);
+    });
+
+    test('a rejected move keeps counting on the same position', () async {
+      final h = await _start(
+        _FakeRepository(
+          sessions: [_session(current: _serve())],
+          onSubmit: () async => const PuzzleMoveResult(
+            isCorrect: false,
+            isSolved: false,
+            result: .pending,
+            points: 0,
+            score: 3,
+            solvedCount: 1,
+            misses: 1,
+            combo: 0,
+          ),
+        ),
+      );
+
+      h.focus.controller.add(.blurred);
+      await _settle();
+
+      await notifier(h).submitMove('a1a7');
+      await notifier(h).submitMove('a1a8');
+
+      expect(h.repository.telemetry.last!.blurCount, 1);
+    });
+
+    test('a free session sends no telemetry at all', () async {
+      final h = await _start(
+        _FakeRepository(
+          sessions: [
+            _session(mode: .free, current: _serve(), players: [_you()]),
+          ],
+          onSubmit: () async => advanced(),
+        ),
+      );
+
+      h.focus.controller.add(.blurred);
+      await _settle();
+
+      await notifier(h).submitMove('a1a8');
+
+      expect(h.repository.telemetry.single, isNull);
     });
   });
 }

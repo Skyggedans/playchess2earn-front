@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
@@ -370,6 +372,84 @@ void main() {
         puzzleStompModelToSession(update, current).you?.isFinished,
         isTrue,
       );
+    });
+  });
+
+  group('a move request (EG-821)', () {
+    Map<String, dynamic> wire(PuzzleMoveRequestModel model) =>
+        jsonDecode(jsonEncode(model.toJson())) as Map<String, dynamic>;
+
+    test('carries the telemetry under the names the server reads', () {
+      const telemetry = PuzzleMoveTelemetry(
+        blurCount: 2,
+        hiddenMs: 1750,
+        pointerEvents: 14,
+        hasHoveredBeforeMove: true,
+        inputKind: .drag,
+        isWebdriver: false,
+        platform: .web,
+      );
+
+      final body = wire(
+        PuzzleMoveRequestModel(
+          ordinal: 0,
+          ply: 2,
+          uci: 'a1a8',
+          clientElapsedMs: 4100,
+          telemetry: puzzleMoveTelemetryToModel(telemetry),
+        ),
+      );
+
+      expect(body['telemetry'], {
+        'blurCount': 2,
+        'hiddenMs': 1750,
+        'pointerEvents': 14,
+        'hoveredBeforeMove': true,
+        'inputKind': 'drag',
+        'webdriver': false,
+        'platform': 'web',
+      });
+    });
+
+    test('spells every input kind and platform the way the server does', () {
+      Map<String, dynamic> kind(PuzzleInputKind value) =>
+          wire(
+                PuzzleMoveRequestModel(
+                  ordinal: 0,
+                  ply: 0,
+                  uci: 'a1a8',
+                  telemetry: puzzleMoveTelemetryToModel(
+                    PuzzleMoveTelemetry(
+                      blurCount: 0,
+                      hiddenMs: 0,
+                      pointerEvents: 0,
+                      hasHoveredBeforeMove: false,
+                      inputKind: value,
+                      isWebdriver: false,
+                      platform: .ios,
+                    ),
+                  ),
+                ),
+              )['telemetry']
+              as Map<String, dynamic>;
+
+      expect(PuzzleInputKind.values.map((v) => kind(v)['inputKind']), [
+        'drag',
+        'tap',
+        'keyboard',
+        'unknown',
+      ]);
+      expect(kind(.tap)['platform'], 'ios');
+    });
+
+    test('a move without telemetry leaves the field out entirely', () {
+      // A backend that predates the field would refuse a property it does
+      // not know; a free move never has any.
+      final body = wire(
+        const PuzzleMoveRequestModel(ordinal: 0, ply: 0, uci: 'a1a8'),
+      );
+
+      expect(body.containsKey('telemetry'), isFalse);
     });
   });
 }
