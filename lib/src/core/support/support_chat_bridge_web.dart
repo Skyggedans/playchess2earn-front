@@ -12,15 +12,6 @@ SupportChatBridge createSupportChatBridge() => _ChatwootBridge();
 /// caller falls back to the mail.
 const _readyTimeout = Duration(seconds: 6);
 
-/// Lifts the floating button over the phone tab bar (`MainTabBar`), which
-/// takes the bottom of every window up to the phone breakpoint — 720 real
-/// pixels, the CSS the browser applies — and would otherwise sit under it.
-const _tabBarClearance = '''
-@media (max-width: 720px) {
-  .woot-widget-bubble.woot-elements--right { bottom: 92px !important; }
-}
-''';
-
 @JS('chatwootSDK')
 external _ChatwootSdk? get _sdk;
 
@@ -115,7 +106,7 @@ class _ChatwootBridge implements SupportChatBridge {
       }.jsify(),
     );
 
-    final style = web.HTMLStyleElement()..textContent = _tabBarClearance;
+    final style = web.HTMLStyleElement()..textContent = supportBubblePhoneCss;
 
     web.document.head?.append(style);
 

@@ -97,8 +97,25 @@ void main() {
     await tester.pump();
 
     expect(find.text(live.empty), findsOneWidget);
-    expect(find.text(live.inProgress(count: 0)), findsOneWidget);
+    // EG-826: "0 money games in progress" beside a line that already says
+    // there are none read badly; the empty line speaks for both.
+    expect(find.textContaining('in progress'), findsNothing);
     expect(find.text(live.loading), findsNothing);
+  });
+
+  testWidgets('one board reads in the singular, with no money pitch', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      live: Stream.value(IList([_game('g0')])),
+      pulse: const WatchPulse(boards: 1),
+    );
+
+    await tester.pump();
+
+    expect(find.text('1 game in progress'), findsOneWidget);
+    expect(find.textContaining('money'), findsNothing);
   });
 
   testWidgets('a failed feed says so, and does not claim emptiness', (
@@ -153,6 +170,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(live.inProgress(count: 312)), findsOneWidget);
+    expect(find.text('312 games in progress'), findsOneWidget);
   });
 
   testWidgets('without the pulse it falls back to what it can see', (
@@ -206,6 +224,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(live.inProgress(count: 312)), findsOneWidget);
+    expect(find.text('312 games in progress'), findsOneWidget);
     expect(
       find.text(live.inProgressAtLeast(count: liveSnapshotCap)),
       findsNothing,

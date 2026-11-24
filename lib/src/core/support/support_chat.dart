@@ -11,6 +11,17 @@ const String supportChatOrigin = 'https://support.playinchess.com';
 /// The "Website" inbox the widget writes into.
 const String supportChatWebsiteToken = 'QEQ6BuKEFZ3kEkorqeS7xWGb';
 
+/// Lifts the floating button over the phone tab bar (`MainTabBar`), which
+/// takes the bottom of every window up to the phone breakpoint — 720 real
+/// pixels, the CSS the browser applies — and would otherwise sit under it.
+///
+/// Here rather than in the web bridge so a test can read it.
+const String supportBubblePhoneCss = '''
+@media (max-width: 720px) {
+  .woot-widget-bubble.woot-elements--right { bottom: 92px !important; }
+}
+''';
+
 /// Whether the floating chat button shows on the page at [path].
 ///
 /// Only where a question is likely and nothing is in play: the landing, the
