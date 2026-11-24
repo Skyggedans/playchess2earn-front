@@ -222,10 +222,13 @@ void main() {
   ) async {
     await _pump(tester, 100);
 
+    // Not "instant payout" any more: a paid payout waits for its fair-play
+    // review (EG-824).
     expect(
-      find.text('Fair-play protected · escrowed stake · instant payout'),
+      find.text('Fair-play protected · escrowed stake · payout after review'),
       findsOneWidget,
     );
+    expect(find.textContaining('instant'), findsNothing);
   });
 
   testWidgets('a rush payout states the multiple it pays', (tester) async {
@@ -365,5 +368,19 @@ void main() {
     await _pump(tester, 100, mode: _race);
 
     expect(find.text('Prize pot (6 players)'), findsOneWidget);
+  });
+
+  testWidgets('the dialog says winnings wait for a fair-play review before '
+      'the player stakes (EG-824)', (tester) async {
+    await _pump(tester, 100, mode: _duel);
+
+    final notice = find.text('Winnings are credited after a fair-play review.');
+
+    expect(notice, findsOneWidget);
+    // Read before the button that commits the stake.
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(tester.getTopLeft(find.byType(GoldButton)).dy),
+    );
   });
 }

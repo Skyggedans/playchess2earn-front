@@ -452,6 +452,90 @@ void main() {
       expect(body.containsKey('telemetry'), isFalse);
     });
   });
+
+  group('a payout under fair-play review (EG-824)', () {
+    PuzzleSession settled(Map<String, dynamic> you) =>
+        puzzleSessionModelToEntity(
+          PuzzleSessionModel.fromJson({
+            'id': 'd1',
+            'mode': 'DUEL',
+            'status': 'SETTLED',
+            'stake': 5.0,
+            'pot': 10.0,
+            'seats': 2,
+            'serverNow': 1735689600000,
+            'players': [
+              {
+                'nickname': 'you',
+                'score': 30,
+                'solved': 3,
+                'misses': 0,
+                'combo': 0,
+                'outcome': 'WON',
+                'payout': 9.4,
+                'isYou': true,
+                ...you,
+              },
+            ],
+          }),
+        );
+
+    test('reads each state the server names', () {
+      expect(
+        settled({'payoutStatus': 'NONE'}).you?.payoutStatus,
+        PuzzlePayoutStatus.none,
+      );
+      expect(
+        settled({'payoutStatus': 'UNDER_REVIEW'}).you?.payoutStatus,
+        PuzzlePayoutStatus.underReview,
+      );
+      expect(
+        settled({'payoutStatus': 'CREDITED'}).you?.payoutStatus,
+        PuzzlePayoutStatus.credited,
+      );
+      expect(
+        settled({'payoutStatus': 'REFUSED'}).you?.payoutStatus,
+        PuzzlePayoutStatus.refused,
+      );
+    });
+
+    test('a server that names no state, or one this build predates, reads '
+        'as legacy', () {
+      expect(settled(const {}).you?.payoutStatus, PuzzlePayoutStatus.legacy);
+      expect(
+        settled({'payoutStatus': 'ESCROWED_FOREVER'}).you?.payoutStatus,
+        PuzzlePayoutStatus.legacy,
+      );
+    });
+
+    test('a scoreboard broadcast keeps the viewer’s own payout state', () {
+      // The broadcast carries no per-viewer payout, so it cannot carry its
+      // review state either.
+      final current = settled({'payoutStatus': 'UNDER_REVIEW'});
+      final update = PuzzleSessionStompModel.fromJson(const {
+        'id': 'd1',
+        'mode': 'DUEL',
+        'status': 'SETTLED',
+        'seats': 2,
+        'seatsTaken': 2,
+        'serverNow': 1735689601000,
+        'players': [
+          {
+            'nickname': 'you',
+            'score': 30,
+            'solved': 3,
+            'misses': 0,
+            'isDone': true,
+          },
+        ],
+      });
+
+      expect(
+        puzzleStompModelToSession(update, current).you?.payoutStatus,
+        PuzzlePayoutStatus.underReview,
+      );
+    });
+  });
 }
 
 /// The smallest `GET /puzzles/hub` body that decodes, with the parts under

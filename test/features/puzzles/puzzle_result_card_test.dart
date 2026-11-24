@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
@@ -19,6 +20,7 @@ PuzzleSession _session({
   int score = 12,
   int? place,
   int rivals = 0,
+  PuzzlePayoutStatus payoutStatus = .legacy,
 }) => PuzzleSession(
   id: 'abc123',
   mode: mode,
@@ -38,6 +40,7 @@ PuzzleSession _session({
       payout: payout,
       isYou: true,
       place: place,
+      payoutStatus: payoutStatus,
     ),
     for (final index in Iterable<int>.generate(rivals))
       PuzzlePlayer(
@@ -342,5 +345,125 @@ void main() {
     );
 
     expect(border(), isNot(PuzzleResultCard.winBorder));
+  });
+
+  group('a payout and its fair-play review (EG-824)', () {
+    Color? colorOf(WidgetTester tester, String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+
+    testWidgets('a win under review names the review in gold, not a figure', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _session(
+          mode: .duel,
+          stake: 10,
+          outcome: .won,
+          payout: 18.8,
+          payoutStatus: .underReview,
+        ),
+      );
+
+      expect(find.text('Under fair-play review'), findsOneWidget);
+      expect(colorOf(tester, 'Under fair-play review'), Palette.yellow);
+      expect(
+        find.text('Credited after the review, usually within a few hours'),
+        findsOneWidget,
+      );
+      // Nothing has landed yet, so no signed figure says it has.
+      expect(find.text('+'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a credited win reads as a win always has', (tester) async {
+      await _pump(
+        tester,
+        _session(
+          mode: .rush,
+          stake: 10,
+          outcome: .won,
+          payout: 24,
+          payoutStatus: .credited,
+        ),
+      );
+
+      expect(find.text('You won!'), findsOneWidget);
+      expect(find.text('+'), findsOneWidget);
+      expect(find.text('14'), findsOneWidget);
+      expect(find.text('Under fair-play review'), findsNothing);
+    });
+
+    testWidgets('a refused payout says so and leads to the Tribunal', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final session = _session(
+        mode: .duel,
+        stake: 10,
+        outcome: .won,
+        payout: 18.8,
+        payoutStatus: .refused,
+      );
+
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: SingleChildScrollView(
+                child: PuzzleResultCard(session: session, onPlayAgain: () {}),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/@me/:tab',
+            builder: (_, state) =>
+                Text('profile-${state.pathParameters['tab']}'),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(
+              theme: darkTheme,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Payout refused after fair-play review'),
+        findsOneWidget,
+      );
+      expect(find.text('+'), findsNothing);
+      expect(find.text('You won!'), findsNothing);
+
+      await tester.tap(find.textContaining('Tribunal'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('profile-tribunal'), findsOneWidget);
+    });
+
+    testWidgets('a session from a server that names no review reads as '
+        'today', (tester) async {
+      await _pump(
+        tester,
+        _session(mode: .rush, stake: 10, outcome: .won, payout: 24),
+      );
+
+      expect(find.text('+'), findsOneWidget);
+      expect(find.text('Under fair-play review'), findsNothing);
+      expect(find.text('Payout refused after fair-play review'), findsNothing);
+    });
   });
 }
