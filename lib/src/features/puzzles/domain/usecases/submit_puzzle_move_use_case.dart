@@ -15,11 +15,13 @@ class SubmitPuzzleMoveUseCase {
     required int ply,
     required String uci,
     int? clientElapsedMs,
+    PuzzleMoveTelemetry? telemetry,
   }) => _repository.submitMove(
     sessionId: sessionId,
     ordinal: ordinal,
     ply: ply,
     uci: uci,
     clientElapsedMs: clientElapsedMs,
+    telemetry: telemetry,
   );
 }

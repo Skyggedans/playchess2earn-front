@@ -164,6 +164,29 @@ abstract class PuzzleSessionCreateModel with _$PuzzleSessionCreateModel {
       _$PuzzleSessionCreateModelFromJson(json);
 }
 
+/// Mirrors the backend's move input kind, spelled as the server reads it.
+enum PuzzleInputModelKind { drag, tap, keyboard, unknown }
+
+/// Mirrors the backend's client platform, spelled as the server reads it.
+enum PuzzleClientModelPlatform { web, android, ios, macos, windows, linux }
+
+/// The `telemetry` object of a move request (EG-821).
+@Freezed(copyWith: false, equal: false)
+abstract class PuzzleMoveTelemetryModel with _$PuzzleMoveTelemetryModel {
+  const factory PuzzleMoveTelemetryModel({
+    required int blurCount,
+    required int hiddenMs,
+    required int pointerEvents,
+    @JsonKey(name: 'hoveredBeforeMove') required bool hasHoveredBeforeMove,
+    required PuzzleInputModelKind inputKind,
+    @JsonKey(name: 'webdriver') required bool isWebdriver,
+    required PuzzleClientModelPlatform platform,
+  }) = _PuzzleMoveTelemetryModel;
+
+  factory PuzzleMoveTelemetryModel.fromJson(Map<String, dynamic> json) =>
+      _$PuzzleMoveTelemetryModelFromJson(json);
+}
+
 @Freezed(copyWith: false, equal: false)
 abstract class PuzzleMoveRequestModel with _$PuzzleMoveRequestModel {
   const factory PuzzleMoveRequestModel({
@@ -171,6 +194,9 @@ abstract class PuzzleMoveRequestModel with _$PuzzleMoveRequestModel {
     required int ply,
     required String uci,
     int? clientElapsedMs,
+
+    /// Sent with a paid move only, and left out of the body otherwise.
+    @JsonKey(includeIfNull: false) PuzzleMoveTelemetryModel? telemetry,
   }) = _PuzzleMoveRequestModel;
 
   factory PuzzleMoveRequestModel.fromJson(Map<String, dynamic> json) =>

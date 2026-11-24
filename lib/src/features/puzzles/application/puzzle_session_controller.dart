@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:playchess2earn/src/features/puzzles/application/puzzle_telemetry_recorder.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
@@ -80,6 +81,10 @@ class PuzzleSessionController extends _$PuzzleSessionController {
   /// live — the sweeper runs every second, so a few tries are plenty.
   int _overdueChecks = 0;
 
+  /// The counts a paid move carries (EG-821); null on a free session, which
+  /// sends none.
+  PuzzleTelemetryRecorder? _telemetry;
+
   @override
   Future<PuzzleSolveState> build(String sessionId) async {
     ref.onDispose(_cancelTimers);
@@ -97,10 +102,47 @@ class PuzzleSessionController extends _$PuzzleSessionController {
       _listenToScoreboard(sessionId);
     }
 
+    if (session.mode.isPaid) _startTelemetry(session);
+
     _schedule(session);
 
     return PuzzleSolveState(session: session);
   }
+
+  /// Starts counting what happens on each paid position: focus changes from
+  /// the device, pointer activity from the board.
+  void _startTelemetry(PuzzleSession session) {
+    final signals = ref.watch(puzzleFocusSignalsProvider);
+
+    final recorder = PuzzleTelemetryRecorder(
+      platform: currentPuzzleClientPlatform(),
+      isWebdriver: signals.isWebdriver,
+    );
+
+    _telemetry = recorder;
+    _showPosition(session.current);
+
+    final subscription = signals.events.listen(recorder.recordFocus);
+
+    ref.onDispose(subscription.cancel);
+
+    // Whatever puts a different position on screen — a move, a broadcast, a
+    // re-read — starts the counts over.
+    listenSelf((_, next) => _showPosition(next.value?.current));
+  }
+
+  void _showPosition(PuzzleServe? serve) {
+    if (serve == null) return;
+
+    _telemetry?.showPosition(ordinal: serve.ordinal, ply: serve.ply);
+  }
+
+  /// A press, move or release of a pointer on the board. Counted on a paid
+  /// session only.
+  void recordPointer() => _telemetry?.recordPointer();
+
+  /// A mouse over the board. Noted on a paid session only.
+  void recordHover() => _telemetry?.recordHover();
 
   void _listenToScoreboard(String sessionId) {
     final subscription = ref
@@ -225,7 +267,13 @@ class PuzzleSessionController extends _$PuzzleSessionController {
   /// re-renders the position it already had and the piece snaps back. A
   /// request that fails outright does the same, re-reads the session in case
   /// it moved on without us, and rethrows so the screen can say so.
-  Future<void> submitMove(String uci) async {
+  ///
+  /// A paid move carries what happened on its position since it was shown;
+  /// [inputKind] is how the board saw it made.
+  Future<void> submitMove(
+    String uci, {
+    PuzzleInputKind inputKind = .unknown,
+  }) async {
     final current = state.value;
 
     if (current == null || current.isSubmitting) return;
@@ -247,6 +295,7 @@ class PuzzleSessionController extends _$PuzzleSessionController {
             clientElapsedMs: DateTime.now()
                 .difference(serve.servedAt)
                 .inMilliseconds,
+            telemetry: _telemetry?.snapshot(inputKind: inputKind),
           );
 
       final session = _applyResult(current.session, result, serve);

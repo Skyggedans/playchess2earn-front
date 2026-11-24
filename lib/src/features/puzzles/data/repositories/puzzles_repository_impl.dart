@@ -96,6 +96,7 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
     required int ply,
     required String uci,
     int? clientElapsedMs,
+    PuzzleMoveTelemetry? telemetry,
   }) async {
     final model = await _api.submitMove(
       sessionId,
@@ -104,6 +105,9 @@ class PuzzlesRepositoryImpl implements PuzzlesRepository {
         ply: ply,
         uci: uci,
         clientElapsedMs: clientElapsedMs,
+        telemetry: telemetry == null
+            ? null
+            : puzzleMoveTelemetryToModel(telemetry),
       ),
     );
 

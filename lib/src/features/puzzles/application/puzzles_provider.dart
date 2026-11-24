@@ -1,6 +1,7 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/puzzles/data/api/puzzles_api.dart';
+import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_focus_signals.dart';
 import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_session_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/puzzles/data/repositories/puzzles_repository_impl.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
@@ -98,6 +99,17 @@ PuzzleSessionRealtimeDataSource puzzleSessionRealtime(
 ) => PuzzleSessionRealtimeDataSource(
   ref.watch(authorizedStompChannelProvider('/topic/puzzle/session/$sessionId')),
 );
+
+/// Focus and visibility changes on this device, for a paid session's move
+/// telemetry (EG-821).
+@riverpod
+PuzzleFocusSignals puzzleFocusSignals(Ref ref) {
+  final signals = createPuzzleFocusSignals();
+
+  ref.onDispose(signals.dispose);
+
+  return signals;
+}
 
 /// The hub screen's single round trip.
 @riverpod

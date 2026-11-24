@@ -33,6 +33,7 @@ import 'puzzles_mapper.auto_mappr.dart';
     ],
   ),
   MapType<PuzzleHintResultModel, PuzzleHint>(),
+  MapType<PuzzleMoveTelemetry, PuzzleMoveTelemetryModel>(),
   MapType<PuzzleStatsModel, PuzzleStats>(),
   MapType<PuzzleLeaderboardRowModel, PuzzleLeaderboardRow>(),
   MapType<PuzzleLeaderboardModel, PuzzleLeaderboard>(),
@@ -80,6 +81,10 @@ const _puzzleConverters = [
   ),
   TypeConverter<PuzzleAttemptModelResult, PuzzleAttemptResult>(
     decodePuzzleAttemptResult,
+  ),
+  TypeConverter<PuzzleInputKind, PuzzleInputModelKind>(encodePuzzleInputKind),
+  TypeConverter<PuzzleClientPlatform, PuzzleClientModelPlatform>(
+    encodePuzzleClientPlatform,
   ),
 ];
 
@@ -135,6 +140,31 @@ PuzzleModelMode encodePuzzleMode(PuzzleMode mode) => switch (mode) {
   .tournament => .TOURNAMENT,
   .unknown => .UNKNOWN,
 };
+
+PuzzleInputModelKind encodePuzzleInputKind(PuzzleInputKind kind) =>
+    switch (kind) {
+      .drag => .drag,
+      .tap => .tap,
+      .keyboard => .keyboard,
+      .unknown => .unknown,
+    };
+
+PuzzleClientModelPlatform encodePuzzleClientPlatform(
+  PuzzleClientPlatform platform,
+) => switch (platform) {
+  .web => .web,
+  .android => .android,
+  .ios => .ios,
+  .macos => .macos,
+  .windows => .windows,
+  .linux => .linux,
+};
+
+PuzzleMoveTelemetryModel puzzleMoveTelemetryToModel(
+  PuzzleMoveTelemetry source,
+) => PuzzlesMapper().convert<PuzzleMoveTelemetry, PuzzleMoveTelemetryModel>(
+  source,
+);
 
 PuzzleServe puzzleServeModelToEntity(PuzzleServeModel source) =>
     PuzzlesMapper().convert<PuzzleServeModel, PuzzleServe>(source);

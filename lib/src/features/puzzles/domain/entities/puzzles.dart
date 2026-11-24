@@ -210,6 +210,40 @@ abstract class PuzzleMoveResult with _$PuzzleMoveResult {
   }) = _PuzzleMoveResult;
 }
 
+/// How the solver's move was made on the board.
+enum PuzzleInputKind { drag, tap, keyboard, unknown }
+
+/// The kind of client a move was made on.
+enum PuzzleClientPlatform { web, android, ios, macos, windows, linux }
+
+/// What the client saw between a paid position being shown and the move made
+/// on it (EG-821) — fair-play evidence the server keeps with the attempt and
+/// never scores alone.
+///
+/// Counts only: no keystrokes, no screen content, nothing about any other app.
+@Freezed(fromJson: false, toJson: false)
+abstract class PuzzleMoveTelemetry with _$PuzzleMoveTelemetry {
+  const factory PuzzleMoveTelemetry({
+    /// How often the window or app lost focus.
+    required int blurCount,
+
+    /// How long the page or app was hidden, in milliseconds.
+    required int hiddenMs,
+
+    /// Presses, moves and releases of a pointer on the board.
+    required int pointerEvents,
+
+    /// Whether a mouse hovered the board before the move.
+    required bool hasHoveredBeforeMove,
+    required PuzzleInputKind inputKind,
+
+    /// Whether the browser says it is driven by automation
+    /// (`navigator.webdriver`); always false outside a browser.
+    required bool isWebdriver,
+    required PuzzleClientPlatform platform,
+  }) = _PuzzleMoveTelemetry;
+}
+
 @Freezed(fromJson: false, toJson: false)
 abstract class PuzzleHint with _$PuzzleHint {
   const factory PuzzleHint({

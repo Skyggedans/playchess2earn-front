@@ -41,12 +41,15 @@ abstract interface class PuzzlesRepository {
 
   /// Submits one solver move. [ply] is echoed back to the server, which asserts
   /// it against its own attempt row so a resend cannot score twice.
+  ///
+  /// [telemetry] rides along on a paid move only (EG-821).
   Future<PuzzleMoveResult> submitMove({
     required String sessionId,
     required int ordinal,
     required int ply,
     required String uci,
     int? clientElapsedMs,
+    PuzzleMoveTelemetry? telemetry,
   });
 
   /// Asks for the from-square of the next solver move.

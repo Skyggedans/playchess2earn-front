@@ -98,9 +98,9 @@ class _SolveBody extends ConsumerWidget {
 
     // A request that failed leaves the board where it was; the player is told
     // and can simply try again.
-    Future<void> submitMove(String uci) async {
+    Future<void> submitMove(String uci, PuzzleInputKind inputKind) async {
       try {
-        await controller().submitMove(uci);
+        await controller().submitMove(uci, inputKind: inputKind);
       } catch (_) {
         if (context.mounted) report(context.t.puzzles.errors.moveFailed);
       }
@@ -290,6 +290,9 @@ class _SolveBody extends ConsumerWidget {
                                 session.isCountingDown ||
                                 isFinished,
                             onMove: submitMove,
+                            onPointerActivity: () =>
+                                controller().recordPointer(),
+                            onHover: () => controller().recordHover(),
                           ),
                         ),
                         if (state.lastResult case final result?)

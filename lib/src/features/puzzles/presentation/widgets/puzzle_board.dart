@@ -1,7 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/game/integration/board_position_adapter.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 
 /// The solving board for one position.
 ///
@@ -13,17 +16,26 @@ import 'package:playchess2earn/src/features/game/integration/widgets.dart';
 ///
 /// Legal moves are computed locally only so the board knows what to offer —
 /// the server validates independently and always wins.
-class PuzzleBoard extends StatelessWidget {
+///
+/// The board also watches how it is used, for a paid move's telemetry
+/// (EG-821): every press, move and release on it, whether a mouse hovered it,
+/// and whether the move was dragged or tapped. It only listens — the board's
+/// own gestures are untouched — and it reads nothing but the pointer.
+class PuzzleBoard extends HookWidget {
   const PuzzleBoard({
     super.key,
     required this._fen,
     required this._onMove,
     this._hintSquare,
     this._isLocked = false,
+    this._onPointerActivity,
+    this._onHover,
   });
 
   final String _fen;
-  final ValueChanged<String> _onMove;
+
+  /// The move, and how the board saw it made.
+  final void Function(String uci, PuzzleInputKind inputKind) _onMove;
 
   /// The from-square the player asked for, highlighted on the board.
   final String? _hintSquare;
@@ -31,23 +43,60 @@ class PuzzleBoard extends StatelessWidget {
   /// True while a submit is in flight, so a second move cannot race the first.
   final bool _isLocked;
 
+  /// A press, move or release of a pointer on the board.
+  final VoidCallback? _onPointerActivity;
+
+  /// A mouse moving over the board without a button down.
+  final VoidCallback? _onHover;
+
   @override
   Widget build(BuildContext context) {
     final state = positionStateFromFen(_fen);
 
+    // How the gesture in progress is being made. Settled on the way, not on
+    // release: the board's own recogniser sees the release first and plays
+    // the move before this listener hears of it.
+    final inputKind = useRef(PuzzleInputKind.unknown);
+    final pressedAt = useRef<Offset?>(null);
+
     return Stack(
       children: [
-        RawBoard(
-          // Rebuild the controller when the position changes: a puzzle board
-          // jumps between unrelated positions, which is not the incremental
-          // update a live game makes.
-          key: ValueKey(_fen),
-          gameState: state,
-          onMove: (from, to, uci, {promotion}) {
-            if (_isLocked) return;
+        MouseRegion(
+          opaque: false,
+          onHover: (_) => _onHover?.call(),
+          child: Listener(
+            onPointerDown: (event) {
+              pressedAt.value = event.position;
+              inputKind.value = .tap;
+              _onPointerActivity?.call();
+            },
+            onPointerMove: (event) {
+              final from = pressedAt.value;
 
-            _onMove(uci);
-          },
+              if (from != null &&
+                  (event.position - from).distance > kTouchSlop) {
+                inputKind.value = .drag;
+              }
+
+              _onPointerActivity?.call();
+            },
+            onPointerUp: (_) {
+              pressedAt.value = null;
+              _onPointerActivity?.call();
+            },
+            child: RawBoard(
+              // Rebuild the controller when the position changes: a puzzle
+              // board jumps between unrelated positions, which is not the
+              // incremental update a live game makes.
+              key: ValueKey(_fen),
+              gameState: state,
+              onMove: (from, to, uci, {promotion}) {
+                if (_isLocked) return;
+
+                _onMove(uci, inputKind.value);
+              },
+            ),
+          ),
         ),
         if (_hintSquare case final hint?)
           Positioned.fill(
