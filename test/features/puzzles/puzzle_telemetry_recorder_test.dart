@@ -118,4 +118,38 @@ void main() {
 
     expect(recorder.snapshot(inputKind: .tap).isWebdriver, isTrue);
   });
+
+  test('clamps every count to the range the server accepts', () {
+    // A tab left open for days must still send a move the server takes:
+    // blurCount 0..10000, hiddenMs 0..86400000, pointerEvents 0..100000.
+    final clock = _Clock();
+    final recorder = _recorder(clock)..showPosition(ordinal: 0, ply: 0);
+
+    for (final _ in Iterable<int>.generate(10050)) {
+      recorder.recordFocus(.blurred);
+    }
+
+    for (final _ in Iterable<int>.generate(100050)) {
+      recorder.recordPointer();
+    }
+
+    recorder.recordFocus(.hidden);
+    clock.advance(const Duration(days: 3));
+
+    final telemetry = recorder.snapshot(inputKind: .tap);
+
+    expect(telemetry.blurCount, 10000);
+    expect(telemetry.pointerEvents, 100000);
+    expect(telemetry.hiddenMs, 86400000);
+  });
+
+  test('a clock that ran backwards never reports negative hidden time', () {
+    final clock = _Clock();
+    final recorder = _recorder(clock)..showPosition(ordinal: 0, ply: 0);
+
+    recorder.recordFocus(.hidden);
+    clock.advance(const Duration(minutes: -5));
+
+    expect(recorder.snapshot(inputKind: .tap).hiddenMs, 0);
+  });
 }
