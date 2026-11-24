@@ -38,15 +38,19 @@ void main() {
     expect(tester.getRect(fields.first).top, tester.getRect(fields.last).top);
   });
 
-  testWidgets('on a wide form it still stands beside the card', (tester) async {
+  testWidgets('on a wide form it is the same one-line row above the card', (
+    tester,
+  ) async {
+    // "∞ No limit" reads on one line (EG-840), which a 58px column beside the
+    // card cannot hold — so the row is the box at every width.
     await _pump(tester, 600);
 
     final box = tester.getRect(find.byType(NoLimitBox));
 
-    expect(box.width, lessThan(80));
+    expect(box.height, lessThanOrEqualTo(48));
     expect(
-      box.right,
-      lessThan(tester.getRect(find.byType(TextField).first).left),
+      box.bottom,
+      lessThan(tester.getRect(find.byType(TextField).first).top),
     );
   });
 }
