@@ -9,6 +9,7 @@ import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/empty_state.dart';
 import 'package:playchess2earn/src/core/widgets/skeleton_rows.dart';
+import 'package:playchess2earn/src/features/create_game/integration/widgets.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/integration/extensions.dart';
@@ -33,15 +34,10 @@ Widget _chipIcon(GameVariant? variant, Color color) => variant == null
     ? Icon(Icons.grid_view_rounded, size: 15, color: color)
     : GameVariantIcon(variant: variant, size: 15, color: color);
 
-/// Mode filter chips; `null` is the leading "all" chip.
-const _filters = <GameVariant?>[
-  null,
-  GameVariant.classic,
-  GameVariant.crazyHouse,
-  GameVariant.chess960,
-  GameVariant.kingOfTheHill,
-  GameVariant.atomic,
-];
+/// A chip's name with its count beside it, or the name alone while there is no
+/// count to give.
+String _chipLabel(String name, int? count) =>
+    count == null ? name : '$name $count';
 
 /// Home shows at most this many cards from the top-games snapshot.
 const _maxCards = 6;
@@ -76,11 +72,36 @@ class LiveBlock extends HookConsumerWidget {
     final isFailed = liveAsync.hasError && !liveAsync.isLoading;
     final isResolving = !liveAsync.hasValue && !isFailed;
 
-    final shown = games
-        .where((g) => g.id != null && g.fen != null)
-        .where(
-          (g) => filter.value == null || g.lobbyGame?.variant == filter.value,
-        )
+    final drawable = games.where((g) => g.id != null && g.fen != null).toList();
+
+    // The chips are the variants on the boards right now, each with how many
+    // of them — counted over what the grid can draw, so a chip never promises
+    // a board the grid then leaves out. A fixed five offered Atomic with no
+    // atomic game anywhere and never offered Horde at all (EG-842).
+    final counts = drawable.fold(<GameVariant, int>{}, (counts, g) {
+      final variant = g.lobbyGame?.variant;
+
+      if (variant != null) counts[variant] = (counts[variant] ?? 0) + 1;
+
+      return counts;
+    });
+
+    final present = gameVariantsInPickerOrder.where(counts.containsKey);
+
+    // A chosen variant whose last board has ended is no filter any more: the
+    // chip would be gone, leaving an empty grid under no visible choice.
+    final isChoiceGone =
+        filter.value != null && !counts.containsKey(filter.value);
+    final selected = isChoiceGone ? null : filter.value;
+
+    useEffect(() {
+      if (isChoiceGone) filter.value = null;
+
+      return null;
+    }, [isChoiceGone]);
+
+    final shown = drawable
+        .where((g) => selected == null || g.lobbyGame?.variant == selected)
         .take(_maxCards)
         .toList();
 
@@ -139,15 +160,23 @@ class LiveBlock extends HookConsumerWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final f in _filters)
+              for (final f in <GameVariant?>[null, ...present])
                 AppFilterChip(
-                  label: f == null
-                      ? context.t.lobby.board.filterAll
-                      : f.label(context),
-                  selected: filter.value == f,
+                  label: _chipLabel(
+                    f == null
+                        ? context.t.lobby.board.filterAll
+                        : f.label(context),
+                    // Not a count until the feed has answered: "All 0" before
+                    // it has would be the same false "none" the empty line
+                    // guards against.
+                    liveAsync.hasValue
+                        ? (f == null ? drawable.length : counts[f])
+                        : null,
+                  ),
+                  selected: selected == f,
                   icon: _chipIcon(
                     f,
-                    filter.value == f ? Palette.yellow : Palette.inkDim,
+                    selected == f ? Palette.yellow : Palette.inkDim,
                   ),
                   onTap: () => filter.value = f,
                 ),
@@ -184,10 +213,10 @@ class LiveBlock extends HookConsumerWidget {
             // on, "no live games right now" reads as the platform being empty
             // rather than the chip being narrow.
             EmptyState.line(
-              filter.value == null
+              selected == null
                   ? context.t.home.live.empty
                   : context.t.home.live.emptyFiltered(
-                      mode: filter.value!.label(context),
+                      mode: selected.label(context),
                     ),
             )
           else
