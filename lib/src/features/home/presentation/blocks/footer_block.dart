@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/social_links.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:url_launcher/link.dart';
 
 /// Where a live footer entry goes.
 ///
@@ -243,41 +245,48 @@ class _Brand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Wrap(
+        Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [
-            _SocialChip(label: 'X'),
-            _SocialChip(label: 'Discord'),
-            _SocialChip(label: 'Telegram'),
-            _SocialChip(label: 'Twitch'),
-          ],
+          children: [for (final link in socialLinks) _SocialChip(link: link)],
         ),
       ],
     );
   }
 }
 
+/// One of our social channels, opening in a new tab.
 class _SocialChip extends StatelessWidget {
-  const _SocialChip({required this._label});
+  const _SocialChip({required this._link});
 
-  final String _label;
+  final SocialLink _link;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-      decoration: BoxDecoration(
-        color: Palette.navy3,
-        borderRadius: AppRadii.brSm,
-        border: Border.all(color: Palette.line),
-      ),
-      child: Text(
-        _label,
-        style: const TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          color: Palette.inkDim,
+    return Link(
+      uri: _link.url,
+      target: LinkTarget.blank,
+      builder: (context, followLink) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: followLink,
+          behavior: .opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+            decoration: BoxDecoration(
+              color: Palette.navy3,
+              borderRadius: AppRadii.brSm,
+              border: Border.all(color: Palette.line),
+            ),
+            child: Text(
+              _link.label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: Palette.inkDim,
+              ),
+            ),
+          ),
         ),
       ),
     );

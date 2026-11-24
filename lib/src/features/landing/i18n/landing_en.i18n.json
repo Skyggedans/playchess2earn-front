@@ -277,12 +277,6 @@
   },
   "footer": {
     "tagline": "Skill-based chess played for real stakes — provably fair, settled in USDT / USDC.",
-    "socials": [
-      "X",
-      "Discord",
-      "Telegram",
-      "Twitch"
-    ],
     "playTitle": "Play",
     "play": [
       "Lobby",

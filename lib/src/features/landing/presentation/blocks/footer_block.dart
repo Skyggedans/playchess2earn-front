@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/social_links.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
+import 'package:url_launcher/link.dart';
 
 /// The landing footer: brand + tagline + socials, four link columns, and the
 /// legal/jurisdiction fine print.
@@ -19,7 +21,7 @@ class FooterBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t.landing.footer;
 
-    final brand = _FooterBrand(tagline: t.tagline, socials: t.socials);
+    final brand = _FooterBrand(tagline: t.tagline);
 
     final columns = _FooterColumns(
       columns: [
@@ -91,10 +93,9 @@ class FooterBlock extends StatelessWidget {
 const double landingFooterMaxWidth = 1180;
 
 class _FooterBrand extends StatelessWidget {
-  const _FooterBrand({required this._tagline, required this._socials});
+  const _FooterBrand({required this._tagline});
 
   final String _tagline;
-  final List<String> _socials;
 
   @override
   Widget build(BuildContext context) {
@@ -136,28 +137,40 @@ class _FooterBrand extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [for (final s in _socials) _SocialPill(label: s)],
+          children: [for (final link in socialLinks) _SocialPill(link: link)],
         ),
       ],
     );
   }
 }
 
+/// One of our social channels, opening in a new tab.
 class _SocialPill extends StatelessWidget {
-  const _SocialPill({required this._label});
+  const _SocialPill({required this._link});
 
-  final String _label;
+  final SocialLink _link;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Palette.navy2,
-        borderRadius: AppRadii.brSm,
-        border: Border.all(color: Palette.line),
+    return Link(
+      uri: _link.url,
+      target: LinkTarget.blank,
+      builder: (context, followLink) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: followLink,
+          behavior: .opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Palette.navy2,
+              borderRadius: AppRadii.brSm,
+              border: Border.all(color: Palette.line),
+            ),
+            child: Text(_link.label, style: AppText.captionMedium),
+          ),
+        ),
       ),
-      child: Text(_label, style: AppText.captionMedium),
     );
   }
 }
