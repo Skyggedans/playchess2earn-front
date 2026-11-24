@@ -115,6 +115,7 @@ void main() {
       '/appeal': 'Appeal — PlayInChess',
       '/fair-play': 'Fair play — PlayInChess',
       '/eligible-jurisdictions': 'Where you can play — PlayInChess',
+      '/promotions': 'Promotions — PlayInChess',
     };
 
     for (final MapEntry(key: path, value: title) in screens.entries) {
