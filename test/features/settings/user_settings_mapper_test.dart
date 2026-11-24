@@ -128,4 +128,29 @@ void main() {
 
     expect(absent.isShownToSpectators, isFalse);
   });
+
+  // EG-815: the back defaults the field on the way in, so a client that drops
+  // it resets the player's choice to off on every autosave.
+  test('Show my name in promotion winners travels both ways and is off when '
+      'absent', () {
+    final entity = userSettingsModelToUserSettings(
+      UserSettingsModel.fromJson({..._answer(), 'showInPromoWinners': true}),
+    );
+
+    expect(entity.isShownInPromoWinners, isTrue);
+
+    final body = userSettingsToUserSettingsModel(entity).toJson();
+
+    expect(body['showInPromoWinners'], isTrue);
+
+    final absent = userSettingsModelToUserSettings(
+      UserSettingsModel.fromJson(_answer()),
+    );
+
+    expect(absent.isShownInPromoWinners, isFalse);
+    expect(
+      userSettingsToUserSettingsModel(absent).toJson()['showInPromoWinners'],
+      isFalse,
+    );
+  });
 }

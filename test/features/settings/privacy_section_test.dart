@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
@@ -150,4 +151,22 @@ void main() {
 
     expect(repo.saved.single, userSettingsFixture.copyWith(showRatings: false));
   });
+
+  testWidgets(
+    'the promotion-winners switch is saved on its own and keeps the rest',
+    (tester) async {
+      final repo = await _pump(tester);
+
+      expect(find.text(_t.showInPromoWinners), findsOneWidget);
+      expect(find.text(_t.showInPromoWinnersDesc), findsOneWidget);
+
+      await tester.tap(find.byKey(E2eKeys.settingsShowInPromoWinners));
+      await tester.pumpAndSettle();
+
+      expect(
+        repo.saved.single,
+        userSettingsFixture.copyWith(isShownInPromoWinners: true),
+      );
+    },
+  );
 }
