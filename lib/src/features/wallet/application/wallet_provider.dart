@@ -212,7 +212,6 @@ class WalletActions extends _$WalletActions {
     required WalletToken token,
     required String toAddress,
     required double amount,
-    bool awaitVerification = false,
   }) => ref
       .read(requestWalletWithdrawalCodeUseCaseProvider)
       .call(
@@ -220,7 +219,6 @@ class WalletActions extends _$WalletActions {
         token: token,
         toAddress: toAddress,
         amount: amount,
-        awaitVerification: awaitVerification,
       );
 
   Future<WalletWithdrawal> withdraw({
@@ -229,7 +227,6 @@ class WalletActions extends _$WalletActions {
     required String toAddress,
     required double amount,
     String? confirmationCode,
-    bool awaitVerification = false,
   }) async {
     final withdrawal = await ref
         .read(createWalletWithdrawalUseCaseProvider)
@@ -239,7 +236,6 @@ class WalletActions extends _$WalletActions {
           toAddress: toAddress,
           amount: amount,
           confirmationCode: confirmationCode,
-          awaitVerification: awaitVerification,
         );
 
     _invalidate();

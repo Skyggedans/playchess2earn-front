@@ -4,6 +4,7 @@ import 'package:playchess2earn/src/features/wallet/data/mappers/wallet_mapper.da
 import 'package:playchess2earn/src/features/wallet/data/models/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_code_refusal.dart';
+import 'package:playchess2earn/src/features/wallet/domain/entities/withdrawal_kyc_gate.dart';
 import 'package:playchess2earn/src/features/wallet/domain/repositories/wallet_repository.dart';
 
 class WalletRepositoryImpl implements WalletRepository {
@@ -112,7 +113,6 @@ class WalletRepositoryImpl implements WalletRepository {
     required WalletToken token,
     required String toAddress,
     required double amount,
-    bool awaitVerification = false,
   }) async {
     try {
       final model = await _api.requestWithdrawalCode(
@@ -121,7 +121,6 @@ class WalletRepositoryImpl implements WalletRepository {
           token: encodeWalletToken(token),
           toAddress: toAddress,
           amount: amount,
-          awaitVerification: awaitVerification ? true : null,
         ),
       );
 
@@ -137,9 +136,9 @@ class WalletRepositoryImpl implements WalletRepository {
         throw const WithdrawalCodeNotOfferedException();
       }
 
-      if (_errorCode(error) == 'WITHDRAWAL_AWAITING_KYC') {
-        throw const WithdrawalAwaitingKycException();
-      }
+      final gate = withdrawalKycGateOfCode(_errorCode(error));
+
+      if (gate != null) throw WithdrawalKycException(gate);
 
       final refusal = _codeRefusal(error);
 
@@ -156,7 +155,6 @@ class WalletRepositoryImpl implements WalletRepository {
     required String toAddress,
     required double amount,
     String? confirmationCode,
-    bool awaitVerification = false,
   }) async {
     try {
       final model = await _api.withdraw(
@@ -166,15 +164,14 @@ class WalletRepositoryImpl implements WalletRepository {
           toAddress: toAddress,
           amount: amount,
           confirmationCode: confirmationCode,
-          awaitVerification: awaitVerification ? true : null,
         ),
       );
 
       return walletWithdrawalModelToEntity(model);
     } on DioException catch (error) {
-      if (_errorCode(error) == 'WITHDRAWAL_AWAITING_KYC') {
-        throw const WithdrawalAwaitingKycException();
-      }
+      final gate = withdrawalKycGateOfCode(_errorCode(error));
+
+      if (gate != null) throw WithdrawalKycException(gate);
 
       final refusal = _codeRefusal(error);
 

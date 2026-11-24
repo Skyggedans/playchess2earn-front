@@ -339,9 +339,6 @@ abstract class WalletWithdrawRequestModel with _$WalletWithdrawRequestModel {
 
     /// Omitted entirely when the server is not asking for one.
     @JsonKey(includeIfNull: false) String? confirmationCode,
-
-    /// Sent only when true, so an ordinary withdrawal's body is unchanged.
-    @JsonKey(includeIfNull: false) bool? awaitVerification,
   }) = _WalletWithdrawRequestModel;
 
   factory WalletWithdrawRequestModel.fromJson(Map<String, dynamic> json) =>

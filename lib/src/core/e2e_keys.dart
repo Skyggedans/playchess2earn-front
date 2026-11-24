@@ -560,10 +560,30 @@ abstract final class E2eKeys {
   /// key stays on it either way.
   static const withdrawContinue = ValueKey<String>('e2e-withdraw-continue');
 
-  /// The confirm step's submit button, which files the withdrawal. It reads
-  /// "Withdraw $X", or "Withdraw $X after verification" when the request is
-  /// filed to wait for the identity check.
+  /// The confirm step's submit button, which files the withdrawal ("Withdraw
+  /// $X").
   static const withdrawConfirm = ValueKey<String>('e2e-withdraw-confirm');
+
+  /// The withdrawal dialog's identity-check screen, drawn in place of the form
+  /// (EG-843), by [gate] — `required`, `inReview` or `rejected`, the
+  /// `WithdrawalKycGate` name.
+  static ValueKey<String> withdrawKycGate(String gate) =>
+      ValueKey<String>('e2e-withdraw-kyc-gate:$gate');
+
+  /// "Verify identity" on that screen, opening the check.
+  static const withdrawKycVerify = ValueKey<String>('e2e-withdraw-kyc-verify');
+
+  /// "Contact support" on that screen after a rejected check.
+  static const withdrawKycSupport = ValueKey<String>(
+    'e2e-withdraw-kyc-support',
+  );
+
+  /// The way back to the check's own page after a rejected check.
+  static const withdrawKycRetake = ValueKey<String>('e2e-withdraw-kyc-retake');
+
+  /// The deposit step's "Verify now" link beside the one-time ID check line
+  /// (EG-845).
+  static const depositKycVerify = ValueKey<String>('e2e-deposit-kyc-verify');
 
   /// "Withdraw $X without it" under the form's primary button: fills the amount
   /// with what is left of the no-KYC allowance.

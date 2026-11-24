@@ -1,20 +1,18 @@
 // e2e-needs: wallet kyc
 //
-// The identity check a larger withdrawal waits for, end to end, in the real
-// web client signed in as white. White has $300 and a verification that
-// failed: the ID photo was rejected with a reason, the selfie accepted. $250
-// is past the $100 that may leave without the check, so the form files it to
-// wait for one; the summary says so, and confirming lands on the verification
-// page (EG-587). The page gives the reviewer's reason, names the $250 waiting
-// for the retake, keeps the accepted selfie fixed, with no control, and offers
-// only the ID a new photo (EG-590).
+// The identity check a larger withdrawal needs, end to end, in the real web
+// client signed in as white. White has $300 and a verification that failed:
+// the ID photo was rejected with a reason, the selfie accepted. $250 is past
+// the $100 that may leave without the check, and since EG-843 nothing can be
+// filed to wait for it: the form's button opens the check's state in place of
+// the form — rejected, with support and the way back to the check. The page
+// gives the reviewer's reason, keeps the accepted selfie fixed, with no
+// control, and offers only the ID a new photo (EG-590).
 // The new photo goes up through the browser's own file chooser, and the page
 // holds a draft with both photos — the selfie carried over from the rejected
-// attempt (EG-583) — and the $250 waiting on it. Submitted, it is in review
-// under both photos' own names, and the page promises the withdrawal goes on
-// by itself. The admin approves; the page turns verified on its own, and
-// "Continue withdrawal" opens the withdrawal, released from the wait and
-// queued for payout.
+// attempt (EG-583). Submitted, it is in review under both photos' own names.
+// The admin approves; the page turns verified on its own, and "Continue
+// withdrawal" opens the withdrawal form, the gate gone.
 //
 // The seed is the back repo's scripts/e2e-wallet.sh with the role `kyc`: the
 // rejected verification is filed over HTTP (two uploads, a submit, the admin's
@@ -22,8 +20,7 @@
 // directory (E2E_CHAIN=anvil). The photo is Playwright's answer to
 // file_picker's chooser ($.platform.web.uploadFile); the upload, the review
 // and the release are the backend's own. The approval is the test's, over
-// HTTP, as the admin. The stand checks no e-mailed code, so its code endpoint
-// answers 404 and the summary must ask for none (expectNoCodeField, EG-593).
+// HTTP, as the admin.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
@@ -72,8 +69,8 @@ RegExp _pattern(String template) =>
 
 void main() {
   patrolTest(
-    'a withdrawal past the allowance waits for the retaken identity check, '
-    'and goes into the payout queue by itself once the admin approves it',
+    'a withdrawal past the allowance opens the rejected identity check, and '
+    'once the retake is approved the withdrawal form opens without it',
     config: const PatrolTesterConfig(
       settlePolicy: .noSettle,
       existsTimeout: Duration(seconds: 60),
@@ -101,17 +98,21 @@ void main() {
         await enterTextInView($, $(E2eKeys.withdrawAmount), '250');
         await waitForWithdrawButton($, w.withdraw.verifyToContinue);
 
-        logStep('the summary: it waits for the check');
+        logStep('no form past the allowance: the rejected check (EG-843)');
         await tapInView($, $(E2eKeys.withdrawContinue));
-        await $(w.withdraw.deferredNote(amount: r'$250.00')).waitUntilExists();
-        expectNoCodeField($);
-        await tapInView($, $(E2eKeys.withdrawConfirm));
+        await $(E2eKeys.withdrawKycGate('rejected')).waitUntilExists();
+        await $(w.withdraw.gateRejectedTitle).waitUntilExists();
+        expect(
+          $(E2eKeys.withdrawKycSupport).exists,
+          isTrue,
+          reason: 'a rejected check offers the support chat',
+        );
+        await tapInView($, $(E2eKeys.withdrawKycRetake));
 
         logStep('the verification page, where the last attempt failed');
         await $(KycVerificationPage).waitUntilExists();
         await $(k.rejectedTitle).waitUntilExists();
         await $(walletKycReason).waitUntilExists();
-        await $(k.waitingBanner(amount: r'$250')).waitUntilExists();
         await waitUntil(
           $,
           () => _rowShows('selfie', k.statusAccepted),
@@ -159,7 +160,7 @@ void main() {
           ),
         );
 
-        logStep('a draft: the selfie carried over, the new ID, \$250 waiting');
+        logStep('a draft: the selfie carried over, the new ID');
         await waitUntil(
           $,
           () => _isEnabled(E2eKeys.kycSubmit),
@@ -175,7 +176,6 @@ void main() {
           isTrue,
           reason: 'the ID tile now holds a photo',
         );
-        await $(k.waitingBanner(amount: r'$250')).waitUntilExists();
 
         logStep('submitting for review');
         await tapInView($, $(E2eKeys.kycSubmit));
@@ -200,7 +200,6 @@ void main() {
               _rowShows('selfie', _seededSelfieName),
           () => 'the rows to name $retakePhotoName and $_seededSelfieName',
         );
-        await $(k.reviewQueued).waitUntilExists();
 
         logStep('the admin approves; the page polls its way to verified');
         await approveKyc(await pendingKycId());
@@ -208,52 +207,14 @@ void main() {
           k.approvedTitle,
         ).waitUntilExists(timeout: const Duration(seconds: 60));
 
-        logStep('Continue withdrawal: the \$250 is out of the wait and queued');
+        logStep('Continue withdrawal: the form, with no gate in front of it');
         await tapInView($, $(E2eKeys.kycContinueWithdrawal));
-
-        try {
-          await $(
-            WalletWithdrawStatusDialog,
-          ).waitUntilExists(timeout: const Duration(seconds: 20));
-          await waitUntil(
-            $,
-            () =>
-                withdrawalChip($) == w.withdrawStatus.inProgress &&
-                find
-                    .textContaining(w.withdrawStatus.queuePosition(n: 1))
-                    .evaluate()
-                    .isNotEmpty,
-            () =>
-                'the withdrawal\'s chip to read '
-                '"${w.withdrawStatus.inProgress}", first in the payout queue '
-                '(the chip reads ${withdrawalChip($)})',
-            timeout: const Duration(seconds: 20),
-          );
-        } on Object catch (e) {
-          // Where the button went and what the server holds: the two halves
-          // of "was the withdrawal released".
-          final isFormOpen = find
-              .byType(WalletWithdrawDialog)
-              .evaluate()
-              .isNotEmpty;
-
-          final rows = (await whiteWithdrawals()).map(
-            (r) =>
-                '#${r['id']} ${r['status']}, '
-                'kycReleasedAt ${r['kycReleasedAt']}',
-          );
-
-          fail(
-            '$e\nthe withdrawal form is ${isFormOpen ? '' : 'not '}open; '
-            'GET /wallet/withdrawals lists ${rows.join('; ')}',
-          );
-        }
-
-        await $(w.withdrawStatus.queued).waitUntilExists();
+        await $(WalletWithdrawDialog).waitUntilExists();
+        await $(E2eKeys.withdrawAddress).waitUntilExists();
         expect(
-          $(w.withdrawStatus.kycStep).exists,
+          $(E2eKeys.withdrawKycGate('rejected')).exists,
           isFalse,
-          reason: 'a released withdrawal no longer waits for the check',
+          reason: 'a verified account sees the form, not the check',
         );
       });
     },

@@ -38,15 +38,6 @@ class WithdrawalNotCancellableException implements Exception {
   String toString() => 'WithdrawalNotCancellableException()';
 }
 
-/// A withdrawal is already waiting for identity verification; one waits at a
-/// time.
-class WithdrawalAwaitingKycException implements Exception {
-  const WithdrawalAwaitingKycException();
-
-  @override
-  String toString() => 'WithdrawalAwaitingKycException()';
-}
-
 /// This server asks for no confirmation code: the code endpoint answered 404
 /// or 503. The summary then carries no code field, the same screen as before
 /// the feature existed. Any other failure of the code request is a failure.

@@ -5,7 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'kyc_withdrawal_context.g.dart';
 
 /// The allowance, or null when none is in force (not enforced, already
-/// verified, withdrawals switched off, no network, or no quote yet).
+/// verified, withdrawals switched off, no network, or no quote yet) — or when
+/// it is zero, the default since EG-843, where no money leaves before the
+/// check and there is no allowance to state.
 ///
 /// The quote is the one owner of these figures; the KYC standing has none.
 /// `GET /wallet/networks` lists only the networks the deployment has enabled
@@ -20,7 +22,9 @@ Future<KycAllowance?> kycAllowance(Ref ref) async {
   final quote = await ref.watch(walletWithdrawalQuoteProvider(network).future);
   final allowance = quote.unverifiedAllowanceUsd;
 
-  if (!quote.areWithdrawalsEnabled || allowance == null) return null;
+  if (!quote.areWithdrawalsEnabled || allowance == null || allowance <= 0) {
+    return null;
+  }
 
   return KycAllowance(
     usedUsd: quote.unverifiedUsedUsd ?? 0,

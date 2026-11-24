@@ -66,9 +66,10 @@ class WalletMovementsSection extends ConsumerWidget {
 /// the mockup's Wallet tab states it under the history: how much may leave
 /// without a check, how much of it has, what is left, and the way to lift it.
 ///
-/// Draws nothing until the quote says an allowance is in force — a verified
-/// player, a deployment that does not enforce one and a read still on its way
-/// all look the same, and none of them has a limit to state.
+/// Draws nothing until the quote says a positive allowance is in force — a
+/// verified player, a deployment that does not enforce one, the default zero
+/// allowance (EG-843) and a read still on its way all look the same, and none
+/// of them has a limit to state.
 class _NoKycLimitRow extends ConsumerWidget {
   const _NoKycLimitRow();
 
@@ -79,7 +80,10 @@ class _NoKycLimitRow extends ConsumerWidget {
     final limits = ref.watch(walletWithdrawalLimitsProvider).asData?.value;
     final allowance = limits?.unverifiedAllowanceUsd;
 
-    if (limits == null || allowance == null || !limits.areWithdrawalsEnabled) {
+    if (limits == null ||
+        allowance == null ||
+        allowance <= 0 ||
+        !limits.areWithdrawalsEnabled) {
       return const SizedBox.shrink();
     }
 

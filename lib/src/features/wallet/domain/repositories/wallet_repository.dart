@@ -36,7 +36,6 @@ abstract interface class WalletRepository {
     required WalletToken token,
     required String toAddress,
     required double amount,
-    bool awaitVerification = false,
   });
 
   Future<WalletWithdrawal> withdraw({
@@ -45,7 +44,6 @@ abstract interface class WalletRepository {
     required String toAddress,
     required double amount,
     String? confirmationCode,
-    bool awaitVerification = false,
   });
 
   /// Cancels a withdrawal that has not gone out yet. Throws

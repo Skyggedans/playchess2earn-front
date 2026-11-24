@@ -12,13 +12,11 @@ class CreateWalletWithdrawalUseCase {
     required String toAddress,
     required double amount,
     String? confirmationCode,
-    bool awaitVerification = false,
   }) => _repository.withdraw(
     network: network,
     token: token,
     toAddress: toAddress,
     amount: amount,
     confirmationCode: confirmationCode,
-    awaitVerification: awaitVerification,
   );
 }
