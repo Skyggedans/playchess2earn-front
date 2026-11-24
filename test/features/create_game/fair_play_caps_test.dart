@@ -34,81 +34,46 @@ Future<void> _pump(
 void main() {
   final cg = t.home.cg;
 
-  testWidgets('Full shows camera, screen and microphone in that order', (
+  testWidgets('the two choices say what each one means (EG-841)', (
     tester,
   ) async {
     await _pump(tester);
 
-    final camera = find.byIcon(Icons.videocam_outlined);
-    final screen = find.byIcon(Icons.desktop_windows_outlined);
-    final microphone = find.byIcon(Icons.mic_none_rounded);
-
-    expect(camera, findsOneWidget);
-    expect(screen, findsOneWidget);
-    expect(microphone, findsOneWidget);
-    expect(tester.getCenter(camera).dx, lessThan(tester.getCenter(screen).dx));
-    expect(
-      tester.getCenter(screen).dx,
-      lessThan(tester.getCenter(microphone).dx),
-    );
+    expect(find.text('No recording'), findsOneWidget);
+    expect(find.text("A dispute can't be checked"), findsOneWidget);
+    expect(find.text('Recorded'), findsOneWidget);
+    expect(find.text('Camera, screen and microphone'), findsOneWidget);
   });
 
-  testWidgets("Full's glyphs stay inside the option on a phone", (
-    tester,
-  ) async {
-    // Full shares its row with Off at every stake. 261 is the form's width on
-    // a 390 phone, and the placeholder test face runs about twice as wide as
-    // the product's, so the glyphs get less room here than they ever do in
-    // the app: they must shrink into it, never run under the REC badge.
-    await pumpAtArea(
-      tester,
-      261,
-      FairPlaySection(
-        game: Game.defaults().copyWith(
-          recordable: true,
-          bet: Money.fromNum(10, isoCode: 'USDT'),
-        ),
-        onGameUpdated: (_) {},
-        isScreenCapable: true,
-      ),
-      scope: (shell) => ProviderScope(child: shell),
-    );
+  testWidgets('the recorded choice carries no REC badge', (tester) async {
+    await _pump(tester);
 
-    final badge = tester.getRect(find.text(cg.rec.toUpperCase()));
-
-    for (final icon in [
-      Icons.videocam_outlined,
-      Icons.desktop_windows_outlined,
-      Icons.mic_none_rounded,
-    ]) {
-      final glyph = tester.getRect(find.byIcon(icon));
-
-      expect(glyph.width, greaterThan(0));
-      expect(glyph.right, lessThanOrEqualTo(badge.left));
+    // The badge drew the word upper-cased, `REC.`; the choice's own name says
+    // it now.
+    for (final badge in const ['REC', 'REC.']) {
+      expect(find.text(badge), findsNothing);
     }
   });
 
-  testWidgets('a device that cannot share a screen shows two glyphs and says '
-      'why', (tester) async {
-    // A phone's browser has no screen to hand over, so Full there records the
-    // camera and the microphone, and the info mark says so.
+  testWidgets('a device that cannot share a screen says camera and microphone, '
+      'and the info mark says why', (tester) async {
+    // A phone's browser has no screen to hand over, so a recorded game there
+    // captures the camera and the microphone alone.
     await _pump(tester, isScreenCapable: false);
 
-    expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.desktop_windows_outlined), findsNothing);
+    expect(find.text('Camera and microphone'), findsOneWidget);
+    expect(find.text('Camera, screen and microphone'), findsNothing);
     expect(find.byTooltip(cg.fairPlayInfoNoScreen), findsOneWidget);
   });
 
-  testWidgets('the glyphs belong to the recorded option, not the other', (
+  testWidgets('the note on how a recording is kept shows under both choices', (
     tester,
   ) async {
-    // Both options are always on screen; only one of them records, and only
-    // it carries the caps.
+    // Encrypted, thirty days, a moderator only on a complaint — what somebody
+    // choosing between the two needs to know before they choose, not after.
     await _pump(tester, isRecordable: false);
 
-    expect(find.text(cg.fpOffSub), findsOneWidget);
-    expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
+    expect(find.textContaining(cg.fairPlayNote), findsOneWidget);
   });
 
   testWidgets('the note offers a way to read about it', (tester) async {

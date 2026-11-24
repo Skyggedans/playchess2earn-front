@@ -92,7 +92,6 @@ void main() {
 
       expect(draft.bet, _usdt(20));
       expect(draft.recordable, isFalse);
-      expect(find.textContaining(cg.fairPlayNote), findsNothing);
     },
   );
 

@@ -234,9 +234,6 @@ void main() {
       await _choose(tester, cg.fpOff);
       await _typeStake(tester, '0');
       await _typeStake(tester, '5');
-
-      expect(find.textContaining(cg.fairPlayNote), findsNothing);
-
       await _send(tester);
 
       expect(app.devices.asked, isEmpty);
@@ -254,9 +251,6 @@ void main() {
       await _choose(tester, cg.fpFull);
       await _typeStake(tester, '5');
       await _typeStake(tester, '0');
-
-      expect(find.textContaining(cg.fairPlayNote), findsOneWidget);
-
       await _send(tester);
 
       expect(app.devices.asked, hasLength(3));
@@ -271,13 +265,7 @@ void main() {
     final app = await _pump(tester);
 
     await _typeStake(tester, '0');
-
-    expect(find.textContaining(cg.fairPlayNote), findsNothing);
-
     await _typeStake(tester, '5');
-
-    expect(find.textContaining(cg.fairPlayNote), findsOneWidget);
-
     await _send(tester);
 
     expect(app.sent.single.$1.bet, _usdt(5));

@@ -11,7 +11,9 @@ import '../../support/pump_at.dart';
 import '../../support/whole_words.dart';
 
 /// The Fair-play pair at a phone's width (EG-826): Off's "No recording" broke
-/// as "No rec" over "ording", and Full's REC chip was clipped at its edge.
+/// as "No rec" over "ording", and Full's REC chip was clipped at its edge. The
+/// chip is gone (EG-841); what the recorded choice captures is words now, and
+/// they must fit just the same.
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -61,21 +63,18 @@ void main() {
       expectWholeWords(tester, find.text(cg.fpFull));
     });
 
-    testWidgets('at $width the REC chip sits whole inside the Full card', (
+    testWidgets('at $width what Recorded captures sits whole in its card', (
       tester,
     ) async {
       await pump(tester, width);
 
-      final chip = find.text(cg.rec.toUpperCase());
+      final caps = find.text('Camera, screen and microphone');
+      final card = optionOf(tester, 'Recorded');
+      final capsRect = tester.getRect(caps);
 
-      expect(chip, findsOneWidget);
-
-      final card = optionOf(tester, cg.fpFull);
-      final chipRect = tester.getRect(chip);
-
-      expect(chipRect.left, greaterThanOrEqualTo(card.left));
-      expect(chipRect.right, lessThanOrEqualTo(card.right));
-      expectWholeWords(tester, chip);
+      expect(capsRect.left, greaterThanOrEqualTo(card.left));
+      expect(capsRect.right, lessThanOrEqualTo(card.right));
+      expectWholeWords(tester, caps);
     });
   }
 
