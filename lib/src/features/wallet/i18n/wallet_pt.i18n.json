@@ -347,5 +347,20 @@
     "packUnavailable": "Este pacote não está mais à venda. Escolha outro.",
     "failed": "A compra não foi concluída. Tente de novo — uma compra nunca é cobrada duas vezes.",
     "close": "Fechar"
+  },
+  "bonuses": {
+    "title": "Saldo de bônus",
+    "held": "{amount} retido",
+    "heldInCard": "Bônus retido: {amount} — ainda não pode ser sacado",
+    "explainer": "Os prêmios em dinheiro das promoções ficam retidos aqui. Quando suas partidas com aposta somarem o valor exigido, o bônus passa para o seu saldo.",
+    "wagered": "Apostado {done} de {target}",
+    "expires": "Expira em {date}",
+    "converted": "Passou para o seu saldo em {date}",
+    "status": {
+      "active": "Retido",
+      "converted": "Creditado",
+      "expired": "Expirado",
+      "unknown": "Pendente"
+    }
   }
 }

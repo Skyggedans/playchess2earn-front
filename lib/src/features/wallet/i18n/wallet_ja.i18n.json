@@ -344,5 +344,20 @@
     "packUnavailable": "このパックは販売終了しました。別のパックを選んでください。",
     "failed": "購入できませんでした。もう一度お試しください — 同じ購入が二重に請求されることはありません。",
     "close": "閉じる"
+  },
+  "bonuses": {
+    "title": "ボーナス残高",
+    "held": "{amount} 保留中",
+    "heldInCard": "保留中のボーナス：{amount} — まだ出金できません",
+    "explainer": "プロモーションの賞金はここに保留されます。ステーク対局の合計がステーク条件の金額に達すると、ボーナスは残高に移ります。",
+    "wagered": "ステーク済み {done} / {target}",
+    "expires": "{date} に失効",
+    "converted": "{date} に残高へ移動",
+    "status": {
+      "active": "保留中",
+      "converted": "付与済み",
+      "expired": "失効",
+      "unknown": "処理中"
+    }
   }
 }

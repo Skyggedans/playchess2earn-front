@@ -10,11 +10,13 @@ import 'package:playchess2earn/src/core/utils/csv.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/user/integration/providers.dart';
+import 'package:playchess2earn/src/features/wallet/application/bonus_provider.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/domain/refunded_stakes.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/analysis_credits_section.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/widgets/bonus_section.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/csv_export_button.dart';
 
 /// The money half of the Wallet tab (EG-813, once the Balance tab): the
@@ -87,6 +89,7 @@ class _BalanceView extends ConsumerWidget {
         _BalanceHero(balance: balance),
         const SizedBox(height: 18),
         _BreakdownGrid(transactions: transactions),
+        const _BonusSlot(),
         const SizedBox(height: 18),
         const AnalysisCreditsSection(),
         if (curve.length >= 2) ...[
@@ -160,6 +163,9 @@ class _BalanceHero extends StatelessWidget {
               style: AppText.caption.copyWith(color: Palette.onPrimary),
             ),
           ],
+          // A promotion's cash prize, held until wagered (EG-815): given, and
+          // not part of the figure above.
+          const BonusHeldLine(),
           const SizedBox(height: 16),
           // A wrap, so on a narrow phone the second action takes a line of its
           // own rather than running off the card.
@@ -652,3 +658,21 @@ IconData _txIcon(WalletTxType type) => switch (type) {
   .aiAnalysisPurchase => Icons.auto_awesome,
   .unknown => Icons.receipt_long_outlined,
 };
+
+/// The bonus card and the gap above it, or nothing at all when the player
+/// holds no bonus — so a wallet without one keeps its spacing.
+class _BonusSlot extends ConsumerWidget {
+  const _BonusSlot();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final grants = ref.watch(bonusBalanceProvider).value?.grants ?? const [];
+
+    if (grants.isEmpty) return const SizedBox.shrink();
+
+    return const Padding(
+      padding: EdgeInsets.only(top: 18),
+      child: BonusSection(),
+    );
+  }
+}

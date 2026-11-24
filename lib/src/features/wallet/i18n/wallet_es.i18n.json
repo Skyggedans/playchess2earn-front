@@ -347,5 +347,20 @@
     "packUnavailable": "Este paquete ya no está a la venta. Elige otro.",
     "failed": "La compra no se completó. Inténtalo de nuevo; nunca se cobra dos veces la misma compra.",
     "close": "Cerrar"
+  },
+  "bonuses": {
+    "title": "Saldo de bono",
+    "held": "{amount} retenido",
+    "heldInCard": "Bono retenido: {amount} — aún no se puede retirar",
+    "explainer": "Aquí se retienen los premios en efectivo de las promociones. Cuando tus partidas con apuesta sumen el monto requerido, el bono pasa a tu saldo.",
+    "wagered": "Apostado {done} de {target}",
+    "expires": "Vence el {date}",
+    "converted": "Pasado a tu saldo el {date}",
+    "status": {
+      "active": "Retenido",
+      "converted": "Acreditado",
+      "expired": "Vencido",
+      "unknown": "Pendiente"
+    }
   }
 }

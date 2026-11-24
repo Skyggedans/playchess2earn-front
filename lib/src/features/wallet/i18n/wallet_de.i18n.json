@@ -347,5 +347,20 @@
     "packUnavailable": "Dieses Paket gibt es nicht mehr. Wähl ein anderes.",
     "failed": "Der Kauf hat nicht geklappt. Versuch es erneut – ein Kauf wird nie doppelt berechnet.",
     "close": "Schließen"
+  },
+  "bonuses": {
+    "title": "Bonusguthaben",
+    "held": "{amount} einbehalten",
+    "heldInCard": "Bonus einbehalten: {amount} — noch nicht auszahlbar",
+    "explainer": "Geldpreise aus Aktionen werden hier gehalten. Sobald deine Partien mit Einsatz den Umsatzbetrag erreichen, wandert der Bonus auf dein Guthaben.",
+    "wagered": "Umgesetzt: {done} von {target}",
+    "expires": "Verfällt am {date}",
+    "converted": "Am {date} auf dein Guthaben übertragen",
+    "status": {
+      "active": "Einbehalten",
+      "converted": "Gutgeschrieben",
+      "expired": "Verfallen",
+      "unknown": "Ausstehend"
+    }
   }
 }

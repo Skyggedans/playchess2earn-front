@@ -344,5 +344,20 @@
     "packUnavailable": "Paket ini sudah tidak dijual. Pilih paket lain.",
     "failed": "Pembelian tidak berhasil. Coba lagi — satu pembelian tidak akan ditagih dua kali.",
     "close": "Tutup"
+  },
+  "bonuses": {
+    "title": "Saldo bonus",
+    "held": "{amount} ditahan",
+    "heldInCard": "Bonus ditahan: {amount} — belum bisa ditarik",
+    "explainer": "Hadiah uang promosi ditahan di sini. Setelah total permainan bertaruhan Anda mencapai jumlah syarat taruhan, bonus pindah ke saldo Anda.",
+    "wagered": "Dipertaruhkan {done} dari {target}",
+    "expires": "Kedaluwarsa {date}",
+    "converted": "Dipindah ke saldo Anda {date}",
+    "status": {
+      "active": "Ditahan",
+      "converted": "Dikreditkan",
+      "expired": "Kedaluwarsa",
+      "unknown": "Tertunda"
+    }
   }
 }

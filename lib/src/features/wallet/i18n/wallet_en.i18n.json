@@ -347,5 +347,20 @@
     "packUnavailable": "This pack is no longer on sale. Pick another one.",
     "failed": "The purchase didn't go through. Try again — one purchase is never charged twice.",
     "close": "Close"
+  },
+  "bonuses": {
+    "title": "Bonus balance",
+    "held": "{amount} held",
+    "heldInCard": "Bonus held: {amount} — not withdrawable yet",
+    "explainer": "Promotion cash prizes are held here. Once your staked games add up to the wagering amount, the bonus moves to your balance.",
+    "wagered": "Wagered {done} of {target}",
+    "expires": "Expires {date}",
+    "converted": "Moved to your balance {date}",
+    "status": {
+      "active": "Held",
+      "converted": "Credited",
+      "expired": "Expired",
+      "unknown": "Pending"
+    }
   }
 }

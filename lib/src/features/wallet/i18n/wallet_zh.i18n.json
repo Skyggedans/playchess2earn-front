@@ -344,5 +344,20 @@
     "packUnavailable": "这个积分包已停售。请选择其他积分包。",
     "failed": "购买未成功。请重试 — 同一笔购买绝不会重复扣款。",
     "close": "关闭"
+  },
+  "bonuses": {
+    "title": "奖励余额",
+    "held": "冻结 {amount}",
+    "heldInCard": "奖励金冻结：{amount} — 暂不可提现",
+    "explainer": "活动的现金奖励存放在这里。当你的押注对局累计达到押注要求金额后，奖励金将转入你的余额。",
+    "wagered": "已押注 {done} / {target}",
+    "expires": "{date} 过期",
+    "converted": "已于 {date} 转入你的余额",
+    "status": {
+      "active": "冻结中",
+      "converted": "已到账",
+      "expired": "已过期",
+      "unknown": "待处理"
+    }
   }
 }

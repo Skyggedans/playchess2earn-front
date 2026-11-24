@@ -347,5 +347,20 @@
     "packUnavailable": "Ce pack n'est plus en vente. Choisissez-en un autre.",
     "failed": "L'achat n'a pas abouti. Réessayez — un même achat n'est jamais facturé deux fois.",
     "close": "Fermer"
+  },
+  "bonuses": {
+    "title": "Solde bonus",
+    "held": "{amount} bloqué",
+    "heldInCard": "Bonus bloqué : {amount} — pas encore retirable",
+    "explainer": "Les prix en argent des promotions sont bloqués ici. Quand vos parties avec mise atteignent le montant requis, le bonus passe sur votre solde.",
+    "wagered": "Misé {done} sur {target}",
+    "expires": "Expire le {date}",
+    "converted": "Passé sur votre solde le {date}",
+    "status": {
+      "active": "Bloqué",
+      "converted": "Crédité",
+      "expired": "Expiré",
+      "unknown": "En attente"
+    }
   }
 }
