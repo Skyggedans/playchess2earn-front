@@ -71,7 +71,7 @@
     "netEarned": "Net result"
   },
   "leaderboard": {
-    "title": "Leaders by net winnings",
+    "title": "Top winners",
     "subtitle": "this week",
     "solved": "{count} solved",
     "you": "You",
