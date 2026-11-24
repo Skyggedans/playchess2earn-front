@@ -109,7 +109,15 @@ class _HeroCopy extends StatelessWidget {
       crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
-        LandingEyebrow(label: t.eyebrow),
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          crossAxisAlignment: .center,
+          children: [
+            LandingEyebrow(label: t.eyebrow),
+            _BetaBadge(label: t.beta, note: t.betaNote),
+          ],
+        ),
         const SizedBox(height: 22),
         Text.rich(
           TextSpan(
@@ -152,6 +160,38 @@ class _HeroCopy extends StatelessWidget {
   }
 }
 
+/// "BETA · Registration is open" (EG-816): the site is a beta anybody may
+/// join, not a closed one.
+class _BetaBadge extends StatelessWidget {
+  const _BetaBadge({required this._label, required this._note});
+
+  final String _label;
+  final String _note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: .min,
+      spacing: 8,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: Palette.yellowFill12,
+            borderRadius: const BorderRadius.all(Radius.circular(999)),
+            border: Border.all(color: Palette.lineStrong),
+          ),
+          child: Text(
+            _label.toUpperCase(),
+            style: AppText.label.copyWith(color: Palette.yellow),
+          ),
+        ),
+        Flexible(child: Text(_note, style: AppText.captionMedium)),
+      ],
+    );
+  }
+}
+
 class _TrustStrip extends StatelessWidget {
   const _TrustStrip({required this._items});
 
@@ -169,7 +209,7 @@ class _TrustStrip extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: Palette.yellow),
               const SizedBox(width: 8),
-              Text(label, style: AppText.captionMedium),
+              Flexible(child: Text(label, style: AppText.captionMedium)),
             ],
           ),
       ],

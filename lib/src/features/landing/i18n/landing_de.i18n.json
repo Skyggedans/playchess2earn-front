@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Live-Partie ansehen",
-    "start": "Jetzt spielen"
+    "start": "Jetzt spielen",
+    "language": "Sprache"
   },
   "hero": {
     "eyebrow": "Geschicklichkeitsschach um echte Einsätze",
@@ -18,7 +19,9 @@
     "findingBoard": "Suche ein Live-Brett…",
     "replayTitle": "Italienische Partie · Wiederholung",
     "replayStart": "Start",
-    "replayNote": "Gerade läuft keine Partie – eine klassische Eröffnung in Schleife."
+    "replayNote": "Gerade läuft keine Partie – eine klassische Eröffnung in Schleife.",
+    "beta": "Beta",
+    "betaNote": "Registrierung offen"
   },
   "antiCheat": {
     "eyebrow": "So bekämpfen wir Betrug",
@@ -61,7 +64,29 @@
     "payTag": "On-Chain-Abrechnung",
     "watchTitle": "Live-Partien ansehen",
     "watchBody": "Verfolge jede Echtgeld-Partie live, das Brett im Fokus – lies den Chat und sieh Zug für Zug, wie der Pot gewonnen wird.",
-    "watchTag": "Live zuschauen"
+    "watchTag": "Live zuschauen",
+    "languagesLabel": "Spiel in deiner Sprache"
+  },
+  "aiCoach": {
+    "eyebrow": "KI-Coach",
+    "titleLead": "Jede beendete Partie, ",
+    "titleAccent": "von KI analysiert.",
+    "lede": "Wenn eine Partie endet, geht PlayInChess sie mit dir durch: ein Rückblick auf ihren Verlauf, die besseren Züge der Engine direkt auf dem Brett und ein Coach, den du zu jedem Zug fragen kannst – in deiner Sprache.",
+    "summaryTitle": "Ein Rückblick auf die Partie",
+    "summaryBody": "Wo sie kippte, was sie entschied und woran du als Nächstes arbeiten solltest – in ein paar klaren Sätzen.",
+    "bestTitle": "Der bessere Zug, auf dem Brett",
+    "bestBody": "Jeder Fehler wird markiert, und der stärkere Zug der Engine wird auf dem Brett ausgespielt, damit du siehst, warum er besser war.",
+    "askTitle": "Frag zu jedem Zug",
+    "askBody": "Wähl einen Zug und frag den Coach, was du übersehen hast. Er antwortet genau zu dieser Stellung, in deiner Sprache.",
+    "cta": "Spielen und Analyse erhalten",
+    "mockTitle": "Partieanalyse",
+    "mockSubtitle": "Turmendspiel · Zug 32",
+    "mockPlayed": "Gespielt",
+    "mockVerdict": "Patzer. {best} war am besten.",
+    "mockCoach": "Coach",
+    "mockQuestion": "Warum war {best} besser?",
+    "mockAnswer": "{best} schlägt den ungedeckten Springer und gleicht das Material aus. Nach {played} entkommt der Springer, und Schwarz bleibt eine Figur vorn.",
+    "mockNote": "Eine Beispielanalyse – deine kommt, sobald deine Partie endet."
   },
   "fairPlay": {
     "eyebrow": "Fair Play & Anti-Cheat",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Puzzles um Geld spielen",
     "puzzleWrong": "Nicht ganz – versuch einen anderen Zug."
   },
+  "creators": {
+    "eyebrow": "Für Streamer, Vereine & Marken",
+    "titleLead": "Bring dein Publikum mit – ",
+    "titleAccent": "den Rest entscheidet das Können.",
+    "lede": "Veranstalte Events für die Leute, die dir folgen, oder platziere deine Marke dort, wo Schachspieler ohnehin sind. So oder so entscheidet das Können, wer vorn liegt.",
+    "streamersTitle": "Streamer & Vereine",
+    "streamersBody": "Veranstalte eigene Turniere und Arenen und stell deinen Zuschauern oder Vereinsmitgliedern Herausforderungen – sie spielen, und alle können die Bretter live verfolgen.",
+    "streamersTag": "Eigene Events",
+    "brandsTitle": "Marken",
+    "brandsBody": "Platziere deine Marke in Turnieren und in der Lobby, erhalte eine öffentliche Markenseite und sieh Impressionen und Klicks, sobald sie eingehen.",
+    "brandsTag": "Platzierungen & Statistiken",
+    "ctaBrands": "Partner werden",
+    "ctaTournaments": "Turniere ansehen"
+  },
   "faq": {
     "eyebrow": "Fragen",
     "title": "Klare Antworten, bevor du setzt.",
@@ -192,6 +231,27 @@
       "Partien mit Einsatz werden auf Engine-Hilfe und ungewöhnliche Muster geprüft, und verdächtige Partien werden vor der Abrechnung zur Prüfung angehalten. Wird ein Verstoß bestätigt, geht der Einsatz an den ehrlichen Spieler zurück und gegen das betroffene Konto wird vorgegangen – mit Einspruchsrecht für beide Seiten.",
       "Dein Einsatz bleibt treuhänderisch verwahrt und geht nie durch eine abgebrochene Verbindung verloren. Du bekommst Zeit zum Wiederverbinden; kommst du nicht zurück, bevor deine Uhr abläuft, wird die Partie wie jede andere auf Zeit entschieden – die Regeln werden vor dem Beitritt angezeigt.",
       "Der Zugang hängt von den lokalen Regeln für Geschicklichkeitsspiele um echtes Geld ab. Eingeschränkte Regionen werden bei der Registrierung gesperrt, und die Liste der unterstützten Rechtsgebiete wird in unseren AGB geführt."
+    ]
+  },
+  "building": {
+    "eyebrow": "Offen entwickelt",
+    "titleLead": "Was heute schon läuft – ",
+    "titleAccent": "und was als Nächstes kommt.",
+    "lede": "PlayInChess ist in der Beta und die Registrierung ist offen. Hier steht, wo wir sind – in klaren Worten.",
+    "todayTitle": "Läuft schon heute",
+    "today": [
+      "Live-Partien in 9 Schachvarianten",
+      "Puzzle-Rennen und Puzzle-Duelle",
+      "Turniere und Arenen",
+      "Jede Live-Partie ansehen",
+      "Fair-Play-Aufzeichnung und ein Spieler-Tribunal",
+      "KI-Analyse jeder beendeten Partie",
+      "10 Sprachen für die Oberfläche"
+    ],
+    "nextTitle": "Demnächst",
+    "next": [
+      "Mobile Apps für iOS und Android",
+      "Mehr Arten zu spielen und sich zu messen"
     ]
   },
   "mission": {

@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Assistir a uma partida ao vivo",
-    "start": "Começar a jogar"
+    "start": "Começar a jogar",
+    "language": "Idioma"
   },
   "hero": {
     "eyebrow": "Xadrez de habilidade com apostas reais",
@@ -18,7 +19,9 @@
     "findingBoard": "Procurando um tabuleiro ao vivo…",
     "replayTitle": "Abertura Italiana · replay",
     "replayStart": "Início",
-    "replayNote": "Nenhuma partida ao vivo agora — uma abertura clássica em loop."
+    "replayNote": "Nenhuma partida ao vivo agora — uma abertura clássica em loop.",
+    "beta": "Beta",
+    "betaNote": "Cadastro aberto"
   },
   "antiCheat": {
     "eyebrow": "Como combatemos trapaças",
@@ -61,7 +64,29 @@
     "payTag": "Liquidação on-chain",
     "watchTitle": "Assista ao vivo",
     "watchBody": "Acompanhe qualquer partida a dinheiro ao vivo com o tabuleiro em destaque — leia o chat e estude como o pote é conquistado, lance a lance.",
-    "watchTag": "Assistir ao vivo"
+    "watchTag": "Assistir ao vivo",
+    "languagesLabel": "Jogue no seu idioma"
+  },
+  "aiCoach": {
+    "eyebrow": "Coach com IA",
+    "titleLead": "Toda partida encerrada, ",
+    "titleAccent": "analisada por IA.",
+    "lede": "Quando uma partida termina, a PlayInChess explica tudo para você: um resumo de como foi, os melhores lances da engine mostrados no tabuleiro e um coach para quem você pode perguntar sobre qualquer lance, no seu idioma.",
+    "summaryTitle": "Um resumo da partida",
+    "summaryBody": "Onde ela virou, o que a decidiu e o que treinar a seguir, em poucas frases simples.",
+    "bestTitle": "O melhor lance, no tabuleiro",
+    "bestBody": "Cada deslize é marcado, e o lance mais forte da engine é jogado no tabuleiro para você ver por que ele era melhor.",
+    "askTitle": "Pergunte sobre qualquer lance",
+    "askBody": "Escolha um lance e pergunte ao coach o que você deixou passar. Ele responde sobre aquela posição exata, no seu idioma.",
+    "cta": "Jogue e receba sua análise",
+    "mockTitle": "Análise da partida",
+    "mockSubtitle": "Final de torres · lance 32",
+    "mockPlayed": "Jogado",
+    "mockVerdict": "Erro grave. {best} era o melhor.",
+    "mockCoach": "Coach",
+    "mockQuestion": "Por que {best} era melhor?",
+    "mockAnswer": "{best} captura o cavalo solto e iguala o material. Depois de {played}, o cavalo escapa e as pretas continuam com uma peça a mais.",
+    "mockNote": "Uma análise de exemplo: a sua chega assim que sua partida termina."
   },
   "fairPlay": {
     "eyebrow": "Fair play e antitrapaça",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Jogue puzzles a dinheiro",
     "puzzleWrong": "Não é esse — tente outro lance."
   },
+  "creators": {
+    "eyebrow": "Para streamers, clubes e marcas",
+    "titleLead": "Traga seu público: ",
+    "titleAccent": "a habilidade decide o resto.",
+    "lede": "Organize eventos para quem segue você ou coloque sua marca onde os jogadores de xadrez já estão. De qualquer forma, a habilidade decide quem sai na frente.",
+    "streamersTitle": "Streamers e clubes",
+    "streamersBody": "Organize seus próprios torneios e arenas e abra desafios para seus espectadores ou membros do clube: eles jogam, e todo mundo pode assistir aos tabuleiros ao vivo.",
+    "streamersTag": "Seus próprios eventos",
+    "brandsTitle": "Marcas",
+    "brandsBody": "Coloque sua marca em torneios e no lobby, ganhe uma página pública da marca e acompanhe impressões e cliques conforme chegam.",
+    "brandsTag": "Espaços e estatísticas",
+    "ctaBrands": "Seja nosso parceiro",
+    "ctaTournaments": "Ver torneios"
+  },
   "faq": {
     "eyebrow": "Perguntas",
     "title": "Respostas diretas antes de apostar.",
@@ -192,6 +231,27 @@
       "Partidas com aposta são examinadas em busca de ajuda de engine e padrões incomuns, e as suspeitas ficam retidas para revisão antes da liquidação. Se uma infração for confirmada, a aposta é devolvida ao jogador honesto e a conta infratora sofre sanções — com direito a recurso para os dois lados.",
       "Sua aposta continua em garantia e nunca se perde por uma queda de conexão. Você tem tempo para reconectar; se não voltar antes de o seu relógio acabar, a partida é decidida pelo tempo como qualquer outra — as regras aparecem antes de você entrar.",
       "O acesso depende das regras locais sobre jogos de habilidade a dinheiro. Regiões restritas são bloqueadas no cadastro, e a lista de jurisdições atendidas é mantida nos nossos termos."
+    ]
+  },
+  "building": {
+    "eyebrow": "Construído em público",
+    "titleLead": "O que funciona hoje ",
+    "titleAccent": "e o que vem por aí.",
+    "lede": "A PlayInChess está em beta e com o cadastro aberto. Veja onde estamos, em palavras simples.",
+    "todayTitle": "Disponível hoje",
+    "today": [
+      "Partidas ao vivo em 9 variantes de xadrez",
+      "Corridas e duelos de puzzles",
+      "Torneios e arenas",
+      "Assistir a qualquer partida ao vivo",
+      "Gravação de fair play e um tribunal de jogadores",
+      "Análise com IA de toda partida encerrada",
+      "10 idiomas de interface"
+    ],
+    "nextTitle": "Em breve",
+    "next": [
+      "Apps para celular no iOS e Android",
+      "Mais formas de jogar e competir"
     ]
   },
   "mission": {

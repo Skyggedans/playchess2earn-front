@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Regarder une partie en direct",
-    "start": "Commencer à jouer"
+    "start": "Commencer à jouer",
+    "language": "Langue"
   },
   "hero": {
     "eyebrow": "Les échecs d'adresse, pour de vraies mises",
@@ -18,7 +19,9 @@
     "findingBoard": "Recherche d'un échiquier en direct…",
     "replayTitle": "Partie italienne · rediffusion",
     "replayStart": "Début",
-    "replayNote": "Aucune partie en direct pour l'instant — une ouverture classique en boucle."
+    "replayNote": "Aucune partie en direct pour l'instant — une ouverture classique en boucle.",
+    "beta": "Bêta",
+    "betaNote": "Inscriptions ouvertes"
   },
   "antiCheat": {
     "eyebrow": "Notre lutte contre la triche",
@@ -61,7 +64,29 @@
     "payTag": "Règlement on-chain",
     "watchTitle": "Regardez en direct",
     "watchBody": "Suivez n'importe quelle partie à enjeu en direct, l'échiquier au premier plan : lisez le chat et voyez comment la cagnotte se gagne, coup après coup.",
-    "watchTag": "En direct"
+    "watchTag": "En direct",
+    "languagesLabel": "Jouez dans votre langue"
+  },
+  "aiCoach": {
+    "eyebrow": "Coach IA",
+    "titleLead": "Chaque partie terminée, ",
+    "titleAccent": "analysée par l'IA.",
+    "lede": "À la fin d'une partie, PlayInChess vous la fait revivre : un résumé de son déroulement, les meilleurs coups du moteur montrés sur l'échiquier, et un coach à qui poser une question sur n'importe quel coup — dans votre langue.",
+    "summaryTitle": "Un résumé de la partie",
+    "summaryBody": "Où elle a basculé, ce qui l'a décidée et ce qu'il faut travailler ensuite — en quelques phrases simples.",
+    "bestTitle": "Le meilleur coup, sur l'échiquier",
+    "bestBody": "Chaque erreur est signalée, et le coup plus fort du moteur est joué sur l'échiquier pour que vous voyiez pourquoi il était meilleur.",
+    "askTitle": "Questionnez n'importe quel coup",
+    "askBody": "Choisissez un coup et demandez au coach ce qui vous a échappé. Il répond sur cette position précise, dans votre langue.",
+    "cta": "Jouez pour obtenir votre analyse",
+    "mockTitle": "Analyse de la partie",
+    "mockSubtitle": "Finale de tours · coup 32",
+    "mockPlayed": "Joué",
+    "mockVerdict": "Gaffe. {best} était le meilleur coup.",
+    "mockCoach": "Coach",
+    "mockQuestion": "Pourquoi {best} était-il meilleur ?",
+    "mockAnswer": "{best} prend le cavalier non protégé et rétablit l'égalité matérielle. Après {played}, le cavalier s'échappe et les Noirs gardent une pièce de plus.",
+    "mockNote": "Une analyse d'exemple — la vôtre arrive dès la fin de votre partie."
   },
   "fairPlay": {
     "eyebrow": "Fair-play et anti-triche",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Jouer des problèmes pour de l'argent",
     "puzzleWrong": "Raté — essayez un autre coup."
   },
+  "creators": {
+    "eyebrow": "Streamers, clubs et marques",
+    "titleLead": "Amenez votre public — ",
+    "titleAccent": "le talent décide du reste.",
+    "lede": "Organisez des événements pour ceux qui vous suivent, ou placez votre marque là où sont déjà les joueurs d'échecs. Dans les deux cas, c'est le talent qui décide qui l'emporte.",
+    "streamersTitle": "Streamers et clubs",
+    "streamersBody": "Organisez vos propres tournois et arènes, et lancez des défis à vos spectateurs ou aux membres de votre club — ils jouent, et tout le monde peut suivre les échiquiers en direct.",
+    "streamersTag": "Vos propres événements",
+    "brandsTitle": "Marques",
+    "brandsBody": "Placez votre marque dans les tournois et dans le salon, obtenez une page de marque publique et suivez les impressions et les clics au fil de l'eau.",
+    "brandsTag": "Emplacements et stats",
+    "ctaBrands": "Devenir partenaire",
+    "ctaTournaments": "Voir les tournois"
+  },
   "faq": {
     "eyebrow": "Questions",
     "title": "Des réponses claires avant de miser.",
@@ -192,6 +231,27 @@
       "Les parties avec mise sont analysées pour détecter l'aide d'un moteur et les schémas inhabituels, et les parties suspectes sont bloquées pour examen avant le règlement. Si une infraction est confirmée, la mise est rendue au joueur honnête et le compte fautif est sanctionné — avec un droit de recours pour les deux parties.",
       "Votre mise reste sous séquestre et n'est jamais perdue à cause d'une coupure. Vous disposez d'un délai de reconnexion ; si vous ne revenez pas avant la fin de votre pendule, la partie se décide au temps comme n'importe quelle autre — les règles sont affichées avant que vous ne rejoigniez la partie.",
       "L'accès dépend de la réglementation locale sur les jeux d'adresse en argent réel. Les régions soumises à restriction sont bloquées à l'inscription, et la liste des juridictions prises en charge figure dans nos conditions."
+    ]
+  },
+  "building": {
+    "eyebrow": "Construit en public",
+    "titleLead": "Ce qui marche aujourd'hui — ",
+    "titleAccent": "et ce qui arrive.",
+    "lede": "PlayInChess est en bêta et les inscriptions sont ouvertes. Voici où nous en sommes, en termes simples.",
+    "todayTitle": "Disponible aujourd'hui",
+    "today": [
+      "Parties en direct dans 9 variantes d'échecs",
+      "Courses et duels de problèmes",
+      "Tournois et arènes",
+      "Regarder n'importe quelle partie en direct",
+      "Enregistrement fair-play et un tribunal de joueurs",
+      "Analyse IA de chaque partie terminée",
+      "10 langues d'interface"
+    ],
+    "nextTitle": "Prochainement",
+    "next": [
+      "Applications mobiles iOS et Android",
+      "Plus de façons de jouer et de s'affronter"
     ]
   },
   "mission": {

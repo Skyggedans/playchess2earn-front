@@ -693,6 +693,10 @@ abstract final class E2eKeys {
   /// site is in (EG-804).
   static const userMenuLanguage = ValueKey<String>('e2e-user-menu-language');
 
+  /// The landing's public nav language control, a guest's way to the picker
+  /// (EG-816).
+  static const landingLanguage = ValueKey<String>('e2e-landing-language');
+
   /// Settings → Game's language control, which opens the picker (EG-804).
   static const settingsLanguage = ValueKey<String>('e2e-settings-language');
 

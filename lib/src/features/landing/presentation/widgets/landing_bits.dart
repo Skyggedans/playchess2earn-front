@@ -86,13 +86,15 @@ class LandingEyebrow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          _label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1,
-            color: Palette.yellow,
+        Flexible(
+          child: Text(
+            _label.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1,
+              color: Palette.yellow,
+            ),
           ),
         ),
       ],
@@ -190,7 +192,7 @@ class LandingCtaButtons extends StatelessWidget {
             children: [
               const PulsingDot(color: Palette.green, size: 8),
               const SizedBox(width: 8),
-              Text(_watchLabel),
+              Flexible(child: Text(_watchLabel)),
             ],
           ),
         ),

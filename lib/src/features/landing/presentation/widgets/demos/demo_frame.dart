@@ -94,10 +94,12 @@ class _Frame extends StatelessWidget {
                     ],
                   ),
                 ),
-                Pill(
-                  background: Palette.navy3,
-                  foreground: Palette.inkDim,
-                  child: Text(_badge),
+                Flexible(
+                  child: Pill(
+                    background: Palette.navy3,
+                    foreground: Palette.inkDim,
+                    child: Text(_badge),
+                  ),
                 ),
               ],
             ),

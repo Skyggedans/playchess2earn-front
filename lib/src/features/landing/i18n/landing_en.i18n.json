@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Watch a live game",
-    "start": "Start playing"
+    "start": "Start playing",
+    "language": "Language"
   },
   "hero": {
     "eyebrow": "Skill-based chess for real stakes",
@@ -18,7 +19,9 @@
     "findingBoard": "Finding a live board…",
     "replayTitle": "Italian Game · replay",
     "replayStart": "Start",
-    "replayNote": "No game is live right now — a classic opening on loop."
+    "replayNote": "No game is live right now — a classic opening on loop.",
+    "beta": "Beta",
+    "betaNote": "Registration is open"
   },
   "antiCheat": {
     "eyebrow": "How we fight cheating",
@@ -61,7 +64,29 @@
     "payTag": "On-chain settlement",
     "watchTitle": "Watch live games",
     "watchBody": "Follow any live money match board-first — read the chat and study how the pot is won, move by move.",
-    "watchTag": "Spectate live"
+    "watchTag": "Spectate live",
+    "languagesLabel": "Play in your language"
+  },
+  "aiCoach": {
+    "eyebrow": "AI coach",
+    "titleLead": "Every finished game, ",
+    "titleAccent": "reviewed by AI.",
+    "lede": "When a game ends, PlayInChess walks you through it: a summary of how it went, the engine's better moves shown on the board, and a coach you can ask about any move — in your language.",
+    "summaryTitle": "A summary of the game",
+    "summaryBody": "Where it turned, what decided it and what to work on next — in a few plain sentences.",
+    "bestTitle": "The better move, on the board",
+    "bestBody": "Every slip is marked, and the engine's stronger move is played out on the board so you can see why it was better.",
+    "askTitle": "Ask about any move",
+    "askBody": "Pick a move and ask the coach what you missed. It answers about that exact position, in your language.",
+    "cta": "Play a game to get your review",
+    "mockTitle": "Game review",
+    "mockSubtitle": "Rook endgame · move 32",
+    "mockPlayed": "Played",
+    "mockVerdict": "Blunder. {best} was best.",
+    "mockCoach": "Coach",
+    "mockQuestion": "Why was {best} better?",
+    "mockAnswer": "{best} takes the loose knight and evens the material. After {played} the knight walks away and Black stays a piece up.",
+    "mockNote": "An example review — yours arrives the moment your game ends."
   },
   "fairPlay": {
     "eyebrow": "Fair play & anti-cheat",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Play puzzles for money",
     "puzzleWrong": "Not it — try another move."
   },
+  "creators": {
+    "eyebrow": "For streamers, clubs & brands",
+    "titleLead": "Bring your audience — ",
+    "titleAccent": "skill decides the rest.",
+    "lede": "Run events for the people who follow you, or put your brand where chess players already are. Either way, skill decides who comes out on top.",
+    "streamersTitle": "Streamers & clubs",
+    "streamersBody": "Run your own tournaments and arenas, and open challenges to your viewers or club members — they play, and everyone can watch the boards live.",
+    "streamersTag": "Your own events",
+    "brandsTitle": "Brands",
+    "brandsBody": "Place your brand in tournaments and in the lobby, get a public brand page, and see impressions and clicks as they come in.",
+    "brandsTag": "Placements & stats",
+    "ctaBrands": "Partner with us",
+    "ctaTournaments": "Browse tournaments"
+  },
   "faq": {
     "eyebrow": "Questions",
     "title": "Straight answers before you stake.",
@@ -192,6 +231,27 @@
       "Staked games are screened for engine assistance and unusual patterns, and suspect games are held for review before settlement. If a violation is confirmed, the wager is returned to the honest player and the offending account faces action — with a right to appeal on both sides.",
       "Your stake stays in escrow, never lost to a dropped connection. You get reconnection time; if you can’t return before your clock runs out, the game is decided on time like any other — the rules are shown before you join.",
       "Access depends on local rules around skill-based real-money play. Restricted regions are blocked at sign-up, and the list of supported jurisdictions is maintained in our terms."
+    ]
+  },
+  "building": {
+    "eyebrow": "Building in public",
+    "titleLead": "What works today — ",
+    "titleAccent": "and what comes next.",
+    "lede": "PlayInChess is in beta and open for registration. Here is where it stands, in plain words.",
+    "todayTitle": "Working today",
+    "today": [
+      "Live games in 9 chess variants",
+      "Puzzle races and puzzle duels",
+      "Tournaments and arenas",
+      "Watch any live game",
+      "Fair-play recording and a player tribunal",
+      "AI review of every finished game",
+      "10 interface languages"
+    ],
+    "nextTitle": "Coming next",
+    "next": [
+      "Mobile apps for iOS and Android",
+      "More ways to play and compete"
     ]
   },
   "mission": {

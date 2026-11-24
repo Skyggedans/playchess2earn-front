@@ -1,5 +1,8 @@
 export 'package:playchess2earn/src/features/landing/presentation/blocks/advantages_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/ai_coach_block.dart';
 export 'package:playchess2earn/src/features/landing/presentation/blocks/anti_cheat_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/building_block.dart';
+export 'package:playchess2earn/src/features/landing/presentation/blocks/creators_block.dart';
 export 'package:playchess2earn/src/features/landing/presentation/blocks/demos_block.dart';
 export 'package:playchess2earn/src/features/landing/presentation/blocks/fair_play_block.dart';
 export 'package:playchess2earn/src/features/landing/presentation/blocks/faq_block.dart';

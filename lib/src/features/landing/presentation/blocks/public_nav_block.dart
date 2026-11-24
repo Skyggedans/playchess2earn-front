@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_responsive/pc2e_responsive.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
+import 'package:playchess2earn/src/core/i18n/widgets/language_picker.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/widgets/pulsing_dot.dart';
 import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/widgets.dart';
 
 /// At or below this window width the live-game link gives way, as the
@@ -27,18 +32,22 @@ const double _compactNavWidth = 420;
 /// Beside the account action sit the mockup's two landing CTAs: "Watch a live
 /// game" ([onWatch]) and the gold "Start playing" ([onStart]) — the same
 /// handlers the hero's buttons take.
-class PublicNav extends StatelessWidget {
+///
+/// A guest also gets the language control here (EG-816): a member reaches the
+/// picker through the account menu, a guest had no way to it at all.
+class PublicNav extends ConsumerWidget {
   const PublicNav({super.key, required this.onStart, required this.onWatch});
 
   final VoidCallback onStart;
   final VoidCallback onWatch;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.landing.nav;
     final width = MediaQuery.sizeOf(context).width;
     final hasWatchLink = width > _watchLinkMinWidth;
     final isCompact = width < _compactNavWidth;
+    final isGuest = ref.watch(currentUserProvider).value == null;
 
     return SizedBox(
       height: AppLayout.appBarHeight,
@@ -60,16 +69,20 @@ class PublicNav extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Align(
-                  alignment: .centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: FittedBox(
                     fit: .scaleDown,
-                    alignment: .centerRight,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: Row(
                       mainAxisSize: .min,
                       children: [
                         if (hasWatchLink) ...[
                           _WatchLink(label: t.watch, onTap: onWatch),
                           const SizedBox(width: 10),
+                        ],
+                        if (isGuest) ...[
+                          _LanguageButton(tooltip: t.language),
+                          SizedBox(width: isCompact ? 4 : 6),
                         ],
                         const UserAccountButton(),
                         SizedBox(width: isCompact ? 6 : 10),
@@ -134,6 +147,46 @@ class _WatchLink extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The guest's language control: a globe and the current language's code,
+/// opening the same picker the account menu does.
+class _LanguageButton extends ConsumerWidget {
+  const _LanguageButton({required this._tooltip});
+
+  final String _tooltip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(appLanguageProvider);
+
+    return Tooltip(
+      message: _tooltip,
+      child: InkWell(
+        key: E2eKeys.landingLanguage,
+        borderRadius: AppRadii.brMd,
+        onTap: () => showLanguagePicker(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 6,
+            children: [
+              const Icon(
+                Icons.language_rounded,
+                size: 18,
+                color: Palette.inkDim,
+              ),
+              Text(
+                language.code.toUpperCase(),
+                style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+              ),
+            ],
+          ),
         ),
       ),
     );

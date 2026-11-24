@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Tonton permainan live",
-    "start": "Mulai bermain"
+    "start": "Mulai bermain",
+    "language": "Bahasa"
   },
   "hero": {
     "eyebrow": "Catur berbasis keahlian dengan taruhan nyata",
@@ -18,7 +19,9 @@
     "findingBoard": "Mencari papan live…",
     "replayTitle": "Italian Game · tayangan ulang",
     "replayStart": "Awal",
-    "replayNote": "Tidak ada permainan live saat ini — pembukaan klasik diputar berulang."
+    "replayNote": "Tidak ada permainan live saat ini — pembukaan klasik diputar berulang.",
+    "beta": "Beta",
+    "betaNote": "Pendaftaran dibuka"
   },
   "antiCheat": {
     "eyebrow": "Cara kami melawan kecurangan",
@@ -61,7 +64,29 @@
     "payTag": "Penyelesaian on-chain",
     "watchTitle": "Tonton permainan live",
     "watchBody": "Ikuti pertandingan uang mana pun secara live dengan papan di depan — baca obrolan dan pelajari bagaimana pot dimenangkan, langkah demi langkah.",
-    "watchTag": "Tonton live"
+    "watchTag": "Tonton live",
+    "languagesLabel": "Main dalam bahasa Anda"
+  },
+  "aiCoach": {
+    "eyebrow": "Pelatih AI",
+    "titleLead": "Setiap permainan yang selesai, ",
+    "titleAccent": "diulas oleh AI.",
+    "lede": "Begitu permainan berakhir, PlayInChess mengajak Anda menelusurinya: ringkasan jalannya permainan, langkah mesin yang lebih baik ditampilkan di papan, dan pelatih yang bisa Anda tanya tentang langkah mana pun — dalam bahasa Anda.",
+    "summaryTitle": "Ringkasan permainan",
+    "summaryBody": "Di mana permainan berbalik, apa yang menentukannya, dan apa yang perlu dilatih berikutnya — dalam beberapa kalimat sederhana.",
+    "bestTitle": "Langkah yang lebih baik, di papan",
+    "bestBody": "Setiap kesalahan ditandai, dan langkah mesin yang lebih kuat dimainkan di papan agar Anda melihat mengapa langkah itu lebih baik.",
+    "askTitle": "Tanyakan langkah mana pun",
+    "askBody": "Pilih sebuah langkah dan tanyakan kepada pelatih apa yang Anda lewatkan. Jawabannya tentang posisi itu, dalam bahasa Anda.",
+    "cta": "Main untuk dapat ulasan Anda",
+    "mockTitle": "Ulasan permainan",
+    "mockSubtitle": "Akhir benteng · langkah 32",
+    "mockPlayed": "Dimainkan",
+    "mockVerdict": "Blunder. {best} adalah yang terbaik.",
+    "mockCoach": "Pelatih",
+    "mockQuestion": "Mengapa {best} lebih baik?",
+    "mockAnswer": "{best} memakan kuda yang tak terlindungi dan menyamakan materi. Setelah {played}, kuda itu lolos dan Hitam tetap unggul satu buah.",
+    "mockNote": "Contoh ulasan — ulasan Anda tiba begitu permainan Anda berakhir."
   },
   "fairPlay": {
     "eyebrow": "Fair play & anti-kecurangan",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Main puzzle demi uang",
     "puzzleWrong": "Bukan itu — coba langkah lain."
   },
+  "creators": {
+    "eyebrow": "Untuk streamer, klub & merek",
+    "titleLead": "Bawa audiens Anda — ",
+    "titleAccent": "keahlian menentukan sisanya.",
+    "lede": "Adakan acara untuk orang-orang yang mengikuti Anda, atau tempatkan merek Anda di tempat para pemain catur berkumpul. Apa pun pilihannya, keahlian yang menentukan siapa yang unggul.",
+    "streamersTitle": "Streamer & klub",
+    "streamersBody": "Adakan turnamen dan arena sendiri, serta buka tantangan untuk penonton atau anggota klub Anda — mereka bermain, dan semua orang bisa menonton papannya secara langsung.",
+    "streamersTag": "Acara Anda sendiri",
+    "brandsTitle": "Merek",
+    "brandsBody": "Tempatkan merek Anda di turnamen dan di lobi, dapatkan halaman merek publik, dan pantau tayangan serta klik secara langsung.",
+    "brandsTag": "Penempatan & statistik",
+    "ctaBrands": "Jadi mitra kami",
+    "ctaTournaments": "Lihat turnamen"
+  },
   "faq": {
     "eyebrow": "Pertanyaan",
     "title": "Jawaban lugas sebelum Anda bertaruh.",
@@ -192,6 +231,27 @@
       "Permainan bertaruhan diperiksa untuk bantuan mesin dan pola yang tidak biasa, dan permainan yang mencurigakan ditahan untuk ditinjau sebelum penyelesaian. Jika pelanggaran terbukti, taruhan dikembalikan kepada pemain yang jujur dan akun pelanggar ditindak — dengan hak banding bagi kedua pihak.",
       "Taruhan Anda tetap di escrow dan tidak pernah hilang karena koneksi terputus. Anda mendapat waktu untuk menyambung kembali; jika Anda tidak kembali sebelum jam Anda habis, permainan ditentukan berdasarkan waktu seperti biasa — aturannya ditampilkan sebelum Anda bergabung.",
       "Akses bergantung pada aturan setempat mengenai permainan uang berbasis keahlian. Wilayah yang dibatasi diblokir saat pendaftaran, dan daftar yurisdiksi yang didukung tercantum dalam ketentuan kami."
+    ]
+  },
+  "building": {
+    "eyebrow": "Dibangun secara terbuka",
+    "titleLead": "Yang sudah berjalan hari ini — ",
+    "titleAccent": "dan yang berikutnya.",
+    "lede": "PlayInChess sedang dalam tahap beta dan pendaftaran sudah dibuka. Inilah posisinya saat ini, dengan kata-kata sederhana.",
+    "todayTitle": "Sudah berjalan",
+    "today": [
+      "Permainan langsung dalam 9 varian catur",
+      "Puzzle Race dan Puzzle Duel",
+      "Turnamen dan arena",
+      "Tonton permainan langsung mana pun",
+      "Rekaman fair play dan Tribunal pemain",
+      "Ulasan AI untuk setiap permainan yang selesai",
+      "10 bahasa antarmuka"
+    ],
+    "nextTitle": "Segera hadir",
+    "next": [
+      "Aplikasi seluler untuk iOS dan Android",
+      "Lebih banyak cara bermain dan bertanding"
     ]
   },
   "mission": {

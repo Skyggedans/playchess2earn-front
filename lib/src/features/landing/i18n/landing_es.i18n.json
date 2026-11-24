@@ -1,7 +1,8 @@
 {
   "nav": {
     "watch": "Ver una partida en vivo",
-    "start": "Empezar a jugar"
+    "start": "Empezar a jugar",
+    "language": "Idioma"
   },
   "hero": {
     "eyebrow": "Ajedrez de habilidad con apuestas reales",
@@ -18,7 +19,9 @@
     "findingBoard": "Buscando un tablero en vivo…",
     "replayTitle": "Apertura italiana · repetición",
     "replayStart": "Inicio",
-    "replayNote": "No hay partidas en vivo ahora — una apertura clásica en bucle."
+    "replayNote": "No hay partidas en vivo ahora — una apertura clásica en bucle.",
+    "beta": "Beta",
+    "betaNote": "Registro abierto"
   },
   "antiCheat": {
     "eyebrow": "Cómo combatimos las trampas",
@@ -61,7 +64,29 @@
     "payTag": "Liquidación on-chain",
     "watchTitle": "Ve partidas en vivo",
     "watchBody": "Sigue cualquier partida con dinero en vivo con el tablero al frente: lee el chat y estudia cómo se gana el bote, jugada a jugada.",
-    "watchTag": "Ver en vivo"
+    "watchTag": "Ver en vivo",
+    "languagesLabel": "Juega en tu idioma"
+  },
+  "aiCoach": {
+    "eyebrow": "Coach con IA",
+    "titleLead": "Cada partida terminada, ",
+    "titleAccent": "analizada por IA.",
+    "lede": "Cuando termina una partida, PlayInChess te la explica: un resumen de cómo fue, las mejores jugadas del motor mostradas en el tablero y un coach al que puedes preguntar por cualquier jugada, en tu idioma.",
+    "summaryTitle": "Un resumen de la partida",
+    "summaryBody": "Dónde cambió, qué la decidió y qué trabajar a continuación, en unas pocas frases claras.",
+    "bestTitle": "La mejor jugada, en el tablero",
+    "bestBody": "Cada error queda marcado y la jugada más fuerte del motor se reproduce en el tablero para que veas por qué era mejor.",
+    "askTitle": "Pregunta por cualquier jugada",
+    "askBody": "Elige una jugada y pregúntale al coach qué se te pasó. Responde sobre esa posición exacta, en tu idioma.",
+    "cta": "Juega y recibe tu análisis",
+    "mockTitle": "Análisis de la partida",
+    "mockSubtitle": "Final de torres · jugada 32",
+    "mockPlayed": "Jugada",
+    "mockVerdict": "Error grave. Lo mejor era {best}.",
+    "mockCoach": "Coach",
+    "mockQuestion": "¿Por qué {best} era mejor?",
+    "mockAnswer": "{best} captura el caballo suelto e iguala el material. Tras {played}, el caballo se escapa y las negras siguen con una pieza de más.",
+    "mockNote": "Un análisis de ejemplo: el tuyo llega en cuanto termina tu partida."
   },
   "fairPlay": {
     "eyebrow": "Juego limpio y antitrampas",
@@ -176,6 +201,20 @@
     "puzzlePlayForMoney": "Juega puzzles por dinero",
     "puzzleWrong": "No es esa — prueba otra jugada."
   },
+  "creators": {
+    "eyebrow": "Para streamers, clubes y marcas",
+    "titleLead": "Trae a tu audiencia: ",
+    "titleAccent": "la habilidad decide el resto.",
+    "lede": "Organiza eventos para quienes te siguen o pon tu marca donde ya están los jugadores de ajedrez. En cualquier caso, la habilidad decide quién gana.",
+    "streamersTitle": "Streamers y clubes",
+    "streamersBody": "Organiza tus propios torneos y arenas, y lanza desafíos a tus espectadores o a los miembros de tu club: ellos juegan y todos pueden ver los tableros en vivo.",
+    "streamersTag": "Tus propios eventos",
+    "brandsTitle": "Marcas",
+    "brandsBody": "Coloca tu marca en torneos y en el lobby, obtén una página de marca pública y consulta impresiones y clics a medida que llegan.",
+    "brandsTag": "Espacios y estadísticas",
+    "ctaBrands": "Colabora con nosotros",
+    "ctaTournaments": "Ver torneos"
+  },
   "faq": {
     "eyebrow": "Preguntas",
     "title": "Respuestas claras antes de apostar.",
@@ -192,6 +231,27 @@
       "Las partidas con apuesta se examinan en busca de ayuda de motor y patrones inusuales, y las sospechosas quedan retenidas para revisión antes de la liquidación. Si se confirma una infracción, la apuesta vuelve al jugador honesto y la cuenta infractora recibe sanciones, con derecho a apelar para ambas partes.",
       "Tu apuesta sigue en garantía y nunca se pierde por una conexión caída. Tienes tiempo para reconectarte; si no vuelves antes de que se acabe tu reloj, la partida se decide por tiempo como cualquier otra. Las reglas se muestran antes de unirte.",
       "El acceso depende de las normas locales sobre el juego de habilidad con dinero real. Las regiones restringidas se bloquean en el registro, y la lista de jurisdicciones admitidas figura en nuestros términos."
+    ]
+  },
+  "building": {
+    "eyebrow": "Construido en público",
+    "titleLead": "Lo que funciona hoy ",
+    "titleAccent": "y lo que viene.",
+    "lede": "PlayInChess está en beta y con el registro abierto. Así está todo, en palabras sencillas.",
+    "todayTitle": "Disponible hoy",
+    "today": [
+      "Partidas en vivo en 9 variantes de ajedrez",
+      "Carreras y duelos de puzzles",
+      "Torneos y arenas",
+      "Ver cualquier partida en vivo",
+      "Grabación de juego limpio y un tribunal de jugadores",
+      "Análisis con IA de cada partida terminada",
+      "10 idiomas de interfaz"
+    ],
+    "nextTitle": "Próximamente",
+    "next": [
+      "Apps móviles para iOS y Android",
+      "Más formas de jugar y competir"
     ]
   },
   "mission": {
