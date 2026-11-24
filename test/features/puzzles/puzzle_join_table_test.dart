@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/fair_play/application/fair_play_consent_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/data/api/puzzles_api.dart';
 import 'package:playchess2earn/src/features/puzzles/data/repositories/puzzles_repository_impl.dart';
@@ -16,6 +17,8 @@ import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_
 import 'package:playchess2earn/src/features/puzzles/domain/usecases/start_puzzle_session_use_case.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/puzzle_entry_dialog.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
+
+import '../../support/fair_play_consent_fixture.dart';
 
 /// Join on a live card has to reach the backend as *that* table.
 ///
@@ -151,6 +154,11 @@ Future<void> _pump(
           ),
         ),
         startPuzzleSessionUseCaseProvider.overrideWith((ref) => start),
+        // Agreed already, so the fair-play consent (EG-825) is not what these
+        // tests are about.
+        fairPlayConsentRepositoryProvider.overrideWithValue(
+          FakeFairPlayConsentRepository(initial: consentedFixture),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
