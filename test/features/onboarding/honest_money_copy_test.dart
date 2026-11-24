@@ -22,6 +22,14 @@ void main() {
     expect(copy, isNot(contains('withdraw any time')));
   });
 
+  test('onboarding says a withdrawal needs the one-time ID check '
+      '(EG-845)', () {
+    expect(
+      t.onboarding.money.pointWithdraw,
+      contains('Withdrawals require a one-time ID check.'),
+    );
+  });
+
   test("onboarding's worked example pays what the server pays", () {
     final example = MoneyExample.from(rakeBps: defaultSettlementRakeBps);
 

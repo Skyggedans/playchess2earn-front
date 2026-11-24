@@ -94,4 +94,20 @@ void main() {
 
     _expectFigures(payout: r'$19.50', fee: r'$0.50', percent: '5');
   });
+
+  testWidgets('the money step says a withdrawal needs a one-time ID check, in '
+      'one line (EG-845)', (tester) async {
+    await _pump(
+      tester,
+      () async => const OnboardingState(completed: false, links: []),
+    );
+
+    final line = find.text(
+      'Winnings reach your balance the moment the game ends. Withdrawals '
+      'require a one-time ID check.',
+    );
+
+    expect(line, findsOneWidget);
+    expect(tester.getSize(line).height, greaterThan(0));
+  });
 }
