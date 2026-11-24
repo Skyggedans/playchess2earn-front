@@ -5,6 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
+import 'package:playchess2earn/src/features/fair_play/application/fair_play_consent_provider.dart';
+import 'package:playchess2earn/src/features/fair_play/integration/widgets.dart';
 import 'package:playchess2earn/src/features/settings/application/settings_provider.dart';
 import 'package:playchess2earn/src/features/settings/domain/enums/settings_enums.dart';
 import 'package:playchess2earn/src/features/settings/presentation/widgets/sections/privacy_section.dart';
@@ -13,6 +15,7 @@ import 'package:playchess2earn/src/features/settings/presentation/widgets/settin
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
+import '../../support/fair_play_consent_fixture.dart';
 import '../../support/settings_fixture.dart';
 
 final _t = AppLocale.en.buildSync().settings.privacy;
@@ -30,6 +33,9 @@ Future<StubSettingsRepository> _pump(WidgetTester tester) async {
       overrides: [
         currentUserProvider.overrideWith((ref) async => _player),
         settingsRepositoryProvider.overrideWithValue(repo),
+        fairPlayConsentRepositoryProvider.overrideWithValue(
+          FakeFairPlayConsentRepository(initial: consentedFixture),
+        ),
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -169,4 +175,15 @@ void main() {
       );
     },
   );
+
+  testWidgets('the fair-play consent can be seen and withdrawn from here '
+      '(EG-825)', (tester) async {
+    await _pump(tester);
+
+    expect(find.byType(FairPlayConsentCard), findsOneWidget);
+    expect(
+      find.text(AppLocale.en.buildSync().fairPlay.settings.withdraw),
+      findsOneWidget,
+    );
+  });
 }
