@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:playchess2earn/src/features/user/data/models/daily_activity.dart';
 import 'package:playchess2earn/src/features/user/data/models/profile_stats.dart';
 import 'package:playchess2earn/src/features/user/data/models/rating_history_request.dart';
 import 'package:playchess2earn/src/features/user/data/models/user_rating.dart';
@@ -29,6 +30,15 @@ abstract class RatingsApi {
   Future<List<RatingHistoryPointModel>> getRatingHistory({
     @Path() required int userId,
     @Queries() required RatingHistoryRequestModel request,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Finished games per UTC day over the last `days` days, by kind — the
+  /// strip under the rating chart. Days with no game are left out.
+  @GET('/user/{userId}/daily-activity')
+  Future<List<DailyActivityModel>> getDailyActivity({
+    @Path() required int userId,
+    @Queries() required DailyActivityRequestModel request,
     @CancelRequest() CancelToken? cancelToken,
   });
 }

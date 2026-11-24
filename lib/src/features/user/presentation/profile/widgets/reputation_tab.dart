@@ -15,7 +15,7 @@ import 'package:playchess2earn/src/features/user/presentation/profile/dialogs/re
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_band_ui.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/reputation_rules.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
-import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/trend_line_chart.dart';
 
 /// The Reputation tab: a score dial with the trust-score explainer and trend,
 /// the reputation event history, a "what moves the score" rules table, a bands
@@ -291,7 +291,7 @@ class _TrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<ChartSeries> series = [
+    final List<TrendSeries> series = [
       (
         name: 'reputation',
         color: color,
@@ -302,7 +302,7 @@ class _TrendChart extends StatelessWidget {
 
     final dates = trend.map((p) => appDate('MMM').format(p.at)).toList();
 
-    return RatingChart(
+    return TrendLineChart(
       series: series,
       dates: dates,
       height: 140,

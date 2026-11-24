@@ -101,6 +101,10 @@
       "gamesCount": "{games} games",
       "notPlayed": "not played",
       "notPlayedVariants": "Not played · {count} variants",
+      "notPlayedChip(param=n)": {
+        "one": "{n} variant not played",
+        "other": "{n} variants not played"
+      },
       "hideStats": "Hide detailed stats ▴",
       "allStats": "All stats ▾",
       "overall": "Overall",
@@ -225,7 +229,20 @@
       "annulled": "Annulled"
     },
     "chart": {
-      "today": "Today"
+      "today": "Today",
+      "range30d": "30 days",
+      "range3m": "3 months",
+      "range6m": "6 months",
+      "range1y": "Year",
+      "ratedGames(param=n)": {
+        "one": "{n} rated game",
+        "other": "{n} rated games"
+      },
+      "staked": "Staked",
+      "rated": "Rated",
+      "free": "Free",
+      "dayGames": "{date} · {staked} staked · {rated} rated · {free} free",
+      "weekGames": "Week of {date} · {staked} staked · {rated} rated · {free} free"
     },
     "reputation": {
       "title": "Reputation",

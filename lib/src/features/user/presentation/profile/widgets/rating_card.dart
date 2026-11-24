@@ -12,8 +12,10 @@ import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart'
 import 'package:playchess2earn/src/features/user/application/ratings_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/user_rating.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/game_mode.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/rating_chart_model.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/profile_stats_panel.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_activity_strip.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/rating_chart.dart';
 
 /// Line colours, keyed off the same enums the mode keys come from — so a new
@@ -49,29 +51,21 @@ Color _variantColor(GameVariant variant) => switch (variant) {
   .classic => Palette.yellow,
 };
 
-/// One line on the chart: a mode tab and the weekly series behind it.
+/// A played mode: a tab, and the line it draws.
 typedef _ModeLine = ({
   String name,
   int games,
-  bool isPlayed,
   Color color,
-  List<int?> series,
+  int current,
+  List<RatingHistoryPoint> history,
 
   /// The category this tab is drawn from. A tab can cover several clocks — the
   /// non-classic variants do — and this is the most-played of them, the same
   /// one the chart line comes from, so the panel below never speaks for a
   /// different category than the line above it.
-  GameVariant? variant,
-  GameSpeedClass? speed,
+  GameVariant variant,
+  GameSpeedClass speed,
 });
-
-/// The windows the range chips offer, in weekly points.
-const List<({String key, String label, int points})> _ranges = [
-  (key: '30d', label: 'Last 30 days', points: 5),
-  (key: '3m', label: 'Last 3 months', points: 13),
-  (key: '6m', label: 'Last 6 months', points: 26),
-  (key: '1y', label: 'Last year', points: 52),
-];
 
 /// Mode-tab order: the four speed buckets, then the non-classic variants.
 final List<String> _modeOrder = [
@@ -79,12 +73,10 @@ final List<String> _modeOrder = [
   for (final variant in profileVariantModes) variantModeKey(variant),
 ];
 
-/// Flat 1500 line for an unplayed mode (drawn dashed).
-final List<int?> _unplayedSeries = List<int?>.filled(52, 1500);
-
-/// The "Rating" overview card: a range selector, a horizontal strip of
-/// game-mode tabs, the rating line chart, a legend, and — behind the "All
-/// stats" toggle — the detailed statistics panel for the selected mode.
+/// The "Rating" overview card: a period selector, a strip of the modes the
+/// player has played, the rating chart with a point per day of rated games,
+/// the strip of games per day beneath it, and — behind the "All stats" toggle
+/// — the detailed statistics panel for the selected mode.
 class RatingCard extends ConsumerWidget {
   const RatingCard({super.key, required this.rating, required this.userId});
 
@@ -173,50 +165,51 @@ class _RatingView extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = useState(allModeKey);
-    final range = useState('3m');
+    final range = useState(RatingRange.months3);
     final areStatsShown = useState(true);
-    final now = DateTime.now();
+    final isUnplayedOpen = useState(false);
+    final modeNames = context.t.user.profile.modes;
 
-    final modes = _realModes(series, now);
-    final points = _ranges.firstWhere((r) => r.key == range.value).points;
-    final dates = _weeklyDates(points, now);
-
-    List<int?> slice(List<int?> arr) => arr.sublist(arr.length - points);
-
-    final allSeries = modes
-        .map(
-          (m) => (
-            name: m.name,
-            color: m.color,
-            data: slice(m.series),
-            isDashed: !m.isPlayed,
-          ),
-        )
+    final played = _playedModes(series);
+    final unplayed = _modeOrder
+        .where((key) => !played.any((m) => m.name == key))
         .toList();
 
-    final isAll =
-        mode.value == allModeKey || !modes.any((m) => m.name == mode.value);
+    final window = RatingWindow.ending(DateTime.now(), range.value);
+    final selected = played.where((m) => m.name == mode.value).firstOrNull;
+    final isAll = selected == null;
+    final shown = isAll ? played : [selected];
 
-    final selectedMode = isAll
-        ? null
-        : modes.firstWhere((m) => m.name == mode.value);
+    final lines = shown.map((m) {
+      final days = ratingDays(m.history, window);
 
-    final chartSeries = isAll
-        ? allSeries
-        : [
-            (
-              name: selectedMode!.name,
-              color: selectedMode.color,
-              data: slice(selectedMode.series),
-              isDashed: !selectedMode.isPlayed,
-            ),
-          ];
+      return (
+        name: m.name,
+        label: modeNames[m.name] ?? m.name,
+        color: m.color,
+        baseline: days.baseline,
+        points: days.points,
+        current: m.current,
+      );
+    }).toList();
 
-    final trend = _headlineTrend(modes, rating, points);
+    // A classic tab is one speed; a variant tab spans every clock it was
+    // played on, so the strip counts them all, as its games count does.
+    final activity = ref.watch(
+      profileDailyActivityProvider(
+        userId,
+        days: range.value.days,
+        variant: selected?.variant,
+        speed: selected?.variant == .classic ? selected?.speed : null,
+      ),
+    );
+
+    final headline = isAll ? rating : selected.current;
+    final trend = _trend(lines, isAll ? rating : selected.current);
 
     return PfCard(
       isPadded: false,
-      titleWidget: _RatingTitle(rating: rating, trend: trend),
+      titleWidget: _RatingTitle(rating: headline, trend: trend),
       action: _RangeChips(
         selected: range.value,
         onSelect: (r) => range.value = r,
@@ -225,21 +218,56 @@ class _RatingView extends HookConsumerWidget {
         crossAxisAlignment: .stretch,
         children: [
           _ModeTabs(
-            modes: modes,
-            selected: mode.value,
+            modes: played,
+            selected: isAll ? allModeKey : selected.name,
             overallRating: rating,
             onSelect: (m) => mode.value = m,
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
-            child: RatingChart(
-              series: chartSeries,
-              dates: dates,
-              height: isAll ? 230 : 210,
-              hasArea: !isAll,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                RatingChart(
+                  series: lines,
+                  window: window,
+                  range: range.value,
+                  height: isAll ? 230 : 210,
+                  hasArea: !isAll,
+                ),
+                const SizedBox(height: 8),
+                RatingActivityStrip(
+                  buckets: activityBuckets(
+                    activity.value ?? const [],
+                    window,
+                    isWeekly: range.value.isWeekly,
+                  ),
+                  isWeekly: range.value.isWeekly,
+                ),
+              ],
             ),
           ),
-          if (isAll) _Legend(modes: modes),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 14),
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              crossAxisAlignment: .center,
+              children: [
+                const ActivityLegend(),
+                if (unplayed.isNotEmpty)
+                  _UnplayedChip(
+                    count: unplayed.length,
+                    isOpen: isUnplayedOpen.value,
+                    onTap: () => isUnplayedOpen.value = !isUnplayedOpen.value,
+                  ),
+              ],
+            ),
+          ),
+          if (isUnplayedOpen.value && unplayed.isNotEmpty)
+            _UnplayedList(
+              names: unplayed.map((key) => modeNames[key] ?? key).toList(),
+            ),
           _StatsToggle(
             isOpen: areStatsShown.value,
             onTap: () => areStatsShown.value = !areStatsShown.value,
@@ -249,33 +277,24 @@ class _RatingView extends HookConsumerWidget {
               userId: userId,
               modeLabel: isAll
                   ? context.t.user.profile.rating.overall
-                  : context.t.user.profile.modes[mode.value] ?? mode.value,
-              variant: isAll ? null : selectedMode?.variant,
-              speed: isAll ? null : selectedMode?.speed,
+                  : modeNames[selected.name] ?? selected.name,
+              variant: selected?.variant,
+              speed: selected?.speed,
             ),
         ],
       ),
     );
   }
-
-  List<String> _weeklyDates(int count, DateTime now) {
-    return List.generate(
-      count,
-      (i) => _format(now.subtract(Duration(days: (count - 1 - i) * 7))),
-    );
-  }
-
-  String _format(DateTime d) => appDate('MMM d').format(d);
 }
 
-/// Aggregates a user's per-(variant, speed) categories into the mode tabs the
-/// card shows: classic collapses to its speed bucket, every other variant to
-/// itself. Where several categories share a tab the most-played one drives the
-/// line; games are summed. Unplayed modes render a flat dashed line.
-List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
+/// The modes the player has games in, in tab order: classic collapses to its
+/// speed bucket, every other variant to itself. Where several categories
+/// share a tab the most-played one drives the line; games are summed. A mode
+/// with no games is no tab at all.
+List<_ModeLine> _playedModes(List<UserRatingSeries> series) {
   final byMode = <String, List<UserRatingSeries>>{};
 
-  for (final s in series) {
+  for (final s in series.where((s) => s.rating.gamesCount > 0)) {
     final key = s.rating.variant == GameVariant.classic
         ? speedModeKey(s.rating.speed)
         : variantModeKey(s.rating.variant);
@@ -283,68 +302,47 @@ List<_ModeLine> _realModes(List<UserRatingSeries> series, DateTime now) {
     (byMode[key] ??= []).add(s);
   }
 
-  return _modeOrder.map((key) {
-    final group = byMode[key] ?? const <UserRatingSeries>[];
-    final color = _modeColors[key] ?? Palette.inkFaint;
-
-    if (group.isEmpty) {
-      return (
-        name: key,
-        games: 0,
-        isPlayed: false,
-        color: color,
-        series: _unplayedSeries,
-        variant: null,
-        speed: null,
-      );
-    }
-
+  return _modeOrder.where(byMode.containsKey).map((key) {
+    final group = byMode[key]!;
     final representative = group.reduce(
       (a, b) => a.rating.gamesCount >= b.rating.gamesCount ? a : b,
     );
 
-    final games = group.fold<int>(0, (sum, s) => sum + s.rating.gamesCount);
-
     return (
       name: key,
-      games: games,
-      isPlayed: games > 0,
-      color: color,
-      series: _weeklySeries(
-        representative.history,
-        representative.rating.rating,
-        now,
-      ),
+      games: group.fold<int>(0, (sum, s) => sum + s.rating.gamesCount),
+      color: _modeColors[key] ?? Palette.inkFaint,
+      current: representative.rating.rating,
+      history: representative.history,
       variant: representative.rating.variant,
       speed: representative.rating.speed,
     );
   }).toList();
 }
 
-/// How far the headline [rating] has moved over the last [points] weekly
-/// points — the window the chart is showing — or null when there is nothing
-/// to say.
-///
-/// The headline is one category's rating, so the trend is read off that
-/// category's line: the most-played tab whose current point is the headline.
-/// A headline no tab carries (none played, or a server that derives it some
-/// other way) has no line to read a move from, and is shown without one.
-int? _headlineTrend(List<_ModeLine> modes, int? rating, int points) {
-  if (rating == null) return null;
+/// How far [current] moved over the chart's window, read off the line that
+/// carries it — for "All", the headline is one category's rating, so the
+/// most-played line ending on it — or null when there is nothing to say.
+int? _trend(List<ChartSeries> lines, int? current) {
+  if (current == null) return null;
 
-  final carriers = modes.where((m) => m.isPlayed && m.series.last == rating);
+  final carriers = lines.where((l) => l.current == current);
 
   if (carriers.isEmpty) return null;
 
-  final line = carriers.reduce((a, b) => a.games >= b.games ? a : b);
-  final window = line.series.sublist(line.series.length - points);
-  final start = window.nonNulls.firstOrNull;
+  final line = carriers.reduce(
+    (a, b) => a.points.length >= b.points.length ? a : b,
+  );
 
-  return start == null ? null : rating - start;
+  return periodChange(
+    baseline: line.baseline,
+    points: line.points,
+    current: current,
+  );
 }
 
-/// "Rating 1847 ↑12": the card's title, the headline rating in gold and its
-/// move over the chart's window — green up, red down, nothing when flat.
+/// "Rating 1847 ▲12": the card's title, the rating in gold and its move over
+/// the chart's period — green up, red down, nothing when flat.
 class _RatingTitle extends StatelessWidget {
   const _RatingTitle({required this.rating, required this.trend});
 
@@ -369,7 +367,7 @@ class _RatingTitle extends StatelessWidget {
           Text('$rating', style: figure.copyWith(color: Palette.yellow)),
         if (trend != null && trend != 0)
           Text(
-            trend > 0 ? '↑$trend' : '↓${-trend}',
+            ratingMove(trend),
             style: figure.copyWith(
               color: trend > 0 ? Palette.green : Palette.red,
             ),
@@ -379,44 +377,107 @@ class _RatingTitle extends StatelessWidget {
   }
 }
 
-/// Buckets a category's history into 52 weekly points ending today, carrying
-/// the last known rating forward and `null` before the first game. The final
-/// point is the authoritative current rating.
-List<int?> _weeklySeries(
-  List<RatingHistoryPoint> history,
-  int current,
-  DateTime now,
-) {
-  final sorted = [...history]..sort((a, b) => a.at.compareTo(b.at));
-
-  return List<int?>.generate(52, (i) {
-    if (i == 51) return current;
-
-    final cutoff = now.subtract(Duration(days: (51 - i) * 7));
-    final eligible = sorted.where((p) => !p.at.isAfter(cutoff));
-
-    return eligible.isEmpty ? null : eligible.last.rating;
+/// The modes nobody has played, folded into one chip rather than a tab and a
+/// dashed 1500 line each (EG-812); it opens to name them.
+class _UnplayedChip extends StatelessWidget {
+  const _UnplayedChip({
+    required this.count,
+    required this.isOpen,
+    required this.onTap,
   });
+
+  final int count;
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: Palette.navy1,
+          borderRadius: AppRadii.brPill,
+          border: Border.all(color: Palette.line),
+        ),
+        child: Row(
+          mainAxisSize: .min,
+          children: [
+            Flexible(
+              child: Text(
+                context.t.user.profile.rating.notPlayedChip(n: count),
+                overflow: .ellipsis,
+                style: AppText.captionMedium.copyWith(fontSize: 12),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              isOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              size: 16,
+              color: Palette.inkDim,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UnplayedList extends StatelessWidget {
+  const _UnplayedList({required this.names});
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 18, 14),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: names
+            .map(
+              (name) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: AppRadii.brPill,
+                  border: Border.all(color: Palette.line),
+                ),
+                child: Text(name, style: AppText.captionFaint),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
 }
 
 class _RangeChips extends StatelessWidget {
   const _RangeChips({required this.selected, required this.onSelect});
 
-  final String selected;
-  final ValueChanged<String> onSelect;
+  final RatingRange selected;
+  final ValueChanged<RatingRange> onSelect;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t.user.profile.chart;
+
     return Wrap(
       spacing: 5,
       runSpacing: 5,
       alignment: .end,
-      children: _ranges
+      children: RatingRange.values
           .map(
             (r) => _Chip(
-              label: r.label.replaceFirst('Last ', ''),
-              isSelected: r.key == selected,
-              onTap: () => onSelect(r.key),
+              label: switch (r) {
+                .days30 => t.range30d,
+                .months3 => t.range3m,
+                .months6 => t.range6m,
+                .year => t.range1y,
+              },
+              isSelected: r == selected,
+              onTap: () => onSelect(r),
             ),
           )
           .toList(),
@@ -482,7 +543,7 @@ class _ModeTabs extends StatelessWidget {
     final index = modes.indexWhere((m) => m.name == selected) + 1;
 
     return HStrip(
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
       spacing: 6,
       selected: index,
       children: [
@@ -493,20 +554,16 @@ class _ModeTabs extends StatelessWidget {
           sub: context.t.user.profile.rating.overview,
           color: Palette.yellow,
           isSelected: selected == allModeKey,
-          isPlayed: true,
           onTap: () => onSelect(allModeKey),
         ),
         ...modes.map(
           (m) => _ModeTab(
             name: m.name,
             label: modeNames[m.name] ?? m.name,
-            rating: '${m.series.last ?? 1500}',
-            sub: m.isPlayed
-                ? context.t.user.profile.rating.gamesCount(games: m.games)
-                : context.t.user.profile.rating.notPlayed,
+            rating: '${m.current}',
+            sub: context.t.user.profile.rating.gamesCount(games: m.games),
             color: m.color,
             isSelected: selected == m.name,
-            isPlayed: m.isPlayed,
             onTap: () => onSelect(m.name),
           ),
         ),
@@ -523,7 +580,6 @@ class _ModeTab extends StatelessWidget {
     required this.sub,
     required this.color,
     required this.isSelected,
-    required this.isPlayed,
     required this.onTap,
   });
 
@@ -536,7 +592,6 @@ class _ModeTab extends StatelessWidget {
   final String sub;
   final Color color;
   final bool isSelected;
-  final bool isPlayed;
   final VoidCallback onTap;
 
   @override
@@ -555,11 +610,7 @@ class _ModeTab extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            Icon(
-              gameModeIcon(name),
-              size: 21,
-              color: isPlayed ? color : Palette.inkFaint,
-            ),
+            Icon(gameModeIcon(name), size: 21, color: color),
             const SizedBox(height: 4),
             Text(
               label,
@@ -576,7 +627,7 @@ class _ModeTab extends StatelessWidget {
                     text: rating,
                     style: AppText.bodyStrong.copyWith(
                       fontSize: 12,
-                      color: isPlayed ? Palette.ink : Palette.inkDim,
+                      color: Palette.ink,
                     ),
                   ),
                   TextSpan(text: ' · $sub'),
@@ -586,90 +637,6 @@ class _ModeTab extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.modes});
-
-  final List<_ModeLine> modes;
-
-  @override
-  Widget build(BuildContext context) {
-    final modeNames = context.t.user.profile.modes;
-    final played = modes.where((m) => m.isPlayed).toList();
-    final unplayed = modes.where((m) => !m.isPlayed).length;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          ...played.map(
-            (m) => _LegendChip(
-              color: m.color,
-              label: modeNames[m.name] ?? m.name,
-              value: '${m.series.last}',
-            ),
-          ),
-          _LegendChip(
-            color: Palette.inkFaint,
-            label: context.t.user.profile.rating.notPlayedVariants(
-              count: unplayed,
-            ),
-            value: '1500',
-            isDashed: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LegendChip extends StatelessWidget {
-  const _LegendChip({
-    required this.color,
-    required this.label,
-    required this.value,
-    this.isDashed = false,
-  });
-
-  final Color color;
-  final String label;
-  final String value;
-  final bool isDashed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-      decoration: BoxDecoration(
-        color: Palette.navy1,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-        border: Border.all(
-          color: Palette.line,
-          style: isDashed ? .none : .solid,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: .min,
-        children: [
-          Container(
-            width: 14,
-            height: 3,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.all(Radius.circular(3)),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Text(label, style: AppText.captionMedium.copyWith(fontSize: 12.5)),
-          const SizedBox(width: 7),
-          Text(value, style: AppText.captionStrong.copyWith(fontSize: 12.5)),
-        ],
       ),
     );
   }
