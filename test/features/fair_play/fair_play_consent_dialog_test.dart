@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/fair_play/application/fair_play_consent_provider.dart';
+import 'package:playchess2earn/src/features/fair_play/domain/entities/fair_play_consent.dart';
 import 'package:playchess2earn/src/features/fair_play/integration/fair_play_consent_adapter.dart';
 
 import '../../support/fair_play_consent_fixture.dart';
@@ -214,5 +216,33 @@ void main() {
     for (final word in ['camera', 'microphone', 'screen', 'video', 'arena']) {
       expect(copy, isNot(contains(word)), reason: word);
     }
+  });
+
+  testWidgets('terms that changed while the dialog was open are shown anew, '
+      'unticked, before anything is agreed to', (tester) async {
+    // The server answers a grant of a version that is no longer current with
+    // a 409: consent has to be to the text the player actually read.
+    final repository = FakeFairPlayConsentRepository(
+      writeFailure: DioException(
+        requestOptions: RequestOptions(),
+        response: Response(requestOptions: RequestOptions(), statusCode: 409),
+      ),
+    );
+    final outcome = await _pump(tester, repository);
+
+    expect(find.text(_t.version(version: 1)), findsOneWidget);
+
+    repository.consent = const FairPlayConsent(currentVersion: 2);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.text(_t.accept));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_t.changed), findsOneWidget);
+    expect(find.text(_t.version(version: 2)), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(_isAcceptEnabled(tester), isFalse);
+    expect(outcome.isAllowed, isNull);
   });
 }

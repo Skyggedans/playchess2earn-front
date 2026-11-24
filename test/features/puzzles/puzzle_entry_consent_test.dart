@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +28,9 @@ const _duel = PuzzleModeInfo(
 /// Records each start the dialog asks for, then stops: the dialog navigates on
 /// success, which this test has no route for.
 class _RecordingStart extends StartPuzzleSessionUseCase {
-  _RecordingStart() : super(repository: _NoRepository());
+  _RecordingStart({this.failure}) : super(repository: _NoRepository());
+
+  final Object? failure;
 
   int calls = 0;
 
@@ -39,7 +42,7 @@ class _RecordingStart extends StartPuzzleSessionUseCase {
   }) async {
     calls++;
 
-    throw const _Stop();
+    throw failure ?? const _Stop();
   }
 }
 
@@ -156,5 +159,32 @@ void main() {
     expect(start.calls, 0);
     // Back on the entry dialog, free to try again.
     expect(find.text('Find opponent · 10'), findsOneWidget);
+  });
+
+  testWidgets('a start the server refuses for want of consent says so', (
+    tester,
+  ) async {
+    // The pre-check let it through — the record could not be read, say — and
+    // the server answered 403 "Fair-play consent required".
+    final start = _RecordingStart(
+      failure: DioException(
+        requestOptions: RequestOptions(),
+        response: Response(requestOptions: RequestOptions(), statusCode: 403),
+      ),
+    );
+
+    await _pump(
+      tester,
+      start: start,
+      consent: FakeFairPlayConsentRepository(readFailure: Exception('offline')),
+    );
+
+    await tester.tap(find.text('Find opponent · 10'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(AppLocale.en.buildSync().puzzles.entry.consentRequired),
+      findsOneWidget,
+    );
   });
 }
