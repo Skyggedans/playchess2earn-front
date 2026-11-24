@@ -160,6 +160,9 @@ TextSpan goldSpan(String text) => TextSpan(
   style: const TextStyle(color: Palette.yellow),
 );
 
+/// Below this width the two CTA buttons stack at one full width.
+const double _stackBelow = 420;
+
 /// The recurring CTA pair: a gold "Start playing" and a ghost "Watch a live
 /// game" (the latter with a live green dot). Used in the hero and the final CTA.
 class LandingCtaButtons extends StatelessWidget {
@@ -178,25 +181,40 @@ class LandingCtaButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      alignment: .center,
-      runAlignment: .center,
-      children: [
-        GoldButton(onPressed: _onStart, child: Text(_startLabel)),
-        GhostButton(
-          onPressed: _onWatch,
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              const PulsingDot(color: Palette.green, size: 8),
-              const SizedBox(width: 8),
-              Flexible(child: Text(_watchLabel)),
-            ],
-          ),
-        ),
-      ],
+    final start = GoldButton(onPressed: _onStart, child: Text(_startLabel));
+    final watch = GhostButton(
+      onPressed: _onWatch,
+      child: Row(
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          const PulsingDot(color: Palette.green, size: 8),
+          const SizedBox(width: 8),
+          Flexible(child: Text(_watchLabel)),
+        ],
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Too narrow for the pair on one line, a Wrap centred each button on
+        // its own width: a short gold one over a wider ghost one, neither
+        // lined up with the copy above (EG-834). Stacked, they share a width.
+        if (constraints.maxWidth < _stackBelow) {
+          return Column(
+            crossAxisAlignment: .stretch,
+            children: [start, const SizedBox(height: 12), watch],
+          );
+        }
+
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: .center,
+          runAlignment: .center,
+          children: [start, watch],
+        );
+      },
     );
   }
 }

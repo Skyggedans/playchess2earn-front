@@ -9,26 +9,50 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 /// Shared by the create-game form and the tournament wizard: both mockups draw
 /// the same control, and an unlimited tournament is the same idea as an
 /// unlimited game.
+///
+/// [isRow] lays it out as one short line — `∞ NO LIMIT` — for a form too
+/// narrow to spare a column beside the timed card (EG-834).
 class NoLimitBox extends StatelessWidget {
   const NoLimitBox({
     super.key,
     required this._isSelected,
     required this._onTap,
     this._width = 58,
+    this._isRow = false,
   });
 
   final bool _isSelected;
   final VoidCallback _onTap;
   final double _width;
+  final bool _isRow;
 
   @override
   Widget build(BuildContext context) {
     final color = _isSelected ? Palette.yellow : Palette.inkDim;
+    final glyph = Text(
+      '∞',
+      style: AppText.captionStrong.copyWith(
+        fontSize: 22,
+        height: 1,
+        color: color,
+      ),
+    );
+
+    final label = Text(
+      context.t.home.cg.noLimit.toUpperCase(),
+      textAlign: TextAlign.center,
+      style: AppText.captionStrong.copyWith(
+        fontSize: _isRow ? 11 : 10,
+        height: 1.1,
+        color: color,
+      ),
+    );
 
     return GestureDetector(
       onTap: _onTap,
       child: Container(
-        width: _width,
+        width: _isRow ? null : _width,
+        height: _isRow ? 40 : null,
         decoration: BoxDecoration(
           color: _isSelected ? Palette.yellowFill12 : Palette.navy3,
           borderRadius: AppRadii.brMd,
@@ -37,29 +61,15 @@ class NoLimitBox extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            Text(
-              '∞',
-              style: AppText.captionStrong.copyWith(
-                fontSize: 22,
-                height: 1,
-                color: color,
+        child: _isRow
+            ? Row(
+                mainAxisAlignment: .center,
+                children: [glyph, const SizedBox(width: 8), label],
+              )
+            : Column(
+                mainAxisAlignment: .center,
+                children: [glyph, const SizedBox(height: 2), label],
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              context.t.home.cg.noLimit.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: AppText.captionStrong.copyWith(
-                fontSize: 10,
-                height: 1.1,
-                color: color,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
+import 'package:playchess2earn/src/features/landing/presentation/widgets/landing_bits.dart';
 
 import '../../support/pump_at.dart';
 
