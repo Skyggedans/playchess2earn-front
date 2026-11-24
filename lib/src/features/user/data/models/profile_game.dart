@@ -1,10 +1,26 @@
-// ignore_for_file: invalid_annotation_target
+// ignore_for_file: invalid_annotation_target, constant_identifier_names
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/shared/data/contracts/game_model.dart';
 
 part 'profile_game.freezed.dart';
 part 'profile_game.g.dart';
+
+/// How the round ended, as the server spells it (EG-814).
+enum ProfileGameModelConclusionReason {
+  CHECKMATE,
+  RESIGNATION,
+  TIMEOUT,
+  DISCONNECT,
+  AGREEMENT,
+  STALEMATE,
+  FIFTY_MOVE,
+  INSUFFICIENT_MATERIAL,
+  ABORTED,
+  NO_FIRST_MOVE,
+  TIMEOUT_INSUFFICIENT_MATERIAL,
+  CAPTURE_LOST,
+}
 
 /// Wire model for one finished round in a user's profile history — mirrors the
 /// backend `GameHistoryDto`.
@@ -69,6 +85,20 @@ abstract class ProfileGameModel with _$ProfileGameModel {
 
     /// When the refund was paid, epoch milliseconds.
     int? fairPlayRefundPaidAt,
+
+    /// The opponent's playing title (GM, IM, FM…), when they have one.
+    String? opponentTitle,
+
+    /// How the board ended (EG-814): its last position as FEN, the move that
+    /// led to it as UCI, the full moves played and the rule that ended it.
+    ///
+    /// All optional, so a backend from before them reads as a row with no
+    /// board to preview — and a reason newer than this client as no reason.
+    String? finalFen,
+    String? lastMove,
+    @Default(0) int moveCount,
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    ProfileGameModelConclusionReason? conclusionReason,
   }) = _ProfileGameModel;
 
   factory ProfileGameModel.fromJson(Map<String, dynamic> json) =>

@@ -26,6 +26,7 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     opponent: game.opponentNickname ?? 'Unknown',
     opponentRating: game.opponentRating,
     result: _result(game),
+    stake: game.stake,
     money: game.money,
     ratingDelta: game.ratingDelta,
     playedAt: game.playedAt,
@@ -33,7 +34,113 @@ RecentGame recentGameFromProfile(ProfileGame game) {
     tournament: game.tournamentName,
     isBookmarked: game.isBookmarked,
     fairPlay: _fairPlay(game),
+    opponentTitle: game.opponentTitle,
+    finalFen: game.finalFen,
+    lastMove: game.lastMove,
+    moveCount: game.moveCount,
+    conclusion: game.conclusionReason,
+    match: null,
   );
+}
+
+/// The table's rows (EG-814): [rows] in the order given, with the rounds of a
+/// match folded into one entry where its first round appears.
+///
+/// A game id that shows up once is a row of its own — a single game, or the
+/// one round of a match a filter left standing, which then still says which
+/// round it is. The score of a folded match is counted over every round of it
+/// in [all], not just the ones a filter kept: "2–0" over the wins alone would
+/// be a different match from the one that was played.
+List<GameEntry> groupMatches(List<RecentGame> rows, {List<RecentGame>? all}) {
+  final byId = <String, List<RecentGame>>{};
+
+  for (final row in rows) {
+    byId.putIfAbsent(row.id, () => []).add(row);
+  }
+
+  final everyRound = <String, List<RecentGame>>{};
+
+  for (final row in all ?? rows) {
+    everyRound.putIfAbsent(row.id, () => []).add(row);
+  }
+
+  return byId.values.map((rounds) {
+    if (rounds.length < 2) return (row: rounds.first, rounds: rounds);
+
+    return (
+      row: _matchRow(rounds, everyRound[rounds.first.id] ?? rounds),
+      rounds: rounds,
+    );
+  }).toList();
+}
+
+/// The one row [rounds] fold into: the latest round's board, mode and kind,
+/// the money and rating every shown round moved, and the match's score.
+RecentGame _matchRow(List<RecentGame> rounds, List<RecentGame> everyRound) {
+  final latest = rounds.reduce((a, b) => _isLater(b, a) ? b : a);
+
+  final (mine, theirs) = everyRound.fold(
+    (0.0, 0.0),
+    (score, round) => switch (round.result) {
+      .win => (score.$1 + 1, score.$2),
+      .loss => (score.$1, score.$2 + 1),
+      .draw => (score.$1 + .5, score.$2 + .5),
+      .annulled => score,
+    },
+  );
+
+  final result = everyRound.every((round) => round.result == .annulled)
+      ? GameResult.annulled
+      : mine > theirs
+      ? GameResult.win
+      : mine < theirs
+      ? GameResult.loss
+      : GameResult.draw;
+
+  return (
+    id: latest.id,
+    round: null,
+    mode: latest.mode,
+    timeControl: latest.timeControl,
+    kind: latest.kind,
+    isWhite: latest.isWhite,
+    opponent: latest.opponent,
+    opponentRating: latest.opponentRating,
+    result: result,
+    stake: latest.stake,
+    money: rounds.fold(0, (sum, round) => sum + round.money),
+    ratingDelta: rounds.fold(0, (sum, round) => sum + round.ratingDelta),
+    playedAt: latest.playedAt,
+    date: latest.date,
+    tournament: latest.tournament,
+    isBookmarked: latest.isBookmarked,
+    fairPlay: null,
+    opponentTitle: latest.opponentTitle,
+    finalFen: latest.finalFen,
+    lastMove: latest.lastMove,
+    moveCount: latest.moveCount,
+    conclusion: latest.conclusion,
+    match: (
+      rounds: everyRound.length,
+      score: '${_points(mine)}–${_points(theirs)}',
+    ),
+  );
+}
+
+bool _isLater(RecentGame a, RecentGame b) {
+  final byTime = a.playedAt.compareTo(b.playedAt);
+
+  return byTime != 0 ? byTime > 0 : (a.round ?? 1) > (b.round ?? 1);
+}
+
+/// `1½`, `½`, `2` — a series score the way a crosstable writes it.
+String _points(double points) {
+  final whole = points.floor();
+  final hasHalf = points - whole >= .5;
+
+  if (!hasHalf) return '$whole';
+
+  return whole == 0 ? '½' : '$whole½';
 }
 
 /// The refund a Tribunal paid on this game, or null.

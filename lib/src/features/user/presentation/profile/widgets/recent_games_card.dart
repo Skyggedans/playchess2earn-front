@@ -11,11 +11,15 @@ import 'package:playchess2earn/src/features/user/application/profile_games_provi
 import 'package:playchess2earn/src/features/user/presentation/profile/profile_view_data.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_entry_group.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_preview.dart';
 
-/// The "Recent games" overview card: the five most recent finished rounds — a
-/// game, or one round of a series (EG-490) — rendered as compact two-player
-/// rows. Tapping a row opens the game, on that round.
+/// The "Recent games" overview card: the five most recent games, a match of
+/// several rounds counting as one (EG-814) and opening to its rounds. Each row
+/// is the profile owner's result, the opponent, the mode and what the game
+/// moved; tapping one opens the game, on that round, and hovering it (or a
+/// long press on touch) previews the final position.
 class RecentGamesCard extends ConsumerWidget {
   const RecentGamesCard({
     super.key,
@@ -35,7 +39,9 @@ class RecentGamesCard extends ConsumerWidget {
         .when(
           data: (games) => _Card(
             user: user,
-            games: games.take(5).map(recentGameFromProfile).toList(),
+            entries: groupMatches(
+              games.map(recentGameFromProfile).toList(),
+            ).take(5).toList(),
             onSeeAll: onSeeAll,
           ),
           loading: () => _Card.placeholder(onSeeAll, const _Loading()),
@@ -62,15 +68,18 @@ class RecentGamesCard extends ConsumerWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.user, required this.games, required this.onSeeAll})
-    : placeholderChild = null;
+  const _Card({
+    required this.user,
+    required this.entries,
+    required this.onSeeAll,
+  }) : placeholderChild = null;
 
   const _Card.placeholder(this.onSeeAll, this.placeholderChild)
     : user = null,
-      games = const [];
+      entries = const [];
 
   final ProfileUser? user;
-  final List<RecentGame> games;
+  final List<GameEntry> entries;
   final VoidCallback onSeeAll;
   final Widget? placeholderChild;
 
@@ -88,7 +97,7 @@ class _Card extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 36),
               child: Center(child: placeholderChild),
             )
-          : games.isEmpty
+          : entries.isEmpty
           ? EmptyState(
               title: context.t.user.profile.recentGames.empty,
               subtitle: context.t.user.profile.recentGames.emptySub,
@@ -100,13 +109,25 @@ class _Card extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             )
           : Column(
-              children: games.indexed
+              crossAxisAlignment: .stretch,
+              children: entries.indexed
                   .map(
-                    (e) => _GameRow(
-                      game: e.$2,
-                      me: user!.name,
-                      myRating: user!.rating,
-                      isStriped: e.$1.isOdd,
+                    (e) => GameEntryGroup(
+                      key: ValueKey(e.$2.row.id),
+                      entry: e.$2,
+                      row:
+                          (
+                            game, {
+                            required isExpanded,
+                            required onToggle,
+                            required isRound,
+                          }) => _GameRow(
+                            game: game,
+                            isStriped: e.$1.isOdd,
+                            isExpanded: isExpanded,
+                            onToggle: onToggle,
+                            isRound: isRound,
+                          ),
                     ),
                   )
                   .toList(),
@@ -131,38 +152,74 @@ class _Loading extends StatelessWidget {
 class _GameRow extends StatelessWidget {
   const _GameRow({
     required this.game,
-    required this.me,
-    required this.myRating,
     required this.isStriped,
+    required this.isExpanded,
+    required this.onToggle,
+    required this.isRound,
   });
 
+  /// The narrowest card that still has a Result and a Date column.
+  static const _wideMinWidth = 520.0;
+
   final RecentGame game;
-  final String me;
-  final int? myRating;
   final bool isStriped;
+  final bool isExpanded;
+  final VoidCallback? onToggle;
+  final bool isRound;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => GameRoute(game.id, round: game.round).go(context),
-      child: Container(
-        color: isStriped ? const Color(0x59171F5B) : null,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        child: Row(
-          children: [
-            Icon(gameModeIcon(game.mode), size: 22, color: Palette.ink),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 5,
-              child: GamePlayers(game: game, me: me, myRating: myRating),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= _wideMinWidth;
+
+        return GamePreview(
+          game: game,
+          child: InkWell(
+            onTap:
+                onToggle ??
+                () => GameRoute(game.id, round: game.round).go(context),
+            child: Container(
+              color: isStriped ? const Color(0x59171F5B) : null,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                isRound ? 42 : 18,
+                11,
+                18,
+                11,
+              ),
+              child: Row(
+                children: [
+                  GameResultBadge(result: game.result),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 5,
+                    child: GamePlayers(
+                      game: game,
+                      hasResultColumn: isWide,
+                      hasDateColumn: isWide,
+                      isExpanded: isExpanded,
+                      onToggle: onToggle,
+                    ),
+                  ),
+                  if (isWide) ...[
+                    const SizedBox(width: 12),
+                    Expanded(flex: 3, child: GameResultText(game: game)),
+                  ],
+                  const SizedBox(width: 12),
+                  SizedBox(width: 84, child: GameMoney(game: game)),
+                  if (isWide) ...[
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 72,
+                      child: GameDate(at: game.playedAt, align: .end),
+                    ),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(flex: 3, child: GameResultText(game: game)),
-            const SizedBox(width: 12),
-            SizedBox(width: 64, child: GameMoney(amount: game.money)),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

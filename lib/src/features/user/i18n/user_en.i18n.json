@@ -175,6 +175,47 @@
         "r2": "Rating lost in the flagged game is restored.",
         "r3": "The verdict is public: every reviewer’s vote and reasoning is in the Tribunal archive.",
         "r4": "Suspect a game wasn’t fair? Dispute it from the game’s result screen — disputes are what open cases."
+      },
+      "colOpponent": "Opponent",
+      "free": "Free",
+      "moves(param=n)": {
+        "one": "{n} move",
+        "other": "{n} moves"
+      },
+      "matchRounds(param=n)": {
+        "one": "Match · {n} round",
+        "other": "Match · {n} rounds"
+      },
+      "showRounds": "Show rounds",
+      "hideRounds": "Hide rounds",
+      "playedWhite": "Played White",
+      "playedBlack": "Played Black",
+      "badge": {
+        "win": "Win",
+        "loss": "Loss",
+        "draw": "Draw",
+        "annulled": "Void"
+      },
+      "ending": {
+        "checkmate": "Checkmate",
+        "resignation": "Resignation",
+        "timeout": "Time",
+        "disconnect": "Disconnect",
+        "agreement": "Draw by agreement",
+        "stalemate": "Stalemate",
+        "fiftyMove": "Fifty-move rule",
+        "insufficientMaterial": "Insufficient material",
+        "aborted": "Aborted",
+        "noFirstMove": "No first move",
+        "timeoutInsufficientMaterial": "Time, insufficient material",
+        "captureLost": "Capture lost"
+      },
+      "when": {
+        "justNow": "just now",
+        "minutes": "{n}m ago",
+        "hours": "{n}h ago",
+        "yesterday": "Yesterday",
+        "days": "{n}d ago"
       }
     },
     "result": {

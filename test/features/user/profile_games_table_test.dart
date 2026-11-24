@@ -12,7 +12,9 @@ import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/settings/integration/board_appearance.dart';
 import 'package:playchess2earn/src/features/user/application/profile_games_provider.dart';
 import 'package:playchess2earn/src/features/user/domain/entities/profile_game.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_preview.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/games_tab.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/recent_games_card.dart';
 
@@ -145,7 +147,7 @@ void main() {
           tester
               .widgetList<GameResultBadge>(find.byType(GameResultBadge))
               .map((badge) => badge.result),
-          [.win, .win, .loss, .draw],
+          <GameResult>[.win, .win, .loss, .draw],
         );
         expect(find.text(copy.games.badge.win.toUpperCase()), findsNWidgets(2));
         expect(find.text(copy.games.badge.loss.toUpperCase()), findsOneWidget);
@@ -358,7 +360,8 @@ void main() {
         );
 
         await _hover(tester, find.text('hoverOpp'));
-        await tester.tap(find.text('hoverOpp').first, kind: .mouse);
+        // The row, not the opponent's name: the name opens their profile.
+        await tester.tap(find.textContaining('Blitz 5+0'), kind: .mouse);
         await tester.pumpAndSettle();
 
         expect(find.text('opened /g-1'), findsOneWidget);
@@ -418,7 +421,7 @@ void main() {
           ],
         );
 
-        await tester.tap(find.text('touchOpp'));
+        await tester.tap(find.textContaining('Blitz 5+0'));
         await tester.pump();
 
         expect(find.byType(cg.StaticChessboard), findsNothing);

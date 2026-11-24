@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
+import 'package:playchess2earn/src/features/user/domain/enums/profile_game_conclusion_reason.dart';
 
 part 'profile_game.freezed.dart';
 
@@ -71,5 +72,21 @@ abstract class ProfileGame with _$ProfileGame {
 
     /// When the refund was paid.
     DateTime? fairPlayRefundPaidAt,
+
+    /// The opponent's playing title (GM, IM, FM…), or null.
+    String? opponentTitle,
+
+    /// The round's last position, as FEN — the board a row previews (EG-814).
+    /// Null for a round with nothing on record, which then has no preview.
+    String? finalFen,
+
+    /// The move into [finalFen], as UCI (`e2e4`, `P@e4`), for its highlight.
+    String? lastMove,
+
+    /// Full moves played; 0 when none were recorded.
+    @Default(0) int moveCount,
+
+    /// The rule that ended the round, or null when the server kept none.
+    ProfileGameConclusionReason? conclusionReason,
   }) = _ProfileGame;
 }

@@ -86,6 +86,16 @@ ProfileGame _single({DateTime? playedAt}) => profileGameFixture(
   playedAt: playedAt ?? DateTime(2026, 8, 12),
 );
 
+/// Opens every folded match on the page to its rounds (EG-814).
+Future<void> _expand(WidgetTester tester) async {
+  final toggles = find.byTooltip(t.user.profile.games.showRounds);
+
+  while (toggles.evaluate().isNotEmpty) {
+    await tester.tap(toggles.first);
+    await tester.pumpAndSettle();
+  }
+}
+
 /// The vertical position of [text] — enough to read the order of the rows.
 double _y(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
@@ -115,12 +125,16 @@ void main() {
         games: [_seriesRound(2), _seriesRound(1), _single()],
       );
 
+      await _expand(tester);
+
       expect(find.text(copy.games.round(n: 2)), findsOneWidget);
       expect(find.text(copy.games.round(n: 1)), findsOneWidget);
     });
 
     testWidgets('and opens the game on that round', (tester) async {
       await _pump(tester, _tab(), games: [_seriesRound(2), _seriesRound(1)]);
+
+      await _expand(tester);
 
       await tester.tap(find.text(copy.games.round(n: 2)));
       await tester.pumpAndSettle();
@@ -285,6 +299,8 @@ void main() {
         ],
       );
 
+      await _expand(tester);
+
       final order = [
         'newOpp',
         copy.games.round(n: 2),
@@ -314,6 +330,8 @@ void main() {
           ),
         ],
       );
+
+      await _expand(tester);
 
       await tester.tap(find.text(copy.games.colDate.toUpperCase()));
       await tester.pumpAndSettle();
@@ -353,6 +371,8 @@ void main() {
         ],
       );
 
+      await _expand(tester);
+
       expect(
         _y(tester, copy.games.round(n: 2)),
         lessThan(_y(tester, copy.games.round(n: 1))),
@@ -378,6 +398,8 @@ void main() {
           _seriesRound(2),
         ],
       );
+
+      await _expand(tester);
 
       await tester.tap(find.text(copy.games.colResult.toUpperCase()));
       await tester.pumpAndSettle();
@@ -444,6 +466,8 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _card(), games: [_seriesRound(2), _seriesRound(1)]);
+
+      await _expand(tester);
 
       expect(find.text(copy.games.round(n: 1)), findsOneWidget);
 

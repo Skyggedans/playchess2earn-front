@@ -17,7 +17,9 @@ import 'package:playchess2earn/src/features/user/presentation/profile/profile_vi
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/recent_game_mapper.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/fair_play_refund_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_entry_group.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_players.dart';
+import 'package:playchess2earn/src/features/user/presentation/profile/widgets/game_preview.dart';
 
 const int _pageSize = 8;
 
@@ -171,9 +173,10 @@ class _Loading extends StatelessWidget {
 }
 
 /// The Games tab body: mode-icon tabs, a count-stat filter row, a sortable
-/// header, two-player rows and pagination. A row is one finished round — a
-/// staked series is a row per round under one game id (EG-490) — and tapping
-/// it opens the game on that round.
+/// header, game rows and pagination. A row is one game: a match of several
+/// rounds folds into one row with its score (EG-814) that opens to a row per
+/// round (EG-490), and tapping a round opens the game on it. The filters and
+/// the counts are over rounds; the pages are over rows.
 class _GamesView extends HookConsumerWidget {
   const _GamesView({
     required this.user,
@@ -211,9 +214,14 @@ class _GamesView extends HookConsumerWidget {
 
     list = _sorted(list, sort.value, isAscending.value);
 
-    final pages = (list.length / _pageSize).ceil().clamp(1, 999);
+    final entries = groupMatches(list, all: games);
+    final pages = (entries.length / _pageSize).ceil().clamp(1, 999);
     final current = page.value.clamp(1, pages);
-    final slice = list.skip((current - 1) * _pageSize).take(_pageSize).toList();
+
+    final slice = entries
+        .skip((current - 1) * _pageSize)
+        .take(_pageSize)
+        .toList();
 
     void resetPage() => page.value = 1;
 
@@ -325,17 +333,32 @@ class _GamesView extends HookConsumerWidget {
                 // story, and splitting them makes the reader match ids by eye.
                 ...slice.indexed.expand(
                   (e) => [
-                    _GameRow(
-                      game: e.$2,
-                      me: user.name,
-                      myRating: user.rating,
-                      isStriped: e.$1.isOdd,
-                      userId: userId,
+                    GameEntryGroup(
+                      key: ValueKey(e.$2.row.id),
+                      entry: e.$2,
+                      row:
+                          (
+                            game, {
+                            required isExpanded,
+                            required onToggle,
+                            required isRound,
+                          }) => _GameRow(
+                            game: game,
+                            isStriped: e.$1.isOdd,
+                            userId: userId,
+                            isExpanded: isExpanded,
+                            onToggle: onToggle,
+                            isRound: isRound,
+                          ),
                     ),
-                    ?switch (e.$2.fairPlay) {
-                      final refund? => FairPlayRefundCard(refund: refund),
-                      _ => null,
-                    },
+                    ...e.$2.rounds
+                        .map(
+                          (round) => switch (round.fairPlay) {
+                            final refund? => FairPlayRefundCard(refund: refund),
+                            _ => null,
+                          },
+                        )
+                        .nonNulls,
                   ],
                 ),
               _Pager(
@@ -796,15 +819,18 @@ class _Columns extends StatelessWidget {
   /// The narrowest row that still has a Result column.
   static const resultMinWidth = 560.0;
 
+  /// The narrowest row that still has a Date column.
+  static const dateMinWidth = 920.0;
+
   @override
   Widget build(BuildContext context) {
     final showResult = width >= resultMinWidth;
     final showKind = width >= 780;
-    final showDate = width >= 920;
+    final showDate = width >= dateMinWidth;
 
     return Row(
       children: [
-        SizedBox(width: 30, child: icon),
+        SizedBox(width: 50, child: icon),
         const SizedBox(width: 12),
         Expanded(flex: 6, child: players),
         if (showResult) ...[
@@ -851,7 +877,7 @@ class _Header extends StatelessWidget {
             width: constraints.maxWidth,
             icon: const SizedBox.shrink(),
             players: SortableHeaderLabel<_Sort>(
-              label: context.t.user.profile.games.colPlayers,
+              label: context.t.user.profile.games.colOpponent,
               field: _Sort.opponent,
               active: sort,
               isAscending: isAscending,
@@ -897,43 +923,62 @@ class _Header extends StatelessWidget {
 class _GameRow extends StatelessWidget {
   const _GameRow({
     required this.game,
-    required this.me,
-    required this.myRating,
     required this.isStriped,
     required this.userId,
+    required this.isExpanded,
+    required this.onToggle,
+    required this.isRound,
   });
 
   final RecentGame game;
-  final String me;
-  final int? myRating;
   final bool isStriped;
 
   /// Whose history this is — the star writes against it.
   final int userId;
 
+  /// A match row's rounds: whether they show, and what flips that. A match
+  /// row toggles where any other row opens its game.
+  final bool isExpanded;
+  final VoidCallback? onToggle;
+
+  /// Whether this is a round drawn under its match's row.
+  final bool isRound;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return InkWell(
-          onTap: () => GameRoute(game.id, round: game.round).go(context),
-          child: Container(
-            color: isStriped ? const Color(0x59171F5B) : null,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-            child: _Columns(
-              width: constraints.maxWidth,
-              icon: Icon(gameModeIcon(game.mode), size: 24, color: Palette.ink),
-              players: GamePlayers(
-                game: game,
-                me: me,
-                myRating: myRating,
-                hasResultColumn:
-                    constraints.maxWidth >= _Columns.resultMinWidth,
+        final width = constraints.maxWidth;
+
+        return GamePreview(
+          game: game,
+          child: InkWell(
+            onTap:
+                onToggle ??
+                () => GameRoute(game.id, round: game.round).go(context),
+            child: Container(
+              color: isStriped ? const Color(0x59171F5B) : null,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                isRound ? 42 : 18,
+                13,
+                18,
+                13,
               ),
-              result: GameResultText(game: game),
-              money: GameMoney(amount: game.money),
-              kind: _KindCell(game: game),
-              date: _DateCell(game: game, userId: userId),
+              child: _Columns(
+                width: width,
+                icon: GameResultBadge(result: game.result),
+                players: GamePlayers(
+                  game: game,
+                  hasResultColumn: width >= _Columns.resultMinWidth,
+                  hasDateColumn: width >= _Columns.dateMinWidth,
+                  isExpanded: isExpanded,
+                  onToggle: onToggle,
+                ),
+                result: GameResultText(game: game),
+                money: GameMoney(game: game),
+                kind: _KindCell(game: game),
+                date: _DateCell(game: game, userId: userId),
+              ),
             ),
           ),
         );
@@ -1053,27 +1098,7 @@ class _DateCell extends StatelessWidget {
             _BookmarkStar(game: game, userId: userId),
             const SizedBox(width: 4),
             Flexible(
-              child: Text(
-                game.date,
-                overflow: .ellipsis,
-                textAlign: .right,
-                style: AppText.caption.copyWith(fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisSize: .min,
-          children: [
-            const Icon(Icons.schedule, size: 11, color: Palette.inkFaint),
-            const SizedBox(width: 4),
-            Text(
-              game.timeControl,
-              style: AppText.bodyStrong.copyWith(
-                fontSize: 12,
-                color: Palette.inkFaint,
-              ),
+              child: GameDate(at: game.playedAt, align: .end),
             ),
           ],
         ),

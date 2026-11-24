@@ -1,3 +1,5 @@
+import 'package:playchess2earn/src/features/user/domain/enums/profile_game_conclusion_reason.dart';
+
 // The shape the games history and the recent-games card render.
 //
 // A presentation type, not a fixture: `recentGameFromProfile` builds these from
@@ -23,6 +25,9 @@ typedef RecentGame = ({
   /// from a measurement.
   int? opponentRating,
   GameResult result,
+
+  /// What the round was played for; zero for a free game.
+  double stake,
   double money,
   int ratingDelta,
 
@@ -39,7 +44,32 @@ typedef RecentGame = ({
   /// One nullable field rather than three, because the three values are
   /// all-or-nothing: a refund has an amount and a case, or there was no refund.
   FairPlayRefundRow? fairPlay,
+
+  /// The opponent's playing title (GM, IM, FM…), or null.
+  String? opponentTitle,
+
+  /// How the board ended (EG-814): its last position, the move into it as
+  /// UCI, the full moves played and the rule that ended it. A row with no
+  /// [finalFen] has no board to preview.
+  String? finalFen,
+  String? lastMove,
+  int moveCount,
+  ProfileGameConclusionReason? conclusion,
+
+  /// Set only on the one row a match is folded into (EG-814): how many rounds
+  /// it had and the score they add up to. Null on every game and every round.
+  MatchSummary? match,
 });
+
+/// A match folded into one row: how many rounds are under it and the score,
+/// from the profile owner's side first (`1½–½`).
+typedef MatchSummary = ({int rounds, String score});
+
+/// One row of the table: a game, or a match of several rounds under one id.
+///
+/// [rounds] is the game alone for a single game; for a match it is its rounds
+/// in the order the table reads them, and [row] is the one they fold into.
+typedef GameEntry = ({RecentGame row, List<RecentGame> rounds});
 
 /// The fair-play refund on one game row.
 ///
