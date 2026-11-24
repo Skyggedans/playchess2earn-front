@@ -10,8 +10,8 @@ import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 /// the same control, and an unlimited tournament is the same idea as an
 /// unlimited game.
 ///
-/// [isRow] lays it out as one short line — `∞ NO LIMIT` — for a form too
-/// narrow to spare a column beside the timed card (EG-834).
+/// [isRow] lays it out as one short line — `∞ No limit` — above the timed
+/// card, which is how the create-game form always draws it (EG-834, EG-840).
 class NoLimitBox extends StatelessWidget {
   const NoLimitBox({
     super.key,
@@ -38,11 +38,15 @@ class NoLimitBox extends StatelessWidget {
       ),
     );
 
+    // Sentence case and one line, `∞ No limit` (EG-840). The narrow column
+    // the tournament wizard keeps may still wrap a long translation, but no
+    // locale forces the break any more.
     final label = Text(
-      context.t.home.cg.noLimit.toUpperCase(),
+      context.t.home.cg.noLimit,
       textAlign: TextAlign.center,
+      maxLines: _isRow ? 1 : 2,
       style: AppText.captionStrong.copyWith(
-        fontSize: _isRow ? 11 : 10,
+        fontSize: _isRow ? 13 : 10,
         height: 1.1,
         color: color,
       ),

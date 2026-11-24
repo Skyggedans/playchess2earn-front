@@ -126,7 +126,7 @@
     "side": "执子",
     "timeControl": "用时",
     "timeControlInfo": "双方开局时拥有这些时间，每走一步后获得加秒。",
-    "noLimit": "不\n限时",
+    "noLimit": "不限时",
     "unlimited": "不限时",
     "minUnit": "分",
     "secUnit": "秒",

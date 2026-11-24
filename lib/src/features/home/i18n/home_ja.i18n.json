@@ -126,7 +126,7 @@
     "side": "手番",
     "timeControl": "持ち時間",
     "timeControlInfo": "各プレイヤーはこの持ち時間から始まり、1手ごとに加算時間が追加されます。",
-    "noLimit": "無\n制限",
+    "noLimit": "無制限",
     "unlimited": "無制限",
     "minUnit": "分",
     "secUnit": "秒",

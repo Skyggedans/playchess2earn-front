@@ -127,7 +127,7 @@
     "side": "Color",
     "timeControl": "Ritmo de juego",
     "timeControlInfo": "Cada lado empieza con este tiempo y suma el incremento tras cada jugada.",
-    "noLimit": "Sin\nlímite",
+    "noLimit": "Sin límite",
     "unlimited": "Sin límite",
     "minUnit": "min",
     "secUnit": "seg",

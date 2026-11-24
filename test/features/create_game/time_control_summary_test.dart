@@ -104,9 +104,16 @@ void main() {
   });
 
   for (final language in AppLocale.values) {
-    test('${language.languageCode} No limit carries no forced line break', () {
-      expect(language.buildSync().home.cg.noLimit, isNot(contains('\n')));
-    });
+    test(
+      '${language.languageCode} No limit carries no forced line break',
+      () async {
+        // The other locales are deferred libraries: `build` loads one,
+        // `buildSync` only reads one already loaded.
+        final translations = await language.build();
+
+        expect(translations.home.cg.noLimit, isNot(contains('\n')));
+      },
+    );
   }
 
   for (final width in const [360.0, 390.0]) {

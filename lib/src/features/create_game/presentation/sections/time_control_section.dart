@@ -7,11 +7,8 @@ import 'package:playchess2earn/src/features/create_game/presentation/widgets/fie
 import 'package:playchess2earn/src/features/create_game/presentation/widgets/time_control_bits.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
+import 'package:playchess2earn/src/features/game/integration/extensions.dart';
 import 'package:playchess2earn/src/features/shared/domain/time_control_presets.dart';
-
-/// Below this width `No limit` is a row above the timed card, not a column
-/// beside it.
-const double _rowBelow = 420;
 
 /// Unlimited/limited time toggle with base + increment steppers and a row of
 /// popular presets. Reads `timeLimit`, `time` and `timeIncrement` off the draft;
@@ -64,140 +61,100 @@ class TimeControlSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cg = context.t.home.cg;
     final speed = GameSpeedClass.fromTimeControl(_base, _inc);
 
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        FieldLabel(
-          context.t.home.cg.timeControl,
-          info: context.t.home.cg.timeControlInfo,
-        ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final noLimit = NoLimitBox(
-              isSelected: !_timed,
-              isRow: constraints.maxWidth < _rowBelow,
-              onTap: () => _setLimited(false),
-            );
+    final noLimit = NoLimitBox(
+      isSelected: !_timed,
+      isRow: true,
+      onTap: () => _setLimited(false),
+    );
 
-            final card = GestureDetector(
-              onTap: () => _setLimited(true),
-              child: Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: _timed ? Palette.yellowFill12 : Palette.navy3,
-                  borderRadius: AppRadii.brMd,
-                  border: Border.all(
-                    color: _timed ? Palette.yellow : Palette.line,
-                    width: 1.5,
+    final card = GestureDetector(
+      onTap: () => _setLimited(true),
+      child: Container(
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: _timed ? Palette.yellowFill12 : Palette.navy3,
+          borderRadius: AppRadii.brMd,
+          border: Border.all(
+            color: _timed ? Palette.yellow : Palette.line,
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            // The clock as a sentence before it is a control: what it is and
+            // the speed that makes it, the speed as plain words rather than a
+            // pill (EG-840).
+            Text(
+              '$_base ${cg.minUnit} + $_inc ${cg.secUnit} · '
+              '${speed.label(context)}',
+              style: AppText.bodyBold.copyWith(
+                color: _timed ? Palette.ink : Palette.inkDim,
+              ),
+            ),
+            const SizedBox(height: 10),
+            // The pair breaks rather than overflows: a 390 phone reaches the
+            // layout as 325 logical pixels through the app's global scale.
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                _TimeField(
+                  value: _base,
+                  unit: cg.minUnit,
+                  min: 1,
+                  max: 180,
+                  onChanged: _setBase,
+                  onMinus: () => _setBase(_base > 1 ? _base - 1 : _base),
+                  onPlus: () => _setBase(_base < 180 ? _base + 1 : _base),
+                ),
+                _TimeField(
+                  value: _inc,
+                  unit: cg.secUnit,
+                  min: 0,
+                  max: 60,
+                  onChanged: _setInc,
+                  onMinus: () => _setInc(_inc > 0 ? _inc - 1 : _inc),
+                  onPlus: () => _setInc(_inc < 60 ? _inc + 1 : _inc),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (final (minutes, seconds) in popularTimeControls)
+                  _PopularChip(
+                    base: minutes,
+                    inc: seconds,
+                    selected: _timed && _base == minutes && _inc == seconds,
+                    onTap: () => _setPreset(minutes, seconds),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  mainAxisSize: .min,
-                  children: [
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        // The pair breaks rather than overflows. A `Row`
-                        // here is handed unbounded width by the `Wrap`
-                        // above it, so on a 390 phone — which reaches the
-                        // layout as 325 logical pixels through the app's
-                        // global scale — the seconds stepper ran 12px past
-                        // the card instead of dropping to its own line.
-                        Wrap(
-                          runSpacing: 8,
-                          crossAxisAlignment: .center,
-                          children: [
-                            _TimeField(
-                              value: _base,
-                              unit: context.t.home.cg.minUnit,
-                              min: 1,
-                              max: 180,
-                              onChanged: _setBase,
-                              onMinus: () =>
-                                  _setBase(_base > 1 ? _base - 1 : _base),
-                              onPlus: () =>
-                                  _setBase(_base < 180 ? _base + 1 : _base),
-                            ),
-                            Row(
-                              mainAxisSize: .min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  child: Text(
-                                    '+',
-                                    style: AppText.captionFaint.copyWith(
-                                      fontSize: 20,
-                                    ),
-                                  ),
-                                ),
-                                _TimeField(
-                                  value: _inc,
-                                  unit: context.t.home.cg.secUnit,
-                                  min: 0,
-                                  max: 60,
-                                  onChanged: _setInc,
-                                  onMinus: () =>
-                                      _setInc(_inc > 0 ? _inc - 1 : _inc),
-                                  onPlus: () =>
-                                      _setInc(_inc < 60 ? _inc + 1 : _inc),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        SpeedBadge(speed: speed, isTimed: _timed),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 7,
-                      runSpacing: 7,
-                      children: [
-                        for (final (minutes, seconds) in popularTimeControls)
-                          _PopularChip(
-                            base: minutes,
-                            inc: seconds,
-                            selected:
-                                _timed && _base == minutes && _inc == seconds,
-                            onTap: () => _setPreset(minutes, seconds),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-
-            // Too narrow for a column beside the card, the box stood there
-            // stretched to the card's full height and took the width the two
-            // steppers needed to share a line (EG-834).
-            if (constraints.maxWidth < _rowBelow) {
-              return Column(
-                crossAxisAlignment: .stretch,
-                children: [noLimit, const SizedBox(height: 8), card],
-              );
-            }
-
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: .stretch,
-                children: [
-                  noLimit,
-                  const SizedBox(width: 8),
-                  Expanded(child: card),
-                ],
-              ),
-            );
-          },
+              ],
+            ),
+          ],
         ),
+      ),
+    );
+
+    // A row above the card at every width: `∞ No limit` is one line, which
+    // the 58px column that used to stand beside the card could not hold
+    // (EG-834, EG-840).
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FieldLabel(cg.timeControl, info: cg.timeControlInfo),
+        ),
+        noLimit,
+        const SizedBox(height: 8),
+        card,
       ],
     );
   }
@@ -282,17 +239,19 @@ class _TimeField extends HookWidget {
         mainAxisSize: .min,
         children: [
           _StepButton(glyph: '−', onTap: _onMinus),
-          const SizedBox(width: 3),
-          Column(
+          const SizedBox(width: 6),
+          Row(
             mainAxisSize: .min,
+            crossAxisAlignment: .baseline,
+            textBaseline: .alphabetic,
             children: [
               // Intrinsic, not fixed: a Wrap hands its children unbounded
               // width, so a field that is wider than its content pushes the
-              // whole base+increment row past the card edge instead of
-              // overflowing — silently, with nothing thrown. One digit takes
-              // one digit's room; three still fit.
+              // pair past the card edge instead of overflowing — silently,
+              // with nothing thrown. One digit takes one digit's room; three
+              // still fit.
               ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 16, maxWidth: 44),
+                constraints: const BoxConstraints(minWidth: 12, maxWidth: 36),
                 child: IntrinsicWidth(
                   child: SizedBox(
                     height: 26,
@@ -312,26 +271,21 @@ class _TimeField extends HookWidget {
                         enabledBorder: .none,
                         focusedBorder: .none,
                       ),
-                      style: AppText.display.copyWith(
-                        fontSize: 20,
-                        height: 1.1,
+                      // The presets' face, so "3" here and "3+0" on the chip
+                      // below read as the same number (EG-840).
+                      style: AppText.captionStrong.copyWith(
+                        fontSize: 16,
                         color: Palette.yellow,
                       ),
                     ),
                   ),
                 ),
               ),
-              Text(
-                _unit.toUpperCase(),
-                style: AppText.captionFaint.copyWith(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: .3,
-                ),
-              ),
+              const SizedBox(width: 4),
+              Text(_unit, style: AppText.captionFaint.copyWith(fontSize: 12)),
             ],
           ),
-          const SizedBox(width: 3),
+          const SizedBox(width: 6),
           _StepButton(glyph: '+', onTap: _onPlus),
         ],
       ),
