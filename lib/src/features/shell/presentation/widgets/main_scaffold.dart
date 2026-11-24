@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_dtx/flutter_context_dtx.dart';
@@ -7,6 +9,8 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
+import 'package:playchess2earn/src/core/i18n/providers.dart';
+import 'package:playchess2earn/src/core/i18n/widgets/language_picker.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
@@ -80,6 +84,9 @@ class MainScaffold extends ConsumerWidget {
     final currentLocation = router.routerDelegate.currentConfiguration.uri.path;
     final authUser = ref.watch(currentUserProvider);
     final isLoggedIn = authUser.value != null;
+    // Signed out for certain, not merely still asking: a signed-in player's
+    // bar would otherwise flash a globe while the session resolves.
+    final isGuest = authUser.hasValue && authUser.value == null;
     final width = MediaQuery.sizeOf(context).width;
     // At or below this the inline nav links collapse into a burger that opens
     // a drawer.
@@ -151,7 +158,9 @@ class MainScaffold extends ConsumerWidget {
     );
 
     return Scaffold(
-      drawer: isCompact ? _MainDrawer(hasIconRow: hasIconRow) : null,
+      drawer: isCompact
+          ? _MainDrawer(hasIconRow: hasIconRow, isGuest: isGuest)
+          : null,
       appBar: AppBar(
         backgroundColor: context.appColors.backgroundSwatch.shade500,
         // Compact windows expose the menu through a burger + drawer. Otherwise:
@@ -194,6 +203,9 @@ class MainScaffold extends ConsumerWidget {
             actionGap,
             if (hasIconRow) ...[const MainIcons(), actionGap],
           ],
+          // A guest has no account menu to find the language in (EG-826); a
+          // signed-in player keeps it there, and the bar keeps its room.
+          if (isGuest) _GuestLanguageButton(isCompact: isCompact),
           UserAccountButton(hasName: hasAccountName),
           actionGap,
         ],
@@ -238,6 +250,51 @@ class MainScaffold extends ConsumerWidget {
   }
 }
 
+/// A signed-out visitor's way to the language picker, beside "Sign in"
+/// (EG-826). The globe alone on a compact bar, where every pixel is the
+/// brand's; the globe and the current code where there is room.
+class _GuestLanguageButton extends ConsumerWidget {
+  const _GuestLanguageButton({required this._isCompact});
+
+  final bool _isCompact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final code = ref.watch(appLanguageProvider).code.toUpperCase();
+
+    return Tooltip(
+      message: context.t.common.language.title,
+      child: InkWell(
+        key: E2eKeys.shellLanguage,
+        borderRadius: AppRadii.brMd,
+        onTap: () => showLanguagePicker(context),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: _isCompact ? 6 : 10,
+            vertical: 10,
+          ),
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 6,
+            children: [
+              const Icon(
+                Icons.language_rounded,
+                size: 18,
+                color: Palette.inkDim,
+              ),
+              if (!_isCompact)
+                Text(
+                  code,
+                  style: AppText.captionStrong.copyWith(color: Palette.inkDim),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The compact-window burger that opens the navigation [_MainDrawer].
 ///
 /// [_hasUnread] puts a dot on it: on a phone the bell and the inbox icon are
@@ -276,9 +333,13 @@ class _MenuButton extends StatelessWidget {
 /// games — which have no page to link to — are listed here as they are in the
 /// bar's dropdown.
 class _MainDrawer extends ConsumerWidget {
-  const _MainDrawer({required this._hasIconRow});
+  const _MainDrawer({required this._hasIconRow, required this._isGuest});
 
   final bool _hasIconRow;
+
+  /// Whether the viewer is signed out, and so has no account menu to change
+  /// the language from: the drawer names it for them (EG-826).
+  final bool _isGuest;
 
   /// Left offset that lines the drawer wordmark up pixel-for-pixel with the app
   /// bar's logo. AppBar lays the title (the logo) out at `leadingWidth +
@@ -380,6 +441,19 @@ class _MainDrawer extends ConsumerWidget {
                 isActive: currentLocation.startsWith('/messages'),
                 onTap: () => go('/messages'),
               ),
+              if (_isGuest)
+                _DrawerLink(
+                  key: E2eKeys.drawerLanguage,
+                  label:
+                      '${context.t.common.language.title} · '
+                      '${ref.watch(appLanguageProvider).nativeName}',
+                  onTap: () {
+                    // The drawer goes first: the picker is a dialog over the
+                    // page, not over the drawer.
+                    Navigator.of(context).pop();
+                    unawaited(showLanguagePicker(context));
+                  },
+                ),
               if (!_hasIconRow) _RunningGamesSection(title: menu.runningGames),
             ],
           ),
