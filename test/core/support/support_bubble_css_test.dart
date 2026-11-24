@@ -38,6 +38,25 @@ void main() {
     expect(px('bottom'), greaterThanOrEqualTo(80));
   });
 
+  // Chatwoot's own stylesheet loads after ours and pins the glyph with
+  // `.woot-widget-bubble svg { width: 24px !important; margin: 20px
+  // !important }`. A rule of the same weight loses to it on order, which left
+  // a 24 px glyph 20 px in from the corner of a 48 px button — clipped in the
+  // bottom-right (EG-834). Ours has to outrank it on specificity.
+  test("the glyph rule outranks Chatwoot's own", () {
+    final glyph = RegExp(r'([^{}]*\bsvg)\s*\{').firstMatch(rule ?? '');
+
+    expect(glyph, isNotNull);
+
+    final selector = glyph!.group(1)!.trim();
+
+    expect(
+      '.'.allMatches(selector).length,
+      greaterThanOrEqualTo(2),
+      reason: '"$selector" weighs no more than .woot-widget-bubble svg',
+    );
+  });
+
   test('it is never hidden on a phone', () {
     expect(rule!.contains('display: none'), isFalse);
   });
