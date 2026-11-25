@@ -15,6 +15,7 @@ import 'package:playchess2earn/src/features/create_game/domain/usecases/create_c
 import 'package:playchess2earn/src/features/create_game/presentation/dialogs/challenge_dialog.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/recording/application/capture_grant.dart';
 import 'package:playchess2earn/src/features/recording/application/providers.dart';
 import 'package:playchess2earn/src/features/recording/domain/entities/capture_grant.dart';
@@ -71,6 +72,7 @@ Future<_Harness> _pump(
   Future<WalletBalance> Function(Ref ref)? balance,
   bool isSettled = true,
   Object? refusal,
+  bool isRealMoneyAllowed = true,
 }) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
@@ -120,6 +122,7 @@ Future<_Harness> _pump(
           balance ?? (ref) async => _balance(availableUsd),
         ),
         captureDevicesRepositoryProvider.overrideWithValue(capture),
+        isRealMoneyAllowedProvider.overrideWithValue(isRealMoneyAllowed),
         createChallengeGameUseCaseProvider.overrideWith(
           (ref) => CreateChallengeGameUseCase(
             createGame: (game, {screenCapable}) async {
@@ -211,6 +214,31 @@ void main() {
     expect(find.text('10.00'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  /// Free play only — a region that allows no stakes, or the Telegram Mini
+  /// App (EG-849): the challenge opens at no stake, offers no stake field and
+  /// no way to add funds, and goes out free, as the lobby form already does.
+  testWidgets(
+    'where real money is off, a challenge is free and asks no stake',
+    (tester) async {
+      final harness = await _pump(tester, isRealMoneyAllowed: false);
+
+      expect(
+        find.descendant(
+          of: find.byType(BalanceAndStakeSection),
+          matching: find.byType(TextField),
+        ),
+        findsNothing,
+      );
+      expect(find.text(t.lobby.balanceCard.addFunds), findsNothing);
+
+      await _choose(tester, cg.fpOff);
+      await _send(tester);
+
+      expect(harness.sent, hasLength(1));
+      expect(harness.sent.single.$1.bet.isZero, isTrue);
+    },
+  );
 
   testWidgets('a challenge offers Off and Full, Full by default at a stake', (
     tester,
