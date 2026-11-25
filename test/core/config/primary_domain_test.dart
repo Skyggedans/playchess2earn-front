@@ -43,8 +43,13 @@ void main() {
   });
 
   test('the prod flavor talks to playinchess.com', () {
-    final config = File('tool/gen_config.dart').readAsStringSync();
+    // The targets' maps, apart from the generator since EG-852.
+    final config = File('tool/config_targets.dart').readAsStringSync();
 
+    expect(
+      File('tool/gen_config.dart').readAsStringSync(),
+      isNot(contains(legacy)),
+    );
     expect(config, isNot(contains(legacy)));
     expect(config, contains("'baseUrl': 'https://api.playinchess.com'"));
     expect(
