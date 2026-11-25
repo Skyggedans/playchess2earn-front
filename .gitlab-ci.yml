@@ -286,3 +286,29 @@ deploy-stand:
     - umask 002
     - cd /opt/pc2e/playchess2earn-back
     - scripts/deploy.sh --force --web
+
+# ------------------------------------------------------------------------
+# The test-money site follows the real one (EG-853): the back's deploy.sh
+# rebuilds its web image from the checkout deploy-stand just pulled, with
+# CONFIG_TARGET=test, on the backend images already running. Nothing to do on
+# a stand where it was never set up (no .env.test). allow_failure: the real
+# site is deployed by then; a broken test site says so without painting the
+# release red.
+# ------------------------------------------------------------------------
+deploy-test-site:
+  stage: deploy
+  needs: [deploy-stand]
+  tags: [stand]
+  interruptible: false
+  resource_group: stand
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    GIT_STRATEGY: none
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - umask 002
+    - cd /opt/pc2e/playchess2earn-back
+    - if [ ! -f .env.test ]; then echo "no .env.test on the stand; the test site is not set up"; exit 0; fi
+    - scripts/deploy.sh --test
