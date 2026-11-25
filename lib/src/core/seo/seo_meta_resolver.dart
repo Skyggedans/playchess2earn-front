@@ -1,13 +1,12 @@
 import 'package:playchess2earn/src/core/seo/seo_meta.dart';
 
 const _siteName = 'PlayInChess';
-const _defaultOgImage = 'https://playinchess.com/og-default.png';
+const _defaultOgImage = 'https://playinchess.com/og-image-v2.png';
 
 const _homeTitle = 'PlayInChess — Play Live Chess for Stakes';
 const _homeDescription =
-    'PlayInChess is a play-to-earn chess platform: play live video chess '
-    'matches for real stakes, climb Glicko-2 ratings, follow players and '
-    'compete on the global leaderboard.';
+    'Live video chess with real opponents — for money or for free. Fair-play '
+    'checks, Glicko-2 ratings, tournaments and a global leaderboard.';
 
 /// The tab title of every one-segment app screen that has no head of its own
 /// below.

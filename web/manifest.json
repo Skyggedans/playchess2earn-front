@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#080C22",
     "theme_color": "#0A0F29",
-    "description": "Play-to-earn chess: live video matches for real stakes, Glicko-2 ratings and a global leaderboard.",
+    "description": "Live video chess with real opponents, for money or for free: fair-play checks, Glicko-2 ratings and a global leaderboard.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
