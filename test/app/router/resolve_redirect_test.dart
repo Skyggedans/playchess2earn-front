@@ -312,4 +312,78 @@ void main() {
       );
     });
   });
+
+  /// Inside the Telegram Mini App the product is free play only (EG-849):
+  /// Telegram sells digital goods for Stars alone, so no page that moves money
+  /// is reachable there, and the server refuses a Telegram account's stakes
+  /// and deposits in any case.
+  group('resolveRedirect inside Telegram', () {
+    for (final location in [
+      '/wallet/deposit',
+      '/wallet/withdraw',
+      '/wallet/history',
+      '/@me/wallet',
+      '/@me/balance',
+      '/settings/verification',
+      '/promotions',
+      '/promotions/42',
+      '/brand',
+      '/sponsors',
+      '/sponsor/acme',
+    ]) {
+      test('$location sends the player to the lobby', () {
+        expect(
+          resolveRedirect(
+            location: location,
+            isLoading: false,
+            isSignedIn: true,
+            needsOnboarding: false,
+            isTelegramMiniApp: true,
+          ),
+          '/',
+        );
+      });
+    }
+
+    test('the same money page outside Telegram is left alone', () {
+      expect(
+        resolveRedirect(
+          location: '/wallet/deposit',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+        ),
+        isNull,
+      );
+    });
+
+    test('a free page inside Telegram is left alone', () {
+      expect(
+        resolveRedirect(
+          location: '/play',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: false,
+          isTelegramMiniApp: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('a new Telegram account is not funnelled through onboarding', () {
+      // The account is named after the Telegram username already, and the
+      // wizard's money step has nothing to offer here: opening the app should
+      // reach a board.
+      expect(
+        resolveRedirect(
+          location: '/',
+          isLoading: false,
+          isSignedIn: true,
+          needsOnboarding: true,
+          isTelegramMiniApp: true,
+        ),
+        isNull,
+      );
+    });
+  });
 }
