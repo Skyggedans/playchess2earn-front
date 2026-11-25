@@ -1,5 +1,6 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/telegram/providers.dart';
 import 'package:playchess2earn/src/features/geo/data/api/geo_api.dart';
 import 'package:playchess2earn/src/features/geo/data/mappers/geo_mapper.dart';
 import 'package:playchess2earn/src/features/geo/data/repositories/geo_repository_impl.dart';
@@ -56,10 +57,17 @@ Future<GeoJurisdictions> geoJurisdictions(Ref ref) =>
 /// failed" read as allowed, so a slow or broken `/geo/status` can never hide the
 /// product. Getting this backwards would take the whole app down on a backend
 /// hiccup — the same trade the lock gate makes.
+///
+/// Off inside the Telegram Mini App, wherever the player is (EG-849): Telegram
+/// sells digital goods for Stars alone, so the Mini App is free play only.
 @Riverpod(keepAlive: true)
-bool isRealMoneyAllowed(Ref ref) =>
-    (ref.watch(geoStatusProvider).value?.decision ?? GeoDecision.allowed) ==
-    GeoDecision.allowed;
+bool isRealMoneyAllowed(Ref ref) {
+  if (ref.watch(isTelegramMiniAppProvider)) return false;
+
+  return (ref.watch(geoStatusProvider).value?.decision ??
+          GeoDecision.allowed) ==
+      GeoDecision.allowed;
+}
 
 /// Whether the visitor has already dismissed the free-play notice.
 ///

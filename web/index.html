@@ -100,6 +100,25 @@
     })();
   </script>
 
+  <!-- The Telegram Mini App bridge (EG-849), loaded only for a Telegram launch:
+       Telegram opens the page with #tgWebAppData in the address, and the
+       bridge keeps it in sessionStorage across a reload inside Telegram. On
+       the open web nothing is fetched from telegram.org. Written in during
+       parsing, so `window.Telegram` exists before the app's first line runs. -->
+  <script>
+    (function () {
+      var isTelegramLaunch = location.hash.indexOf('tgWebAppData') !== -1;
+
+      try {
+        isTelegramLaunch = isTelegramLaunch || !!sessionStorage.getItem('__telegram__initParams');
+      } catch (_) {}
+
+      if (isTelegramLaunch) {
+        document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+      }
+    })();
+  </script>
+
   <!-- Google tag (EG-828): the snippet GA4 gives for the playinchess.com web
        stream, whose tags are configured on Google's side. Same dataLayer and
        gtag('js') as Google's, but the loader is added from script so it runs

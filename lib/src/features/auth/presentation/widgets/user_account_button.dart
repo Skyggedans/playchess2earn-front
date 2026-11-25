@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/i18n/providers.dart';
 import 'package:playchess2earn/src/core/i18n/widgets/language_picker.dart';
 import 'package:playchess2earn/src/core/support/providers/support.dart';
+import 'package:playchess2earn/src/core/telegram/providers.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -160,6 +161,8 @@ class _UserMenuCard extends ConsumerWidget {
     final kycReviewLocation = const AdminKycRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
     final language = ref.watch(appLanguageProvider);
+    // Free play only inside the Telegram Mini App (EG-849): no way to money.
+    final isTelegramMiniApp = ref.watch(isTelegramMiniAppProvider);
 
     void close() => Navigator.of(context).pop();
 
@@ -190,16 +193,17 @@ class _UserMenuCard extends ConsumerWidget {
           ),
           // The live campaigns and the player's pawns (EG-815). Here rather
           // than in the desktop bar, whose width is budgeted to the pixel.
-          _MenuRow(
-            key: E2eKeys.userMenuPromotions,
-            icon: Icons.emoji_events,
-            label: menu.promotions,
-            active: location.startsWith(promotionsLocation),
-            onTap: () {
-              close();
-              router.go(promotionsLocation);
-            },
-          ),
+          if (!isTelegramMiniApp)
+            _MenuRow(
+              key: E2eKeys.userMenuPromotions,
+              icon: Icons.emoji_events,
+              label: menu.promotions,
+              active: location.startsWith(promotionsLocation),
+              onTap: () {
+                close();
+                router.go(promotionsLocation);
+              },
+            ),
           if (isAdmin)
             _MenuRow(
               key: E2eKeys.userMenuSponsorReview,
@@ -261,17 +265,19 @@ class _UserMenuCard extends ConsumerWidget {
           // One way to the money (EG-813): the Wallet tab, whose balance card
           // carries Add funds and Withdraw and whose cards hold the history.
           // It replaced three rows that opened those modals one by one.
-          _MenuRow(
-            key: E2eKeys.userMenuWallet,
-            icon: Icons.account_balance_wallet,
-            label: menu.wallet,
-            active: location == walletLocation,
-            onTap: () {
-              close();
-              router.go(walletLocation);
-            },
-          ),
-          const _MenuDivider(),
+          if (!isTelegramMiniApp) ...[
+            _MenuRow(
+              key: E2eKeys.userMenuWallet,
+              icon: Icons.account_balance_wallet,
+              label: menu.wallet,
+              active: location == walletLocation,
+              onTap: () {
+                close();
+                router.go(walletLocation);
+              },
+            ),
+            const _MenuDivider(),
+          ],
           // The language the site is in, named in itself, and the way to
           // another (EG-804). The picker opens over the page, not the menu:
           // the menu's own route is gone by then, so it is shown from the

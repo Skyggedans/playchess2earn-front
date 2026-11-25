@@ -4,8 +4,10 @@ import 'package:playchess2earn/src/app/router/current_route_observer.dart';
 import 'package:playchess2earn/src/app/router/router.dart';
 import 'package:playchess2earn/src/app/router/seo_route_observer.dart';
 import 'package:playchess2earn/src/app/router/support_bubble_observer.dart';
+import 'package:playchess2earn/src/app/router/telegram_back_button.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/current_route.dart';
 import 'package:playchess2earn/src/core/support/providers/support.dart';
+import 'package:playchess2earn/src/core/telegram/providers.dart';
 import 'package:playchess2earn/src/core/utils/providers/talker.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
@@ -81,6 +83,28 @@ String? _retiredTabForward(String location, String? uri) {
   return query.isEmpty ? path : '$path?$query';
 }
 
+/// The pages that move money, none of which the Telegram Mini App may reach
+/// (EG-849): the wallet modals and tab, identity verification (which exists to
+/// unlock a withdrawal), the cash-paying promotions, and the sponsor and brand
+/// pages whose missions pay and whose campaigns are bought.
+bool _isMoneyLocation(String location) {
+  final segments = Uri.parse(location).pathSegments;
+
+  if (segments.isEmpty) return false;
+
+  final first = segments.first;
+
+  return first == 'wallet' ||
+      first == 'promotions' ||
+      first == 'brand' ||
+      first == 'sponsors' ||
+      first == 'sponsor' ||
+      location == const VerificationRoute().location ||
+      (segments.length == 2 &&
+          first == '@me' &&
+          (segments.last == 'wallet' || segments.last == 'balance'));
+}
+
 /// The pure redirect decision, factored out of [router] so it can be unit
 /// tested without building a [GoRouter]. Returns the location to redirect to,
 /// or null to stay put.
@@ -100,7 +124,14 @@ String? resolveRedirect({
   required bool isSignedIn,
   required bool needsOnboarding,
   String? uri,
+  bool isTelegramMiniApp = false,
 }) {
+  // Inside the Telegram Mini App the product is free play only (EG-849), so a
+  // page that moves money is never shown there — not even while auth settles.
+  if (isTelegramMiniApp && _isMoneyLocation(location)) {
+    return const HomeRoute().location;
+  }
+
   // A retired address forwards whatever the session is: it names no page of
   // its own, so where it leads does not wait for auth to settle.
   final forwarded = _retiredTabForward(location, uri);
@@ -115,7 +146,10 @@ String? resolveRedirect({
   // confirmation, password reset and sign-out still work mid-onboarding.
   final onboarding = const OnboardingRoute().location;
 
-  if (isSignedIn && !_isAuthFlowLocation(location)) {
+  // Skipped inside the Telegram Mini App: the account is named after the
+  // Telegram username already, and opening it should reach a board, not a
+  // wizard whose money step has nothing to offer there.
+  if (isSignedIn && !isTelegramMiniApp && !_isAuthFlowLocation(location)) {
     if (needsOnboarding && location != onboarding) {
       return onboarding;
     }
@@ -167,6 +201,7 @@ GoRouter router(Ref ref) {
         isLoading: auth.isLoading,
         isSignedIn: user != null,
         needsOnboarding: user != null && user.onboardingCompletedAt == null,
+        isTelegramMiniApp: ref.read(isTelegramMiniAppProvider),
       );
     },
     // Any URL that matches no route (e.g. an unknown multi-segment path) renders
@@ -210,7 +245,14 @@ GoRouter router(Ref ref) {
     ref.read(supportChatBridgeProvider).setBubbleVisible,
   );
 
+  // Telegram's own header back button, inside the Mini App (EG-849), where
+  // there is no browser back. Inert anywhere else.
+  final detachTelegramBackButton = ref.read(isTelegramMiniAppProvider)
+      ? attachTelegramBackButton(router)
+      : () {};
+
   ref.onDispose(detachSeoMeta);
+  ref.onDispose(detachTelegramBackButton);
   ref.onDispose(detachCurrentRoute);
   ref.onDispose(detachSupportBubble);
   ref.onDispose(router.dispose);

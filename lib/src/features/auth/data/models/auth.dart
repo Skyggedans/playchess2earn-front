@@ -104,3 +104,11 @@ abstract class WalletVerifyRequest with _$WalletVerifyRequest {
     required String signature,
   }) = _WalletVerifyRequest;
 }
+
+/// What the Telegram Mini App posts to sign in (EG-849): the launch's signed
+/// `initData`, verbatim — the server checks the bot token's signature over it.
+@Freezed(copyWith: false, equal: false, fromJson: false, toJson: true)
+abstract class TelegramSignInRequest with _$TelegramSignInRequest {
+  const factory TelegramSignInRequest({required String initData}) =
+      _TelegramSignInRequest;
+}

@@ -1,14 +1,18 @@
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
+import 'package:playchess2earn/src/core/telegram/providers.dart';
 import 'package:playchess2earn/src/features/auth/data/api/auth_api.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/eip1193/eip1193.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/features/auth/data/datasources/eip1193/eip1193_web.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/google_signin_datasource.dart';
+import 'package:playchess2earn/src/features/auth/data/datasources/telegram_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/datasources/wallet_signin_datasource.dart';
 import 'package:playchess2earn/src/features/auth/data/network/auth_error_mapper.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/google_signin_repository_impl.dart';
+import 'package:playchess2earn/src/features/auth/data/repositories/telegram_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/data/repositories/wallet_signin_repository_impl.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/google_signin_repository.dart';
+import 'package:playchess2earn/src/features/auth/domain/repositories/telegram_signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/repositories/wallet_signin_repository.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/change_password_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/confirm_email_use_case.dart';
@@ -17,6 +21,7 @@ import 'package:playchess2earn/src/features/auth/domain/usecases/request_passwor
 import 'package:playchess2earn/src/features/auth/domain/usecases/resend_confirmation_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_password_use_case.dart';
+import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_telegram_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_in_with_wallet_use_case.dart';
 import 'package:playchess2earn/src/features/auth/domain/usecases/sign_up_with_password_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/providers.dart';
@@ -56,6 +61,25 @@ WalletSignInRepository walletSignInRepository(Ref ref) {
     WalletSignInDataSource(
       AuthApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
     ),
+  );
+}
+
+@riverpod
+TelegramSignInRepository telegramSignInRepository(Ref ref) {
+  // The unauthenticated client, as for the wallet: this is how the session is
+  // obtained.
+  return TelegramSignInRepositoryImpl(
+    TelegramSignInDataSource(
+      AuthApi(ref.read(dioProvider), baseUrl: AppConfig.baseurl),
+    ),
+  );
+}
+
+@riverpod
+SignInWithTelegramUseCase signInWithTelegramUseCase(Ref ref) {
+  return SignInWithTelegramUseCase(
+    telegramSignInRepository: ref.read(telegramSignInRepositoryProvider),
+    tokenRepository: ref.read(tokenRepositoryProvider),
   );
 }
 
@@ -243,8 +267,34 @@ class AuthController extends _$AuthController {
   FutureOr<User?> build() async {
     final accessToken = await ref.watch(accessTokenStateProvider.future);
 
-    if (accessToken == null) return null;
+    if (accessToken == null) {
+      await _signInWithTelegramLaunch();
+
+      return null;
+    }
 
     return await ref.read(getCurrentUserUseCaseProvider).call();
+  }
+
+  /// Inside the Telegram Mini App, opening the app is the whole sign-in
+  /// (EG-849): with no session on the device, the launch's `initData` is
+  /// redeemed here, and the token reload rebuilds this controller signed in.
+  /// Google's OAuth would refuse to run in Telegram's webview anyway.
+  ///
+  /// A refusal leaves a guest, never an error: the lobby still works, and the
+  /// next launch carries fresh `initData`. Nothing reloads then, so it cannot
+  /// loop.
+  Future<void> _signInWithTelegramLaunch() async {
+    final initData = ref.read(telegramInitDataProvider);
+
+    if (initData == null) return;
+
+    final result = await _guard(
+      () => ref.read(signInWithTelegramUseCaseProvider).call(initData),
+    );
+
+    if (result.hasError) return;
+
+    ref.invalidate(accessTokenStateProvider);
   }
 }

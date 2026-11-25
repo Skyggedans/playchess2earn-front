@@ -31,6 +31,15 @@ abstract class AuthApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// Redeems the Telegram Mini App's signed launch data (EG-849) for the same
+  /// token pair as `/auth/login`.
+  @POST('/auth/telegram')
+  Future<SignInResponse> telegramSignIn({
+    @Body() required TelegramSignInRequest request,
+    @Header('X-Device-Name') String? deviceName,
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   @POST('/auth/token')
   Future<RefreshTokenResponse> refreshToken({
     @Body() required RefreshTokenRequest request,

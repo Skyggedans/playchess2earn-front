@@ -12,6 +12,8 @@ import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
 import 'package:playchess2earn/src/core/diagnostics/zone_guard.dart';
 import 'package:playchess2earn/src/core/i18n/app_language_settings.dart';
+import 'package:playchess2earn/src/core/telegram/telegram_bridge.dart'
+    if (dart.library.js_interop) 'package:playchess2earn/src/core/telegram/telegram_bridge_web.dart';
 import 'package:playchess2earn/src/core/utils/platform.dart'
     if (dart.library.js_interop) 'package:playchess2earn/src/core/utils/platform_web.dart';
 
@@ -62,6 +64,10 @@ void main() {
     await _initFirebase();
 
     runApp(buildApp(scope));
+
+    // Inside the Telegram Mini App (EG-849): drop Telegram's placeholder and
+    // open to the full height. A no-op anywhere else.
+    signalTelegramReady();
   }, sink: () => container?.read(clientErrorSinkProvider));
 }
 
