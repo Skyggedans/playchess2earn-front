@@ -5,6 +5,29 @@ void main() {
   const origin = 'https://playinchess.com';
 
   group('resolveSeoMeta', () {
+    test(
+      'every head points at the PlayInChess card and no play-to-earn pitch',
+      () {
+        // EG-847: the card the server renders, so the head the app writes
+        // during navigation agrees with it.
+        for (final path in ['/', '/watch', '/players', '/terms', '/abc123']) {
+          final meta = resolveSeoMeta(Uri.parse(path), origin: origin);
+
+          expect(meta.ogImageUrl, '$origin/og-image-v2.png', reason: path);
+          expect(
+            meta.description.toLowerCase(),
+            isNot(contains('play-to-earn')),
+            reason: path,
+          );
+        }
+
+        expect(
+          resolveSeoMeta(Uri.parse('/'), origin: origin).description,
+          contains('for money or for free'),
+        );
+      },
+    );
+
     test('home carries the marketing title and root canonical', () {
       final meta = resolveSeoMeta(Uri.parse('/'), origin: origin);
 
