@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:money2/money2.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
@@ -11,6 +12,7 @@ import 'package:playchess2earn/src/features/create_game/domain/fair_play_default
 import 'package:playchess2earn/src/features/create_game/presentation/extensions.dart';
 import 'package:playchess2earn/src/features/create_game/presentation/sections/sections.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/lobby/integration/challenges.dart';
 import 'package:playchess2earn/src/features/recording/integration/capture_adapter.dart';
 import 'package:playchess2earn/src/features/recording/integration/providers.dart';
@@ -67,7 +69,10 @@ class ChallengeDialog extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = useState(_freshChallenge());
+    // Free play only where real money is off — a region that allows no stakes,
+    // or the Telegram Mini App (EG-849) — as the lobby form already is.
+    final isFreePlayOnly = !ref.watch(isRealMoneyAllowedProvider);
+    final draft = useState(_freshChallenge(isFreePlayOnly: isFreePlayOnly));
 
     // Whether Off or Full is the challenger's own pick, which from then on no
     // longer follows the stake — the form's draft keeps the same flag.
@@ -223,6 +228,7 @@ class ChallengeDialog extends HookConsumerWidget {
                 onGameUpdated: update,
                 balance: balance,
                 onAddFunds: addFunds,
+                isFreePlayOnly: isFreePlayOnly,
               ),
               if (isSignedIn && isBalanceFailed)
                 _BalanceFailedLine(
@@ -259,10 +265,11 @@ class ChallengeDialog extends HookConsumerWidget {
 }
 
 /// A fresh challenge: the form's starting terms, on the record when staked.
-Game _freshChallenge() {
+Game _freshChallenge({required bool isFreePlayOnly}) {
   final draft = Game.smartDefaults();
+  final bet = isFreePlayOnly ? Money.fromNum(0, isoCode: 'USDT') : draft.bet;
 
-  return draft.copyWith(recordable: !draft.bet.isZero);
+  return draft.copyWith(bet: bet, recordable: !bet.isZero);
 }
 
 /// Says the balance could not be read, with the one way forward beside it.
