@@ -29,7 +29,10 @@ COPY . .
 # that can read its frames. Declared here, not at the cache-buster below: an
 # ARG is in scope only from its own line, and the build must see it.
 ARG BUILD_ID
-RUN dart run tool/gen_config.dart prod \
+# prod for playinchess.com; test for the test-money site, whose build calls
+# test-api.playinchess.com (EG-852; the back's scripts/deploy.sh --test).
+ARG CONFIG_TARGET=prod
+RUN dart run tool/gen_config.dart ${CONFIG_TARGET} \
     && dart run slang \
     && dart run build_runner build --delete-conflicting-outputs \
     && flutter build web --dart-define-from-file=config.json \

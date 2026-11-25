@@ -1,31 +1,20 @@
-// Generates config.json + lib/app_config.dart for the chosen flavor.
-// Usage: dart run tool/gen_config.dart [dev|prod]
+// Generates config.json + lib/app_config.dart for the chosen target.
+// Usage: dart run tool/gen_config.dart [dev|prod|test]
+//
+// `test` is the test-money site (test.playinchess.com): the prod flavor with
+// the test API baked in; the Dockerfile builds it with CONFIG_TARGET=test.
 import 'dart:io';
 
-const _dev = <String, String>{};
-
-const _prod = <String, String>{
-  'baseUrl': 'https://api.playinchess.com',
-  'webSocketUrl': 'https://api.playinchess.com/ws',
-  // Configure the externally reachable LiveKit websocket URL before enabling
-  // production video rooms.
-  'liveKitUrl': 'wss://livekit.playinchess.com',
-  'googleClientId':
-      '46428390551-m84hcsr41o7igqrkei2e76rbvpoiprkf.apps.googleusercontent.com',
-  'googleClientIdWeb':
-      '46428390551-rkp8qmohits404noup38vhb0n1n236bt.apps.googleusercontent.com',
-  'googleAuthUrl': 'https://api.playinchess.com/oauth2/authorization/google',
-  'callbackUrlScheme': 'https://playinchess.com/auth',
-};
-
-const _overrides = <String, Map<String, String>>{'dev': _dev, 'prod': _prod};
+import 'config_targets.dart';
 
 Future<void> main(List<String> args) async {
-  final flavor = args.isNotEmpty ? args.first : 'dev';
-  final overrides = _overrides[flavor];
+  final name = args.isNotEmpty ? args.first : 'dev';
+  final target = configTargets[name];
 
-  if (overrides == null) {
-    stderr.writeln('Unknown flavor: $flavor (expected dev or prod)');
+  if (target == null) {
+    stderr.writeln(
+      'Unknown target: $name (expected ${configTargets.keys.join(', ')})',
+    );
     exit(1);
   }
 
@@ -34,8 +23,8 @@ Future<void> main(List<String> args) async {
     'dart_define',
     'generate',
     '--force',
-    '--FLAVOR=$flavor',
-    for (final entry in overrides.entries) '--${entry.key}=${entry.value}',
+    '--FLAVOR=${target.flavor}',
+    for (final entry in target.defines.entries) '--${entry.key}=${entry.value}',
   ];
 
   final result = await Process.start(
@@ -43,5 +32,6 @@ Future<void> main(List<String> args) async {
     cliArgs,
     mode: ProcessStartMode.inheritStdio,
   );
+
   exit(await result.exitCode);
 }
