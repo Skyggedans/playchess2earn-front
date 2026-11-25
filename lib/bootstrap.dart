@@ -108,6 +108,7 @@ import 'package:playchess2earn/src/features/shared/application/session_providers
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:playchess2earn/src/features/user/application/providers.dart';
 import 'package:playchess2earn/src/features/user/application/referral_claim_provider.dart';
+import 'package:playchess2earn/src/features/wallet/integration/widgets.dart';
 
 /// The root container: the app's observers, its retry rule and its wiring,
 /// then [extraOverrides] after them.
@@ -234,9 +235,14 @@ class ChessApp extends ConsumerWidget {
       theme: themeData,
       // The reality check lives here rather than on a route: it is an
       // interruption, not a destination, so it must not land in history.
+      // The test-money ribbon (EG-852) sits above every route, so the
+      // landing, the game page and each dialog are under it, and inside the
+      // scale, so its text is the size of the rest.
       builder: (context, child) => RealityCheckHost(
         navigatorKey: rootNavigatorKey,
-        child: GlobalUiScale(child: child),
+        child: GlobalUiScale(
+          child: TestMoneyRibbon(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

@@ -606,6 +606,10 @@ abstract final class E2eKeys {
   static const walletNoKycLimit = ValueKey<String>('e2e-wallet-no-kyc-limit');
   static const walletNoKycVerify = ValueKey<String>('e2e-wallet-no-kyc-verify');
 
+  /// The test-money site's ribbon above every page (EG-852), shown only where
+  /// `GET /crypto/network` answers TESTNET.
+  static const testMoneyRibbon = ValueKey<String>('e2e-test-money-ribbon');
+
   /// One withdrawal's row in the wallet's money history — the Wallet tab's and
   /// the history modal's — by its id.
   static ValueKey<String> walletHistoryWithdrawal(int id) =>

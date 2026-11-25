@@ -7,3 +7,6 @@ export 'package:playchess2earn/src/features/wallet/presentation/widgets/analysis
 export 'package:playchess2earn/src/features/wallet/presentation/widgets/balance_popover.dart'
     show BalancePopover, balancePopoverWidth;
 export 'package:playchess2earn/src/features/wallet/presentation/widgets/wallet_tab.dart';
+// The test-money site's ribbon (EG-852), wrapped around the whole app.
+export 'package:playchess2earn/src/features/wallet/presentation/widgets/test_money_ribbon.dart'
+    show TestMoneyRibbon;

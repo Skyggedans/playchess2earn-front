@@ -203,6 +203,13 @@
     "eth": "Ethereum",
     "trx": "Tron"
   },
+  "networkChainTestnet": {
+    "eth": "Ethereum Sepolia (test)",
+    "trx": "Tron Nile (test)"
+  },
+  "testSite": {
+    "ribbon": "Test site — test money. Nothing here is real."
+  },
   "token": {
     "usdt": "USDT",
     "usdc": "USDC"

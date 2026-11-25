@@ -7,6 +7,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/kyc/integration/providers.dart';
+import 'package:playchess2earn/src/features/wallet/application/network_mode_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/steps/deposit_pay_step.dart';
 
@@ -68,6 +69,9 @@ Future<void> _pump(WidgetTester tester, KycStatus status) async {
       key: UniqueKey(),
       overrides: [
         kycStandingProvider.overrideWith((ref) async => _standing(status)),
+        // The pay step names test chains on the test site (EG-852); here the
+        // real site's, with no request to the server.
+        walletNetworkModeProvider.overrideWith((ref) async => .off),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(

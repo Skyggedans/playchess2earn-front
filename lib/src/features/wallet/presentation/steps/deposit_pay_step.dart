@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
+import 'package:playchess2earn/src/features/wallet/application/network_mode_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/wallet_format.dart';
 import 'package:playchess2earn/src/features/wallet/presentation/widgets/deposit_bits.dart';
@@ -13,7 +15,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 ///
 /// The countdown is on the request, not the address: the address is permanent
 /// and anything sent to it is credited whether this reaches zero or not.
-class DepositPayStep extends HookWidget {
+class DepositPayStep extends HookConsumerWidget {
   const DepositPayStep({super.key, required this.intent, this.sendUsd});
 
   final WalletDepositIntent intent;
@@ -23,8 +25,9 @@ class DepositPayStep extends HookWidget {
   final double? sendUsd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
+    final isTestnet = ref.watch(walletNetworkModeProvider).value == .testnet;
 
     final now = useState(DateTime.now());
 
@@ -33,7 +36,10 @@ class DepositPayStep extends HookWidget {
     final left = intent.expiresAt.difference(now.value);
     final amountUsd = sendUsd ?? intent.expectedAmountUsd;
 
+    // "Send only USDC on Ethereum Sepolia (test)" on the test site (EG-852).
     final networkLabel = switch (intent.network) {
+      .eth when isTestnet => t.networkChainTestnet.eth,
+      .trx when isTestnet => t.networkChainTestnet.trx,
       .eth => t.network.eth,
       .trx => t.network.trx,
     };

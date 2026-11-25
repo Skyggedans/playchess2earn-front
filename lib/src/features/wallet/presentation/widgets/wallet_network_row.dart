@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
+import 'package:playchess2earn/src/features/wallet/application/network_mode_provider.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
 
 /// One selectable network, as both the deposit and the withdrawal forms draw
 /// it: a radio dot, the token standard with the chain it runs on beside it, and
 /// on the right whatever the form knows about moving money there — a payout's
 /// fee and time, or a deposit's confirmations.
-class WalletNetworkRow extends StatelessWidget {
+///
+/// On the test-money site the chain reads as its testnet — Sepolia, Nile — and
+/// says it is a test (EG-852), so nobody sends real coins to a test address.
+class WalletNetworkRow extends ConsumerWidget {
   const WalletNetworkRow({
     super.key,
     required this.network,
@@ -24,8 +29,9 @@ class WalletNetworkRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.wallet;
+    final isTestnet = ref.watch(walletNetworkModeProvider).value == .testnet;
 
     final name = switch (network) {
       .eth => t.networkName.eth,
@@ -33,6 +39,8 @@ class WalletNetworkRow extends StatelessWidget {
     };
 
     final chain = switch (network) {
+      .eth when isTestnet => t.networkChainTestnet.eth,
+      .trx when isTestnet => t.networkChainTestnet.trx,
       .eth => t.networkChain.eth,
       .trx => t.networkChain.trx,
     };
