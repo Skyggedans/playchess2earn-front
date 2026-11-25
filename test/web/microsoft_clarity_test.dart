@@ -40,7 +40,7 @@ void main() {
   });
 
   test('only the production host loads it, so local runs send nothing', () {
-    expect(clarity, contains(r'/(^|\.)playinchess\.com$/'));
+    expect(clarity, contains(r'/^(www\.)?playinchess\.com$/'));
   });
 
   test('it is in the head, before the app boots', () {

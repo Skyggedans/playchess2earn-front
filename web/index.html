@@ -122,12 +122,13 @@
   <!-- Google tag (EG-828): the snippet GA4 gives for the playinchess.com web
        stream, whose tags are configured on Google's side. Same dataLayer and
        gtag('js') as Google's, but the loader is added from script so it runs
-       only on playinchess.com and its subdomains and local and dev runs send
-       nothing. The app uses the path URL strategy, so client-side navigation
-       is a history change GA4's enhanced measurement counts as a page view. -->
+       only on playinchess.com and www, so the test-money site
+       (test.playinchess.com, EG-852), local and dev runs send nothing. The
+       app uses the path URL strategy, so client-side navigation is a history
+       change GA4's enhanced measurement counts as a page view. -->
   <script>
     (function () {
-      if (!/(^|\.)playinchess\.com$/.test(location.hostname)) return;
+      if (!/^(www\.)?playinchess\.com$/.test(location.hostname)) return;
 
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { dataLayer.push(arguments); };
@@ -146,7 +147,7 @@
        Google tag above: calls made before the loader arrives are queued. -->
   <script>
     (function () {
-      if (!/(^|\.)playinchess\.com$/.test(location.hostname)) return;
+      if (!/^(www\.)?playinchess\.com$/.test(location.hostname)) return;
 
       window.clarity = window.clarity || function () {
         (window.clarity.q = window.clarity.q || []).push(arguments);
