@@ -226,6 +226,12 @@ e2e-web:
     ACCEPT_TIMEOUT_MS: '1200000'
     TIMEOUT_MS: '1500000'
     PLAYWRIGHT_BROWSERS_PATH: /ci-cache/ms-playwright
+    # A job that hits `timeout` skips after_script altogether, and with it the
+    # stack's teardown: on 2026-11-25 the Anvil chain it left behind filled the
+    # stand's memory overnight and took the site down (EG-858). Ending the
+    # script first leaves the teardown its own minutes inside the wall.
+    RUNNER_SCRIPT_TIMEOUT: 140m
+    RUNNER_AFTER_SCRIPT_TIMEOUT: 5m
     LANG: C.UTF-8
     LC_ALL: C.UTF-8
   script:
