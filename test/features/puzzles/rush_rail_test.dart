@@ -100,9 +100,17 @@ void main() {
 
     expect(find.textContaining('combo'), findsNothing);
 
+    // The chip names the multiplier the next solve is scored at, the
+    // server's `1 + min(combo, maxComboBonus)`, not the length of the streak:
+    // on a three-solve streak the next solve is worth four times the base.
     await _pump(tester, _session(combo: 3));
 
-    expect(find.textContaining('×3 combo'), findsOneWidget);
+    expect(find.textContaining('×4 combo'), findsOneWidget);
+
+    // And it stops where the server's bonus does.
+    await _pump(tester, _session(combo: 9));
+
+    expect(find.textContaining('×5 combo'), findsOneWidget);
   });
 
   testWidgets('cash out is refused below the target', (tester) async {
