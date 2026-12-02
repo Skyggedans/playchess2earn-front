@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
@@ -8,11 +10,16 @@ import 'package:playchess2earn/src/features/puzzles/presentation/puzzle_mode_loo
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_clock.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_hearts.dart';
 
+/// The ceiling on the combo bonus: the back's `PuzzleProperties.maxComboBonus`,
+/// which no deployment overrides. The mockup caps it at the same 4.
+const int puzzleMaxComboBonus = 4;
+
 /// The Rush side panel: clock, lives, score, and the cash-out.
 ///
-/// Every number here is the server's. The clock is the one thing interpolated
-/// locally, and even that counts down from the deadline the server stamped
-/// rather than from a duration the client started.
+/// Every number here is the server's. The clock is interpolated locally, and
+/// even that counts down from the deadline the server stamped rather than from
+/// a duration the client started; the combo multiplier is worked out from the
+/// server's streak and the bonus ceiling above.
 class RushRail extends StatelessWidget {
   const RushRail({
     super.key,
@@ -32,6 +39,9 @@ class RushRail extends StatelessWidget {
     final target = _session.targetSolves ?? 0;
     final solved = you?.solved ?? 0;
     final combo = you?.combo ?? 0;
+    // What the next solve is scored at: the server's
+    // `1 + min(combo, maxComboBonus)`, not the length of the streak.
+    final comboMultiplier = 1 + min(combo, puzzleMaxComboBonus);
     final isTargetHit = target > 0 && solved >= target;
     final progress = target == 0 ? 0.0 : (solved / target).clamp(0.0, 1.0);
     final accent = _session.mode.accent;
@@ -76,7 +86,7 @@ class RushRail extends StatelessWidget {
               ),
               if (combo > 1) ...[
                 const SizedBox(height: 10),
-                Pill(child: Text('🔥 ${t.combo(count: combo)}')),
+                Pill(child: Text('🔥 ${t.combo(count: comboMultiplier)}')),
               ],
             ],
           ),
