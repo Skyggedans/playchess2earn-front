@@ -1,4 +1,10 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/board_vote.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournament_votes_repository.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_board_votes_use_case.dart';
 
 /// Shared arena fixtures, in the shape of `players_fixtures.dart`.
 ///
@@ -178,3 +184,26 @@ TournamentStandingsPage standingsPageFixture({
   paidPlaces: paidPlaces,
   serverNow: fixtureNow,
 );
+
+/// The "who wins?" row on a live board with nothing behind it — no tallies, a
+/// silent topic and no viewer — so a test of the boards grid opens neither a
+/// request nor a socket.
+List<Override> quietBoardVotes() => [
+  getBoardVotesUseCaseProvider.overrideWithValue(
+    GetBoardVotesUseCase(repository: _NoBoardVotes()),
+  ),
+  boardVoteCountsProvider.overrideWith((ref, id) => const Stream.empty()),
+  currentUserProvider.overrideWith((ref) async => null),
+];
+
+class _NoBoardVotes implements TournamentVotesRepository {
+  @override
+  Future<List<BoardVoteTally>> getVotes(String tournamentId) async => [];
+
+  @override
+  Future<BoardVoteTally> vote({
+    required String tournamentId,
+    required String gameId,
+    required BoardVotePick pick,
+  }) => throw UnimplementedError();
+}

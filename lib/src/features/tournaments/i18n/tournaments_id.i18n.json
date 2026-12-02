@@ -515,7 +515,17 @@
     "recTooltip": "Direkam — layar, mikrofon, dan kamera direkam dalam permainan ini",
     "emptyUpcoming": "Belum ada permainan — papan dibuka saat turnamen dimulai",
     "emptyFinished": "Turnamen telah berakhir",
-    "cantLoad": "Papan sedang menyusul."
+    "cantLoad": "Papan sedang menyusul.",
+    "voteWhoWins": "Siapa menang?",
+    "voteVotes(param=count)": {
+      "other": "{count} suara"
+    },
+    "voteCrowd": "Penonton · {count}",
+    "voteWhite": "Putih",
+    "voteDraw": "Remis",
+    "voteBlack": "Hitam",
+    "voteLegend": "P {white} · R {draw} · H {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Pemain teratas",

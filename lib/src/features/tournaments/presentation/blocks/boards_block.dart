@@ -14,6 +14,7 @@ import 'package:playchess2earn/src/features/tournaments/application/tournaments_
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/tournament_format.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/arena_reactions.dart';
+import 'package:playchess2earn/src/features/tournaments/presentation/widgets/board_vote_row.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 /// What the arena is playing right now.
@@ -191,6 +192,14 @@ class _BoardCard extends StatelessWidget {
                 onSignIn: () => const SignInRoute().go(context),
               ),
               const SizedBox(height: 10),
+              // The gap under it is its own: the row is nothing until the
+              // tallies load, and for good on a server without them.
+              BoardVoteRow(
+                tournamentId: tournamentId,
+                board: board,
+                padding: const EdgeInsets.only(bottom: 10),
+                onSignIn: () => const SignInRoute().go(context),
+              ),
               _WatchCall(watchers: board.watchers, onWatch: onTap),
             ],
           ],

@@ -518,7 +518,18 @@
     "recTooltip": "Enregistrée — l'écran, le micro et la caméra sont capturés pendant cette partie",
     "emptyUpcoming": "Pas encore de parties — les échiquiers s'ouvrent au début du tournoi",
     "emptyFinished": "Le tournoi est terminé",
-    "cantLoad": "Les échiquiers se mettent à jour."
+    "cantLoad": "Les échiquiers se mettent à jour.",
+    "voteWhoWins": "Qui gagne ?",
+    "voteVotes(param=count)": {
+      "one": "{count} vote",
+      "other": "{count} votes"
+    },
+    "voteCrowd": "Public · {count}",
+    "voteWhite": "Blancs",
+    "voteDraw": "Nulle",
+    "voteBlack": "Noirs",
+    "voteLegend": "B {white} · = {draw} · N {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Meilleurs joueurs",

@@ -131,6 +131,11 @@ abstract final class Palette {
   static const pieceWhite = Color(0xFFF3ECDD); // warm cream, White pieces/side
   static const pieceBlack = Color(0xFF14183A); // deep navy, Black pieces/side
 
+  // ---- the crowd's "who wins?" split (design tournament-v2.css `.t2vote-bar`;
+  // its White share is [pieceWhite]) ----
+  static const voteDraw = Color(0xFF5A608C); // slate between the two sides
+  static const voteBlack = Color(0xFF2B3060); // Black's share, lifted off navy3
+
   // ---- game-screen panel shades ----
   static const navyPanel = Color(0xFF0E1540); // raised blue panel / icon tiles
   static const navyVideoTile = Color(0xFF0C1130); // video tile backdrop

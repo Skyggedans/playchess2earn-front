@@ -67,6 +67,7 @@ Future<void> _pump(WidgetTester tester, {required bool isRecorded}) async {
       key: UniqueKey(),
       overrides: [
         sessionAccessTokenProvider.overrideWithValue(null),
+        ...quietBoardVotes(),
         tournamentBoardsProvider.overrideWith((ref, id) async => [_board]),
         tournamentProvider.overrideWith2(
           (_) => _FakeTournament(

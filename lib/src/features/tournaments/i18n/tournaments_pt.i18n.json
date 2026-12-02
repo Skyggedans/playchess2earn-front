@@ -518,7 +518,18 @@
     "recTooltip": "Gravada — tela, microfone e câmera são capturados nesta partida",
     "emptyUpcoming": "Ainda sem partidas — os tabuleiros abrem quando o torneio começar",
     "emptyFinished": "O torneio terminou",
-    "cantLoad": "Os tabuleiros estão se atualizando."
+    "cantLoad": "Os tabuleiros estão se atualizando.",
+    "voteWhoWins": "Quem vence?",
+    "voteVotes(param=count)": {
+      "one": "{count} voto",
+      "other": "{count} votos"
+    },
+    "voteCrowd": "Público · {count}",
+    "voteWhite": "Brancas",
+    "voteDraw": "Empate",
+    "voteBlack": "Pretas",
+    "voteLegend": "B {white} · E {draw} · P {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Melhores jogadores",

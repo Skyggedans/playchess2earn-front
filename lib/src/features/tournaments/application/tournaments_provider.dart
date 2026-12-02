@@ -8,16 +8,22 @@ import 'package:playchess2earn/src/features/tournaments/application/tournament_l
 import 'package:playchess2earn/src/features/tournaments/data/api/tournaments_api.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/tournaments/data/datasources/tournament_topics.dart';
+import 'package:playchess2earn/src/features/tournaments/data/mappers/tournaments_mapper.dart';
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournament_reactions_repository_impl.dart';
+import 'package:playchess2earn/src/features/tournaments/data/repositories/tournament_votes_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/data/repositories/tournaments_repository_impl.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/arena_reaction.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/board_vote.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournament_reactions_repository.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournament_votes_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournaments_repository.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/tournament_live_merge.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/cancel_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/cast_board_vote_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/clear_tournament_reminder_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/create_tournament_use_case.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_board_votes_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_calendar_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_config_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_eligibility_use_case.dart';
@@ -218,6 +224,131 @@ SendArenaReactionUseCase sendArenaReactionUseCase(Ref ref) =>
     SendArenaReactionUseCase(
       repository: ref.watch(tournamentReactionsRepositoryProvider),
     );
+
+/// Where a pick is cast: it needs an account to count it against.
+@riverpod
+TournamentVotesRepository tournamentVotesRepository(Ref ref) =>
+    TournamentVotesRepositoryImpl(
+      api: TournamentsApi(
+        ref.watch(authorizedDioProvider),
+        baseUrl: AppConfig.baseurl,
+      ),
+    );
+
+/// The tallies are public, so a guest reads them without a token.
+@riverpod
+TournamentVotesRepository publicTournamentVotesRepository(Ref ref) =>
+    TournamentVotesRepositoryImpl(
+      api: TournamentsApi(ref.watch(dioProvider), baseUrl: AppConfig.baseurl),
+    );
+
+/// Read with the token when there is a session, so each board comes back with
+/// the viewer's own pick; without one for a guest.
+@riverpod
+GetBoardVotesUseCase getBoardVotesUseCase(Ref ref) {
+  final hasSession = ref.watch(sessionAccessTokenProvider) != null;
+
+  return GetBoardVotesUseCase(
+    repository: hasSession
+        ? ref.watch(tournamentVotesRepositoryProvider)
+        : ref.watch(publicTournamentVotesRepositoryProvider),
+  );
+}
+
+@riverpod
+CastBoardVoteUseCase castBoardVoteUseCase(Ref ref) => CastBoardVoteUseCase(
+  repository: ref.watch(tournamentVotesRepositoryProvider),
+);
+
+/// The crowd's counts on the boards of [tournamentId], as they move.
+@riverpod
+TournamentVotesRealtimeDataSource tournamentVotesRealtime(
+  Ref ref,
+  String tournamentId,
+) => TournamentVotesRealtimeDataSource(
+  ref.watch(publicStompChannelProvider(TournamentTopics.votes(tournamentId))),
+);
+
+/// One board's counts after every vote counted on it — counts only, never a
+/// pick: the topic is everybody's.
+@riverpod
+Stream<BoardVoteTally> boardVoteCounts(Ref ref, String tournamentId) => ref
+    .watch(tournamentVotesRealtimeProvider(tournamentId))
+    .watchTallies()
+    .map(boardVoteTallyModelToEntity);
+
+/// "Who wins?" on every board of [tournamentId], by game id.
+///
+/// A board missing from the map has no votes yet. The counts follow the
+/// topic; the viewer's own pick comes only from the REST answers and survives
+/// every frame.
+@riverpod
+class TournamentBoardVotesNotifier extends _$TournamentBoardVotesNotifier {
+  @override
+  Future<Map<String, BoardVoteTally>> build(String tournamentId) async {
+    // Before the await, as everywhere in this file: a listener attached after
+    // the round trip may land on a ref the closed page already disposed.
+    ref.listen(boardVoteCountsProvider(tournamentId), (_, next) {
+      final frame = next.value;
+      final current = state.value;
+
+      if (frame == null || current == null) return;
+
+      state = AsyncData({
+        ...current,
+        frame.gameId: frame.copyWith(mine: current[frame.gameId]?.mine),
+      });
+    });
+
+    final tallies = await ref
+        .watch(getBoardVotesUseCaseProvider)
+        .call(tournamentId);
+
+    return {for (final tally in tallies) tally.gameId: tally};
+  }
+
+  /// Casts [pick] on [gameId], showing it at once; the server's answer then
+  /// replaces the guess, and a refusal — the board just ended, or the viewer
+  /// plays on it — puts the question back.
+  Future<void> cast(String gameId, BoardVotePick pick) async {
+    final current = state.value;
+
+    if (current == null) return;
+
+    final before = current[gameId] ?? BoardVoteTally(gameId: gameId);
+
+    if (before.mine != null) return;
+
+    final guess = switch (pick) {
+      .white => before.copyWith(white: before.white + 1, mine: pick),
+      .draw => before.copyWith(draw: before.draw + 1, mine: pick),
+      .black => before.copyWith(black: before.black + 1, mine: pick),
+    };
+
+    state = AsyncData({...current, gameId: guess});
+
+    try {
+      final answer = await ref
+          .read(castBoardVoteUseCaseProvider)
+          .call(tournamentId: tournamentId, gameId: gameId, pick: pick);
+
+      if (!ref.mounted) return;
+
+      state = AsyncData({...?state.value, gameId: answer});
+    } catch (_) {
+      if (!ref.mounted) return;
+
+      // A frame off the topic may have replaced the guess meanwhile; its
+      // counts are the server's, so only the pick is taken back.
+      final now = state.value?[gameId];
+
+      state = AsyncData({
+        ...?state.value,
+        gameId: now == null || now == guess ? before : now.copyWith(mine: null),
+      });
+    }
+  }
+}
 
 /// One page of the schedule for a fully-resolved filter.
 ///

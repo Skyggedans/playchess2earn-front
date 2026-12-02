@@ -524,7 +524,20 @@
     "recTooltip": "С записью — в этой партии записываются экран, микрофон и камера",
     "emptyUpcoming": "Партий пока нет — доски откроются с началом турнира",
     "emptyFinished": "Турнир окончен",
-    "cantLoad": "Доски обновляются."
+    "cantLoad": "Доски обновляются.",
+    "voteWhoWins": "Кто победит?",
+    "voteVotes(param=count)": {
+      "one": "{count} голос",
+      "few": "{count} голоса",
+      "many": "{count} голосов",
+      "other": "{count} голоса"
+    },
+    "voteCrowd": "Зрители · {count}",
+    "voteWhite": "Белые",
+    "voteDraw": "Ничья",
+    "voteBlack": "Чёрные",
+    "voteLegend": "Б {white} · Н {draw} · Ч {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Лучшие игроки",

@@ -518,7 +518,18 @@
     "recTooltip": "Grabada — en esta partida se capturan pantalla, micrófono y cámara",
     "emptyUpcoming": "Aún no hay partidas — los tableros se abren cuando empieza el torneo",
     "emptyFinished": "El torneo terminó",
-    "cantLoad": "Los tableros se están poniendo al día."
+    "cantLoad": "Los tableros se están poniendo al día.",
+    "voteWhoWins": "¿Quién gana?",
+    "voteVotes(param=count)": {
+      "one": "{count} voto",
+      "other": "{count} votos"
+    },
+    "voteCrowd": "Público · {count}",
+    "voteWhite": "Blancas",
+    "voteDraw": "Tablas",
+    "voteBlack": "Negras",
+    "voteLegend": "B {white} · T {draw} · N {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Mejores jugadores",

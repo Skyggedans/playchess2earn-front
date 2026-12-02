@@ -518,7 +518,18 @@
     "recTooltip": "Recorded — screen, microphone and camera are captured this game",
     "emptyUpcoming": "No games yet — boards open when the tournament starts",
     "emptyFinished": "The tournament is over",
-    "cantLoad": "The boards are catching up."
+    "cantLoad": "The boards are catching up.",
+    "voteWhoWins": "Who wins?",
+    "voteVotes(param=count)": {
+      "one": "{count} vote",
+      "other": "{count} votes"
+    },
+    "voteCrowd": "Crowd · {count}",
+    "voteWhite": "White",
+    "voteDraw": "Draw",
+    "voteBlack": "Black",
+    "voteLegend": "W {white} · D {draw} · B {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Top players",

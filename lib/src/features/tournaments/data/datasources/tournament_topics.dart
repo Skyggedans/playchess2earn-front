@@ -16,6 +16,11 @@ abstract final class TournamentTopics {
   static String reactions(String tournamentId) =>
       '/topic/tournament/$tournamentId/reactions';
 
+  /// The crowd's "who wins?" counts, one board per frame. Under the arena
+  /// topic's subscribe rule like the reactions, so a guest may follow it too.
+  static String votes(String tournamentId) =>
+      '/topic/tournament/$tournamentId/votes';
+
   /// The signed-in player's own arena channel — pairing, rank, payout. Guarded
   /// server-side so only its owner may subscribe.
   static String user(int userId) => '/topic/user/$userId/tournament';

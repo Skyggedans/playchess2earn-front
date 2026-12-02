@@ -114,6 +114,24 @@ abstract class TournamentsApi {
     @CancelRequest() CancelToken? cancelToken,
   });
 
+  /// The crowd's "who wins?" counts on the boards in play. Public; with a token
+  /// each board also carries the viewer's own pick.
+  @GET('/tournaments/{tournamentId}/votes')
+  Future<List<BoardVoteTallyModel>> getVotes(
+    @Path('tournamentId') String tournamentId, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// The viewer's "who wins?" pick on one board. One per account per board: a
+  /// second answers with the first pick.
+  @POST('/tournaments/{tournamentId}/boards/{gameId}/vote')
+  Future<BoardVoteTallyModel> vote(
+    @Path('tournamentId') String tournamentId,
+    @Path('gameId') String gameId,
+    @Body() Map<String, dynamic> body, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
   /// A reaction to a running arena; it comes back on the reactions topic.
   @POST('/tournaments/{tournamentId}/reactions')
   Future<void> react(

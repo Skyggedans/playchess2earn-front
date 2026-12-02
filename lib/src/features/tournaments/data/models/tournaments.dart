@@ -459,6 +459,28 @@ abstract class TournamentUserStompModel with _$TournamentUserStompModel {
       _$TournamentUserStompModelFromJson(json);
 }
 
+/// Mirrors the backend `BoardVotePick`.
+enum TournamentModelBoardVotePick { WHITE, DRAW, BLACK, UNKNOWN }
+
+/// The crowd's "who wins?" counts on one board.
+///
+/// The same shape answers the REST read, the vote and the topic; only the
+/// first two fill [mine], and only for a signed-in viewer who has picked.
+@Freezed(copyWith: false, equal: false)
+abstract class BoardVoteTallyModel with _$BoardVoteTallyModel {
+  const factory BoardVoteTallyModel({
+    required String gameId,
+    @Default(0) int white,
+    @Default(0) int draw,
+    @Default(0) int black,
+    @JsonKey(unknownEnumValue: TournamentModelBoardVotePick.UNKNOWN)
+    TournamentModelBoardVotePick? mine,
+  }) = _BoardVoteTallyModel;
+
+  factory BoardVoteTallyModel.fromJson(Map<String, dynamic> json) =>
+      _$BoardVoteTallyModelFromJson(json);
+}
+
 /// One player on a live board.
 @Freezed(copyWith: false, equal: false)
 abstract class TournamentBoardPlayerModel with _$TournamentBoardPlayerModel {

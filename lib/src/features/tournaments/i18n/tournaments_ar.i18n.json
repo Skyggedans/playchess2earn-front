@@ -530,7 +530,22 @@
     "recTooltip": "مسجَّلة: تُلتقط الشاشة والميكروفون والكاميرا في هذه المباراة",
     "emptyUpcoming": "لا مباريات بعد، وتُفتح الرقع عند بدء البطولة",
     "emptyFinished": "انتهت البطولة",
-    "cantLoad": "جارٍ تحديث الرقع."
+    "cantLoad": "جارٍ تحديث الرقع.",
+    "voteWhoWins": "من سيفوز؟",
+    "voteVotes(param=count)": {
+      "zero": "لا أصوات",
+      "one": "صوت واحد",
+      "two": "صوتان",
+      "few": "{count} أصوات",
+      "many": "{count} صوتًا",
+      "other": "{count} صوت"
+    },
+    "voteCrowd": "الجمهور · {count}",
+    "voteWhite": "الأبيض",
+    "voteDraw": "تعادل",
+    "voteBlack": "الأسود",
+    "voteLegend": "أب {white} · تع {draw} · أس {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "أفضل اللاعبين",

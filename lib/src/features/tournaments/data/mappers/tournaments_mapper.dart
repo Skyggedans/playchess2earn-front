@@ -7,6 +7,7 @@ import 'package:playchess2earn/src/features/shared/data/mappers/game_enum_conver
 import 'package:playchess2earn/src/features/shared/domain/enums/event_class.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_enums.dart';
 import 'package:playchess2earn/src/features/tournaments/data/models/tournaments.dart';
+import 'package:playchess2earn/src/features/tournaments/domain/entities/board_vote.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
 import 'tournaments_mapper.auto_mappr.dart';
 
@@ -98,6 +99,9 @@ import 'tournaments_mapper.auto_mappr.dart';
       Field('lastMoveAt', custom: TournamentsMapper.boardLastMoveAt),
     ],
   ),
+  MapType<BoardVoteTallyModel, BoardVoteTally>(
+    fields: [Field('mine', custom: TournamentsMapper.voteMine)],
+  ),
   MapType<TournamentLeaderRowModel, TournamentLeaderRow>(),
   MapType<TournamentReachModel, TournamentReach>(),
   MapType<TournamentSpeedRecordModel, TournamentSpeedRecord>(),
@@ -161,6 +165,16 @@ class TournamentsMapper extends $TournamentsMapper {
 
   static DateTime userEventServerNow(TournamentUserStompModel model) =>
       DateTime.fromMillisecondsSinceEpoch(model.serverNow);
+
+  /// A pick this build does not know is no pick: drawn as one of the three it
+  /// is not, it would tick a side the viewer never chose.
+  static BoardVotePick? voteMine(BoardVoteTallyModel model) =>
+      switch (model.mine) {
+        .WHITE => .white,
+        .DRAW => .draw,
+        .BLACK => .black,
+        .UNKNOWN || null => null,
+      };
 
   /// The calendar's day key is an ISO local date in UTC — the server does no
   /// timezone arithmetic, so the client parses it as UTC and re-buckets itself.
@@ -431,3 +445,12 @@ TournamentEligibility tournamentEligibilityModelToEntity(
   TournamentEligibilityModel source,
 ) => TournamentsMapper()
     .convert<TournamentEligibilityModel, TournamentEligibility>(source);
+
+BoardVoteTally boardVoteTallyModelToEntity(BoardVoteTallyModel source) =>
+    TournamentsMapper().convert<BoardVoteTallyModel, BoardVoteTally>(source);
+
+List<BoardVoteTally> boardVoteTalliesToEntities(
+  List<BoardVoteTallyModel> source,
+) => TournamentsMapper()
+    .convertIterable<BoardVoteTallyModel, BoardVoteTally>(source)
+    .toList();

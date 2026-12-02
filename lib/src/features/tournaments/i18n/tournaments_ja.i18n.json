@@ -515,7 +515,17 @@
     "recTooltip": "録画中：この対局では画面・マイク・カメラが記録されます",
     "emptyUpcoming": "まだ対局はありません。トーナメント開始時に盤が開きます",
     "emptyFinished": "トーナメントは終了しました",
-    "cantLoad": "盤を更新中です。"
+    "cantLoad": "盤を更新中です。",
+    "voteWhoWins": "どちらが勝つ？",
+    "voteVotes(param=count)": {
+      "other": "{count}票"
+    },
+    "voteCrowd": "観客 · {count}",
+    "voteWhite": "白",
+    "voteDraw": "引き分け",
+    "voteBlack": "黒",
+    "voteLegend": "白 {white} · 分 {draw} · 黒 {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "トッププレイヤー",

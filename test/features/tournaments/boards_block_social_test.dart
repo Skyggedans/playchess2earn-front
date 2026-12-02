@@ -5,14 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
 import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/tournaments/application/tournaments_provider.dart';
-import 'package:playchess2earn/src/features/tournaments/domain/entities/board_vote.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/entities/tournaments.dart';
-import 'package:playchess2earn/src/features/tournaments/domain/repositories/tournament_votes_repository.dart';
-import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_board_votes_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/blocks/boards_block.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/arena_reactions.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/board_vote_row.dart';
@@ -192,11 +188,7 @@ Future<void> _pump(WidgetTester tester, List<TournamentBoard> boards) async {
           (_) => _FakeTournament(tournamentFixture()),
         ),
         sessionAccessTokenProvider.overrideWithValue(null),
-        currentUserProvider.overrideWith((ref) async => null),
-        getBoardVotesUseCaseProvider.overrideWithValue(
-          GetBoardVotesUseCase(repository: _NoVotes()),
-        ),
-        boardVoteCountsProvider.overrideWith((ref, id) => const Stream.empty()),
+        ...quietBoardVotes(),
       ],
       child: TranslationProvider(
         child: MaterialApp.router(
@@ -211,18 +203,6 @@ Future<void> _pump(WidgetTester tester, List<TournamentBoard> boards) async {
 
   await tester.pump();
   await tester.pump();
-}
-
-class _NoVotes implements TournamentVotesRepository {
-  @override
-  Future<List<BoardVoteTally>> getVotes(String tournamentId) async => [];
-
-  @override
-  Future<BoardVoteTally> vote({
-    required String tournamentId,
-    required String gameId,
-    required BoardVotePick pick,
-  }) => throw UnimplementedError();
 }
 
 class _FakeTournament extends TournamentNotifier {

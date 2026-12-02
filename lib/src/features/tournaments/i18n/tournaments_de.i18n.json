@@ -518,7 +518,18 @@
     "recTooltip": "Aufgezeichnet – Bildschirm, Mikrofon und Kamera werden in dieser Partie erfasst",
     "emptyUpcoming": "Noch keine Partien – die Bretter öffnen mit dem Turnierstart",
     "emptyFinished": "Das Turnier ist vorbei",
-    "cantLoad": "Die Bretter werden aktualisiert."
+    "cantLoad": "Die Bretter werden aktualisiert.",
+    "voteWhoWins": "Wer gewinnt?",
+    "voteVotes(param=count)": {
+      "one": "{count} Stimme",
+      "other": "{count} Stimmen"
+    },
+    "voteCrowd": "Publikum · {count}",
+    "voteWhite": "Weiß",
+    "voteDraw": "Remis",
+    "voteBlack": "Schwarz",
+    "voteLegend": "W {white} · R {draw} · S {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "Top-Spieler",

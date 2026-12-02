@@ -515,7 +515,17 @@
     "recTooltip": "录制中——本局将记录屏幕、麦克风和摄像头",
     "emptyUpcoming": "暂无对局——锦标赛开始后棋盘开放",
     "emptyFinished": "锦标赛已结束",
-    "cantLoad": "棋盘正在同步中。"
+    "cantLoad": "棋盘正在同步中。",
+    "voteWhoWins": "谁会赢？",
+    "voteVotes(param=count)": {
+      "other": "{count} 票"
+    },
+    "voteCrowd": "观众 · {count}",
+    "voteWhite": "白方",
+    "voteDraw": "和棋",
+    "voteBlack": "黑方",
+    "voteLegend": "白 {white} · 和 {draw} · 黑 {black}",
+    "voteMine": " — ✓ {pick}"
   },
   "leaderboard": {
     "title": "顶尖棋手",

@@ -49,3 +49,20 @@ class TournamentReactionsRealtimeDataSource {
   Stream<Object?> watchKinds() =>
       _channel.stream.map((data) => (data as Map<String, dynamic>)['kind']);
 }
+
+/// The crowd's "who wins?" counts on every board of one arena.
+///
+/// Public, like the scoreboard: a frame is the counts of one board after a
+/// vote, and never says whose vote it was.
+class TournamentVotesRealtimeDataSource {
+  const TournamentVotesRealtimeDataSource(this._channel);
+
+  final StompClientChannel _channel;
+
+  /// The topic actually subscribed to — the seam a destination test reads.
+  String get destination => _channel.destination;
+
+  Stream<BoardVoteTallyModel> watchTallies() => _channel.stream.map(
+    (data) => BoardVoteTallyModel.fromJson(data as Map<String, dynamic>),
+  );
+}

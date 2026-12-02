@@ -169,10 +169,13 @@ void main() {
               id,
             ).overrideWith((ref) => Completer<List<TournamentBoard>>().future),
           ],
+          // Scrolled, as on the page: a live card is taller than this view.
           child: _app(
-            const BoardsBlock(
-              tournamentId: id,
-              status: TournamentStatus.running,
+            const SingleChildScrollView(
+              child: BoardsBlock(
+                tournamentId: id,
+                status: TournamentStatus.running,
+              ),
             ),
           ),
         ),
@@ -193,10 +196,13 @@ void main() {
               (ref) => Future<List<TournamentBoard>>.error('down'),
             ),
           ],
+          // Scrolled, as on the page: a live card is taller than this view.
           child: _app(
-            const BoardsBlock(
-              tournamentId: id,
-              status: TournamentStatus.running,
+            const SingleChildScrollView(
+              child: BoardsBlock(
+                tournamentId: id,
+                status: TournamentStatus.running,
+              ),
             ),
           ),
         ),
@@ -212,14 +218,18 @@ void main() {
         ProviderScope(
           overrides: [
             sessionAccessTokenProvider.overrideWithValue(null),
+            ...quietBoardVotes(),
             tournamentBoardsProvider(
               id,
             ).overrideWith((ref) async => [_board(watchers: 214)]),
           ],
+          // Scrolled, as on the page: a live card is taller than this view.
           child: _app(
-            const BoardsBlock(
-              tournamentId: id,
-              status: TournamentStatus.running,
+            const SingleChildScrollView(
+              child: BoardsBlock(
+                tournamentId: id,
+                status: TournamentStatus.running,
+              ),
             ),
           ),
         ),
@@ -239,6 +249,7 @@ void main() {
         ProviderScope(
           overrides: [
             sessionAccessTokenProvider.overrideWithValue(null),
+            ...quietBoardVotes(),
             tournamentBoardsProvider(id).overrideWith(
               (ref) async => [
                 _board(
@@ -248,10 +259,13 @@ void main() {
               ],
             ),
           ],
+          // Scrolled, as on the page: a live card is taller than this view.
           child: _app(
-            const BoardsBlock(
-              tournamentId: id,
-              status: TournamentStatus.running,
+            const SingleChildScrollView(
+              child: BoardsBlock(
+                tournamentId: id,
+                status: TournamentStatus.running,
+              ),
             ),
           ),
         ),
@@ -280,6 +294,7 @@ void main() {
         ProviderScope(
           overrides: [
             sessionAccessTokenProvider.overrideWithValue(null),
+            ...quietBoardVotes(),
             tournamentBoardsProvider(id).overrideWith(
               (ref) async => [
                 _board(
@@ -289,10 +304,13 @@ void main() {
               ],
             ),
           ],
+          // Scrolled, as on the page: a live card is taller than this view.
           child: _app(
-            const BoardsBlock(
-              tournamentId: id,
-              status: TournamentStatus.running,
+            const SingleChildScrollView(
+              child: BoardsBlock(
+                tournamentId: id,
+                status: TournamentStatus.running,
+              ),
             ),
           ),
         ),
