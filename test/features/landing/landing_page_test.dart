@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/providers/router.dart';
+import 'package:playchess2earn/src/core/i18n/app_language_settings.dart';
 import 'package:playchess2earn/src/core/support/providers/support.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -122,7 +123,15 @@ Finder _footer(String label) =>
 void main() {
   final start = t.landing.hero.ctaStart;
 
+  // Every translated language is a deferred library that only loads on the
+  // real event loop, so they are loaded once up front.
+  setUpAll(LocaleSettings.instance.loadAllLocales);
+
   setUp(() => _chat = FakeSupportChat());
+
+  tearDown(() async {
+    await applyAppLanguage(.en);
+  });
 
   testWidgets('a guest starting from the landing signs up', (tester) async {
     final router = await _pump(tester);
@@ -173,5 +182,42 @@ void main() {
 
     expect(router.routerDelegate.currentConfiguration.uri.path, '/contact');
     expect(_chat.opened, isEmpty);
+  });
+
+  // The footer used to route by the English label, so in every other language
+  // the whole footer — the legal pages included — rendered as dead text.
+  const translated = {
+    'Условия использования': '/terms',
+    'Политика конфиденциальности': '/privacy',
+    'Ответственная игра': '/settings/responsible-play',
+    'Лицензирование': '/eligible-jurisdictions',
+    'Лобби': '/',
+    'Задачи': '/puzzles',
+  };
+
+  for (final MapEntry(key: label, value: path) in translated.entries) {
+    testWidgets('in Russian the footer\'s $label leads to $path', (
+      tester,
+    ) async {
+      await tester.runAsync(() => applyAppLanguage(.ru));
+
+      final router = await _pump(tester);
+
+      await _tap(tester, _footer(label));
+
+      expect(router.routerDelegate.currentConfiguration.uri.path, path);
+    });
+  }
+
+  testWidgets("in Arabic the footer's terms of service lead to /terms", (
+    tester,
+  ) async {
+    await tester.runAsync(() => applyAppLanguage(.ar));
+
+    final router = await _pump(tester);
+
+    await _tap(tester, _footer('شروط الخدمة'));
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/terms');
   });
 }
