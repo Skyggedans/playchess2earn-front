@@ -117,5 +117,22 @@
     "unavailable": "The AI analysis is unavailable right now. Try again in a little while.",
     "notFound": "This game or round could not be found.",
     "failed": "That didn't go through. Try again."
+  },
+  "learn": {
+    "button": "Learn from mistakes",
+    "title": "Learn from mistakes",
+    "progress": "{current} / {total}",
+    "prompt": "Move {number} — you played {move}",
+    "task": "Find a better move.",
+    "found": "You found it",
+    "notQuite": "Not quite",
+    "retry": "Retry",
+    "showMe": "Show me",
+    "skip": "Skip",
+    "next": "Next",
+    "summaryTitle": "All done",
+    "summary": "You found {found} of {total}",
+    "done": "Done",
+    "close": "Close"
   }
 }

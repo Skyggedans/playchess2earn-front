@@ -117,5 +117,22 @@
     "unavailable": "L'analyse IA est indisponible pour le moment. Réessayez un peu plus tard.",
     "notFound": "Cette partie ou cette ronde est introuvable.",
     "failed": "Ça n'a pas abouti. Réessayez."
+  },
+  "learn": {
+    "button": "Apprendre de ses erreurs",
+    "title": "Apprendre de ses erreurs",
+    "progress": "{current} / {total}",
+    "prompt": "Coup {number} — vous avez joué {move}",
+    "task": "Trouvez un meilleur coup.",
+    "found": "Trouvé !",
+    "notQuite": "Pas tout à fait",
+    "retry": "Réessayer",
+    "showMe": "Montrer",
+    "skip": "Passer",
+    "next": "Suivant",
+    "summaryTitle": "Terminé",
+    "summary": "Vous en avez trouvé {found} sur {total}",
+    "done": "Terminer",
+    "close": "Fermer"
   }
 }

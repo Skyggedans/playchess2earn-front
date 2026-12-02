@@ -111,5 +111,22 @@
     "unavailable": "AI 分析暂时不可用。请稍后再试。",
     "notFound": "找不到该对局或该轮。",
     "failed": "操作未成功。请重试。"
+  },
+  "learn": {
+    "button": "从错误中学习",
+    "title": "从错误中学习",
+    "progress": "{current} / {total}",
+    "prompt": "第 {number} 步 — 你走了 {move}",
+    "task": "找出更好的一步。",
+    "found": "你找到了",
+    "notQuite": "不太对",
+    "retry": "重试",
+    "showMe": "告诉我",
+    "skip": "跳过",
+    "next": "下一个",
+    "summaryTitle": "完成",
+    "summary": "你找到了 {total} 个中的 {found} 个",
+    "done": "完成",
+    "close": "关闭"
   }
 }

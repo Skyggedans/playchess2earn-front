@@ -88,7 +88,7 @@ class _FakeAnalysis implements AnalysisRepository {
     String gameId,
     int round,
     String lang,
-  ) async => const GameNarrative(status: .pending);
+  ) async => const GameNarrative(status: .ready, text: 'A short game.');
 }
 
 Future<void> _pump(

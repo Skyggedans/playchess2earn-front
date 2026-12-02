@@ -8,4 +8,4 @@ export 'package:playchess2earn/src/features/analysis/domain/analysis_variation.d
 export 'package:playchess2earn/src/features/analysis/domain/engine_line.dart'
     show VariationBoard, variationBoardOf;
 export 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart'
-    show GameAnalysis, GameAnalysisStatus, MoveAnalysis;
+    show GameAnalysis, GameAnalysisStatus, MoveAnalysis, MoveSide;

@@ -26,6 +26,7 @@ class AnalysisView extends ConsumerWidget {
     required this.navigation,
     this.resultActions,
     this.variant,
+    this.viewerSide,
     this.onSignIn,
     this.onUnlock,
     this.listMaxHeight = defaultListMaxHeight,
@@ -46,6 +47,10 @@ class AnalysisView extends ConsumerWidget {
 
   /// The rules the engine's moves are read by — null reads them off the FEN.
   final GameVariant? variant;
+
+  /// The side the viewer played in this round — null for a spectator. A
+  /// player with mistakes or blunders in it is offered to learn from them.
+  final MoveSide? viewerSide;
 
   /// Takes a signed-out viewer to sign in, to ask the coach — null leaves the
   /// card saying that asking needs it.
@@ -90,6 +95,7 @@ class AnalysisView extends ConsumerWidget {
         analysis: analysis,
         navigation: navigation,
         variant: variant,
+        viewerSide: viewerSide,
         onSignIn: onSignIn,
         onUnlock: onUnlock,
         maxListHeight: listMaxHeight,

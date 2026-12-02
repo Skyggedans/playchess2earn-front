@@ -62,6 +62,7 @@ class AnalysisBlock extends ConsumerWidget {
               buttonKey: E2eKeys.gameBarRematch,
             ),
       variant: gameState.lobbyGame?.variant,
+      viewerSide: _viewerSideOf(gameState, rounds, round),
       // Back to this game, on the round being read, once signed in.
       onSignIn: () => SignInRoute(
         from: GameRoute(_gameId, round: cursor.round).location,
@@ -72,6 +73,25 @@ class AnalysisBlock extends ConsumerWidget {
       listMaxHeight: _listMaxHeight,
       navigation: review.navigation,
     );
+  }
+
+  /// The side the viewer played in [selectedRound] — every rematch swaps the
+  /// colours (EG-501) — or null for a spectator, for whom there are no
+  /// mistakes of their own to learn from (EG-869).
+  MoveSide? _viewerSideOf(
+    GameState gameState,
+    List<GameRound> rounds,
+    int selectedRound,
+  ) {
+    if (gameState.isSpectator) return null;
+
+    final round = rounds.firstWhereOrNull((r) => r.number == selectedRound);
+
+    return switch (gameState.forRound(round).ownSide) {
+      .white => .white,
+      .black => .black,
+      null => null,
+    };
   }
 
   /// Builds the result banner for the *selected* round (so it tracks the

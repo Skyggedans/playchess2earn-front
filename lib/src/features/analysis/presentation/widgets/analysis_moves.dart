@@ -9,10 +9,12 @@ import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/features/analysis/application/providers.dart';
 import 'package:playchess2earn/src/features/analysis/domain/engine_line.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
+import 'package:playchess2earn/src/features/analysis/domain/mistake_drills.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/analysis_inputs.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_card.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/analysis_format.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_thread.dart';
+import 'package:playchess2earn/src/features/analysis/presentation/widgets/learn_from_mistakes_footer.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/nav_bar.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/review_summary.dart';
 import 'package:playchess2earn/src/features/shared/domain/enums/game_variant.dart';
@@ -29,6 +31,7 @@ class AnalysisMoves extends HookWidget {
     required this.analysis,
     required this.navigation,
     this.variant,
+    this.viewerSide,
     this.onSignIn,
     this.onUnlock,
     this.maxListHeight = defaultMaxListHeight,
@@ -45,6 +48,10 @@ class AnalysisMoves extends HookWidget {
 
   /// The rules the engine's moves are read by — null reads them off the FEN.
   final GameVariant? variant;
+
+  /// The side the viewer played — null for a spectator, who is offered no
+  /// mistakes to learn from, having made none.
+  final MoveSide? viewerSide;
 
   /// Takes a signed-out viewer to sign in, to ask the coach.
   final VoidCallback? onSignIn;
@@ -129,6 +136,7 @@ class AnalysisMoves extends HookWidget {
     );
 
     final listHeight = maxListHeight;
+    final drills = _drillsOf(viewerSide);
 
     return AnalysisCard(
       child: Column(
@@ -179,9 +187,20 @@ class AnalysisMoves extends HookWidget {
               constraints: BoxConstraints(maxHeight: listHeight),
               child: SingleChildScrollView(child: rows),
             ),
+          if (drills.isNotEmpty) LearnFromMistakesFooter(drills: drills),
         ],
       ),
     );
+  }
+
+  /// The viewer's bad moves to learn from — only on the standard board, the
+  /// one the drills' board plays by.
+  List<MistakeDrill> _drillsOf(MoveSide? side) {
+    final isStandard = variant == null || variant == .classic;
+
+    return side == null || !isStandard
+        ? const []
+        : mistakeDrillsOf(analysis.moves, side);
   }
 }
 

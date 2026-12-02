@@ -117,5 +117,22 @@
     "unavailable": "A análise por IA está indisponível no momento. Tente de novo daqui a pouco.",
     "notFound": "Esta partida ou rodada não foi encontrada.",
     "failed": "Não deu certo. Tente de novo."
+  },
+  "learn": {
+    "button": "Aprenda com os erros",
+    "title": "Aprenda com os erros",
+    "progress": "{current} / {total}",
+    "prompt": "Lance {number} — você jogou {move}",
+    "task": "Encontre um lance melhor.",
+    "found": "Você encontrou",
+    "notQuite": "Não exatamente",
+    "retry": "Tentar de novo",
+    "showMe": "Mostrar",
+    "skip": "Pular",
+    "next": "Próximo",
+    "summaryTitle": "Concluído",
+    "summary": "Você encontrou {found} de {total}",
+    "done": "Concluir",
+    "close": "Fechar"
   }
 }

@@ -117,5 +117,22 @@
     "unavailable": "El análisis con IA no está disponible ahora. Inténtalo de nuevo en un rato.",
     "notFound": "No se encontró esta partida o ronda.",
     "failed": "No se pudo completar. Inténtalo de nuevo."
+  },
+  "learn": {
+    "button": "Aprende de tus errores",
+    "title": "Aprende de tus errores",
+    "progress": "{current} / {total}",
+    "prompt": "Jugada {number}: jugaste {move}",
+    "task": "Encuentra una jugada mejor.",
+    "found": "¡Lo encontraste!",
+    "notQuite": "No exactamente",
+    "retry": "Reintentar",
+    "showMe": "Muéstramelo",
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "summaryTitle": "Terminado",
+    "summary": "Encontraste {found} de {total}",
+    "done": "Hecho",
+    "close": "Cerrar"
   }
 }

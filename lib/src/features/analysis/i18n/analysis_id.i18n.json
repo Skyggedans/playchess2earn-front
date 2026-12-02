@@ -111,5 +111,22 @@
     "unavailable": "Analisis AI sedang tidak tersedia. Coba lagi nanti.",
     "notFound": "Permainan atau ronde ini tidak ditemukan.",
     "failed": "Tidak berhasil. Coba lagi."
+  },
+  "learn": {
+    "button": "Belajar dari kesalahan",
+    "title": "Belajar dari kesalahan",
+    "progress": "{current} / {total}",
+    "prompt": "Langkah {number} — kamu memainkan {move}",
+    "task": "Temukan langkah yang lebih baik.",
+    "found": "Kamu menemukannya",
+    "notQuite": "Belum tepat",
+    "retry": "Coba lagi",
+    "showMe": "Tunjukkan",
+    "skip": "Lewati",
+    "next": "Berikutnya",
+    "summaryTitle": "Selesai",
+    "summary": "Kamu menemukan {found} dari {total}",
+    "done": "Selesai",
+    "close": "Tutup"
   }
 }

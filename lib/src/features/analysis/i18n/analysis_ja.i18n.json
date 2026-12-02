@@ -111,5 +111,22 @@
     "unavailable": "AI 解析は現在利用できません。しばらくしてからもう一度お試しください。",
     "notFound": "この対局またはラウンドが見つかりませんでした。",
     "failed": "処理できませんでした。もう一度お試しください。"
+  },
+  "learn": {
+    "button": "ミスから学ぶ",
+    "title": "ミスから学ぶ",
+    "progress": "{current} / {total}",
+    "prompt": "{number}手目 — あなたは {move} を指しました",
+    "task": "より良い手を見つけてください。",
+    "found": "正解です",
+    "notQuite": "惜しい",
+    "retry": "もう一度",
+    "showMe": "答えを見る",
+    "skip": "スキップ",
+    "next": "次へ",
+    "summaryTitle": "完了",
+    "summary": "{total}問中{found}問正解",
+    "done": "完了",
+    "close": "閉じる"
   }
 }
