@@ -29,7 +29,14 @@ class ChatBlock extends ConsumerWidget {
     // A Tribunal mute silences every room, this one included — one confined to
     // the arena is worked around by opening a game — so the board says so too
     // rather than letting messages vanish into a refusal.
-    final mute = ref.watch(currentUserProvider).value?.mute;
+    final user = ref.watch(currentUserProvider).value;
+    final mute = user?.mute;
+
+    // A guest may watch and read the spectators' room but not post to it.
+    // Nobody known yet counts as a guest, as in the Watch hub's chat: a field
+    // that fails on send is worse than a line that corrects itself a frame
+    // later. A player is never a guest — the seat needs an account.
+    final isGuestSpectator = isSpectator && user == null;
 
     final mentionCandidates = [
       for (final nickname in [
@@ -81,6 +88,7 @@ class ChatBlock extends ConsumerWidget {
                             .split('.')
                             .first,
                       ),
+              _ when isGuestSpectator => context.t.chat.disabled.signIn,
               _ when waiting => context.t.game.chatWaiting,
               _ => null,
             },
