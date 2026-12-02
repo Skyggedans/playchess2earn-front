@@ -47,48 +47,48 @@ class LandingPage extends HookConsumerWidget {
 
     // The footer's live entries: routes, four sections of this page and the
     // support address. Everything else in those columns has nowhere to go —
-    // see `footerDestinations`. The pages behind sign-in send a guest there
+    // see `FooterDestination`. The pages behind sign-in send a guest there
     // first, through the router's own guard.
-    void onFollowFooter(String label) {
-      switch (label) {
-        case 'Lobby' || 'Create a game':
+    void onFollowFooter(FooterDestination destination) {
+      switch (destination) {
+        case .lobby || .createGame:
           const HomeRoute().go(context);
-        case 'Tournaments':
+        case .tournaments:
           const TournamentsRoute().go(context);
-        case 'Puzzles':
+        case .puzzles:
           const PuzzlesRoute().go(context);
-        case 'Variants guide':
+        case .variantsGuide:
           const VariantsGuideRoute().go(context);
-        case 'Careers':
+        case .careers:
           const CareersRoute().go(context);
-        case 'Blog':
+        case .blog:
           const BlogRoute().go(context);
-        case 'Watch live':
+        case .watchLive:
           onWatch();
-        case 'How it works':
+        case .howItWorks:
           scrollTo(howKey);
-        case 'Fair play & anti-cheat':
+        case .fairPlay:
           scrollTo(fairKey);
-        case 'About & mission':
+        case .aboutAndMission:
           scrollTo(missionKey);
-        case 'FAQ':
+        case .faq:
           scrollTo(faqKey);
         // The page, not the chat: it also carries the address and the brands'
         // door, and it is there when the chat widget is blocked.
-        case 'Contact':
+        case .contact:
           const ContactRoute().go(context);
         // A section of the settings shell rather than a route of its own, as
         // the lobby's footer has it.
-        case 'Responsible play':
+        case .responsiblePlay:
           context.go('/settings/responsible-play');
-        case 'AML / KYC':
+        case .amlKyc:
           const VerificationRoute().go(context);
         // The lobby's footer reads the same entry as "where we may operate".
-        case 'Licensing':
+        case .licensing:
           const EligibleJurisdictionsRoute().go(context);
-        case 'Terms of service':
+        case .termsOfService:
           const TermsRoute().go(context);
-        case 'Privacy policy':
+        case .privacyPolicy:
           const PrivacyRoute().go(context);
       }
     }

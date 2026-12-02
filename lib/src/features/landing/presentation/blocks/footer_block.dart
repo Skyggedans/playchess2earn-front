@@ -9,13 +9,13 @@ import 'package:url_launcher/link.dart';
 /// The landing footer: brand + tagline + socials, four link columns, and the
 /// legal/jurisdiction fine print.
 ///
-/// The columns are intentionally part-live: see [footerDestinations].
+/// The columns are intentionally part-live: see [FooterDestination].
 class FooterBlock extends StatelessWidget {
   const FooterBlock({super.key, required this._onFollow});
 
   /// Where a live footer entry goes. The page owns this because four of the
   /// destinations are anchors into the page itself.
-  final ValueChanged<String> _onFollow;
+  final ValueChanged<FooterDestination> _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +25,10 @@ class FooterBlock extends StatelessWidget {
 
     final columns = _FooterColumns(
       columns: [
-        (t.playTitle, t.play),
-        (t.learnTitle, t.learn),
-        (t.companyTitle, t.company),
-        (t.legalTitle, t.legal),
+        (t.playTitle, t.play, FooterDestination.play),
+        (t.learnTitle, t.learn, FooterDestination.learn),
+        (t.companyTitle, t.company, FooterDestination.company),
+        (t.legalTitle, t.legal, FooterDestination.legal),
       ],
       onFollow: _onFollow,
     );
@@ -178,10 +178,11 @@ class _SocialPill extends StatelessWidget {
 class _FooterColumns extends StatelessWidget {
   const _FooterColumns({required this._columns, required this._onFollow});
 
-  final List<(String, List<String>)> _columns;
+  /// Each column's title, its translated labels and, position for position,
+  /// where each label leads.
+  final List<(String, List<String>, List<FooterDestination?>)> _columns;
 
-  /// What a live entry does. Null for every entry with nowhere to go.
-  final ValueChanged<String> _onFollow;
+  final ValueChanged<FooterDestination> _onFollow;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +190,7 @@ class _FooterColumns extends StatelessWidget {
       spacing: 32,
       runSpacing: 28,
       children: [
-        for (final (title, links) in _columns)
+        for (final (title, links, destinations) in _columns)
           SizedBox(
             width: 150,
             child: Column(
@@ -198,12 +199,13 @@ class _FooterColumns extends StatelessWidget {
               children: [
                 Text(title.toUpperCase(), style: AppText.label),
                 const SizedBox(height: 14),
-                for (final link in links)
+                for (final (i, link) in links.indexed)
                   _FooterLink(
                     label: link,
-                    onTap: footerDestinations.contains(link)
-                        ? () => _onFollow(link)
-                        : null,
+                    onTap: switch (destinations.elementAtOrNull(i)) {
+                      final destination? => () => _onFollow(destination),
+                      null => null,
+                    },
                   ),
               ],
             ),
@@ -213,36 +215,73 @@ class _FooterColumns extends StatelessWidget {
   }
 }
 
-/// The footer entries that lead somewhere.
+/// Where a footer entry leads.
 ///
 /// The mockup renders all of them as anchors, but every one of its hrefs is `#`
 /// with `preventDefault` — they are placeholders there too. So rather than
 /// imitate a link, only the entries with a real destination are live: routes,
-/// four anchors into this page and the support address — the same set the
-/// lobby's footer leads to. The rest stay plain text, because a pointer cursor
-/// over a word that does nothing is worse than no cursor at all.
+/// four anchors into this page and the contact page — the same set the lobby's
+/// footer leads to. The rest stay plain text, because a pointer cursor over a
+/// word that does nothing is worse than no cursor at all.
 ///
-/// Still dead: Over-the-board has no page.
-const Set<String> footerDestinations = {
-  'Lobby',
-  'Create a game',
-  'Tournaments',
-  'Watch live',
-  'How it works',
-  'Fair play & anti-cheat',
-  'Puzzles',
-  'Variants guide',
-  'FAQ',
-  'About & mission',
-  'Careers',
-  'Blog',
-  'Contact',
-  'Responsible play',
-  'AML / KYC',
-  'Licensing',
-  'Terms of service',
-  'Privacy policy',
-};
+/// An entry is matched by its place in its column, never by its label: the
+/// labels are translated, and matching on the English words left the whole
+/// footer, the legal pages included, dead in every other language.
+enum FooterDestination {
+  lobby,
+  createGame,
+  tournaments,
+  watchLive,
+  howItWorks,
+  fairPlay,
+  variantsGuide,
+  puzzles,
+  faq,
+  aboutAndMission,
+  careers,
+  blog,
+  contact,
+  termsOfService,
+  privacyPolicy,
+  responsiblePlay,
+  amlKyc,
+  licensing;
+
+  /// `landing.footer.play`, entry for entry. Over-the-board has no page.
+  static const List<FooterDestination?> play = [
+    lobby,
+    createGame,
+    tournaments,
+    null,
+    watchLive,
+  ];
+
+  /// `landing.footer.learn`, entry for entry.
+  static const List<FooterDestination?> learn = [
+    howItWorks,
+    fairPlay,
+    variantsGuide,
+    puzzles,
+    faq,
+  ];
+
+  /// `landing.footer.company`, entry for entry.
+  static const List<FooterDestination?> company = [
+    aboutAndMission,
+    careers,
+    blog,
+    contact,
+  ];
+
+  /// `landing.footer.legal`, entry for entry.
+  static const List<FooterDestination?> legal = [
+    termsOfService,
+    privacyPolicy,
+    responsiblePlay,
+    amlKyc,
+    licensing,
+  ];
+}
 
 class _FooterLink extends StatelessWidget {
   const _FooterLink({required this._label, required this._onTap});

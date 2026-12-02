@@ -310,36 +310,37 @@ void main() {
   testWidgets('only the footer entries with somewhere to go are live', (
     tester,
   ) async {
-    final followed = <String>[];
+    final followed = <FooterDestination>[];
 
     await _pump(tester, FooterBlock(onFollow: followed.add));
 
     // Lobby and Create a game came alive once `/` stopped bouncing a guest
     // back here; the rest point where the lobby's own footer already does.
-    const live = [
-      'Lobby',
-      'Create a game',
-      'Watch live',
-      'Tournaments',
-      'Puzzles',
-      'Variants guide',
-      'Careers',
-      'Blog',
-      'Contact',
-      'Responsible play',
-      'AML / KYC',
-      'Licensing',
-      'Terms of service',
-      'Privacy policy',
-    ];
+    const live = {
+      'Lobby': FooterDestination.lobby,
+      'Create a game': FooterDestination.createGame,
+      'Watch live': FooterDestination.watchLive,
+      'Tournaments': FooterDestination.tournaments,
+      'Fair play': FooterDestination.fairPlay,
+      'Puzzles': FooterDestination.puzzles,
+      'Variants guide': FooterDestination.variantsGuide,
+      'Careers': FooterDestination.careers,
+      'Blog': FooterDestination.blog,
+      'Contact': FooterDestination.contact,
+      'Responsible play': FooterDestination.responsiblePlay,
+      'AML / KYC': FooterDestination.amlKyc,
+      'Licensing': FooterDestination.licensing,
+      'Terms of service': FooterDestination.termsOfService,
+      'Privacy policy': FooterDestination.privacyPolicy,
+    };
 
-    for (final label in live) {
+    for (final label in live.keys) {
       await tester.tap(find.text(label));
     }
 
     await tester.pump();
 
-    expect(followed, live);
+    expect(followed, live.values);
 
     // "Over-the-board" has no page behind it, and the mockup's own link for it
     // is a preventDefault placeholder. Tapping it must do nothing rather than
@@ -347,6 +348,6 @@ void main() {
     await tester.tap(find.text('Over-the-board'));
     await tester.pump();
 
-    expect(followed, live);
+    expect(followed, live.values);
   });
 }
