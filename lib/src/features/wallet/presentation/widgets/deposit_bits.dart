@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/wallet/domain/entities/wallet.dart';
+import 'package:playchess2earn/src/features/wallet/presentation/wallet_navigation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The card every deposit step is drawn on — one width, one padding, so the
@@ -29,9 +29,38 @@ class DepositCard extends StatelessWidget {
               borderRadius: AppRadii.brXl,
               side: BorderSide(color: Palette.line),
             ),
-            child: Padding(padding: const EdgeInsets.all(24), child: child),
+            child: Stack(
+              children: [
+                Padding(padding: const EdgeInsets.all(24), child: child),
+                // The mockup's `.dep-x`, on every step: leaving never depends
+                // on finding the backdrop.
+                const Positioned(top: 16, right: 16, child: _CloseCross()),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// `.dep-x` — a 30-pixel square cross in the card's corner.
+class _CloseCross extends StatelessWidget {
+  const _CloseCross();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 30,
+      child: IconButton(
+        onPressed: () => closeWalletRoute(context),
+        padding: EdgeInsets.zero,
+        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+        style: IconButton.styleFrom(
+          backgroundColor: Palette.navy3,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadii.brSm),
+        ),
+        icon: const Icon(Icons.close, color: Palette.inkDim, size: 16),
       ),
     );
   }
