@@ -19,8 +19,18 @@ void main() {
       expect(TournamentTopics.user(42), '/topic/user/42/tournament');
     });
 
+    test('interpolates the board votes topic under the arena one', () {
+      // Under `/topic/tournament/**`, which the server lets a guest follow; a
+      // topic outside it would be refused and the refusal closes the socket.
+      expect(
+        TournamentTopics.votes('abc123'),
+        '/topic/tournament/abc123/votes',
+      );
+    });
+
     test('no destination carries a literal dollar sign', () {
       expect(TournamentTopics.arena('abc123'), isNot(contains(r'$')));
+      expect(TournamentTopics.votes('abc123'), isNot(contains(r'$')));
       expect(TournamentTopics.user(42), isNot(contains(r'$')));
     });
 
