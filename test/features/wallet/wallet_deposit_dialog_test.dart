@@ -91,6 +91,9 @@ Future<void> _pump(
   /// What each poll of the open request answers, read afresh every time —
   /// for a test that watches the request change state.
   WalletDepositIntent Function()? live,
+
+  /// Opens the dialog over a page, as the app does, rather than as the page.
+  bool isOverPage = false,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1000, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -116,7 +119,9 @@ Future<void> _pump(
           theme: darkTheme,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: AppLocaleUtils.supportedLocales,
-          home: const Scaffold(body: WalletDepositDialog()),
+          home: isOverPage
+              ? const _Page()
+              : const Scaffold(body: WalletDepositDialog()),
         ),
       ),
     ),
@@ -126,6 +131,32 @@ Future<void> _pump(
 }
 
 late FakeSupportChat _chat;
+
+/// A page under the dialog, opening it as soon as it is built.
+class _Page extends StatefulWidget {
+  const _Page();
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => showDialog<void>(
+        context: context,
+        builder: (_) => const WalletDepositDialog(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Text('the page under the dialog'));
+}
 
 void main() {
   setUp(() => _chat = FakeSupportChat());
@@ -502,4 +533,23 @@ void main() {
       );
     },
   );
+
+  // The mockup's `.dep-x`: every step of the deposit modal has a cross in its
+  // corner, so leaving never depends on finding the backdrop.
+  for (final (step, active) in [
+    ('the amount step', null),
+    ('an open request', _intent(state: .awaiting)),
+  ]) {
+    testWidgets('$step closes from its cross', (tester) async {
+      await _pump(tester, active: active, isOverPage: true);
+
+      expect(find.byType(WalletDepositDialog), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WalletDepositDialog), findsNothing);
+      expect(find.text('the page under the dialog'), findsOneWidget);
+    });
+  }
 }
