@@ -192,5 +192,63 @@ abstract class KickstarterCampaign with _$KickstarterCampaign {
     int? poolBasisPoints,
     int? payoutThresholdCents,
     bool? excludeMinimumTier,
+    bool? showSubscriberCount,
+    int? subscriberCountThreshold,
+    bool? isEmbedEnabled,
   }) = _KickstarterCampaign;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class KickstarterFaqItem with _$KickstarterFaqItem {
+  const factory KickstarterFaqItem({
+    required String question,
+    required String answer,
+  }) = _KickstarterFaqItem;
+}
+
+/// A reward tier as the landing previews it; an unknown price or date is the
+/// literal `[TBD]` the admin wrote.
+@Freezed(fromJson: false, toJson: false)
+abstract class KickstarterTier with _$KickstarterTier {
+  const factory KickstarterTier({
+    required String name,
+    required String description,
+    required String price,
+    required String delivery,
+  }) = _KickstarterTier;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class KickstarterPoll with _$KickstarterPoll {
+  const factory KickstarterPoll({
+    required String question,
+    required List<String> options,
+    required List<int> counts,
+    required bool isOpen,
+    int? myChoice,
+  }) = _KickstarterPoll;
+}
+
+/// The landing in one read (EG-876).
+@Freezed(fromJson: false, toJson: false)
+abstract class KickstarterLanding with _$KickstarterLanding {
+  const factory KickstarterLanding({
+    required KickstarterCampaign campaign,
+    int? subscriberCount,
+    required List<KickstarterFaqItem> faq,
+    required List<KickstarterTier> tiers,
+    KickstarterPoll? poll,
+  }) = _KickstarterLanding;
+}
+
+/// The landing's editable text, as the admin writes it.
+@Freezed(fromJson: false, toJson: false)
+abstract class KickstarterContent with _$KickstarterContent {
+  const factory KickstarterContent({
+    String? faqText,
+    String? tiersText,
+    String? pollQuestion,
+    String? pollOptionsText,
+    @Default(false) bool isPollOpen,
+  }) = _KickstarterContent;
 }

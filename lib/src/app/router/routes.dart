@@ -146,6 +146,9 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // beside it so the pair reads together.
     TypedGoRoute<PromotionsRoute>(path: '/promotions'),
     TypedGoRoute<PromotionRoute>(path: '/promotions/:campaignId'),
+    // The PlayInChess Board's Kickstarter landing (EG-876). A literal single
+    // segment, so it must precede the catch-all `/:id`.
+    TypedGoRoute<KickstarterLandingRoute>(path: '/kickstarter'),
     // The Kickstarter creator program (EG-875). Two and three segments, so
     // none of them can be read as a game id by the catch-all `/:id`.
     TypedGoRoute<CreatorsProgramRoute>(path: '/kickstarter/creators'),
@@ -1061,6 +1064,25 @@ class AdminKycRoute extends GoRouteData with $AdminKycRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AdminKycPage();
+  }
+}
+
+/// The PlayInChess Board's Kickstarter landing (EG-876). Public. `?ref=` is
+/// the creator tag a `/r/{tag}` link brought, kept first-touch for 30 days;
+/// `?confirm=` is a launch alert's mailed link, confirmed on arrival.
+class KickstarterLandingRoute extends GoRouteData
+    with $KickstarterLandingRoute {
+  const KickstarterLandingRoute({this.ref, this.confirm});
+
+  final String? ref;
+  final String? confirm;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return KickstarterLandingPage(refTag: ref, confirmToken: confirm);
   }
 }
 

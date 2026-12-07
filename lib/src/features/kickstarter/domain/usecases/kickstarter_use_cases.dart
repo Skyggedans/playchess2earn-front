@@ -62,6 +62,11 @@ class ManageKickstarterUseCase {
 
   Future<KickstarterCampaign> campaign() => _repository.campaign();
 
+  Future<KickstarterContent> content() => _repository.content();
+
+  Future<KickstarterContent> saveContent(KickstarterContent content) =>
+      _repository.saveContent(content);
+
   Future<KickstarterCampaign> saveCampaign(KickstarterCampaign campaign) =>
       _repository.updateCampaign(campaign);
 
@@ -113,4 +118,59 @@ class ManageKickstarterUseCase {
   );
 
   Future<String> payoutsCsv() => _repository.payoutsCsv();
+}
+
+/// The landing in one read (EG-876).
+class GetKickstarterLandingUseCase {
+  const GetKickstarterLandingUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<KickstarterLanding> call() => _repository.landing();
+}
+
+/// "Notify me at launch", with the first-touch tag the visitor arrived with.
+class NotifyAtLaunchUseCase {
+  const NotifyAtLaunchUseCase({
+    required this._repository,
+    required this._currentRefTag,
+  });
+
+  final KickstarterRepository _repository;
+
+  /// The visitor's first-touch tag now, or null.
+  final Future<String?> Function() _currentRefTag;
+
+  Future<void> call({required String email, String? honeypot}) async =>
+      _repository.subscribe(
+        email: email,
+        refTag: await _currentRefTag(),
+        honeypot: honeypot,
+      );
+}
+
+class ConfirmLaunchSubscriptionUseCase {
+  const ConfirmLaunchSubscriptionUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<void> call(String token) => _repository.confirmSubscription(token);
+}
+
+/// One vote per account or email; the server keeps the first.
+class VoteInKickstarterPollUseCase {
+  const VoteInKickstarterPollUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<KickstarterPoll> call(int optionIndex, {String? email}) =>
+      _repository.vote(optionIndex, email: email);
+}
+
+class GetShareLinkUseCase {
+  const GetShareLinkUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<String> call() => _repository.shareLink();
 }

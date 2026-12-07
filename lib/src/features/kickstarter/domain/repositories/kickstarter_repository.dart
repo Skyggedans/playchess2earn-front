@@ -14,6 +14,21 @@ class KickstarterException implements Exception {
 abstract interface class KickstarterRepository {
   Future<KickstarterCampaign> campaign();
 
+  Future<KickstarterLanding> landing();
+
+  Future<void> subscribe({
+    required String email,
+    String? refTag,
+    String? honeypot,
+  });
+
+  Future<void> confirmSubscription(String token);
+
+  Future<KickstarterPoll> vote(int optionIndex, {String? email});
+
+  /// The signed-in account's own `/r/{tag}` link.
+  Future<String> shareLink();
+
   Future<void> apply(CreatorApplication application);
 
   Future<void> confirmApplication(String token);
@@ -29,6 +44,10 @@ abstract interface class KickstarterRepository {
 
 abstract interface class KickstarterAdminRepository {
   Future<KickstarterCampaign> campaign();
+
+  Future<KickstarterContent> content();
+
+  Future<KickstarterContent> saveContent(KickstarterContent content);
 
   Future<KickstarterCampaign> updateCampaign(KickstarterCampaign campaign);
 

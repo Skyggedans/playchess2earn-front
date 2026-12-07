@@ -9,12 +9,13 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_campaign_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_creators_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_funnel_tab.dart';
+import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_landing_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_payouts_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_results_tab.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 
-enum _Tab { creators, funnel, results, payouts, campaign }
+enum _Tab { creators, funnel, results, payouts, landing, campaign }
 
 /// The Kickstarter campaign's admin (`/admin/kickstarter`, EG-874, EG-875):
 /// creator applications, the referral funnel, Kickstarter's results, the
@@ -55,6 +56,7 @@ class AdminKickstarterPage extends HookConsumerWidget {
                         .funnel => t.tabs.funnel,
                         .results => t.tabs.results,
                         .payouts => t.tabs.payouts,
+                        .landing => t.tabs.landing,
                         .campaign => t.tabs.campaign,
                       },
                       selected: tab.value == value,
@@ -67,6 +69,7 @@ class AdminKickstarterPage extends HookConsumerWidget {
                 .funnel => const AdminFunnelTab(),
                 .results => const AdminResultsTab(),
                 .payouts => const AdminPayoutsTab(),
+                .landing => const AdminLandingTab(),
                 .campaign => const AdminCampaignTab(),
               },
             ],

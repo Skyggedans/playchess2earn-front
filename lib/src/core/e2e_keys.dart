@@ -1008,4 +1008,25 @@ abstract final class E2eKeys {
   static const userMenuKickstarterAdmin = ValueKey<String>(
     'e2e-user-menu-kickstarter-admin',
   );
+
+  // The Kickstarter landing (EG-876).
+  static const kickstarterLanding = ValueKey<String>('e2e-kickstarter-landing');
+  static const kickstarterBadge = ValueKey<String>('e2e-kickstarter-badge');
+  static const kickstarterMainAction = ValueKey<String>(
+    'e2e-kickstarter-main-action',
+  );
+  static const kickstarterNotifyEmail = ValueKey<String>(
+    'e2e-kickstarter-notify-email',
+  );
+  static const kickstarterNotifySubmit = ValueKey<String>(
+    'e2e-kickstarter-notify-submit',
+  );
+  static const kickstarterNotifySent = ValueKey<String>(
+    'e2e-kickstarter-notify-sent',
+  );
+  static const kickstarterProgress = ValueKey<String>(
+    'e2e-kickstarter-progress',
+  );
+  static const kickstarterPoll = ValueKey<String>('e2e-kickstarter-poll');
+  static const kickstarterShare = ValueKey<String>('e2e-kickstarter-share');
 }

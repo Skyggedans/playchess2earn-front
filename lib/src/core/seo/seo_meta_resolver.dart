@@ -172,6 +172,20 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
+  if (path == '/kickstarter') {
+    // The share card's own image is still to come: [TBD] og-kickstarter.png.
+    // Until then the site's card stands in, so a shared link never previews
+    // a missing image.
+    return SeoMeta(
+      title: 'PlayInChess Board — Coming to Kickstarter',
+      description:
+          'A real chessboard that records every move and puts your '
+          'over-the-board games on PlayInChess. Get notified at launch.',
+      canonicalUrl: origin == null ? null : '$origin/kickstarter',
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
   if (path == '/kickstarter/creators') {
     return SeoMeta(
       title: 'Creator program — PlayInChess Board on Kickstarter',

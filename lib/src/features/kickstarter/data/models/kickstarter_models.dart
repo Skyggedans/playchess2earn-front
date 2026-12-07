@@ -228,8 +228,107 @@ abstract class KickstarterCampaignModel with _$KickstarterCampaignModel {
     int? poolBasisPoints,
     int? payoutThresholdCents,
     bool? excludeMinimumTier,
+    bool? showSubscriberCount,
+    int? subscriberCountThreshold,
+    bool? isEmbedEnabled,
   }) = _KickstarterCampaignModel;
 
   factory KickstarterCampaignModel.fromJson(Map<String, dynamic> json) =>
       _$KickstarterCampaignModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class KickstarterFaqItemModel with _$KickstarterFaqItemModel {
+  const factory KickstarterFaqItemModel({
+    required String question,
+    @Default('') String answer,
+  }) = _KickstarterFaqItemModel;
+
+  factory KickstarterFaqItemModel.fromJson(Map<String, dynamic> json) =>
+      _$KickstarterFaqItemModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class KickstarterTierModel with _$KickstarterTierModel {
+  const factory KickstarterTierModel({
+    required String name,
+    @Default('') String description,
+    @Default('[TBD]') String price,
+    @Default('[TBD]') String delivery,
+  }) = _KickstarterTierModel;
+
+  factory KickstarterTierModel.fromJson(Map<String, dynamic> json) =>
+      _$KickstarterTierModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class KickstarterPollModel with _$KickstarterPollModel {
+  const factory KickstarterPollModel({
+    required String question,
+    @Default([]) List<String> options,
+    @Default([]) List<int> counts,
+    @Default(false) bool isOpen,
+    int? myChoice,
+  }) = _KickstarterPollModel;
+
+  factory KickstarterPollModel.fromJson(Map<String, dynamic> json) =>
+      _$KickstarterPollModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class KickstarterLandingModel with _$KickstarterLandingModel {
+  const factory KickstarterLandingModel({
+    required KickstarterCampaignModel campaign,
+    int? subscriberCount,
+    @Default([]) List<KickstarterFaqItemModel> faq,
+    @Default([]) List<KickstarterTierModel> tiers,
+    KickstarterPollModel? poll,
+  }) = _KickstarterLandingModel;
+
+  factory KickstarterLandingModel.fromJson(Map<String, dynamic> json) =>
+      _$KickstarterLandingModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class KickstarterContentModel with _$KickstarterContentModel {
+  const factory KickstarterContentModel({
+    String? faqText,
+    String? tiersText,
+    String? pollQuestion,
+    String? pollOptionsText,
+    @Default(false) bool isPollOpen,
+  }) = _KickstarterContentModel;
+
+  factory KickstarterContentModel.fromJson(Map<String, dynamic> json) =>
+      _$KickstarterContentModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class SubscribeModel with _$SubscribeModel {
+  const factory SubscribeModel({
+    required String email,
+    String? refTag,
+    String? website,
+  }) = _SubscribeModel;
+
+  factory SubscribeModel.fromJson(Map<String, dynamic> json) =>
+      _$SubscribeModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class VoteModel with _$VoteModel {
+  const factory VoteModel({required int optionIndex, String? email}) =
+      _VoteModel;
+
+  factory VoteModel.fromJson(Map<String, dynamic> json) =>
+      _$VoteModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class ShareLinkModel with _$ShareLinkModel {
+  const factory ShareLinkModel({required String tag, required String url}) =
+      _ShareLinkModel;
+
+  factory ShareLinkModel.fromJson(Map<String, dynamic> json) =>
+      _$ShareLinkModelFromJson(json);
 }

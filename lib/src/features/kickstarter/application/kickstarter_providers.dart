@@ -5,6 +5,7 @@ import 'package:playchess2earn/src/features/kickstarter/data/repositories/kickst
 import 'package:playchess2earn/src/features/kickstarter/domain/entities/kickstarter.dart';
 import 'package:playchess2earn/src/features/kickstarter/domain/repositories/kickstarter_repository.dart';
 import 'package:playchess2earn/src/features/kickstarter/domain/usecases/kickstarter_use_cases.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/infrastructure/session/providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -113,3 +114,48 @@ Future<List<CreatorPayout>> adminKickstarterPayouts(Ref ref) =>
 @riverpod
 Future<KickstarterCampaign> adminKickstarterCampaign(Ref ref) =>
     ref.watch(manageKickstarterUseCaseProvider).campaign();
+
+@riverpod
+GetKickstarterLandingUseCase getKickstarterLandingUseCase(Ref ref) =>
+    GetKickstarterLandingUseCase(
+      repository: ref.watch(kickstarterRepositoryProvider),
+    );
+
+@riverpod
+NotifyAtLaunchUseCase notifyAtLaunchUseCase(Ref ref) {
+  final store = ref.watch(kickstarterRefLocalDataSourceProvider);
+
+  return NotifyAtLaunchUseCase(
+    repository: ref.watch(kickstarterRepositoryProvider),
+    currentRefTag: () => store.current(now: DateTime.now().toUtc()),
+  );
+}
+
+@riverpod
+ConfirmLaunchSubscriptionUseCase confirmLaunchSubscriptionUseCase(Ref ref) =>
+    ConfirmLaunchSubscriptionUseCase(
+      repository: ref.watch(kickstarterRepositoryProvider),
+    );
+
+@riverpod
+VoteInKickstarterPollUseCase voteInKickstarterPollUseCase(Ref ref) =>
+    VoteInKickstarterPollUseCase(
+      repository: ref.watch(kickstarterRepositoryProvider),
+    );
+
+@riverpod
+GetShareLinkUseCase getShareLinkUseCase(Ref ref) =>
+    GetShareLinkUseCase(repository: ref.watch(kickstarterRepositoryProvider));
+
+/// The landing; it re-reads when the signed-in account changes, so a vote
+/// already cast shows as the viewer's own.
+@riverpod
+Future<KickstarterLanding> kickstarterLanding(Ref ref) {
+  ref.watch(currentUserProvider);
+
+  return ref.watch(getKickstarterLandingUseCaseProvider)();
+}
+
+@riverpod
+Future<KickstarterContent> adminKickstarterContent(Ref ref) =>
+    ref.watch(manageKickstarterUseCaseProvider).content();

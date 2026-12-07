@@ -31,6 +31,36 @@ class KickstarterRepositoryImpl implements KickstarterRepository {
       _guard(() async => campaignToEntity(await _api.campaign()));
 
   @override
+  Future<KickstarterLanding> landing() =>
+      _guard(() async => landingToEntity(await _api.landing()));
+
+  @override
+  Future<void> subscribe({
+    required String email,
+    String? refTag,
+    String? honeypot,
+  }) => _guard(
+    () => _api.subscribe(
+      SubscribeModel(email: email, refTag: refTag, website: honeypot),
+    ),
+  );
+
+  @override
+  Future<void> confirmSubscription(String token) =>
+      _guard(() => _api.confirmSubscription(ConfirmTokenModel(token: token)));
+
+  @override
+  Future<KickstarterPoll> vote(int optionIndex, {String? email}) => _guard(
+    () async => pollToEntity(
+      await _api.vote(VoteModel(optionIndex: optionIndex, email: email)),
+    ),
+  );
+
+  @override
+  Future<String> shareLink() =>
+      _guard(() async => (await _api.shareLink()).url);
+
+  @override
   Future<void> apply(CreatorApplication application) =>
       _guard(() => _api.apply(creatorApplicationToModel(application)));
 
@@ -68,6 +98,16 @@ class KickstarterAdminRepositoryImpl implements KickstarterAdminRepository {
   @override
   Future<KickstarterCampaign> campaign() =>
       _guard(() async => campaignToEntity(await _api.campaign()));
+
+  @override
+  Future<KickstarterContent> content() =>
+      _guard(() async => contentToEntity(await _api.content()));
+
+  @override
+  Future<KickstarterContent> saveContent(KickstarterContent content) => _guard(
+    () async =>
+        contentToEntity(await _api.saveContent(contentToModel(content))),
+  );
 
   @override
   Future<KickstarterCampaign> updateCampaign(KickstarterCampaign campaign) =>

@@ -14,6 +14,21 @@ abstract class KickstarterApi {
   @GET('/kickstarter/campaign')
   Future<KickstarterCampaignModel> campaign();
 
+  @GET('/kickstarter/page')
+  Future<KickstarterLandingModel> landing();
+
+  @POST('/kickstarter/subscriptions')
+  Future<void> subscribe(@Body() SubscribeModel body);
+
+  @POST('/kickstarter/subscriptions/confirm')
+  Future<void> confirmSubscription(@Body() ConfirmTokenModel body);
+
+  @POST('/kickstarter/poll/vote')
+  Future<KickstarterPollModel> vote(@Body() VoteModel body);
+
+  @POST('/kickstarter/share-link')
+  Future<ShareLinkModel> shareLink();
+
   @POST('/kickstarter/creators')
   Future<void> apply(@Body() CreatorApplicationModel body);
 
@@ -40,6 +55,14 @@ abstract class KickstarterAdminApi {
   @PUT('/admin/kickstarter/campaign')
   Future<KickstarterCampaignModel> updateCampaign(
     @Body() KickstarterCampaignModel body,
+  );
+
+  @GET('/admin/kickstarter/content')
+  Future<KickstarterContentModel> content();
+
+  @PUT('/admin/kickstarter/content')
+  Future<KickstarterContentModel> saveContent(
+    @Body() KickstarterContentModel body,
   );
 
   @GET('/admin/kickstarter/creators')

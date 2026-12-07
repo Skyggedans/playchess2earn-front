@@ -3,9 +3,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
-import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
+import 'package:playchess2earn/src/features/auth/integration/widgets.dart';
 import 'package:playchess2earn/src/features/kickstarter/application/kickstarter_providers.dart';
 import 'package:playchess2earn/src/features/kickstarter/domain/entities/kickstarter.dart';
 import 'package:playchess2earn/src/features/kickstarter/domain/repositories/kickstarter_repository.dart';
@@ -63,6 +63,11 @@ class _CampaignForm extends HookConsumerWidget {
       text: dollars(campaign.payoutThresholdCents ?? 0),
     );
     final excludeMinimumTier = useState(campaign.excludeMinimumTier ?? false);
+    final showSubscriberCount = useState(campaign.showSubscriberCount ?? false);
+    final subscriberThreshold = useTextEditingController(
+      text: '${campaign.subscriberCountThreshold ?? 0}',
+    );
+    final isEmbedEnabled = useState(campaign.isEmbedEnabled ?? false);
     final isBusy = useState(false);
 
     Future<void> save() async {
@@ -86,13 +91,18 @@ class _CampaignForm extends HookConsumerWidget {
                         .round(),
                 payoutThresholdCents: centsFromDollars(threshold.text) ?? 0,
                 excludeMinimumTier: excludeMinimumTier.value,
+                showSubscriberCount: showSubscriberCount.value,
+                subscriberCountThreshold:
+                    int.tryParse(subscriberThreshold.text.trim()) ?? 0,
+                isEmbedEnabled: isEmbedEnabled.value,
               ),
             );
 
         ref
           ..invalidate(adminKickstarterCampaignProvider)
           ..invalidate(adminKickstarterPoolProvider)
-          ..invalidate(kickstarterCampaignProvider);
+          ..invalidate(kickstarterCampaignProvider)
+          ..invalidate(kickstarterLandingProvider);
 
         if (context.mounted) AppSnack.of(context).confirm(t.saved);
       } on KickstarterException catch (e) {
@@ -145,11 +155,21 @@ class _CampaignForm extends HookConsumerWidget {
             field(t.collected, collected),
             field(t.poolPercent, poolPercent),
             field(t.threshold, threshold),
-            CheckboxListTile(
-              value: excludeMinimumTier.value,
-              onChanged: (v) => excludeMinimumTier.value = v ?? false,
-              title: Text(t.excludeMinimumTier, style: AppText.body),
-              contentPadding: EdgeInsets.zero,
+            ConsentCheckbox(
+              label: t.excludeMinimumTier,
+              isChecked: excludeMinimumTier.value,
+              onChanged: (v) => excludeMinimumTier.value = v,
+            ),
+            ConsentCheckbox(
+              label: t.showSubscriberCount,
+              isChecked: showSubscriberCount.value,
+              onChanged: (v) => showSubscriberCount.value = v,
+            ),
+            field(t.subscriberThreshold, subscriberThreshold),
+            ConsentCheckbox(
+              label: t.embedEnabled,
+              isChecked: isEmbedEnabled.value,
+              onChanged: (v) => isEmbedEnabled.value = v,
             ),
             Align(
               alignment: .centerLeft,

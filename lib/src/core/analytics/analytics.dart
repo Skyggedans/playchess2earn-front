@@ -58,6 +58,24 @@ final class AnalyticsEvent {
   /// A player registered for a tournament.
   static const tournamentJoin = AnalyticsEvent('tournament_join');
 
+  /// The Kickstarter landing was opened (EG-876); [refTag] is the visitor's
+  /// first-touch creator tag, a public label that names no person.
+  factory AnalyticsEvent.kickstarterView({String? refTag}) =>
+      AnalyticsEvent('kickstarter_view', {'ref_tag': ?refTag});
+
+  /// A launch alert was asked for.
+  static const kickstarterNotifySubmit = AnalyticsEvent('notify_submit');
+
+  /// A link to Kickstarter was followed. [placement] is where on the page.
+  factory AnalyticsEvent.kickstarterClick({required String placement}) =>
+      AnalyticsEvent('kickstarter_click', {'placement': placement});
+
+  /// A personal share link was taken.
+  static const kickstarterShare = AnalyticsEvent('share');
+
+  /// A vote was cast in the landing's poll.
+  static const kickstarterVote = AnalyticsEvent('vote');
+
   /// Money reached the balance: [valueUsd] is what was credited. `value` and
   /// `currency` are the pair GA4 sums as a monetary figure.
   factory AnalyticsEvent.deposit({required double valueUsd}) =>

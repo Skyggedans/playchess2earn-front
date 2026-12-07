@@ -106,7 +106,8 @@
       "funnel": "Funnel",
       "results": "Results",
       "payouts": "Pool & payouts",
-      "campaign": "Campaign"
+      "campaign": "Campaign",
+      "landing": "Landing"
     },
     "filterAll": "All",
     "search": "Search name or email",
@@ -173,6 +174,130 @@
       "approved": "Approved",
       "rejected": "Rejected"
     },
-    "menu": "Kickstarter"
+    "menu": "Kickstarter",
+    "faqText": "FAQ — question on the first line, answer below, a blank line between entries",
+    "tiersText": "Reward tiers — one a line: name | description | price | delivery ([TBD] if unknown)",
+    "pollQuestion": "Poll question",
+    "pollOptions": "Poll options — one a line",
+    "pollOpen": "The poll is open",
+    "showSubscriberCount": "Show the launch sign-up count on the landing",
+    "subscriberThreshold": "…only once it reaches",
+    "embedEnabled": "Embed Kickstarter's project widget on the landing (off until checked on the live campaign)"
+  },
+  "landing": {
+    "name": "PlayInChess Board",
+    "tagline": "A real chessboard that records every move and puts your over-the-board games on PlayInChess.",
+    "mediaPlaceholder": "[TBD] Product render or video",
+    "badges": {
+      "comingSoon": "Coming soon on Kickstarter",
+      "live": "Live on Kickstarter",
+      "funded": "Funded on Kickstarter",
+      "ended": "Kickstarter campaign ended"
+    },
+    "actions": {
+      "notifyMe": "Notify me at launch",
+      "backOnKickstarter": "Back it on Kickstarter",
+      "viewCampaign": "See the campaign"
+    },
+    "subscribers": "{n} people are waiting for launch",
+    "notify": {
+      "title": "Be the first to know",
+      "body": "One email on launch day. Nothing else.",
+      "email": "Your email",
+      "submit": "Notify me",
+      "sent": "Check your inbox and confirm your email — then we will write to you at launch.",
+      "confirmed": "You are on the list. We will email you the day the campaign goes live.",
+      "confirmFailed": "This confirmation link is not valid any more. Sign up again below.",
+      "invalid": "Enter a valid email"
+    },
+    "what": {
+      "title": "What it does",
+      "setupTitle": "Set up",
+      "setupBody": "Place the board, connect it to your PlayInChess account, and set out the pieces. [TBD] Setup details.",
+      "playTitle": "Play over the board",
+      "playBody": "Play a normal game with a real opponent across a real board. The board follows every move.",
+      "appearTitle": "Game appears on PlayInChess",
+      "appearBody": "The game shows up in your account, ready to replay, analyse and share."
+    },
+    "who": {
+      "title": "Who it is for",
+      "playersTitle": "Players",
+      "playersBody": "Keep every over-the-board game, not only the ones you play online, and review them later.",
+      "clubsTitle": "Clubs and coaches",
+      "clubsBody": "Record club nights and lessons, then go through the games with your students.",
+      "parentsTitle": "Parents",
+      "parentsBody": "Follow how your child plays and keep their games in one place.",
+      "tournamentsTitle": "Tournaments",
+      "tournamentsBody": "Record boards for live broadcast and post-game analysis. [TBD] Broadcast support details."
+    },
+    "mission": {
+      "title": "Mission and values",
+      "body": "We build chess tools for people who love the game across a real board. Our values: fair play, games that belong to the player, and honest communication about what is ready and what is not."
+    },
+    "whyKickstarter": {
+      "title": "Why Kickstarter",
+      "body": "Hardware needs a first production run before it exists. Kickstarter lets chess players decide whether the board should be made, and lets us plan manufacturing around real demand instead of guesses."
+    },
+    "story": {
+      "title": "Our story",
+      "note": "A draft timeline — dates and events marked [TBD] are still to be confirmed.",
+      "y1": "[TBD] — The idea",
+      "y1Body": "[TBD]",
+      "y2": "[TBD]",
+      "y2Body": "[TBD]",
+      "y3": "2023 — First code",
+      "y3Body": "Work on the online platform begins: sign-in, a lobby and live games between players.",
+      "y4": "2024 — Live play",
+      "y4Body": "Game history, restoring a game after a refresh, real-time updates and chat.",
+      "y5": "2026 — PlayInChess",
+      "y5Body": "Nine chess variants, tournaments, puzzles, live video between players, fair-play checks and AI game review. The platform becomes PlayInChess.",
+      "y6": "[TBD] — The board",
+      "y6Body": "The PlayInChess Board comes to Kickstarter."
+    },
+    "funds": {
+      "title": "Where the money goes",
+      "note": "Shares are estimates until the campaign plan is final.",
+      "manufacturing": "Manufacturing",
+      "electronics": "Electronics and firmware",
+      "software": "App and platform integration",
+      "certification": "Certification and testing",
+      "shipping": "Packaging and shipping",
+      "fees": "Kickstarter and processing fees",
+      "share": "[TBD]%"
+    },
+    "rewards": {
+      "title": "Rewards preview",
+      "empty": "[TBD] Reward tiers are announced at launch.",
+      "price": "Price",
+      "delivery": "Estimated delivery"
+    },
+    "risks": {
+      "title": "Risks and challenges",
+      "body": "Hardware is hard. Component shortages, manufacturing delays, certification and shipping can all move dates. We will publish an honest schedule, post updates at every stage, and tell backers early when something slips. [TBD] Our manufacturing partner and plan."
+    },
+    "involved": {
+      "title": "Get involved",
+      "progress": "{pledged} pledged of {goal}",
+      "pollVote": "Vote",
+      "pollEmail": "Your email (guests)",
+      "pollThanks": "Thanks for voting.",
+      "pollClosed": "The poll is closed.",
+      "share": "Share",
+      "shareSignIn": "Sign in to get your personal link",
+      "shareCopied": "Your personal link is copied",
+      "creatorTitle": "Become a creator partner",
+      "creatorBody": "Make chess content? Join the PlayInChess Board creator program.",
+      "creatorAction": "Learn more"
+    },
+    "faq": {
+      "title": "FAQ",
+      "empty": "[TBD] Questions and answers are coming."
+    },
+    "contact": {
+      "title": "Questions?",
+      "body": "Write to info@playinchess.com or ask in the chat.",
+      "chat": "Open the chat"
+    },
+    "loadError": "Could not load the campaign. Please try again."
   }
 }

@@ -22,6 +22,12 @@ import 'kickstarter_mapper.auto_mappr.dart';
     MapType<CreatorPayoutModel, CreatorPayout>(),
     MapType<KickstarterCampaignModel, KickstarterCampaign>(),
     MapType<KickstarterCampaign, KickstarterCampaignModel>(),
+    MapType<KickstarterFaqItemModel, KickstarterFaqItem>(),
+    MapType<KickstarterTierModel, KickstarterTier>(),
+    MapType<KickstarterPollModel, KickstarterPoll>(),
+    MapType<KickstarterLandingModel, KickstarterLanding>(),
+    MapType<KickstarterContentModel, KickstarterContent>(),
+    MapType<KickstarterContent, KickstarterContentModel>(),
   ],
   converters: [
     TypeConverter<String, CreatorPlatform>(platformFromWire),
@@ -71,3 +77,15 @@ KickstarterCampaign campaignToEntity(KickstarterCampaignModel source) =>
 
 KickstarterCampaignModel campaignToModel(KickstarterCampaign source) =>
     _mapper.convert<KickstarterCampaign, KickstarterCampaignModel>(source);
+
+KickstarterLanding landingToEntity(KickstarterLandingModel source) =>
+    _mapper.convert<KickstarterLandingModel, KickstarterLanding>(source);
+
+KickstarterPoll pollToEntity(KickstarterPollModel source) =>
+    _mapper.convert<KickstarterPollModel, KickstarterPoll>(source);
+
+KickstarterContent contentToEntity(KickstarterContentModel source) =>
+    _mapper.convert<KickstarterContentModel, KickstarterContent>(source);
+
+KickstarterContentModel contentToModel(KickstarterContent source) =>
+    _mapper.convert<KickstarterContent, KickstarterContentModel>(source);
