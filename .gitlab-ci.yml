@@ -100,7 +100,10 @@ boundaries:
 test:
   stage: test
   extends: .on-push
-  timeout: 45m
+  # Setup, codegen, analyze and the game-rules contract take ~29 minutes on
+  # the runner and the whole suite ~15 more: at 45m the job was killed in its
+  # last step, with no test failed, and nothing deployed (EG-878).
+  timeout: 75m
   script:
     - flutter --version
     # Fails loudly when pubspec.yaml and the tracked lockfile disagree,
