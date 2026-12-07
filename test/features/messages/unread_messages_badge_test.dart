@@ -127,6 +127,17 @@ _harness({User? user = _viewer}) {
 Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 20));
 
+/// Waits for [isDone] rather than for a fixed slice of real time: on a loaded
+/// CI runner the four turns above can take longer than one [_settle], and a
+/// fixed wait then reads the badge before its refetch lands (EG-878).
+Future<void> _settleUntil(Future<bool> Function() isDone) async {
+  for (final _ in Iterable<int>.generate(100)) {
+    if (await isDone()) return;
+
+    await _settle();
+  }
+}
+
 void main() {
   // The badge used to move only when you opened a thread: nothing subscribed
   // on its behalf, so an arriving message left the header saying zero.
@@ -141,7 +152,11 @@ void main() {
       expect(await h.container.read(conversationsProvider.future), isEmpty);
 
       h.feed.push([_arrival(id: 1, type: .directMessage)]);
-      await _settle();
+      await _settleUntil(
+        () async =>
+            await h.container.read(unreadMessagesCountProvider.future) == 2 &&
+            h.messages.conversationCalls == 2,
+      );
 
       expect(await h.container.read(unreadMessagesCountProvider.future), 2);
       expect(h.messages.conversationCalls, 2);
