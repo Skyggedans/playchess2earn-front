@@ -20,6 +20,7 @@ import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart
 import 'package:playchess2earn/src/features/game/domain/enums/enums.dart';
 import 'package:playchess2earn/src/features/game/presentation/blocks/blocks.dart';
 import 'package:playchess2earn/src/features/game/presentation/controllers/analysis_board_position.dart';
+import 'package:playchess2earn/src/features/game/presentation/game_analytics_listener.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/game_refusal_listener.dart';
 import 'package:playchess2earn/src/features/game/presentation/widgets/first_move_call.dart';
@@ -98,6 +99,9 @@ class GamePage extends HookConsumerWidget {
     // A piece set down, a piece taken, a check, the end (EG-733).
     listenForGameSounds(ref, _gameId);
     useLowTimeTick(ref, _gameId);
+
+    // Its start and its finish, for GA4's funnel (EG-871).
+    listenForGameAnalytics(ref, _gameId);
 
     final feed = ref.watch(gameStateFeedProvider(_gameId));
 

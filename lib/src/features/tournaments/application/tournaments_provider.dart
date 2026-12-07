@@ -1,4 +1,5 @@
 import 'package:playchess2earn/app_config.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/core/network/providers/api.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shared/application/session_providers.dart';
@@ -128,8 +129,10 @@ CreateTournamentUseCase createTournamentUseCase(Ref ref) =>
     );
 
 @riverpod
-JoinTournamentUseCase joinTournamentUseCase(Ref ref) =>
-    JoinTournamentUseCase(repository: ref.read(tournamentsRepositoryProvider));
+JoinTournamentUseCase joinTournamentUseCase(Ref ref) => JoinTournamentUseCase(
+  repository: ref.read(tournamentsRepositoryProvider),
+  analytics: ref.read(analyticsProvider),
+);
 
 @riverpod
 SetTournamentReminderUseCase setTournamentReminderUseCase(Ref ref) =>

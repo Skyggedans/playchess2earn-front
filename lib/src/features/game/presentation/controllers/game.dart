@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bishop/bishop.dart' as bishop;
+import 'package:playchess2earn/src/core/analytics/analytics.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/features/game/application/chess/anticipate_own_move_use_case.dart';
 import 'package:playchess2earn/src/features/game/application/providers.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game_state.dart';
@@ -38,8 +40,10 @@ class GameController extends _$GameController {
   Future<void> cancelWaitingGame() =>
       ref.read(cancelWaitingGameUseCaseProvider)(gameId);
 
-  void acceptRematch() =>
-      _commands.acceptRematch(offerId: _offerId, round: _round);
+  void acceptRematch() {
+    _commands.acceptRematch(offerId: _offerId, round: _round);
+    ref.read(analyticsProvider).log(AnalyticsEvent.rematch(action: 'accept'));
+  }
 
   /// Settles a win by abandonment now. The server would reach the same result
   /// on its own; this is the waiting player's way to stop waiting.
@@ -104,7 +108,10 @@ class GameController extends _$GameController {
 
   void offerDraw() => _commands.offerDraw(round: _round);
 
-  void offerRematch() => _commands.offerRematch(round: _round);
+  void offerRematch() {
+    _commands.offerRematch(round: _round);
+    ref.read(analyticsProvider).log(AnalyticsEvent.rematch(action: 'offer'));
+  }
 
   void offerRevertMove() => _commands.offerRevertMove(round: _round);
 

@@ -3,6 +3,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/app/router/routes.dart';
+import 'package:playchess2earn/src/core/analytics/analytics.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/core/utils/hooks.dart';
 import 'package:playchess2earn/src/core/widgets/pf_bits.dart';
 import 'package:playchess2earn/src/features/wallet/application/wallet_provider.dart';
@@ -154,6 +156,16 @@ class _OpenDeposit extends HookConsumerWidget {
       if (!isSettled) return null;
 
       ref.read(walletActionsProvider.notifier).depositSettled();
+
+      // Money this screen saw arrive, for GA4 (EG-871). A request opened
+      // already settled is an old one being looked at, not a deposit now.
+      final credited = intent.receivedAmountUsd;
+
+      if (wasWatched.value && credited > 0) {
+        ref
+            .read(analyticsProvider)
+            .log(AnalyticsEvent.deposit(valueUsd: credited));
+      }
 
       return null;
     }, [isSettled]);

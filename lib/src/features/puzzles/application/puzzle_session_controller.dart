@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:playchess2earn/src/core/analytics/analytics.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_telemetry_recorder.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/data/mappers/puzzles_mapper.dart';
@@ -310,6 +312,12 @@ class PuzzleSessionController extends _$PuzzleSessionController {
       );
 
       _schedule(session);
+
+      if (result.isSolved) {
+        ref
+            .read(analyticsProvider)
+            .log(AnalyticsEvent.puzzleSolved(theme: result.theme));
+      }
     } catch (_) {
       if (ref.mounted) {
         state = AsyncData(

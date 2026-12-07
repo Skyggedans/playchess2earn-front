@@ -134,6 +134,20 @@
       window.gtag = function () { dataLayer.push(arguments); };
       gtag('js', new Date());
 
+      // Our own visits (EG-871): `?internal=1` marks this browser for good,
+      // `?internal=0` unmarks it, and a marked browser sends every hit with
+      // traffic_type=internal, which GA4's Internal Traffic filter drops —
+      // the team's phones and changing IPs, which an IP rule cannot hold.
+      try {
+        var internal = new URLSearchParams(location.search).get('internal');
+
+        if (internal === '1') localStorage.setItem('pc2e_internal', '1');
+        if (internal === '0') localStorage.removeItem('pc2e_internal');
+        if (localStorage.getItem('pc2e_internal') === '1') {
+          gtag('set', { traffic_type: 'internal' });
+        }
+      } catch (_) {}
+
       var tag = document.createElement('script');
 
       tag.async = true;

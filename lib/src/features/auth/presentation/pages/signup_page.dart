@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/analytics/analytics.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/auth/application/providers.dart';
@@ -104,6 +106,8 @@ class SignUpPage extends HookConsumerWidget {
         return;
       }
 
+      ref.read(analyticsProvider).log(AnalyticsEvent.signUp(method: 'email'));
+
       // The account exists; now try the door. A server that asks for the
       // e-mail link refuses with EMAIL_NOT_CONFIRMED, and the player is told to
       // check their mail as before. One that does not (a stand under manual
@@ -171,6 +175,10 @@ class SignUpPage extends HookConsumerWidget {
         return;
       }
 
+      // From the sign-up page, so counted as one (EG-871) — a Google account
+      // that already had a player here signs in the same way, and is rare.
+      ref.read(analyticsProvider).log(AnalyticsEvent.signUp(method: 'google'));
+
       // The router's onboarding gate takes it from here.
       context.go('/');
     }
@@ -216,6 +224,8 @@ class SignUpPage extends HookConsumerWidget {
 
         return;
       }
+
+      ref.read(analyticsProvider).log(AnalyticsEvent.signUp(method: 'wallet'));
 
       // The router's onboarding gate takes it from here — a wallet account
       // arrives with a derived placeholder nickname and picks a real one there.
