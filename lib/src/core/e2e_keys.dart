@@ -1061,4 +1061,19 @@ abstract final class E2eKeys {
   static const adminUsersBackersFilter = ValueKey<String>(
     'e2e-admin-users-backers-filter',
   );
+
+  // Playing the computer (EG-883).
+
+  /// "Play the computer" on the no-opponent card of a free classic or
+  /// antichess search; absent from any other.
+  static const matchmakingPlayComputer = ValueKey<String>(
+    'e2e-matchmaking-play-computer',
+  );
+
+  /// The level picker the button opens.
+  static const botLevelDialog = ValueKey<String>('e2e-bot-level-dialog');
+
+  /// One level in the picker, by `BotLevel.name` — `easy`, `medium`, `hard`.
+  static ValueKey<String> botLevel(String level) =>
+      ValueKey<String>('e2e-bot-level-$level');
 }

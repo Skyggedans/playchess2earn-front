@@ -1,16 +1,22 @@
 import 'package:dio/dio.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/game.dart';
+import 'package:playchess2earn/src/features/matchmaking/data/api/bot_game_api.dart';
 import 'package:playchess2earn/src/features/matchmaking/data/api/matchmaking_api.dart';
+import 'package:playchess2earn/src/features/matchmaking/data/datasources/bot_game_remote_datasource.dart';
 import 'package:playchess2earn/src/features/matchmaking/data/datasources/matchmaking_realtime_datasource.dart';
 import 'package:playchess2earn/src/features/matchmaking/data/datasources/matchmaking_remote_datasource.dart';
+import 'package:playchess2earn/src/features/matchmaking/data/repositories/bot_game_repository_impl.dart';
 import 'package:playchess2earn/src/features/matchmaking/data/repositories/matchmaking_repository_impl.dart';
+import 'package:playchess2earn/src/features/matchmaking/domain/entities/bot_game_terms.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
+import 'package:playchess2earn/src/features/matchmaking/domain/repositories/bot_game_repository.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/repositories/matchmaking_repository.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/accept_match_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/cancel_matchmaking_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/decline_match_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/get_matchmaking_state_use_case.dart';
+import 'package:playchess2earn/src/features/matchmaking/domain/usecases/start_bot_game_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/start_matchmaking_use_case.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/usecases/watch_matchmaking_use_case.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
@@ -50,6 +56,20 @@ MatchmakingUpdatesRepository matchmakingUpdatesRepository(Ref ref) =>
         ),
       ),
     );
+
+/// Games against the computer (EG-883), on the authorized Dio like the
+/// search. No cancel token: starting a game must complete even when the page
+/// that asked is gone.
+@riverpod
+BotGameRepository botGameRepository(Ref ref) => BotGameRepositoryImpl(
+  remoteDataSource: BotGameRemoteDataSource(
+    BotGameApi(ref.read(authorizedDioProvider), baseUrl: AppConfig.baseurl),
+  ),
+);
+
+@riverpod
+StartBotGameUseCase startBotGameUseCase(Ref ref) =>
+    StartBotGameUseCase(repository: ref.watch(botGameRepositoryProvider));
 
 @riverpod
 GetMatchmakingStateUseCase getMatchmakingStateUseCase(Ref ref) =>
@@ -143,6 +163,13 @@ class MatchmakingController extends _$MatchmakingController {
   Future<MatchmakingState> decline(String pairingId) => _run(
     () => ref.read(declineMatchUseCaseProvider).call(pairingId: pairingId),
   );
+
+  /// Starts a game against the computer on [terms] — offered once a free
+  /// search has found nobody (EG-883) — and completes with its id. Leaves
+  /// [state] alone: the search is already over, and the caller opens the
+  /// game.
+  Future<String> playComputer(BotGameTerms terms) =>
+      ref.read(startBotGameUseCaseProvider).call(terms);
 
   /// Runs an action and publishes its result. A failure is surfaced to the
   /// caller rather than pushed into [state]: the flow is still whatever the

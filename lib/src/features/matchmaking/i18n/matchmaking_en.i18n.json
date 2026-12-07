@@ -12,7 +12,8 @@
     "title": "No opponent found",
     "body": "Nobody took these terms within {seconds} seconds. Search again, or pick a game in the lobby.",
     "searchAgain": "Search again",
-    "browseLobby": "Browse the lobby"
+    "browseLobby": "Browse the lobby",
+    "playComputer": "Play the computer"
   },
   "found": {
     "tag": "Opponent found",
@@ -44,6 +45,22 @@
     "stalled": "Matchmaking isn't answering. Check your connection and try again.",
     "retry": "Try again",
     "leave": "Leave",
-    "captureNeeded": "Start a recorded search from the form — it asks for your camera, microphone and screen first."
+    "captureNeeded": "Start a recorded search from the form — it asks for your camera, microphone and screen first.",
+    "botActive": "You already have a game against the computer — opening it.",
+    "botActiveNoGame": "Finish your game against the computer first.",
+    "botUnsupported": "The computer doesn't play this variant.",
+    "botFailed": "Couldn't start a game against the computer. Try again."
+  },
+  "botLevel": {
+    "title": "Play the computer",
+    "subtitle": "A free game on the same time control and side. Your opponent is marked as a bot.",
+    "easy": "Easy",
+    "easyHint": "Learning the moves — plays loosely.",
+    "medium": "Medium",
+    "mediumHint": "A club player — punishes loose pieces.",
+    "hard": "Hard",
+    "hardHint": "A strong player — little goes unpunished.",
+    "rating": "~{rating}",
+    "cancel": "Cancel"
   }
 }

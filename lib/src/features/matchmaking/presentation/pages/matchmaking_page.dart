@@ -10,8 +10,10 @@ import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/app_snack.dart';
 import 'package:playchess2earn/src/features/create_game/integration/draft.dart';
 import 'package:playchess2earn/src/features/matchmaking/application/providers.dart';
+import 'package:playchess2earn/src/features/matchmaking/domain/entities/bot_game_terms.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/entities/matchmaking.dart';
 import 'package:playchess2earn/src/features/matchmaking/domain/enums/matchmaking_phase.dart';
+import 'package:playchess2earn/src/features/matchmaking/presentation/dialogs/bot_level_dialog.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/matchmaking_limits.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/escrow_card.dart';
 import 'package:playchess2earn/src/features/matchmaking/presentation/widgets/match_found_card.dart';
@@ -165,6 +167,28 @@ class MatchmakingPage extends HookConsumerWidget {
       ref.invalidate(matchmakingControllerProvider);
     }
 
+    // A free search that found nobody may become a game against the
+    // computer (EG-883): the level is picked in a dialog, and the game it
+    // starts opens as a matched one does.
+    Future<void> playComputer(MatchmakingCriteria criteria) async {
+      final pick = await showBotLevelDialog(context, criteria: criteria);
+
+      if (pick == null || !context.mounted) return;
+
+      switch (pick) {
+        case BotGameOpened(:final gameId, :final isExisting):
+          if (isExisting) {
+            AppSnack.of(
+              context,
+            ).confirm(context.t.matchmaking.errors.botActive);
+          }
+
+          GameRoute(gameId).go(context);
+        case BotGameRefused(:final message):
+          AppSnack.of(context).error(message);
+      }
+    }
+
     final isSearching = search?.phase == .searching && search?.pairing == null;
 
     final countdown = _useSearchLimit(
@@ -192,6 +216,12 @@ class MatchmakingPage extends HookConsumerWidget {
           isBusy: isBusy.value,
           onSearchAgain: () => unawaited(searchAgain()),
           onBrowseLobby: () => const HomeRoute().go(context),
+          onPlayComputer: switch (lastCriteria.value) {
+            final criteria? when criteria.isComputerPlayable => () => unawaited(
+              playComputer(criteria),
+            ),
+            _ => null,
+          },
         ),
         _ when search != null && criteria != null => _Card(
           state: search,
