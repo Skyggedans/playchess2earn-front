@@ -5,4 +5,5 @@ export 'live_seats_block.dart';
 export 'my_puzzle_stats_block.dart';
 export 'puzzle_hero_block.dart';
 export 'puzzle_resume_strip.dart';
+export 'puzzles_showcase.dart';
 export 'top_earners_block.dart';

@@ -25,9 +25,9 @@ bool _requiresAuth(String location) =>
     location == '/kickstarter/creators/me' ||
     location == '/settings' ||
     location.startsWith('/settings/') ||
-    // Puzzles is a money screen: a session is owned by a user, and the hub is
-    // entirely about their rating, streak and earnings.
-    location == '/puzzles' ||
+    // A puzzle session is owned by a user. The hub itself is open: signed out
+    // it is a showcase in the normal shell (EG-881), so a menu click does not
+    // swap the whole header for the full-bleed sign-in.
     location.startsWith('/puzzles/') ||
     // Somebody else's inbox is not a thing there is a signed-out view of.
     location == const NotificationsRoute().location ||

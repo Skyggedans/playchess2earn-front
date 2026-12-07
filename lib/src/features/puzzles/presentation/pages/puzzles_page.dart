@@ -14,11 +14,62 @@ import 'package:playchess2earn/src/features/puzzles/presentation/blocks/blocks.d
 import 'package:playchess2earn/src/features/puzzles/presentation/dialogs/puzzle_entry_dialog.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/hub_frame.dart';
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
+import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 
 /// The puzzles lobby: who you are at puzzles, the free daily warm-up, the four
 /// arenas, and how the week is going.
-class PuzzlesPage extends HookConsumerWidget {
+///
+/// Signed out it is a showcase instead, in the same shell (EG-881): the hub is
+/// a player's own, so a guest is shown what puzzles are and the way in rather
+/// than being bounced to the full-bleed sign-in.
+class PuzzlesPage extends ConsumerWidget {
   const PuzzlesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(currentUserProvider);
+
+    // While the session settles neither page is right yet: a member would see
+    // the showcase blink before their hub, a guest the hub's spinner forever.
+    if (auth.isLoading && !auth.hasValue) {
+      return const _PuzzlesFrame(child: _HubLoading());
+    }
+
+    if (auth.value == null) {
+      return const _PuzzlesFrame(child: PuzzlesShowcase());
+    }
+
+    return const _SignedInHub();
+  }
+}
+
+/// The page's own backdrop and insets, shared by the hub and the showcase.
+class _PuzzlesFrame extends StatelessWidget {
+  const _PuzzlesFrame({required this._child});
+
+  final Widget _child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPhone = HubFrame.isPhone(context);
+
+    return ColoredBox(
+      color: Palette.navy1,
+      child: SingleChildScrollView(
+        child: PageContent(
+          // `.app-wrap` in frames.css: 28/56 on the desktop frame, 18/40 on
+          // the phone — the hub's own insets, not the shared page default.
+          top: isPhone ? 18 : 28,
+          bottom: isPhone ? 40 : 56,
+          child: _child,
+        ),
+      ),
+    );
+  }
+}
+
+class _SignedInHub extends HookConsumerWidget {
+  const _SignedInHub();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,29 +110,15 @@ class PuzzlesPage extends HookConsumerWidget {
       }
     }
 
-    final isPhone = HubFrame.isPhone(context);
-
-    return ColoredBox(
-      color: Palette.navy1,
-      child: SingleChildScrollView(
-        child: PageContent(
-          // `.app-wrap` in frames.css: 28/56 on the desktop frame, 18/40 on
-          // the phone — the hub's own insets, not the shared page default.
-          top: isPhone ? 18 : 28,
-          bottom: isPhone ? 40 : 56,
-          child: hub.when(
-            // A refresh that fails keeps the hub it had: the next tick asks
-            // again, and the error screen is for a page that never loaded.
-            skipError: true,
-            loading: () => const _HubLoading(),
-            error: (_, _) => const _HubError(),
-            data: (data) => _HubBody(
-              hub: data,
-              isBusy: isBusy.value,
-              onSolveFree: startFree,
-            ),
-          ),
-        ),
+    return _PuzzlesFrame(
+      child: hub.when(
+        // A refresh that fails keeps the hub it had: the next tick asks
+        // again, and the error screen is for a page that never loaded.
+        skipError: true,
+        loading: () => const _HubLoading(),
+        error: (_, _) => const _HubError(),
+        data: (data) =>
+            _HubBody(hub: data, isBusy: isBusy.value, onSolveFree: startFree),
       ),
     );
   }

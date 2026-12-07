@@ -222,5 +222,11 @@
     "streak": "{count} in a row",
     "next": "Next puzzle",
     "skip": "Skip →"
+  },
+  "guest": {
+    "signIn": "Sign in to start",
+    "createAccount": "Create account",
+    "modesTitle": "Five ways to play",
+    "note": "Your rating, day streak and results live in your account — sign in and the hub becomes yours."
   }
 }

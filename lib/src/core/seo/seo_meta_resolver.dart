@@ -141,12 +141,20 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
-  // No `/puzzles` branch on purpose. The hub is one player's rating, streak
-  // and earnings, so `_requiresAuth` bounces a signed-out visitor to /signin,
-  // and the SSI fragment answers `noindex` (EG-325). A marketing head here
-  // only disagreed with that: a crawler that runs JS read the invitation, one
-  // that does not read the refusal. It falls to the site default below, and
-  // the backend's own branch says `noindex` deliberately.
+  // A guest reads the puzzles showcase here rather than being bounced to
+  // /signin (EG-881), so the page is indexable and says what it is. The head
+  // matches the server's SSI branch for /puzzles word for word.
+  if (path == '/puzzles') {
+    return SeoMeta(
+      title: 'Chess puzzles — $_siteName',
+      description:
+          'Solve chess puzzles on $_siteName: a free daily puzzle that keeps '
+          'your streak and puzzle rating, plus duels, live races, rush and '
+          'puzzle tournaments, with or without a stake.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
 
   if (path == '/tournaments') {
     return SeoMeta(
