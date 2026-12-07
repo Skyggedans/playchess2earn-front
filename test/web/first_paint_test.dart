@@ -64,6 +64,24 @@ void main() {
     }
   });
 
+  test('six piece silhouettes light up in turn under the mark, with a caption '
+      'that moves on, and stand still for reduced motion (EG-880)', () {
+    final start = index.indexOf('class="pc2e-pieces"');
+
+    expect(start, isNot(-1));
+
+    final pieces = index.substring(start, index.indexOf('</div>', start));
+
+    // Drawn shapes, never the Unicode chess glyphs the brand rules out.
+    expect('<svg'.allMatches(pieces).length, 6);
+    expect(pieces, isNot(contains('♟')));
+    expect(pieces, isNot(contains('♞')));
+    expect(index, contains('@keyframes pc2e-light'));
+    expect(index, contains('id="pc2e-splash-caption"'));
+    expect(index, contains('Setting up the board'));
+    expect(index, contains('prefers-reduced-motion: reduce'));
+  });
+
   test('and leaves at the first frame, or a boot that fails would keep it', () {
     final gone = index.indexOf("getElementById('pc2e-splash')");
 

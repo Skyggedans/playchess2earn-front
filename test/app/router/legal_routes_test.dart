@@ -77,6 +77,9 @@ Future<void> _pump(WidgetTester tester, String location, {User? user}) async {
 }
 
 void main() {
+  // The legal pages are a deferred part (EG-880); the VM wants it loaded.
+  setUpAll(preloadDeferredPages);
+
   test('the two documents have addresses of their own', () {
     expect(const TermsRoute().location, '/terms');
     expect(const PrivacyRoute().location, '/privacy');
