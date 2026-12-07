@@ -72,10 +72,12 @@ void main() {
         await _pump(tester);
         await _runOut(tester);
 
+        // A free classic search: Play the computer is the primary action
+        // there (EG-883), and these two stand beside each other under it.
         final searchAgain = tester.getSize(
           find.ancestor(
             of: find.text(l10n.noOpponent.searchAgain),
-            matching: find.byType(GoldButton),
+            matching: find.byType(GhostButton),
           ),
         );
 
