@@ -94,6 +94,8 @@ const _reservedTopLevel = {
   'wallet',
   'join',
   'admin',
+  // The PlayInChess Board's Kickstarter pages (EG-875, EG-876).
+  'kickstarter',
   // The `/t/{code}` invite link's first segment.
   't',
 };
@@ -165,6 +167,38 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
           'Put your brand on a chess tournament: a branded header, a badge in '
           'the lobby and a page of your own. Prize contributions sit in escrow '
           'and unspent budget comes back.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/kickstarter/creators') {
+    return SeoMeta(
+      title: 'Creator program — PlayInChess Board on Kickstarter',
+      description:
+          'Chess creators: help launch the PlayInChess Board, the smart '
+          'chessboard that records your over-the-board games. Get personal '
+          'links and share a creator pool if the campaign is funded.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/kickstarter/creators/terms') {
+    return SeoMeta(
+      title: 'Creator program terms — $_siteName',
+      description:
+          'The terms of the PlayInChess Board creator program: links, ad '
+          'disclosure, how the creator pool is shared and paid.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
+  if (path == '/kickstarter/creators/me') {
+    return SeoMeta(
+      title: 'Creator dashboard — $_siteName',
+      description: 'Your PlayInChess Board creator links and results.',
       canonicalUrl: canonical,
       ogImageUrl: _defaultOgImage,
     );

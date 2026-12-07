@@ -213,5 +213,88 @@
         ]
       }
     ]
+  },
+  "creatorTerms": {
+    "title": "PlayInChess Board Creator Program — Terms",
+    "lastUpdated": "Last updated [TBD]",
+    "intro": "These terms govern the PlayInChess Board Creator Program (the \"Program\") run by [TBD: legal entity name and country] (\"we\", \"us\") in connection with the Kickstarter campaign for the PlayInChess Board (the \"Campaign\"). By applying you agree to them.",
+    "sections(interface=LegalSection)": [
+      {
+        "heading": "1. Who can join",
+        "body": [
+          "1.1 You must be at least 18 years old and able to enter into a binding agreement.",
+          "1.2 You apply with accurate information. We may approve or reject any application at our discretion and without giving reasons.",
+          "1.3 Approval gives you personal referral links. It does not make you our employee, agent or partner, and you may not speak or sign on our behalf."
+        ]
+      },
+      {
+        "heading": "2. Your links",
+        "body": [
+          "2.1 Each approved creator receives one or more personal links (for example playinchess.com/r/yourname-yt). Use only your own links.",
+          "2.2 Do not buy ads on your own links' keywords or our brand name, do not use bots, incentivised clicks, pledge-swap schemes or self-referral, and do not pledge through your own link in order to earn a reward.",
+          "2.3 We may disable a link at any time if we believe it is being misused."
+        ]
+      },
+      {
+        "heading": "3. Advertising disclosure",
+        "body": [
+          "3.1 Every post, video, story or stream in which you mention the Campaign must clearly disclose the commercial relationship, using your platform's paid-partnership tool where it exists and a clear label such as #ad or paid partnership at the start of the content.",
+          "3.2 You are responsible for complying with the advertising rules that apply to you and your audience (for example the FTC Endorsement Guides in the US, the CAP Code in the UK, and consumer-protection law in the EU).",
+          "3.3 Do not make claims about the PlayInChess Board that we have not published, and do not promise delivery dates, prices or features. When in doubt, link to the Campaign page."
+        ]
+      },
+      {
+        "heading": "4. The reward",
+        "body": [
+          "4.1 Pool. If the Campaign is successfully funded, a reward pool equal to 2% of the amount Kickstarter actually collects (after pledges that fail to collect, refunds and chargebacks) is shared among eligible creators. If the Campaign is not successfully funded, there is no pool and no reward.",
+          "4.2 Split. The pool is divided in proportion to the pledge amount that Kickstarter's referral report attributes to each creator's links (all of a creator's links added together). It is not divided equally.",
+          "4.3 Eligibility. You are eligible only if (a) your application is approved, (b) at least one of your publications has been verified by us, and (c) you have complied with these terms.",
+          "4.4 Exclusions. We may exclude from the calculation pledges at the lowest reward tier [TBD: confirm whether this applies], pledges that fail to collect, and pledges we reasonably believe are fraudulent or self-referred.",
+          "4.5 Rounding. Amounts are calculated in US dollar cents and rounded down. Cents left over from rounding are not paid out.",
+          "4.6 Minimum payout. No payment is made for a share below [TBD: amount, default $0]; such amounts are not carried over.",
+          "4.7 Our records decide. The calculation uses Kickstarter's referral report and our records. Our calculation is final, except for manifest error, which you may report to info@playinchess.com within [TBD: 30] days of receiving your statement."
+        ]
+      },
+      {
+        "heading": "5. Payment",
+        "body": [
+          "5.1 We will contact eligible creators after the Campaign has closed and Kickstarter has released the funds. Only then will we ask for the payment details and any identity or tax information needed to pay you.",
+          "5.2 Payments are made within [TBD: 60] days after Kickstarter releases the Campaign funds to us, by [TBD: bank transfer / PayPal / other], in [TBD: USD].",
+          "5.3 You are responsible for any taxes on your reward and for any fees charged by your bank or payment provider. We may withhold amounts where the law requires it.",
+          "5.4 If you do not provide the details we need within [TBD: 90] days of our request, we may treat the reward as forfeited."
+        ]
+      },
+      {
+        "heading": "6. Ending your participation",
+        "body": [
+          "6.1 You may leave the Program at any time by writing to info@playinchess.com.",
+          "6.2 We may remove you from the Program, and withhold any reward, if you breach these terms, mislead your audience or harm our reputation.",
+          "6.3 We may change or end the Program before the Campaign launches. Changes after launch will not reduce a reward already earned under the version you agreed to."
+        ]
+      },
+      {
+        "heading": "7. Your data",
+        "body": [
+          "7.1 We use the information in your application to review it, run the Program, contact you and calculate rewards. We do not ask for bank or identity details in the application.",
+          "7.2 We keep your data for as long as the Program runs and as long as accounting and tax law requires afterwards ([TBD: retention period]).",
+          "7.3 You can ask us to access, correct or delete your data at info@playinchess.com. Our general privacy policy at playinchess.com/privacy also applies."
+        ]
+      },
+      {
+        "heading": "8. Liability",
+        "body": [
+          "8.1 The Program is provided as is. Kickstarter's reporting is outside our control, and we are not liable for its errors or delays.",
+          "8.2 To the extent permitted by law, our total liability to you under these terms is limited to the reward due to you under section 4."
+        ]
+      },
+      {
+        "heading": "9. General",
+        "body": [
+          "9.1 These terms are governed by the law of [TBD: country]. Disputes go to the courts of [TBD: place], unless the law of your country of residence gives you a mandatory right to sue elsewhere.",
+          "9.2 If any part of these terms is unenforceable, the rest remains in force.",
+          "9.3 Questions: info@playinchess.com."
+        ]
+      }
+    ]
   }
 }

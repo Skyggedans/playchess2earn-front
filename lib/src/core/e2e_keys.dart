@@ -985,4 +985,27 @@ abstract final class E2eKeys {
   static const adminKycRejectConfirm = ValueKey<String>(
     'e2e-admin-kyc-reject-confirm',
   );
+
+  // The Kickstarter creator program (EG-875).
+  static const creatorNickname = ValueKey<String>('e2e-creator-nickname');
+  static const creatorEmail = ValueKey<String>('e2e-creator-email');
+  static const creatorHoneypot = ValueKey<String>('e2e-creator-honeypot');
+  static const creatorAgreeTerms = ValueKey<String>('e2e-creator-agree-terms');
+  static const creatorAgreeData = ValueKey<String>('e2e-creator-agree-data');
+  static const creatorAgreeDisclosure = ValueKey<String>(
+    'e2e-creator-agree-disclosure',
+  );
+  static const creatorSubmit = ValueKey<String>('e2e-creator-submit');
+  static const creatorSent = ValueKey<String>('e2e-creator-sent');
+  static const creatorDashboard = ValueKey<String>('e2e-creator-dashboard');
+  static const creatorAddPublication = ValueKey<String>(
+    'e2e-creator-add-publication',
+  );
+  static const adminKickstarter = ValueKey<String>('e2e-admin-kickstarter');
+  static const adminKickstarterApprove = ValueKey<String>(
+    'e2e-admin-kickstarter-approve',
+  );
+  static const userMenuKickstarterAdmin = ValueKey<String>(
+    'e2e-user-menu-kickstarter-admin',
+  );
 }

@@ -22,11 +22,15 @@ class LegalDocument extends StatelessWidget {
     required this._title,
     required this._intro,
     required this._sections,
+    this._lastUpdated,
   });
 
   final String _title;
   final String _intro;
   final List<LegalSection> _sections;
+
+  /// The document's own date; the site's legal date when null.
+  final String? _lastUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,10 @@ class LegalDocument extends StatelessWidget {
                           style: AppText.display.copyWith(fontSize: 31),
                         ),
                         const SizedBox(height: 10),
-                        Text(t.lastUpdated, style: AppText.captionFaint),
+                        Text(
+                          _lastUpdated ?? t.lastUpdated,
+                          style: AppText.captionFaint,
+                        ),
                         const SizedBox(height: 20),
                         const _DraftNotice(),
                         const SizedBox(height: 24),

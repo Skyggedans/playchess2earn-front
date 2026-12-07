@@ -22,6 +22,7 @@ bool _requiresAuth(String location) =>
     location == '/@me' ||
     location.startsWith('/@me/') ||
     location == const OnboardingRoute().location ||
+    location == '/kickstarter/creators/me' ||
     location == '/settings' ||
     location.startsWith('/settings/') ||
     // Puzzles is a money screen: a session is owned by a user, and the hub is
@@ -99,6 +100,11 @@ bool _isMoneyLocation(String location) {
       first == 'brand' ||
       first == 'sponsors' ||
       first == 'sponsor' ||
+      // The Kickstarter creator program pays creators (EG-875); the landing
+      // at `/kickstarter` itself carries no money and stays open.
+      (first == 'kickstarter' &&
+          segments.length > 1 &&
+          segments[1] == 'creators') ||
       location == const VerificationRoute().location ||
       (segments.length == 2 &&
           first == '@me' &&

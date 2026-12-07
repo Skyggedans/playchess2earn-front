@@ -157,6 +157,7 @@ class _UserMenuCard extends ConsumerWidget {
     final testMoneyLocation = const AdminTestMoneyRoute().location;
     final promotionsLocation = const PromotionsRoute().location;
     final promotionsAdminLocation = const AdminPromotionsRoute().location;
+    final kickstarterAdminLocation = const AdminKickstarterRoute().location;
     final userRolesLocation = const AdminUsersRoute().location;
     final kycReviewLocation = const AdminKycRoute().location;
     final isAdmin = ref.watch(authControllerProvider).value?.isAdmin ?? false;
@@ -235,6 +236,18 @@ class _UserMenuCard extends ConsumerWidget {
               onTap: () {
                 close();
                 router.go(promotionsAdminLocation);
+              },
+            ),
+          // The Kickstarter campaign and its creator program (EG-875).
+          if (isAdmin)
+            _MenuRow(
+              key: E2eKeys.userMenuKickstarterAdmin,
+              icon: Icons.rocket_launch_outlined,
+              label: menu.kickstarterAdmin,
+              active: location.startsWith(kickstarterAdminLocation),
+              onTap: () {
+                close();
+                router.go(kickstarterAdminLocation);
               },
             ),
           // Granting and revoking ADMIN and MODERATOR (EG-827).

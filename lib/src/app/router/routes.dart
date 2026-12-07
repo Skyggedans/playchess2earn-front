@@ -10,6 +10,7 @@ import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
+import 'package:playchess2earn/src/features/kickstarter/integration/pages.dart';
 import 'package:playchess2earn/src/features/kyc/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
 import 'package:playchess2earn/src/features/legal/integration/pages.dart';
@@ -145,6 +146,11 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // beside it so the pair reads together.
     TypedGoRoute<PromotionsRoute>(path: '/promotions'),
     TypedGoRoute<PromotionRoute>(path: '/promotions/:campaignId'),
+    // The Kickstarter creator program (EG-875). Two and three segments, so
+    // none of them can be read as a game id by the catch-all `/:id`.
+    TypedGoRoute<CreatorsProgramRoute>(path: '/kickstarter/creators'),
+    TypedGoRoute<CreatorTermsRoute>(path: '/kickstarter/creators/terms'),
+    TypedGoRoute<CreatorDashboardRoute>(path: '/kickstarter/creators/me'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -162,6 +168,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     // The campaign editor (EG-815). `new` before `:campaignId`, so the
     // literal wins the match rather than reading as an id.
     TypedGoRoute<AdminPromotionsRoute>(path: '/admin/promotions'),
+    TypedGoRoute<AdminKickstarterRoute>(path: '/admin/kickstarter'),
     TypedGoRoute<AdminPromotionNewRoute>(path: '/admin/promotions/new'),
     TypedGoRoute<AdminPromotionEditRoute>(
       path: '/admin/promotions/:campaignId',
@@ -186,6 +193,7 @@ class RootShellRouteData extends ShellRouteData {
       location == '/eligible-jurisdictions' ||
       location == '/terms' ||
       location == '/privacy' ||
+      location == '/kickstarter/creators/terms' ||
       location == '/signin' ||
       location == '/signup' ||
       location == '/forgot-password' ||
@@ -1053,6 +1061,64 @@ class AdminKycRoute extends GoRouteData with $AdminKycRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AdminKycPage();
+  }
+}
+
+/// The Kickstarter creator program (EG-875). Public: a creator applies before
+/// any account exists. `?confirm=` is the token of the link the application
+/// mails, confirmed on arrival.
+class CreatorsProgramRoute extends GoRouteData with $CreatorsProgramRoute {
+  const CreatorsProgramRoute({this.confirm});
+
+  final String? confirm;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return CreatorsProgramPage(confirmToken: confirm);
+  }
+}
+
+/// The creator program's terms, a reading page like `/terms`.
+class CreatorTermsRoute extends GoRouteData with $CreatorTermsRoute {
+  const CreatorTermsRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const CreatorTermsPage();
+  }
+}
+
+/// A creator's own dashboard. Authenticated: the account's confirmed email
+/// is what ties it to the application.
+class CreatorDashboardRoute extends GoRouteData with $CreatorDashboardRoute {
+  const CreatorDashboardRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const CreatorDashboardPage();
+  }
+}
+
+/// The Kickstarter admin (EG-874, EG-875). Authenticated; the page itself
+/// answers not-found to anyone who is not an administrator.
+class AdminKickstarterRoute extends GoRouteData with $AdminKickstarterRoute {
+  const AdminKickstarterRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AdminKickstarterPage();
   }
 }
 

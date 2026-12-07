@@ -1,0 +1,116 @@
+import 'package:playchess2earn/src/features/kickstarter/domain/entities/kickstarter.dart';
+import 'package:playchess2earn/src/features/kickstarter/domain/repositories/kickstarter_repository.dart';
+
+/// Sends a creator program application (EG-875).
+class ApplyAsCreatorUseCase {
+  const ApplyAsCreatorUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<void> call(CreatorApplication application) =>
+      _repository.apply(application);
+}
+
+/// Confirms an application's email from the mailed link.
+class ConfirmCreatorApplicationUseCase {
+  const ConfirmCreatorApplicationUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<void> call(String token) => _repository.confirmApplication(token);
+}
+
+class GetCreatorDashboardUseCase {
+  const GetCreatorDashboardUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<CreatorDashboard> call() => _repository.dashboard();
+}
+
+class AddCreatorPublicationUseCase {
+  const AddCreatorPublicationUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<CreatorPublication> call({
+    required String url,
+    required CreatorPlatform platform,
+    required DateTime publishedOn,
+  }) => _repository.addPublication(
+    url: url,
+    platform: platform,
+    publishedOn: publishedOn,
+  );
+}
+
+class GetKickstarterCampaignUseCase {
+  const GetKickstarterCampaignUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<KickstarterCampaign> call() => _repository.campaign();
+}
+
+/// The admin's actions on the campaign and the creator program, one door over
+/// the admin repository: every method is a single call with no rule of its
+/// own, so a class per method would only repeat the repository.
+class ManageKickstarterUseCase {
+  const ManageKickstarterUseCase({required this._repository});
+
+  final KickstarterAdminRepository _repository;
+
+  Future<KickstarterCampaign> campaign() => _repository.campaign();
+
+  Future<KickstarterCampaign> saveCampaign(KickstarterCampaign campaign) =>
+      _repository.updateCampaign(campaign);
+
+  Future<List<AdminCreator>> creators({CreatorStatus? status, String? query}) =>
+      _repository.creators(status: status, query: query);
+
+  Future<AdminCreator> approve(int id) => _repository.approve(id);
+
+  Future<AdminCreator> reject(int id) => _repository.reject(id);
+
+  Future<CreatorPublication> verifyPublication(
+    int id, {
+    required bool verified,
+  }) => _repository.verifyPublication(id, verified: verified);
+
+  Future<String> tagsCsv() => _repository.tagsCsv();
+
+  Future<String> subscriptionsCsv() => _repository.subscriptionsCsv();
+
+  Future<List<KickstarterTagResult>> results() => _repository.results();
+
+  Future<KickstarterTagResult> saveResult(KickstarterTagResult result) =>
+      _repository.upsertResult(result);
+
+  Future<List<KickstarterTagResult>> importResults(String csv) =>
+      _repository.importResults(csv);
+
+  Future<List<CreatorFunnelRow>> funnel() => _repository.funnel();
+
+  Future<CreatorPool> pool() => _repository.pool();
+
+  Future<List<CreatorPayout>> payouts() => _repository.payouts();
+
+  Future<List<CreatorPayout>> generatePayouts() =>
+      _repository.generatePayouts();
+
+  Future<CreatorPayout> updatePayout(
+    int id, {
+    required CreatorPayoutStatus status,
+    DateTime? paidOn,
+    String? method,
+    String? comment,
+  }) => _repository.updatePayout(
+    id,
+    status: status,
+    paidOn: paidOn,
+    method: method,
+    comment: comment,
+  );
+
+  Future<String> payoutsCsv() => _repository.payoutsCsv();
+}
