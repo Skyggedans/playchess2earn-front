@@ -88,6 +88,20 @@ void main() {
   });
 
   group('the search', () {
+    testWidgets('the backers filter lists every Kickstarter backer without '
+        'a nickname (EG-877)', (tester) async {
+      final repo = await _pump(
+        tester,
+        repo: FakeUserRolesRepository(accounts: [magnus()])
+          ..backers = {'Magnus'},
+      );
+
+      await _tap(tester, find.byKey(E2eKeys.adminUsersBackersFilter));
+
+      expect(repo.searches, ['backers:']);
+      expect(find.text('Magnus'), findsOneWidget);
+    });
+
     testWidgets('finds an account and shows the roles it holds', (
       tester,
     ) async {

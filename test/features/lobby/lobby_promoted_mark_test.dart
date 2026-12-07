@@ -11,6 +11,8 @@ LobbyRow _row({required String id, double commission = 0}) => (
   id: id,
   name: 'player_$id',
   title: null,
+  backerBadgeLabel: null,
+  backerBadgeIcon: null,
   rating: 1500,
   reputation: 80,
   mode: .classic,

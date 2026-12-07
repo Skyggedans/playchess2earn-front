@@ -13,6 +13,8 @@ const LobbyRow _mine = (
   id: 'g1',
   name: 'Moykin',
   title: null,
+  backerBadgeLabel: null,
+  backerBadgeIcon: null,
   rating: 1726,
   reputation: 80,
   mode: .classic,

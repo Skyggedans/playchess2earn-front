@@ -34,6 +34,8 @@ LobbyRow _row(String id) => (
   id: id,
   name: 'host_$id',
   title: null,
+  backerBadgeLabel: null,
+  backerBadgeIcon: null,
   rating: 1500,
   reputation: 80,
   mode: .classic,

@@ -10,6 +10,8 @@ const LobbyRow _row = (
   id: 'g1',
   name: 'kingslayer_x',
   title: null,
+  backerBadgeLabel: null,
+  backerBadgeIcon: null,
   rating: 1840,
   reputation: 92,
   mode: .classic,

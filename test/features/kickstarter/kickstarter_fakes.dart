@@ -75,6 +75,59 @@ class FakeKickstarterRepository implements KickstarterRepository {
   @override
   Future<String> shareLink() async => 'https://playinchess.com/r/root';
 
+  /// The backer the account has, or none; [linkCodes] records the emails a
+  /// code was asked for, and only [validCode] links.
+  MyBacker backer = const MyBacker(
+    isLinked: false,
+    isActive: false,
+    showPublicly: false,
+  );
+  final linkCodes = <String>[];
+  String validCode = '123456';
+  BackerWall wallResult = const BackerWall(
+    entries: [],
+    total: 0,
+    page: 0,
+    pageSize: 48,
+  );
+
+  @override
+  Future<BackerWall> backers({int page = 0, String? query}) async => wallResult;
+
+  @override
+  Future<MyBacker> myBacker() async => backer;
+
+  @override
+  Future<void> requestBackerLink(String email) async => linkCodes.add(email);
+
+  @override
+  Future<void> confirmBackerLink(String code) async {
+    if (code != validCode) {
+      throw const KickstarterException('That code is not right');
+    }
+
+    backer = const MyBacker(
+      isLinked: true,
+      isActive: true,
+      tier: 'Early bird',
+      badge: BackerBadgeInfo(
+        label: 'Kickstarter Backer',
+        icon: 'rocket',
+        tier: 'Early bird',
+      ),
+      showPublicly: false,
+    );
+  }
+
+  @override
+  Future<void> updateBackerWall({
+    required bool showPublicly,
+    String? publicName,
+  }) async => backer = backer.copyWith(
+    showPublicly: showPublicly,
+    publicName: publicName,
+  );
+
   @override
   Future<void> apply(CreatorApplication application) async =>
       applications.add(application);
@@ -118,6 +171,22 @@ class FakeKickstarterAdminRepository implements KickstarterAdminRepository {
 
   final List<AdminCreator> _creators;
   final approved = <int>[];
+
+  @override
+  Future<({int rows, int created, int updated})> importBackers(
+    String csv,
+  ) async => (rows: 0, created: 0, updated: 0);
+
+  @override
+  Future<List<AdminBacker>> backers() async => const [];
+
+  @override
+  Future<List<BackerBadgeTierEntry>> badgeTiers() async => const [];
+
+  @override
+  Future<List<BackerBadgeTierEntry>> saveBadgeTiers(
+    List<BackerBadgeTierEntry> tiers,
+  ) async => tiers;
 
   @override
   Future<List<AdminCreator>> creators({

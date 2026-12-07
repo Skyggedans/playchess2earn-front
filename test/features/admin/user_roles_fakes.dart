@@ -45,15 +45,22 @@ class FakeUserRolesRepository implements UserRolesRepository {
   final List<(int, AccountRole)> revoked = [];
   int historyReads = 0;
 
+  /// The nicknames wearing a Kickstarter backer badge (EG-877).
+  Set<String> backers = const {};
+
   @override
-  Future<List<AccountRoles>> find(String nickname) async {
-    searches.add(nickname);
+  Future<List<AccountRoles>> find(
+    String nickname, {
+    bool isBacker = false,
+  }) async {
+    searches.add(isBacker ? 'backers:$nickname' : nickname);
 
     return accounts
         .where(
           (account) =>
               account.nickname.toLowerCase().startsWith(nickname.toLowerCase()),
         )
+        .where((account) => !isBacker || backers.contains(account.nickname))
         .toList();
   }
 

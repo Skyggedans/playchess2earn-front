@@ -11,6 +11,8 @@ LobbyRow _row({
   id: 'g$position',
   name: 'p$position',
   title: null,
+  backerBadgeLabel: null,
+  backerBadgeIcon: null,
   rating: 1500,
   reputation: 80,
   mode: GameVariant.classic,
