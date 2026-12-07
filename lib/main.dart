@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -7,6 +8,8 @@ import 'package:logging/logging.dart';
 import 'package:playchess2earn/app_config.dart';
 import 'package:playchess2earn/bootstrap.dart';
 import 'package:playchess2earn/firebase_options.dart';
+import 'package:playchess2earn/src/app/router/routes.dart'
+    show preloadDeferredPages;
 import 'package:playchess2earn/src/core/config/startup_configuration.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_hooks.dart';
 import 'package:playchess2earn/src/core/diagnostics/providers/client_error_sink.dart';
@@ -62,6 +65,10 @@ void main() {
 
     await initPlatformSpecifics();
     await _initFirebase();
+
+    // The deferred page parts (EG-880): split files on the web, loaded when
+    // their page opens; in an app binary they must still be loaded once.
+    if (!kIsWeb) await preloadDeferredPages();
 
     runApp(buildApp(scope));
 

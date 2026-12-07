@@ -2,18 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/src/app/router/pages/dialog_page.dart';
+import 'package:playchess2earn/src/app/router/widgets/deferred_page.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
-import 'package:playchess2earn/src/features/admin/integration/pages.dart';
+import 'package:playchess2earn/src/features/admin/integration/pages.dart'
+    deferred as admin_pages;
 import 'package:playchess2earn/src/features/auth/integration/pages.dart';
-import 'package:playchess2earn/src/features/content/integration/pages.dart';
+import 'package:playchess2earn/src/features/content/integration/pages.dart'
+    deferred as content_pages;
 import 'package:playchess2earn/src/features/game/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/pages.dart';
 import 'package:playchess2earn/src/features/geo/integration/providers.dart';
 import 'package:playchess2earn/src/features/home/integration/pages.dart';
-import 'package:playchess2earn/src/features/kickstarter/integration/pages.dart';
+import 'package:playchess2earn/src/features/kickstarter/integration/pages.dart'
+    deferred as kickstarter_pages;
 import 'package:playchess2earn/src/features/kyc/integration/pages.dart';
 import 'package:playchess2earn/src/features/landing/integration/pages.dart';
-import 'package:playchess2earn/src/features/legal/integration/pages.dart';
+import 'package:playchess2earn/src/features/legal/integration/pages.dart'
+    deferred as legal_pages;
 import 'package:playchess2earn/src/features/maintenance/integration/pages.dart';
 import 'package:playchess2earn/src/features/maintenance/integration/providers.dart';
 import 'package:playchess2earn/src/features/matchmaking/integration/pages.dart';
@@ -517,7 +522,10 @@ class TermsRoute extends GoRouteData with $TermsRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const TermsPage();
+    return DeferredPage(
+      load: legal_pages.loadLibrary,
+      builder: () => legal_pages.TermsPage(),
+    );
   }
 }
 
@@ -529,7 +537,10 @@ class PrivacyRoute extends GoRouteData with $PrivacyRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const PrivacyPage();
+    return DeferredPage(
+      load: legal_pages.loadLibrary,
+      builder: () => legal_pages.PrivacyPage(),
+    );
   }
 }
 
@@ -892,7 +903,10 @@ class VariantsGuideRoute extends GoRouteData with $VariantsGuideRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const VariantsGuidePage();
+    return DeferredPage(
+      load: content_pages.loadLibrary,
+      builder: () => content_pages.VariantsGuidePage(),
+    );
   }
 }
 
@@ -905,7 +919,10 @@ class CareersRoute extends GoRouteData with $CareersRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const CareersPage();
+    return DeferredPage(
+      load: content_pages.loadLibrary,
+      builder: () => content_pages.CareersPage(),
+    );
   }
 }
 
@@ -918,7 +935,10 @@ class ContactRoute extends GoRouteData with $ContactRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const ContactPage();
+    return DeferredPage(
+      load: content_pages.loadLibrary,
+      builder: () => content_pages.ContactPage(),
+    );
   }
 }
 
@@ -931,7 +951,10 @@ class BlogRoute extends GoRouteData with $BlogRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const BlogPage();
+    return DeferredPage(
+      load: content_pages.loadLibrary,
+      builder: () => content_pages.BlogPage(),
+    );
   }
 }
 
@@ -947,7 +970,10 @@ class BlogPostRoute extends GoRouteData with $BlogPostRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BlogPostPage(slug: slug);
+    return DeferredPage(
+      load: content_pages.loadLibrary,
+      builder: () => content_pages.BlogPostPage(slug: slug),
+    );
   }
 }
 
@@ -1050,7 +1076,10 @@ class AdminUsersRoute extends GoRouteData with $AdminUsersRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const AdminUsersPage();
+    return DeferredPage(
+      load: admin_pages.loadLibrary,
+      builder: () => admin_pages.AdminUsersPage(),
+    );
   }
 }
 
@@ -1068,6 +1097,17 @@ class AdminKycRoute extends GoRouteData with $AdminKycRoute {
   }
 }
 
+/// Loads every deferred page part (EG-880). Off the web the parts are not
+/// split files, but the VM still requires each `loadLibrary` before use: the
+/// app calls this before `runApp`, and a test pumping one of these routes in
+/// `setUpAll`.
+Future<void> preloadDeferredPages() => Future.wait([
+  admin_pages.loadLibrary(),
+  content_pages.loadLibrary(),
+  legal_pages.loadLibrary(),
+  kickstarter_pages.loadLibrary(),
+]);
+
 /// The PlayInChess Board's Kickstarter landing (EG-876). Public. `?ref=` is
 /// the creator tag a `/r/{tag}` link brought, kept first-touch for 30 days;
 /// `?confirm=` is a launch alert's mailed link, confirmed on arrival.
@@ -1083,7 +1123,13 @@ class KickstarterLandingRoute extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return KickstarterLandingPage(refTag: ref, confirmToken: confirm);
+    return DeferredPage(
+      load: kickstarter_pages.loadLibrary,
+      builder: () => kickstarter_pages.KickstarterLandingPage(
+        refTag: ref,
+        confirmToken: confirm,
+      ),
+    );
   }
 }
 
@@ -1096,7 +1142,10 @@ class BackersWallRoute extends GoRouteData with $BackersWallRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const BackersWallPage();
+    return DeferredPage(
+      load: kickstarter_pages.loadLibrary,
+      builder: () => kickstarter_pages.BackersWallPage(),
+    );
   }
 }
 
@@ -1113,7 +1162,11 @@ class CreatorsProgramRoute extends GoRouteData with $CreatorsProgramRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return CreatorsProgramPage(confirmToken: confirm);
+    return DeferredPage(
+      load: kickstarter_pages.loadLibrary,
+      builder: () =>
+          kickstarter_pages.CreatorsProgramPage(confirmToken: confirm),
+    );
   }
 }
 
@@ -1126,7 +1179,10 @@ class CreatorTermsRoute extends GoRouteData with $CreatorTermsRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const CreatorTermsPage();
+    return DeferredPage(
+      load: legal_pages.loadLibrary,
+      builder: () => legal_pages.CreatorTermsPage(),
+    );
   }
 }
 
@@ -1140,7 +1196,10 @@ class CreatorDashboardRoute extends GoRouteData with $CreatorDashboardRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const CreatorDashboardPage();
+    return DeferredPage(
+      load: kickstarter_pages.loadLibrary,
+      builder: () => kickstarter_pages.CreatorDashboardPage(),
+    );
   }
 }
 
@@ -1154,7 +1213,10 @@ class AdminKickstarterRoute extends GoRouteData with $AdminKickstarterRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const AdminKickstarterPage();
+    return DeferredPage(
+      load: kickstarter_pages.loadLibrary,
+      builder: () => kickstarter_pages.AdminKickstarterPage(),
+    );
   }
 }
 
