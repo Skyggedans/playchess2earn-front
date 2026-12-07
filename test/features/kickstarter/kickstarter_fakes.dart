@@ -13,7 +13,16 @@ import 'package:playchess2earn/src/features/user/domain/entities/user.dart';
 
 /// The creator-facing repository, recording what it was sent (EG-875).
 class FakeKickstarterRepository implements KickstarterRepository {
-  FakeKickstarterRepository({this.dashboardResult, this.isConfirmValid = true});
+  FakeKickstarterRepository({
+    this.dashboardResult,
+    this.isConfirmValid = true,
+    this.landingResult,
+  });
+
+  /// The landing to answer with; a pre-launch one with nothing set when null.
+  final KickstarterLanding? landingResult;
+  final subscriptions = <({String email, String? refTag})>[];
+  final votes = <int>[];
 
   /// The dashboard to answer with; null answers 404, as for an account with
   /// no application.
@@ -26,6 +35,45 @@ class FakeKickstarterRepository implements KickstarterRepository {
   @override
   Future<KickstarterCampaign> campaign() async =>
       const KickstarterCampaign(status: .prelaunch);
+
+  @override
+  Future<KickstarterLanding> landing() async =>
+      landingResult ??
+      const KickstarterLanding(
+        campaign: KickstarterCampaign(status: .prelaunch),
+        faq: [],
+        tiers: [],
+      );
+
+  @override
+  Future<void> subscribe({
+    required String email,
+    String? refTag,
+    String? honeypot,
+  }) async => subscriptions.add((email: email, refTag: refTag));
+
+  @override
+  Future<void> confirmSubscription(String token) async =>
+      confirmedTokens.add(token);
+
+  /// Keeps the first vote, as the server does.
+  @override
+  Future<KickstarterPoll> vote(int optionIndex, {String? email}) async {
+    if (votes.isEmpty) votes.add(optionIndex);
+
+    final poll = landingResult!.poll!;
+
+    return poll.copyWith(
+      counts: [
+        for (final (index, count) in poll.counts.indexed)
+          index == votes.first ? count + 1 : count,
+      ],
+      myChoice: votes.first,
+    );
+  }
+
+  @override
+  Future<String> shareLink() async => 'https://playinchess.com/r/root';
 
   @override
   Future<void> apply(CreatorApplication application) async =>
@@ -96,6 +144,13 @@ class FakeKickstarterAdminRepository implements KickstarterAdminRepository {
   @override
   Future<KickstarterCampaign> campaign() async =>
       const KickstarterCampaign(status: .prelaunch);
+
+  @override
+  Future<KickstarterContent> content() async => const KickstarterContent();
+
+  @override
+  Future<KickstarterContent> saveContent(KickstarterContent content) async =>
+      content;
 
   @override
   Future<KickstarterCampaign> updateCampaign(
@@ -187,8 +242,9 @@ Future<void> pumpKickstarterPage(
   FakeKickstarterRepository? repository,
   FakeKickstarterAdminRepository? adminRepository,
   bool isAdmin = false,
+  double width = 1440,
 }) async {
-  tester.view.physicalSize = const Size(1440, 6000);
+  tester.view.physicalSize = Size(width, 9000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
