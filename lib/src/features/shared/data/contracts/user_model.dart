@@ -6,8 +6,11 @@ part 'user_model.freezed.dart';
 part 'user_model.g.dart';
 
 /// Mirrors the backend's `UserRole`. SERVICE marks an account the platform
-/// runs for itself (the deploy canary's players), always alongside USER.
-enum Role { ANONYMOUS, USER, MODERATOR, ADMIN, SERVICE }
+/// runs for itself (the deploy canary's players), always alongside USER; BOT a
+/// computer opponent (EG-882). UNKNOWN stands in for a role the server added
+/// after this build: the live-games topic decodes every board in one list, so
+/// a role the client could not read used to blank the whole list.
+enum Role { ANONYMOUS, USER, MODERATOR, ADMIN, SERVICE, BOT, UNKNOWN }
 
 /// The signed-in user's standing account lock — mirrors the backend
 /// `AccountLockDto`. Present only on `GET /user/@me`; the backend never sends it
@@ -119,7 +122,7 @@ abstract class UserModel with _$UserModel {
     /// profile and both players nested on a lobby row.
     String? email,
     required String nickname,
-    List<Role>? roles,
+    @JsonKey(unknownEnumValue: Role.UNKNOWN) List<Role>? roles,
     String? country,
     String? bio,
     String? firstName,
@@ -187,7 +190,7 @@ abstract class StompUserModel with _$StompUserModel {
     /// address. Nullable rather than removed so an old frame still decodes.
     @JsonKey(name: 'e') String? email,
     @JsonKey(name: 'n') required String nickname,
-    @JsonKey(name: 'r') List<Role>? roles,
+    @JsonKey(name: 'r', unknownEnumValue: Role.UNKNOWN) List<Role>? roles,
     @JsonKey(name: 'c') String? country,
     @JsonKey(name: 'b') String? bio,
     @JsonKey(name: 'f') String? firstName,
