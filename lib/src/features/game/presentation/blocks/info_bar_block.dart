@@ -866,6 +866,9 @@ class _CompactPlayer extends StatelessWidget {
                           ),
                         ),
                       ),
+                      // The computer is always marked as the computer
+                      // (EG-883).
+                      if (_gameState.isBotAt(_side)) const BotBadge(),
                       // The Kickstarter backer badge (EG-877), as on the
                       // profile and the lobby row.
                       if (player.backerBadgeLabel case final backer?) ...[
@@ -1663,6 +1666,9 @@ class _PlayerSide extends StatelessWidget {
                               ),
                             ),
                           ),
+                          // The computer is always marked as the
+                          // computer (EG-883).
+                          if (_gameState.isBotAt(_side)) const BotBadge(),
                           _RatingChip(rating: _player.rating),
                           if (_player.backerBadgeLabel case final backer?)
                             BackerBadge(

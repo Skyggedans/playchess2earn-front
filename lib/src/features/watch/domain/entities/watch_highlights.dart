@@ -29,6 +29,10 @@ abstract class WatchPoolRow with _$WatchPoolRow {
     required bool isLive,
     String? whiteNickname,
     String? blackNickname,
+
+    /// Which side the computer plays (EG-883).
+    @Default(false) bool whiteIsBot,
+    @Default(false) bool blackIsBot,
   }) = _WatchPoolRow;
 }
 

@@ -261,6 +261,7 @@ class _ProfileScaffold extends ConsumerWidget {
                 winnerBadges: profileUser.winnerBadges,
                 backerBadgeLabel: profileUser.backerBadgeLabel,
                 backerBadgeIcon: profileUser.backerBadgeIcon,
+                isBot: profileUser.isBot,
               ),
               // "I backed on Kickstarter" (EG-877): only on the player's own
               // profile, and drawn as nothing until the server answers.

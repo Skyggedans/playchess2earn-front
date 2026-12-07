@@ -25,6 +25,8 @@ abstract class WatchPoolRowModel with _$WatchPoolRowModel {
     required bool live,
     String? whiteNickname,
     String? blackNickname,
+    @Default(false) bool whiteIsBot,
+    @Default(false) bool blackIsBot,
   }) = _WatchPoolRowModel;
 
   factory WatchPoolRowModel.fromJson(Map<String, dynamic> json) =>

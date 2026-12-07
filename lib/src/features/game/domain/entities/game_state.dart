@@ -108,7 +108,21 @@ abstract class GameState with _$GameState {
     /// Chess960, a rank of its own — and could not replay the round without it.
     String? startFen,
     GameSide? ownSide,
+
+    /// Which side the computer plays, as the live snapshot said (EG-883).
+    @Default(false) bool whiteIsBot,
+    @Default(false) bool blackIsBot,
   }) = _GameState;
+}
+
+extension GameStateBots on GameState {
+  /// Whether the computer sits at [side]: the frame's own flag, or the seat's
+  /// user being the computer — the per-game topic carries the seats and not
+  /// the flags, the live snapshot the flags and not always the seats.
+  bool isBotAt(GameSide side) => switch (side) {
+    .white => whiteIsBot || (lobbyGame?.whitePlayer?.isBot ?? false),
+    .black => blackIsBot || (lobbyGame?.blackPlayer?.isBot ?? false),
+  };
 }
 
 extension GameStateTable on GameState {

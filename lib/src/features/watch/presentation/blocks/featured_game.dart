@@ -88,6 +88,7 @@ class _BoardColumn extends StatelessWidget {
           name: state.blackPlayerNickname ?? '—',
           title: lobby?.blackPlayer?.title,
           rating: lobby?.blackPlayer?.rating,
+          isBot: state.isBotAt(.black),
           time: state.blackPlayerTime,
           white: false,
           toMove: state.currentSide == .black,
@@ -106,6 +107,7 @@ class _BoardColumn extends StatelessWidget {
           name: state.whitePlayerNickname ?? '—',
           title: lobby?.whitePlayer?.title,
           rating: lobby?.whitePlayer?.rating,
+          isBot: state.isBotAt(.white),
           time: state.whitePlayerTime,
           white: true,
           toMove: state.currentSide == .white,
@@ -282,6 +284,7 @@ class _PlayerLine extends StatelessWidget {
     required this._name,
     required this._title,
     required this._rating,
+    required this._isBot,
     required this._time,
     required this._white,
     required this._toMove,
@@ -292,6 +295,9 @@ class _PlayerLine extends StatelessWidget {
   /// GM/IM/FM/CM, or null below that — the badge the grid card carries.
   final String? _title;
   final int? _rating;
+
+  /// Whether this seat is the computer, which carries the BOT chip (EG-883).
+  final bool _isBot;
   final Duration _time;
   final bool _white;
   final bool _toMove;
@@ -323,6 +329,7 @@ class _PlayerLine extends StatelessWidget {
             style: AppText.bodyStrong,
           ),
         ),
+        if (_isBot) ...[const SizedBox(width: 6), const BotBadge()],
         if (_rating != null) ...[
           const SizedBox(width: 8),
           Container(

@@ -280,6 +280,12 @@ abstract class StompGameStateModel with _$StompGameStateModel {
     /// How many people have this board open, guests included. Only the live
     /// snapshot carries it — elsewhere the key is absent rather than zero.
     @JsonKey(name: 'vw') int? viewers,
+
+    /// Which side the computer plays, on the live snapshot and the live page
+    /// (EG-883). Spelled out rather than abbreviated, as the server sends
+    /// them; absent for two humans.
+    @JsonKey(name: 'whiteIsBot') @Default(false) bool whiteIsBot,
+    @JsonKey(name: 'blackIsBot') @Default(false) bool blackIsBot,
   }) = _StompGameStateModel;
 
   factory StompGameStateModel.fromJson(Map<String, dynamic> json) =>

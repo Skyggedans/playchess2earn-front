@@ -167,6 +167,10 @@ abstract class UserModel with _$UserModel {
 
     /// Null when the player carries none — see [UserWinnerBadgeModel].
     List<UserWinnerBadgeModel>? winnerBadges,
+
+    /// Whether the account is the computer (EG-883). Absent from a server
+    /// that predates bots, which had none.
+    @Default(false) bool isBot,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -216,6 +220,10 @@ abstract class StompUserModel with _$StompUserModel {
     /// trades structure for bytes everywhere else too. Absent while they are
     /// connected, on purpose: see [UserPresenceModel].
     @JsonKey(name: 'ls') int? lastSeenAt,
+
+    /// Whether the account is the computer (EG-883), mirroring
+    /// [UserModel.isBot]; absent for a human.
+    @JsonKey(name: 'bt') @Default(false) bool isBot,
   }) = _StompUserModel;
 
   factory StompUserModel.fromJson(Map<String, dynamic> json) =>

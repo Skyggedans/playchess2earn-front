@@ -45,6 +45,10 @@ abstract class User with _$User {
     /// client draws, or null.
     String? backerBadgeLabel,
     String? backerBadgeIcon,
+
+    /// Whether the account is the computer (EG-883) — drawn with a BOT chip
+    /// wherever its nickname is, so nobody mistakes it for a person.
+    @Default(false) bool isBot,
     int? reputation,
     int? createdAt,
 

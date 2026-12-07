@@ -83,6 +83,8 @@ class LiveGameCard extends ConsumerWidget {
               title: lobby?.blackPlayer?.title,
               rating: lobby?.blackPlayer?.rating,
               reputation: lobby?.blackPlayer?.reputation,
+              // The per-game topic carries the seats, the snapshot the flags.
+              isBot: state.isBotAt(.black) || _snapshot.isBotAt(.black),
               time: state.blackPlayerTime,
               isWhite: false,
               isToMove: state.currentSide == .black,
@@ -103,6 +105,7 @@ class LiveGameCard extends ConsumerWidget {
               title: lobby?.whitePlayer?.title,
               rating: lobby?.whitePlayer?.rating,
               reputation: lobby?.whitePlayer?.reputation,
+              isBot: state.isBotAt(.white) || _snapshot.isBotAt(.white),
               time: state.whitePlayerTime,
               isWhite: true,
               isToMove: state.currentSide == .white,
@@ -250,6 +253,7 @@ class _PlayerRow extends StatelessWidget {
     required this._title,
     required this._rating,
     required this._reputation,
+    required this._isBot,
     required this._time,
     required this._isWhite,
     required this._isToMove,
@@ -267,6 +271,9 @@ class _PlayerRow extends StatelessWidget {
   /// boards too, so hiding it here was the odd one out; null keeps the row
   /// unchanged rather than claiming a score the frame did not carry.
   final int? _reputation;
+
+  /// Whether this seat is the computer, which carries the BOT chip (EG-883).
+  final bool _isBot;
   final Duration _time;
   final bool _isWhite;
   final bool _isToMove;
@@ -319,6 +326,7 @@ class _PlayerRow extends StatelessWidget {
               ),
             ),
           ),
+          if (_isBot) ...[const SizedBox(width: 6), const BotBadge()],
           if (_rating != null) ...[
             const SizedBox(width: 8),
             Container(

@@ -45,6 +45,7 @@ abstract class PlayerModel with _$PlayerModel {
     String? title,
     String? backerBadgeLabel,
     String? backerBadgeIcon,
+    @Default(false) bool isBot,
     int? joinedAt,
     required int games,
     required int wins,

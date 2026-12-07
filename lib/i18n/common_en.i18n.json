@@ -216,5 +216,10 @@
   "language": {
     "title": "Language",
     "pickerTitle": "Choose your language"
+  },
+  "bot": {
+    "badge": "BOT",
+    "tooltip": "Computer opponent",
+    "profileNote": "This account is the computer. Games against it are always free."
   }
 }

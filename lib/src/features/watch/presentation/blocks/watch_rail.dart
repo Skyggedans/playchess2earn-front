@@ -211,6 +211,11 @@ class _PoolRow extends StatelessWidget {
                         style: AppText.bodyBold.copyWith(fontSize: 13),
                       ),
                     ),
+                    // Either seat the computer's (EG-883).
+                    if (_row.whiteIsBot || _row.blackIsBot) ...[
+                      const SizedBox(width: 6),
+                      const BotBadge(),
+                    ],
                     if (_row.isLive) ...[
                       const SizedBox(width: 6),
                       const _LiveBadge(),

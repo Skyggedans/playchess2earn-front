@@ -8,6 +8,7 @@ import 'package:playchess2earn/src/core/utils/extensions.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/features/game/domain/entities/entities.dart';
 import 'package:playchess2earn/src/features/game/integration/widgets.dart';
+import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/integration/widgets.dart';
 
 class RunningGameTile extends ConsumerWidget {
@@ -19,7 +20,9 @@ class RunningGameTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final game = _gameState.lobbyGame!;
 
-    final opponent = _gameState.ownSide == .black
+    final opponentSide = (_gameState.ownSide ?? .white).opposite;
+
+    final opponent = opponentSide == .white
         ? game.whitePlayer!
         : game.blackPlayer!;
 
@@ -65,6 +68,7 @@ class RunningGameTile extends ConsumerWidget {
                       spacing: 6,
                       children: [
                         Text(opponent.nickname, style: AppText.bodyBold),
+                        if (_gameState.isBotAt(opponentSide)) const BotBadge(),
                         UserRating(rating: opponent.rating ?? 1500),
                         const Spacer(),
                         CoinAmount(

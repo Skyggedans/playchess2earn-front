@@ -31,6 +31,9 @@ abstract class Player with _$Player {
     /// The Kickstarter backer badge (EG-877).
     String? backerBadgeLabel,
     String? backerBadgeIcon,
+
+    /// Whether the row is the computer (EG-883).
+    @Default(false) bool isBot,
     required DateTime? joinedAt,
     required int games,
     required int wins,

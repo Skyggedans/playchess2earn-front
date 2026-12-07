@@ -71,6 +71,10 @@ class PlayerIdentityCell extends StatelessWidget {
                   ),
                   // No rating pill here: the Rating column says the number,
                   // and the same figure twice in a row is noise (EG-791).
+                  if (player.isBot) ...[
+                    const SizedBox(width: 6),
+                    const BotBadge(),
+                  ],
                   if (player.title != null) ...[
                     const SizedBox(width: 6),
                     TitleBadge(player.title!),

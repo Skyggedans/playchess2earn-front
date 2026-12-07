@@ -3,7 +3,8 @@
 // draws a chess piece as decoration (the piece mark); tournaments and players
 // (the search field); players, tournaments and the lobby (the title badge);
 // tournaments and puzzles (the rank medal); tournaments and sponsor (the money
-// input); tournaments and sponsor (the event-class chip).
+// input); tournaments and sponsor (the event-class chip); game, running_games,
+// watch, players and user (the bot badge).
 export 'package:playchess2earn/src/features/shared/presentation/widgets/dropdown_card.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/event_class_chip.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/money_input.dart';
@@ -14,3 +15,4 @@ export 'package:playchess2earn/src/features/shared/presentation/widgets/tile_ava
 export 'package:playchess2earn/src/features/shared/presentation/widgets/title_badge.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/backer_badge.dart';
+export 'package:playchess2earn/src/features/shared/presentation/widgets/bot_badge.dart';

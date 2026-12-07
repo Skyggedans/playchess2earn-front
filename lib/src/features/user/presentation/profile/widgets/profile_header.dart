@@ -41,6 +41,7 @@ class ProfileHeader extends StatelessWidget {
     this.winnerBadges,
     this.backerBadgeLabel,
     this.backerBadgeIcon,
+    this.isBot = false,
   });
 
   final ProfileUser user;
@@ -64,6 +65,10 @@ class ProfileHeader extends StatelessWidget {
   final String? backerBadgeLabel;
   final String? backerBadgeIcon;
 
+  /// Whether the profile is the computer's (EG-883): the BOT chip beside the
+  /// name, and a line under it that says so in words.
+  final bool isBot;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -85,6 +90,7 @@ class ProfileHeader extends StatelessWidget {
                 winnerBadges: winnerBadges ?? const [],
                 backerBadgeLabel: backerBadgeLabel,
                 backerBadgeIcon: backerBadgeIcon,
+                isBot: isBot,
               );
 
               final Widget actions = isOwn
@@ -180,6 +186,7 @@ class _Identity extends StatelessWidget {
     required this.winnerBadges,
     required this.backerBadgeLabel,
     required this.backerBadgeIcon,
+    required this.isBot,
   });
 
   final ProfileUser user;
@@ -187,6 +194,7 @@ class _Identity extends StatelessWidget {
   final List<UserWinnerBadge> winnerBadges;
   final String? backerBadgeLabel;
   final String? backerBadgeIcon;
+  final bool isBot;
 
   @override
   Widget build(BuildContext context) {
@@ -203,6 +211,7 @@ class _Identity extends StatelessWidget {
               user.name,
               style: AppText.display.copyWith(fontSize: 38, height: 1),
             ),
+            if (isBot) const BotBadge(),
             if (user.title.isNotEmpty) TitleBadge(title: user.title),
             if (backerBadgeLabel != null)
               BackerBadge(
@@ -220,6 +229,10 @@ class _Identity extends StatelessWidget {
               ),
           ],
         ),
+        if (isBot) ...[
+          const SizedBox(height: 8),
+          Text(context.t.common.bot.profileNote, style: AppText.bodyDim),
+        ],
         // The sponsor mockup's "Winner profile badge" sits right under the
         // nickname (design/sponsor-promo.jsx, `.spm-badge { margin-top: 4px }`).
         if (winnerBadges.isNotEmpty) ...[
