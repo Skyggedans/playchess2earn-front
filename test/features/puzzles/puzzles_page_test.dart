@@ -18,6 +18,7 @@ import 'package:playchess2earn/src/features/shared/integration/widgets.dart';
 import 'package:playchess2earn/src/features/wallet/integration/providers.dart';
 
 import '../../support/pump_at.dart';
+import '../../support/signed_in_puzzler.dart';
 
 PuzzleModeInfo _mode(
   PuzzleMode key, {
@@ -132,6 +133,7 @@ Future<void> _pump(
   scope: (shell) => ProviderScope(
     retry: (_, _) => null,
     overrides: [
+      signedInPuzzler(),
       puzzleHubProvider.overrideWith((ref) async => hub),
       if (availableUsd != null)
         walletBalanceProvider.overrideWith(
@@ -185,7 +187,10 @@ Future<GoRouter> _pumpRouted(
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: [puzzleHubProvider.overrideWith((ref) async => hub)],
+      overrides: [
+        signedInPuzzler(),
+        puzzleHubProvider.overrideWith((ref) async => hub),
+      ],
       child: TranslationProvider(
         child: MaterialApp.router(
           theme: darkTheme,
@@ -222,6 +227,7 @@ Future<void> _pumpCounting(
   scope: (shell) => ProviderScope(
     retry: (_, _) => null,
     overrides: [
+      signedInPuzzler(),
       puzzleHubProvider.overrideWith((ref) {
         final n = fetches.length;
 

@@ -11,6 +11,7 @@ import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart
 import 'package:playchess2earn/src/features/puzzles/presentation/pages/puzzles_page.dart';
 
 import '../support/pump_at.dart';
+import '../support/signed_in_puzzler.dart';
 
 /// A picture of each frame in `design/Puzzles Frames.html`.
 ///
@@ -154,7 +155,10 @@ Future<void> _shoot(WidgetTester tester, double width, double height) async {
     settle: const Duration(milliseconds: 200),
     scope: (shell) => ProviderScope(
       retry: (_, _) => null,
-      overrides: [puzzleHubProvider.overrideWith((ref) async => _hub)],
+      overrides: [
+        signedInPuzzler(),
+        puzzleHubProvider.overrideWith((ref) async => _hub),
+      ],
       child: shell,
     ),
   );

@@ -52,13 +52,15 @@ void main() {
       expect(meta.canonicalUrl, 'https://playinchess.com/watch');
     });
 
-    test('the puzzle hub is not advertised, because it is behind sign-in', () {
-      // `_requiresAuth` bounces a signed-out visitor to /signin and the SSI
-      // fragment answers `noindex`; a full marketing head here only
-      // disagreed with that, and a JS-executing crawler saw both (EG-325).
+    test('the puzzles showcase is advertised, agreeing with the server', () {
+      // EG-881: a guest now reads a showcase at /puzzles instead of being
+      // bounced to /signin, so the page is indexable and its head says what
+      // the server's SSI head says.
       final meta = resolveSeoMeta(Uri.parse('/puzzles'), origin: origin);
 
-      expect(meta.title.toLowerCase(), isNot(contains('puzzles for money')));
+      expect(meta.title, 'Chess puzzles — PlayInChess');
+      expect(meta.description, contains('free daily puzzle'));
+      expect(meta.canonicalUrl, 'https://playinchess.com/puzzles');
       expect(meta.ogType, 'website');
     });
 
@@ -132,7 +134,6 @@ void main() {
       '/referrals': 'Referrals — PlayInChess',
       '/notifications': 'Notifications — PlayInChess',
       '/settings': 'Settings — PlayInChess',
-      '/puzzles': 'Puzzles — PlayInChess',
       '/signin': 'Sign in — PlayInChess',
       '/signup': 'Create your account — PlayInChess',
       '/appeal': 'Appeal — PlayInChess',

@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/puzzles/presentation/widgets/panel_h
 import 'package:playchess2earn/src/features/puzzles/presentation/widgets/puzzle_mode_card.dart';
 
 import '../../support/pump_at.dart';
+import '../../support/signed_in_puzzler.dart';
 
 /// The two frames the design hands over: a desktop 1440 and a mobile 390.
 ///
@@ -113,6 +114,7 @@ Future<void> _pumpFrame(WidgetTester tester, double width, {PuzzleHub? hub}) =>
         // Riverpod 3 retries a failed provider, which would hang pumpAndSettle.
         retry: (_, _) => null,
         overrides: [
+          signedInPuzzler(),
           puzzleHubProvider.overrideWith((ref) async => hub ?? _hubWithModes()),
         ],
         child: shell,
