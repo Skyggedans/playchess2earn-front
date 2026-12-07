@@ -176,8 +176,15 @@ void main() {
       find.byType(RichText),
     );
 
+    final lineTops = paragraph
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 20),
+        )
+        .map((box) => box.top)
+        .toSet();
+
     // Two words, two lines: neither word is split across a line.
-    expect(paragraph.computeLineMetrics(), hasLength(2));
+    expect(lineTops, hasLength(2));
   });
 }
 

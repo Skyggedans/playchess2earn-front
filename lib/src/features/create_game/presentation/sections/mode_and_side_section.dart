@@ -56,31 +56,35 @@ class ModeAndSideSection extends StatelessWidget {
 
     // One row, one height. Each box used to be as tall as its own content — a
     // two-line variant name against three discs — so the side box ended a few
-    // pixels above the type box. The row takes the taller of the two and both
-    // boxes fill it.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: .stretch,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                FieldLabel(context.t.home.cg.gameType),
-                Expanded(child: typeSelect),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              FieldLabel(context.t.home.cg.side),
-              Expanded(child: sidePicker),
-            ],
-          ),
-        ],
-      ),
+    // pixels above the type box. The type box sets the row's height and the
+    // side box fills it.
+    //
+    // A table rather than an `IntrinsicHeight` row: the type box measures its
+    // own width to keep the variant name from breaking mid-word (EG-886), and
+    // a widget that does cannot answer an intrinsic-height query. The side
+    // column is as wide as the discs, the type column takes the rest.
+    return Table(
+      columnWidths: const {
+        0: FlexColumnWidth(),
+        1: FixedColumnWidth(10),
+        2: IntrinsicColumnWidth(),
+      },
+      children: [
+        TableRow(
+          children: [
+            FieldLabel(context.t.home.cg.gameType),
+            const SizedBox.shrink(),
+            FieldLabel(context.t.home.cg.side),
+          ],
+        ),
+        TableRow(
+          children: [
+            typeSelect,
+            const SizedBox.shrink(),
+            TableCell(verticalAlignment: .fill, child: sidePicker),
+          ],
+        ),
+      ],
     );
   }
 }

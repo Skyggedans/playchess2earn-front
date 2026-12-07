@@ -169,7 +169,20 @@
     "challengeBalanceRetry": "Try again",
     "challengeSent": "Challenge sent to {nickname}",
     "challengeAlreadyWaiting": "You already have a challenge waiting for {nickname}",
-    "challengeError": "Couldn't send the challenge — you may already have one pending to this player"
+    "challengeError": "Couldn't send the challenge — you may already have one pending to this player",
+    "moreVariants(param=n)": {
+      "one": "{n} more variant",
+      "other": "{n} more variants"
+    },
+    "variantsTitle(param=n)": {
+      "one": "Game type · {n} variant",
+      "other": "Game type · {n} variants"
+    },
+    "variantsPopular": "Popular",
+    "variantsOther": "Variants",
+    "variantsBot": "Bot available",
+    "variantsGuide": "What are these variants?",
+    "variantsClose": "Close"
   },
   "marketing": {
     "showMore": "More about PlayInChess",

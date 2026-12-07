@@ -171,7 +171,24 @@
     "challengeBalanceRetry": "Попробовать снова",
     "challengeSent": "Вызов отправлен игроку {nickname}",
     "challengeAlreadyWaiting": "Вы уже отправили вызов игроку {nickname} — он ждёт ответа",
-    "challengeError": "Не удалось отправить вызов — возможно, вы уже вызвали этого игрока"
+    "challengeError": "Не удалось отправить вызов — возможно, вы уже вызвали этого игрока",
+    "moreVariants(param=n)": {
+      "one": "ещё {n} вариант",
+      "few": "ещё {n} варианта",
+      "many": "ещё {n} вариантов",
+      "other": "ещё {n} варианта"
+    },
+    "variantsTitle(param=n)": {
+      "one": "Тип партии · {n} вариант",
+      "few": "Тип партии · {n} варианта",
+      "many": "Тип партии · {n} вариантов",
+      "other": "Тип партии · {n} варианта"
+    },
+    "variantsPopular": "Популярные",
+    "variantsOther": "Варианты",
+    "variantsBot": "Есть бот",
+    "variantsGuide": "Что это за варианты?",
+    "variantsClose": "Закрыть"
   },
   "marketing": {
     "showMore": "Подробнее о PlayInChess",

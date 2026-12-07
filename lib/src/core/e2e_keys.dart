@@ -1076,4 +1076,21 @@ abstract final class E2eKeys {
   /// One level in the picker, by `BotLevel.name` — `easy`, `medium`, `hard`.
   static ValueKey<String> botLevel(String level) =>
       ValueKey<String>('e2e-bot-level-$level');
+
+  // The game type picker (EG-886).
+
+  /// The closed "Game type" selector of the create-game form, the challenge
+  /// dialog and the tournament wizard; a tap opens the picker.
+  static const gameVariantSelect = ValueKey<String>('e2e-game-variant-select');
+
+  /// The picker as a panel of cards, on a screen wider than a tablet.
+  static const gameVariantPanel = ValueKey<String>('e2e-game-variant-panel');
+
+  /// The picker as a bottom sheet, on a phone or a small tablet.
+  static const gameVariantSheet = ValueKey<String>('e2e-game-variant-sheet');
+
+  /// One variant in the picker, by `GameVariant.name` — `classic`,
+  /// `chess960`, `antiChess`…
+  static ValueKey<String> gameVariantOption(String variant) =>
+      ValueKey<String>('e2e-game-variant-option:$variant');
 }
