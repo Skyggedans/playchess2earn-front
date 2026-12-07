@@ -12,6 +12,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/repositories/tour
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/join_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/presentation/widgets/tournament_row_detail.dart';
 
+import '../../support/recording_analytics.dart';
 import 'tournament_fixtures.dart';
 
 final _serverNow = DateTime.utc(2026, 11, 12, 23, 13, 14);
@@ -212,7 +213,10 @@ Future<void> _pump(
       overrides: [
         sessionAccessTokenProvider.overrideWithValue(token),
         joinTournamentUseCaseProvider.overrideWithValue(
-          JoinTournamentUseCase(repository: repository ?? _Repository()),
+          JoinTournamentUseCase(
+            repository: repository ?? _Repository(),
+            analytics: silentAnalytics(),
+          ),
         ),
       ],
       child: TranslationProvider(

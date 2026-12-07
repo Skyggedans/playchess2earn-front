@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/features/tournaments/domain/repositories/tour
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/get_tournament_use_case.dart';
 import 'package:playchess2earn/src/features/tournaments/domain/usecases/join_tournament_use_case.dart';
 
+import '../../support/recording_analytics.dart';
 import '../tournaments/tournament_fixtures.dart';
 
 /// The two tournaments calls the featured block makes, and nothing else:
@@ -53,7 +54,10 @@ List<Override> featuredTournamentOverrides(
     (ref) => GetTournamentUseCase(repository: repository),
   ),
   joinTournamentUseCaseProvider.overrideWith(
-    (ref) => JoinTournamentUseCase(repository: repository),
+    (ref) => JoinTournamentUseCase(
+      repository: repository,
+      analytics: silentAnalytics(),
+    ),
   ),
   for (final id in ids)
     tournamentLiveControllerProvider(

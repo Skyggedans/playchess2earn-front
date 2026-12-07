@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:playchess2earn/src/core/analytics/providers/analytics.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzle_session_controller.dart';
 import 'package:playchess2earn/src/features/puzzles/application/puzzles_provider.dart';
 import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_focus_signals.dart';
@@ -9,6 +10,8 @@ import 'package:playchess2earn/src/features/puzzles/data/datasources/puzzle_sess
 import 'package:playchess2earn/src/features/puzzles/data/models/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/entities/puzzles.dart';
 import 'package:playchess2earn/src/features/puzzles/domain/repositories/puzzles_repository.dart';
+
+import '../../support/recording_analytics.dart';
 
 const _id = 'sess01';
 
@@ -202,14 +205,17 @@ typedef _Harness = ({
   _FakeRepository repository,
   _FakeRealtime realtime,
   _FakeFocusSignals focus,
+  RecordingAnalyticsSink analytics,
 });
 
 Future<_Harness> _start(_FakeRepository repository) async {
   final realtime = _FakeRealtime();
   final focus = _FakeFocusSignals();
+  final analytics = RecordingAnalyticsSink();
 
   final container = ProviderContainer.test(
     overrides: [
+      analyticsSinkProvider.overrideWithValue(analytics),
       puzzlesRepositoryProvider.overrideWithValue(repository),
       puzzleSessionRealtimeProvider(_id).overrideWithValue(realtime),
       puzzleFocusSignalsProvider.overrideWithValue(focus),
@@ -226,6 +232,7 @@ Future<_Harness> _start(_FakeRepository repository) async {
     repository: repository,
     realtime: realtime,
     focus: focus,
+    analytics: analytics,
   );
 }
 
@@ -543,6 +550,31 @@ void main() {
       expect(h.repository.telemetry, hasLength(2));
       expect(second.blurCount, 0);
       expect(second.pointerEvents, 0);
+    });
+
+    test('GA4 hears of a puzzle solved to its last move, and only of that '
+        '(EG-871)', () async {
+      final h = await _start(
+        _FakeRepository(
+          sessions: [_session(current: _serve())],
+          onSubmit: () async => advanced(),
+        ),
+      );
+
+      await notifier(h).submitMove('a1a8', inputKind: .tap);
+
+      expect(h.analytics.events, isEmpty);
+
+      final solved = await _start(
+        _FakeRepository(
+          sessions: [_session(current: _serve())],
+          onSubmit: () async => advanced(next: _serve()),
+        ),
+      );
+
+      await notifier(solved).submitMove('a1a8', inputKind: .tap);
+
+      expect(solved.analytics.names, ['puzzle_solved']);
     });
 
     test('a rejected move keeps counting on the same position', () async {

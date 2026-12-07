@@ -29,6 +29,18 @@ void main() {
     expect(index, contains(r'/^(www\.)?playinchess\.com$/'));
   });
 
+  test('a browser marked with ?internal=1 sends its hits as internal traffic, '
+      'before the loader arrives (EG-871)', () {
+    final mark = index.indexOf("get('internal')");
+    final set = index.indexOf("gtag('set', { traffic_type: 'internal' });");
+
+    expect(mark, isNot(-1));
+    expect(index, contains("localStorage.setItem('pc2e_internal', '1')"));
+    expect(index, contains("localStorage.removeItem('pc2e_internal')"));
+    expect(set, greaterThan(mark));
+    expect(set, lessThan(index.indexOf('gtm.js?id=')));
+  });
+
   test('it is in the head, before the app boots', () {
     final gtm = index.indexOf('GTM-M67CXT86');
 
