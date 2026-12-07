@@ -140,6 +140,10 @@ abstract class UserModel with _$UserModel {
     /// Tier badge derived from [rating] server-side (GM/IM/FM/CM), absent below
     /// CM. Sent only on the full `UserDto`, never on the STOMP contract.
     String? title,
+
+    /// The Kickstarter backer badge's label and icon key (EG-877).
+    String? backerBadgeLabel,
+    String? backerBadgeIcon,
     int? reputation,
     int? createdAt,
     int? onboardingCompletedAt,
@@ -202,6 +206,10 @@ abstract class StompUserModel with _$StompUserModel {
     /// The badge beside the rating, mirroring [UserModel.title]. Public for the
     /// same reason the rating is: it rests on the same proven account link.
     @JsonKey(name: 'ti') String? title,
+
+    /// The Kickstarter backer badge (EG-877), mirroring [UserModel].
+    @JsonKey(name: 'bb') String? backerBadgeLabel,
+    @JsonKey(name: 'bi') String? backerBadgeIcon,
 
     /// When this account was last at the board, epoch ms — flattened rather
     /// than nested the way [UserModel.presence] is, because the realtime shape

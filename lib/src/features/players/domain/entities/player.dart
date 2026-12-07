@@ -27,6 +27,10 @@ abstract class Player with _$Player {
     /// (GM, WIM, …), otherwise the tier its rating earns (GM/IM/FM/CM), or null
     /// below CM.
     required String? title,
+
+    /// The Kickstarter backer badge (EG-877).
+    String? backerBadgeLabel,
+    String? backerBadgeIcon,
     required DateTime? joinedAt,
     required int games,
     required int wins,

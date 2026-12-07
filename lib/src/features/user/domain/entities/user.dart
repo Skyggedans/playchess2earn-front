@@ -40,6 +40,11 @@ abstract class User with _$User {
     /// Tier badge the server derived from [rating] — "GM"/"IM"/"FM"/"CM", or
     /// null below CM. Null, never "": an empty string would draw an empty chip.
     String? title,
+
+    /// The Kickstarter backer badge (EG-877): its label and the icon key the
+    /// client draws, or null.
+    String? backerBadgeLabel,
+    String? backerBadgeIcon,
     int? reputation,
     int? createdAt,
 

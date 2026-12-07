@@ -19,6 +19,7 @@ class RoleSearchBlock extends HookConsumerWidget {
     final t = context.t.admin.roles;
     final nickname = useTextEditingController();
     final query = useState('');
+    final isBacker = useState(false);
 
     void search() => query.value = nickname.text.trim();
 
@@ -45,24 +46,38 @@ class RoleSearchBlock extends HookConsumerWidget {
             ),
           ],
         ),
-        if (query.value.isEmpty)
+        // Kickstarter backers (EG-877): every account wearing the badge,
+        // narrowed by the nickname above when one is typed.
+        Align(
+          alignment: .centerLeft,
+          child: AppFilterChip(
+            key: E2eKeys.adminUsersBackersFilter,
+            label: t.backersFilter,
+            selected: isBacker.value,
+            onTap: () => isBacker.value = !isBacker.value,
+          ),
+        ),
+        if (query.value.isEmpty && !isBacker.value)
           Text(t.searchHint, style: AppText.bodyDim)
         else
-          _Results(query: query.value),
+          _Results(query: query.value, isBacker: isBacker.value),
       ],
     );
   }
 }
 
 class _Results extends ConsumerWidget {
-  const _Results({required this._query});
+  const _Results({required this._query, required this._isBacker});
 
   final String _query;
+  final bool _isBacker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.admin.roles;
-    final accounts = ref.watch(accountSearchProvider(_query));
+    final accounts = ref.watch(
+      accountSearchProvider(_query, isBacker: _isBacker),
+    );
 
     return switch (accounts) {
       AsyncValue(:final value?) when value.isEmpty => EmptyState.line(
@@ -81,7 +96,8 @@ class _Results extends ConsumerWidget {
       ),
       AsyncError() => PfError(
         t.loadFailed,
-        onRetry: () => ref.invalidate(accountSearchProvider(_query)),
+        onRetry: () =>
+            ref.invalidate(accountSearchProvider(_query, isBacker: _isBacker)),
       ),
       _ => const Center(child: PfSpinner()),
     };

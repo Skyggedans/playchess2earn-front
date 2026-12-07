@@ -75,6 +75,10 @@ class PlayerIdentityCell extends StatelessWidget {
                     const SizedBox(width: 6),
                     TitleBadge(player.title!),
                   ],
+                  if (player.backerBadgeLabel case final backer?) ...[
+                    const SizedBox(width: 6),
+                    BackerBadge(label: backer, icon: player.backerBadgeIcon),
+                  ],
                 ],
               ),
               const SizedBox(height: 3),

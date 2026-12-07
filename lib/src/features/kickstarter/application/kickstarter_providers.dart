@@ -159,3 +159,24 @@ Future<KickstarterLanding> kickstarterLanding(Ref ref) {
 @riverpod
 Future<KickstarterContent> adminKickstarterContent(Ref ref) =>
     ref.watch(manageKickstarterUseCaseProvider).content();
+
+@riverpod
+BackerUseCase backerUseCase(Ref ref) =>
+    BackerUseCase(repository: ref.watch(kickstarterRepositoryProvider));
+
+/// The signed-in account's backer status.
+@riverpod
+Future<MyBacker> myBacker(Ref ref) => ref.watch(backerUseCaseProvider).mine();
+
+/// One page of the public backers wall.
+@riverpod
+Future<BackerWall> backersWall(Ref ref, {int page = 0, String? query}) =>
+    ref.watch(backerUseCaseProvider).wall(page: page, query: query);
+
+@riverpod
+Future<List<AdminBacker>> adminKickstarterBackers(Ref ref) =>
+    ref.watch(manageKickstarterUseCaseProvider).backers();
+
+@riverpod
+Future<List<BackerBadgeTierEntry>> adminKickstarterBadgeTiers(Ref ref) =>
+    ref.watch(manageKickstarterUseCaseProvider).badgeTiers();

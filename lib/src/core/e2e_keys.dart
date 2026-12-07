@@ -1029,4 +1029,36 @@ abstract final class E2eKeys {
   );
   static const kickstarterPoll = ValueKey<String>('e2e-kickstarter-poll');
   static const kickstarterShare = ValueKey<String>('e2e-kickstarter-share');
+
+  // Kickstarter backers (EG-877).
+  static const kickstarterBackerCard = ValueKey<String>(
+    'e2e-kickstarter-backer-card',
+  );
+  static const kickstarterBackerEmail = ValueKey<String>(
+    'e2e-kickstarter-backer-email',
+  );
+  static const kickstarterBackerCode = ValueKey<String>(
+    'e2e-kickstarter-backer-code',
+  );
+  static const kickstarterBackerSend = ValueKey<String>(
+    'e2e-kickstarter-backer-send',
+  );
+  static const kickstarterBackerConfirm = ValueKey<String>(
+    'e2e-kickstarter-backer-confirm',
+  );
+  static const kickstarterBackerShowOnWall = ValueKey<String>(
+    'e2e-kickstarter-backer-show-on-wall',
+  );
+  static const kickstarterBackersWall = ValueKey<String>(
+    'e2e-kickstarter-backers-wall',
+  );
+  static const kickstarterBackersEmpty = ValueKey<String>(
+    'e2e-kickstarter-backers-empty',
+  );
+  static const kickstarterBackersSection = ValueKey<String>(
+    'e2e-kickstarter-backers-section',
+  );
+  static const adminUsersBackersFilter = ValueKey<String>(
+    'e2e-admin-users-backers-filter',
+  );
 }

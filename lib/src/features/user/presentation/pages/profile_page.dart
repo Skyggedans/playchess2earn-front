@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/network/api/not_found.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/utils/formatters.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/kickstarter/integration/widgets.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 import 'package:playchess2earn/src/features/user/application/follow_provider.dart';
@@ -258,7 +259,16 @@ class _ProfileScaffold extends ConsumerWidget {
                 onReputationTap: () => goToTab('reputation'),
                 challengePolicy: profileUser.challengePolicy,
                 winnerBadges: profileUser.winnerBadges,
+                backerBadgeLabel: profileUser.backerBadgeLabel,
+                backerBadgeIcon: profileUser.backerBadgeIcon,
               ),
+              // "I backed on Kickstarter" (EG-877): only on the player's own
+              // profile, and drawn as nothing until the server answers.
+              if (isOwn)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: KickstarterBackerCard(),
+                ),
               ProfileTabs(tabs: tabs, selected: selected, onSelect: goToTab),
               _TabBody(
                 tab: selected,

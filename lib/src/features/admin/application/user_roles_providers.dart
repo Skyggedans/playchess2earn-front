@@ -45,8 +45,11 @@ Duration? userRolesRetry(int retryCount, Object error) {
 
 /// The accounts whose nickname starts with [nickname].
 @Riverpod(retry: userRolesRetry)
-Future<List<AccountRoles>> accountSearch(Ref ref, String nickname) =>
-    ref.watch(findAccountsUseCaseProvider).call(nickname);
+Future<List<AccountRoles>> accountSearch(
+  Ref ref,
+  String nickname, {
+  bool isBacker = false,
+}) => ref.watch(findAccountsUseCaseProvider).call(nickname, isBacker: isBacker);
 
 /// The newest role changes, for the audit list under the search.
 @Riverpod(retry: userRolesRetry)

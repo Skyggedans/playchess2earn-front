@@ -5,6 +5,7 @@
     "searchLabel": "Nickname",
     "search": "Search",
     "searchHint": "Type the start of a nickname to find an account.",
+    "backersFilter": "Kickstarter backers",
     "noMatches": "No account's nickname starts with “{query}”.",
     "loadFailed": "Could not load this. Try again.",
     "you": "you",

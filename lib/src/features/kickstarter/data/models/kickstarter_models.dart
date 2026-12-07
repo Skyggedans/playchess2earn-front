@@ -332,3 +332,134 @@ abstract class ShareLinkModel with _$ShareLinkModel {
   factory ShareLinkModel.fromJson(Map<String, dynamic> json) =>
       _$ShareLinkModelFromJson(json);
 }
+
+@Freezed(copyWith: false, equal: false)
+abstract class BackerBadgeModel with _$BackerBadgeModel {
+  const factory BackerBadgeModel({
+    required String label,
+    required String icon,
+    required String tier,
+  }) = _BackerBadgeModel;
+
+  factory BackerBadgeModel.fromJson(Map<String, dynamic> json) =>
+      _$BackerBadgeModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class MyBackerModel with _$MyBackerModel {
+  const factory MyBackerModel({
+    required bool isLinked,
+    @Default(false) bool isActive,
+    String? tier,
+    BackerBadgeModel? badge,
+    @Default(false) bool showPublicly,
+    String? publicName,
+  }) = _MyBackerModel;
+
+  factory MyBackerModel.fromJson(Map<String, dynamic> json) =>
+      _$MyBackerModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class BackerWallEntryModel with _$BackerWallEntryModel {
+  const factory BackerWallEntryModel({
+    required String name,
+    required String badgeLabel,
+    @Default('rocket') String badgeIcon,
+    String? profileNickname,
+  }) = _BackerWallEntryModel;
+
+  factory BackerWallEntryModel.fromJson(Map<String, dynamic> json) =>
+      _$BackerWallEntryModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class BackerWallModel with _$BackerWallModel {
+  const factory BackerWallModel({
+    @Default([]) List<BackerWallEntryModel> entries,
+    @Default(0) int total,
+    @Default(0) int page,
+    @Default(48) int pageSize,
+  }) = _BackerWallModel;
+
+  factory BackerWallModel.fromJson(Map<String, dynamic> json) =>
+      _$BackerWallModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class AdminBackerModel with _$AdminBackerModel {
+  const factory AdminBackerModel({
+    required String email,
+    required String name,
+    required String tier,
+    required int amountCents,
+    required String pledgeStatus,
+    required bool isActive,
+    int? linkedUserId,
+    @Default(false) bool showPublicly,
+  }) = _AdminBackerModel;
+
+  factory AdminBackerModel.fromJson(Map<String, dynamic> json) =>
+      _$AdminBackerModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class BadgeTierModel with _$BadgeTierModel {
+  const factory BadgeTierModel({
+    required String tier,
+    required String label,
+    required String icon,
+    required int rank,
+  }) = _BadgeTierModel;
+
+  factory BadgeTierModel.fromJson(Map<String, dynamic> json) =>
+      _$BadgeTierModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class BadgeTiersModel with _$BadgeTiersModel {
+  const factory BadgeTiersModel({@Default([]) List<BadgeTierModel> tiers}) =
+      _BadgeTiersModel;
+
+  factory BadgeTiersModel.fromJson(Map<String, dynamic> json) =>
+      _$BadgeTiersModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class BackerImportResultModel with _$BackerImportResultModel {
+  const factory BackerImportResultModel({
+    @Default(0) int rows,
+    @Default(0) int created,
+    @Default(0) int updated,
+  }) = _BackerImportResultModel;
+
+  factory BackerImportResultModel.fromJson(Map<String, dynamic> json) =>
+      _$BackerImportResultModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class EmailModel with _$EmailModel {
+  const factory EmailModel({required String email}) = _EmailModel;
+
+  factory EmailModel.fromJson(Map<String, dynamic> json) =>
+      _$EmailModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class CodeModel with _$CodeModel {
+  const factory CodeModel({required String code}) = _CodeModel;
+
+  factory CodeModel.fromJson(Map<String, dynamic> json) =>
+      _$CodeModelFromJson(json);
+}
+
+@Freezed(copyWith: false, equal: false)
+abstract class WallSettingsModel with _$WallSettingsModel {
+  const factory WallSettingsModel({
+    required bool showPublicly,
+    String? publicName,
+  }) = _WallSettingsModel;
+
+  factory WallSettingsModel.fromJson(Map<String, dynamic> json) =>
+      _$WallSettingsModelFromJson(json);
+}

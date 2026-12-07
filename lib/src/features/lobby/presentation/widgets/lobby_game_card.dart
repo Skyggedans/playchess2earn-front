@@ -100,6 +100,13 @@ class LobbyGameCard extends StatelessWidget {
                             TitleBadge(title),
                             const SizedBox(width: 6),
                           ],
+                          if (_game.backerBadgeLabel case final backer?) ...[
+                            BackerBadge(
+                              label: backer,
+                              icon: _game.backerBadgeIcon,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
                           Flexible(
                             child: ProfileLink(
                               nickname: _game.name,

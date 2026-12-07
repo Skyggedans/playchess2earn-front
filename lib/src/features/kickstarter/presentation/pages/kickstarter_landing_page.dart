@@ -139,6 +139,7 @@ class _Sections extends StatelessWidget {
           poll: landing.poll,
           refTag: refTag,
         ),
+        BackersSection(campaign: landing.campaign),
         FaqBlock(faq: landing.faq),
         const ContactBlock(),
       ],

@@ -866,6 +866,15 @@ class _CompactPlayer extends StatelessWidget {
                           ),
                         ),
                       ),
+                      // The Kickstarter backer badge (EG-877), as on the
+                      // profile and the lobby row.
+                      if (player.backerBadgeLabel case final backer?) ...[
+                        const SizedBox(width: 6),
+                        BackerBadge(
+                          label: backer,
+                          icon: player.backerBadgeIcon,
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 3),
@@ -1655,6 +1664,11 @@ class _PlayerSide extends StatelessWidget {
                             ),
                           ),
                           _RatingChip(rating: _player.rating),
+                          if (_player.backerBadgeLabel case final backer?)
+                            BackerBadge(
+                              label: backer,
+                              icon: _player.backerBadgeIcon,
+                            ),
                         ],
                       ),
                     ),

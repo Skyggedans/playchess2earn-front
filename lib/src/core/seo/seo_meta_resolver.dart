@@ -186,6 +186,17 @@ SeoMeta resolveSeoMeta(Uri uri, {String? origin}) {
     );
   }
 
+  if (path == '/kickstarter/backers') {
+    return SeoMeta(
+      title: 'Backers of the PlayInChess Board — $_siteName',
+      description:
+          'The people who backed the PlayInChess Board on Kickstarter and '
+          'chose to appear on the wall.',
+      canonicalUrl: canonical,
+      ogImageUrl: _defaultOgImage,
+    );
+  }
+
   if (path == '/kickstarter/creators') {
     return SeoMeta(
       title: 'Creator program — PlayInChess Board on Kickstarter',

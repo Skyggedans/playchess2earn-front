@@ -10,7 +10,10 @@ abstract class UserRolesApi {
   factory UserRolesApi(Dio dio, {String baseUrl}) = _UserRolesApi;
 
   @GET('/admin/users')
-  Future<List<AccountRolesModel>> find(@Query('nickname') String nickname);
+  Future<List<AccountRolesModel>> find(
+    @Query('nickname') String nickname, {
+    @Query('backer') bool? backer,
+  });
 
   @PUT('/admin/users/{userId}/roles/{role}')
   Future<AccountRolesModel> grant(@Path() int userId, @Path() String role);

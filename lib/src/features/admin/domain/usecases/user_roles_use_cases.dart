@@ -7,13 +7,14 @@ class FindAccountsUseCase {
 
   final UserRolesRepository _repository;
 
-  /// Nothing to look for reads as no match, without asking the server.
-  Future<List<AccountRoles>> call(String nickname) {
+  /// Nothing to look for reads as no match, without asking the server —
+  /// except the backers filter (EG-877), which lists every backer.
+  Future<List<AccountRoles>> call(String nickname, {bool isBacker = false}) {
     final prefix = nickname.trim();
 
-    if (prefix.isEmpty) return Future.value(const []);
+    if (prefix.isEmpty && !isBacker) return Future.value(const []);
 
-    return _repository.find(prefix);
+    return _repository.find(prefix, isBacker: isBacker);
   }
 }
 

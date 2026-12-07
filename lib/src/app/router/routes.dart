@@ -154,6 +154,7 @@ final GlobalKey<NavigatorState> shellNavigatorKey = GlobalKey<NavigatorState>();
     TypedGoRoute<CreatorsProgramRoute>(path: '/kickstarter/creators'),
     TypedGoRoute<CreatorTermsRoute>(path: '/kickstarter/creators/terms'),
     TypedGoRoute<CreatorDashboardRoute>(path: '/kickstarter/creators/me'),
+    TypedGoRoute<BackersWallRoute>(path: '/kickstarter/backers'),
     TypedGoRoute<GameRoute>(path: '/:id'),
     TypedGoRoute<EmailConfirmRoute>(path: '/emailconfirm/:token'),
     TypedGoRoute<TournamentRoute>(path: '/tournament/:id'),
@@ -1083,6 +1084,19 @@ class KickstarterLandingRoute extends GoRouteData
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return KickstarterLandingPage(refTag: ref, confirmToken: confirm);
+  }
+}
+
+/// The public backers wall (EG-877).
+class BackersWallRoute extends GoRouteData with $BackersWallRoute {
+  const BackersWallRoute();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey =
+      shellNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const BackersWallPage();
   }
 }
 

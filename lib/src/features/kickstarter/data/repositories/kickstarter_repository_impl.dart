@@ -61,6 +61,34 @@ class KickstarterRepositoryImpl implements KickstarterRepository {
       _guard(() async => (await _api.shareLink()).url);
 
   @override
+  Future<BackerWall> backers({int page = 0, String? query}) => _guard(
+    () async =>
+        backerWallToEntity(await _api.backers(page: page, query: query)),
+  );
+
+  @override
+  Future<MyBacker> myBacker() =>
+      _guard(() async => myBackerToEntity(await _api.myBacker()));
+
+  @override
+  Future<void> requestBackerLink(String email) =>
+      _guard(() => _api.requestBackerLink(EmailModel(email: email)));
+
+  @override
+  Future<void> confirmBackerLink(String code) =>
+      _guard(() => _api.confirmBackerLink(CodeModel(code: code)));
+
+  @override
+  Future<void> updateBackerWall({
+    required bool showPublicly,
+    String? publicName,
+  }) => _guard(
+    () => _api.updateBackerWall(
+      WallSettingsModel(showPublicly: showPublicly, publicName: publicName),
+    ),
+  );
+
+  @override
   Future<void> apply(CreatorApplication application) =>
       _guard(() => _api.apply(creatorApplicationToModel(application)));
 
@@ -98,6 +126,39 @@ class KickstarterAdminRepositoryImpl implements KickstarterAdminRepository {
   @override
   Future<KickstarterCampaign> campaign() =>
       _guard(() async => campaignToEntity(await _api.campaign()));
+
+  @override
+  Future<({int rows, int created, int updated})> importBackers(String csv) =>
+      _guard(() async {
+        final result = await _api.importBackers(csv);
+
+        return (
+          rows: result.rows,
+          created: result.created,
+          updated: result.updated,
+        );
+      });
+
+  @override
+  Future<List<AdminBacker>> backers() => _guard(
+    () async => (await _api.backers()).map(adminBackerToEntity).toList(),
+  );
+
+  @override
+  Future<List<BackerBadgeTierEntry>> badgeTiers() => _guard(
+    () async => (await _api.badgeTiers()).tiers.map(badgeTierToEntity).toList(),
+  );
+
+  @override
+  Future<List<BackerBadgeTierEntry>> saveBadgeTiers(
+    List<BackerBadgeTierEntry> tiers,
+  ) => _guard(() async {
+    final saved = await _api.saveBadgeTiers(
+      BadgeTiersModel(tiers: tiers.map(badgeTierToModel).toList()),
+    );
+
+    return saved.tiers.map(badgeTierToEntity).toList();
+  });
 
   @override
   Future<KickstarterContent> content() =>

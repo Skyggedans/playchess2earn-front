@@ -28,6 +28,13 @@ import 'kickstarter_mapper.auto_mappr.dart';
     MapType<KickstarterLandingModel, KickstarterLanding>(),
     MapType<KickstarterContentModel, KickstarterContent>(),
     MapType<KickstarterContent, KickstarterContentModel>(),
+    MapType<BackerBadgeModel, BackerBadgeInfo>(),
+    MapType<MyBackerModel, MyBacker>(),
+    MapType<BackerWallEntryModel, BackerWallEntry>(),
+    MapType<BackerWallModel, BackerWall>(),
+    MapType<AdminBackerModel, AdminBacker>(),
+    MapType<BadgeTierModel, BackerBadgeTierEntry>(),
+    MapType<BackerBadgeTierEntry, BadgeTierModel>(),
   ],
   converters: [
     TypeConverter<String, CreatorPlatform>(platformFromWire),
@@ -89,3 +96,18 @@ KickstarterContent contentToEntity(KickstarterContentModel source) =>
 
 KickstarterContentModel contentToModel(KickstarterContent source) =>
     _mapper.convert<KickstarterContent, KickstarterContentModel>(source);
+
+MyBacker myBackerToEntity(MyBackerModel source) =>
+    _mapper.convert<MyBackerModel, MyBacker>(source);
+
+BackerWall backerWallToEntity(BackerWallModel source) =>
+    _mapper.convert<BackerWallModel, BackerWall>(source);
+
+AdminBacker adminBackerToEntity(AdminBackerModel source) =>
+    _mapper.convert<AdminBackerModel, AdminBacker>(source);
+
+BackerBadgeTierEntry badgeTierToEntity(BadgeTierModel source) =>
+    _mapper.convert<BadgeTierModel, BackerBadgeTierEntry>(source);
+
+BadgeTierModel badgeTierToModel(BackerBadgeTierEntry source) =>
+    _mapper.convert<BackerBadgeTierEntry, BadgeTierModel>(source);

@@ -252,3 +252,71 @@ abstract class KickstarterContent with _$KickstarterContent {
     @Default(false) bool isPollOpen,
   }) = _KickstarterContent;
 }
+
+/// A backer badge: its label and the icon key the client draws (EG-877).
+@Freezed(fromJson: false, toJson: false)
+abstract class BackerBadgeInfo with _$BackerBadgeInfo {
+  const factory BackerBadgeInfo({
+    required String label,
+    required String icon,
+    required String tier,
+  }) = _BackerBadgeInfo;
+}
+
+/// The signed-in account's own backer status.
+@Freezed(fromJson: false, toJson: false)
+abstract class MyBacker with _$MyBacker {
+  const factory MyBacker({
+    required bool isLinked,
+    required bool isActive,
+    String? tier,
+    BackerBadgeInfo? badge,
+    required bool showPublicly,
+    String? publicName,
+  }) = _MyBacker;
+}
+
+/// One name on the public wall: never an email or an amount.
+@Freezed(fromJson: false, toJson: false)
+abstract class BackerWallEntry with _$BackerWallEntry {
+  const factory BackerWallEntry({
+    required String name,
+    required String badgeLabel,
+    required String badgeIcon,
+    String? profileNickname,
+  }) = _BackerWallEntry;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class BackerWall with _$BackerWall {
+  const factory BackerWall({
+    required List<BackerWallEntry> entries,
+    required int total,
+    required int page,
+    required int pageSize,
+  }) = _BackerWall;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class AdminBacker with _$AdminBacker {
+  const factory AdminBacker({
+    required String email,
+    required String name,
+    required String tier,
+    required int amountCents,
+    required String pledgeStatus,
+    required bool isActive,
+    int? linkedUserId,
+    required bool showPublicly,
+  }) = _AdminBacker;
+}
+
+@Freezed(fromJson: false, toJson: false)
+abstract class BackerBadgeTierEntry with _$BackerBadgeTierEntry {
+  const factory BackerBadgeTierEntry({
+    required String tier,
+    required String label,
+    required String icon,
+    required int rank,
+  }) = _BackerBadgeTierEntry;
+}

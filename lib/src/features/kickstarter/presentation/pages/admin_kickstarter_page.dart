@@ -6,6 +6,7 @@ import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_backers_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_campaign_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_creators_tab.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/admin/admin_funnel_tab.dart';
@@ -15,7 +16,7 @@ import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/adm
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:playchess2earn/src/features/shell/integration/pages.dart';
 
-enum _Tab { creators, funnel, results, payouts, landing, campaign }
+enum _Tab { creators, funnel, results, payouts, backers, landing, campaign }
 
 /// The Kickstarter campaign's admin (`/admin/kickstarter`, EG-874, EG-875):
 /// creator applications, the referral funnel, Kickstarter's results, the
@@ -56,6 +57,7 @@ class AdminKickstarterPage extends HookConsumerWidget {
                         .funnel => t.tabs.funnel,
                         .results => t.tabs.results,
                         .payouts => t.tabs.payouts,
+                        .backers => t.tabs.backers,
                         .landing => t.tabs.landing,
                         .campaign => t.tabs.campaign,
                       },
@@ -69,6 +71,7 @@ class AdminKickstarterPage extends HookConsumerWidget {
                 .funnel => const AdminFunnelTab(),
                 .results => const AdminResultsTab(),
                 .payouts => const AdminPayoutsTab(),
+                .backers => const AdminBackersTab(),
                 .landing => const AdminLandingTab(),
                 .campaign => const AdminCampaignTab(),
               },

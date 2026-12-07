@@ -5,7 +5,10 @@ import 'package:playchess2earn/src/features/admin/domain/enums/account_role.dart
 /// refusal throws a `RoleChangeException`.
 abstract interface class UserRolesRepository {
   /// Accounts whose nickname starts with [nickname], with their roles.
-  Future<List<AccountRoles>> find(String nickname);
+  ///
+  /// With [isBacker], only accounts wearing a Kickstarter backer badge
+  /// (EG-877), and an empty [nickname] lists them all.
+  Future<List<AccountRoles>> find(String nickname, {bool isBacker = false});
 
   /// Grants [role]; answers the roles the account now holds. Granting a role
   /// already held changes nothing.

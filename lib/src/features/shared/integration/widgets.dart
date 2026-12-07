@@ -13,3 +13,4 @@ export 'package:playchess2earn/src/features/shared/presentation/widgets/search_f
 export 'package:playchess2earn/src/features/shared/presentation/widgets/tile_avatar.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/title_badge.dart';
 export 'package:playchess2earn/src/features/shared/presentation/widgets/user_avatar.dart';
+export 'package:playchess2earn/src/features/shared/presentation/widgets/backer_badge.dart';

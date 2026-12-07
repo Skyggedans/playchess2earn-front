@@ -29,6 +29,24 @@ abstract class KickstarterApi {
   @POST('/kickstarter/share-link')
   Future<ShareLinkModel> shareLink();
 
+  @GET('/kickstarter/backers')
+  Future<BackerWallModel> backers({
+    @Query('page') int page = 0,
+    @Query('q') String? query,
+  });
+
+  @GET('/kickstarter/backer/me')
+  Future<MyBackerModel> myBacker();
+
+  @POST('/kickstarter/backer/link')
+  Future<void> requestBackerLink(@Body() EmailModel body);
+
+  @POST('/kickstarter/backer/link/confirm')
+  Future<void> confirmBackerLink(@Body() CodeModel body);
+
+  @PUT('/kickstarter/backer/me/wall')
+  Future<void> updateBackerWall(@Body() WallSettingsModel body);
+
   @POST('/kickstarter/creators')
   Future<void> apply(@Body() CreatorApplicationModel body);
 
@@ -56,6 +74,19 @@ abstract class KickstarterAdminApi {
   Future<KickstarterCampaignModel> updateCampaign(
     @Body() KickstarterCampaignModel body,
   );
+
+  @POST('/admin/kickstarter/backers/import')
+  @Headers({'Content-Type': 'text/csv'})
+  Future<BackerImportResultModel> importBackers(@Body() String csv);
+
+  @GET('/admin/kickstarter/backers')
+  Future<List<AdminBackerModel>> backers();
+
+  @GET('/admin/kickstarter/badge-tiers')
+  Future<BadgeTiersModel> badgeTiers();
+
+  @PUT('/admin/kickstarter/badge-tiers')
+  Future<BadgeTiersModel> saveBadgeTiers(@Body() BadgeTiersModel body);
 
   @GET('/admin/kickstarter/content')
   Future<KickstarterContentModel> content();

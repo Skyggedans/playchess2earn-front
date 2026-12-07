@@ -64,6 +64,17 @@ class ManageKickstarterUseCase {
 
   Future<KickstarterContent> content() => _repository.content();
 
+  Future<({int rows, int created, int updated})> importBackers(String csv) =>
+      _repository.importBackers(csv);
+
+  Future<List<AdminBacker>> backers() => _repository.backers();
+
+  Future<List<BackerBadgeTierEntry>> badgeTiers() => _repository.badgeTiers();
+
+  Future<List<BackerBadgeTierEntry>> saveBadgeTiers(
+    List<BackerBadgeTierEntry> tiers,
+  ) => _repository.saveBadgeTiers(tiers);
+
   Future<KickstarterContent> saveContent(KickstarterContent content) =>
       _repository.saveContent(content);
 
@@ -173,4 +184,30 @@ class GetShareLinkUseCase {
   final KickstarterRepository _repository;
 
   Future<String> call() => _repository.shareLink();
+}
+
+/// A backer's own side (EG-877): their status, linking by a mailed code, and
+/// the wall choice; plus the public wall.
+class BackerUseCase {
+  const BackerUseCase({required this._repository});
+
+  final KickstarterRepository _repository;
+
+  Future<MyBacker> mine() => _repository.myBacker();
+
+  /// Mails a code to [email] if it is an active backer; says nothing either way.
+  Future<void> requestLink(String email) =>
+      _repository.requestBackerLink(email.trim());
+
+  Future<void> confirmLink(String code) =>
+      _repository.confirmBackerLink(code.trim());
+
+  Future<void> updateWall({required bool showPublicly, String? publicName}) =>
+      _repository.updateBackerWall(
+        showPublicly: showPublicly,
+        publicName: publicName,
+      );
+
+  Future<BackerWall> wall({int page = 0, String? query}) =>
+      _repository.backers(page: page, query: query);
 }

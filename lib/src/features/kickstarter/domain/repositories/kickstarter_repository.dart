@@ -29,6 +29,19 @@ abstract interface class KickstarterRepository {
   /// The signed-in account's own `/r/{tag}` link.
   Future<String> shareLink();
 
+  Future<BackerWall> backers({int page = 0, String? query});
+
+  Future<MyBacker> myBacker();
+
+  Future<void> requestBackerLink(String email);
+
+  Future<void> confirmBackerLink(String code);
+
+  Future<void> updateBackerWall({
+    required bool showPublicly,
+    String? publicName,
+  });
+
   Future<void> apply(CreatorApplication application);
 
   Future<void> confirmApplication(String token);
@@ -46,6 +59,18 @@ abstract interface class KickstarterAdminRepository {
   Future<KickstarterCampaign> campaign();
 
   Future<KickstarterContent> content();
+
+  /// Imports Kickstarter's backer report; returns how many rows were read,
+  /// created and updated.
+  Future<({int rows, int created, int updated})> importBackers(String csv);
+
+  Future<List<AdminBacker>> backers();
+
+  Future<List<BackerBadgeTierEntry>> badgeTiers();
+
+  Future<List<BackerBadgeTierEntry>> saveBadgeTiers(
+    List<BackerBadgeTierEntry> tiers,
+  );
 
   Future<KickstarterContent> saveContent(KickstarterContent content);
 

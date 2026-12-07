@@ -107,7 +107,8 @@
       "results": "Results",
       "payouts": "Pool & payouts",
       "campaign": "Campaign",
-      "landing": "Landing"
+      "landing": "Landing",
+      "backers": "Backers"
     },
     "filterAll": "All",
     "search": "Search name or email",
@@ -182,7 +183,15 @@
     "pollOpen": "The poll is open",
     "showSubscriberCount": "Show the launch sign-up count on the landing",
     "subscriberThreshold": "…only once it reaches",
-    "embedEnabled": "Embed Kickstarter's project widget on the landing (off until checked on the live campaign)"
+    "embedEnabled": "Embed Kickstarter's project widget on the landing (off until checked on the live campaign)",
+    "importBackersTitle": "Import the backer report",
+    "importBackersHint": "Paste Kickstarter's backer report CSV: backer name, email, reward tier, pledge amount, pledge status, backing date. Re-importing updates by email.",
+    "importedBackers": "{rows} rows read, {created} new, {updated} updated",
+    "badgeTiersTitle": "Badge by reward tier",
+    "badgeTiersHint": "One a line: reward tier | badge label | icon (rocket, star, crown, heart, club, bird, knight) | rank (1 first on the wall)",
+    "backersList": "Backers",
+    "linked": "Linked",
+    "inactive": "Inactive"
   },
   "landing": {
     "name": "PlayInChess Board",
@@ -299,5 +308,30 @@
       "chat": "Open the chat"
     },
     "loadError": "Could not load the campaign. Please try again."
+  },
+  "backers": {
+    "title": "Backers of the PlayInChess Board",
+    "lede": "The people who made the board happen. Backers choose whether to appear here.",
+    "count": "{n} backers",
+    "empty": "Be among the first backers.",
+    "search": "Search by name",
+    "more": "More",
+    "seeAll": "See all backers",
+    "loadError": "Could not load the backers.",
+    "card": {
+      "title": "I backed on Kickstarter",
+      "body": "Link your Kickstarter pledge to get the backer badge on your profile, in the lobby and at the board.",
+      "email": "The email you used on Kickstarter",
+      "sendCode": "Send me a code",
+      "codeSent": "If this email backed the board, a six-digit code is on its way to it.",
+      "code": "Six-digit code",
+      "confirm": "Link my pledge",
+      "linked": "Your pledge is linked.",
+      "inactive": "Your pledge is no longer active, so the badge is off.",
+      "showOnWall": "Show me on the backers wall",
+      "publicName": "Name on the wall (optional — your nickname otherwise)",
+      "save": "Save",
+      "saved": "Saved"
+    }
   }
 }

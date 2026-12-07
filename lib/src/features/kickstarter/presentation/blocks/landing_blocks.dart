@@ -21,6 +21,7 @@ import 'package:playchess2earn/src/features/kickstarter/domain/entities/kickstar
 import 'package:playchess2earn/src/features/kickstarter/domain/landing_state.dart';
 import 'package:playchess2earn/src/features/kickstarter/domain/repositories/kickstarter_repository.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/kickstarter_format.dart';
+import 'package:playchess2earn/src/features/kickstarter/presentation/pages/backers_wall_page.dart';
 import 'package:playchess2earn/src/features/kickstarter/presentation/widgets/kickstarter_embed.dart';
 import 'package:playchess2earn/src/features/shared/application/current_user_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -692,6 +693,44 @@ class _ShareRow extends ConsumerWidget {
         key: E2eKeys.kickstarterShare,
         onPressed: () => unawaited(share()),
         child: Text(isGuest ? t.shareSignIn : t.share),
+      ),
+    );
+  }
+}
+
+/// The first names on the backers wall, and the way to all of them (EG-877).
+class BackersSection extends ConsumerWidget {
+  const BackersSection({super.key, required this.campaign});
+
+  final KickstarterCampaign campaign;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.kickstarter.backers;
+    final wall = ref.watch(backersWallProvider());
+    final count = campaign.backersCount;
+
+    return _Section(
+      title: t.title,
+      child: Column(
+        key: E2eKeys.kickstarterBackersSection,
+        crossAxisAlignment: .stretch,
+        spacing: 12,
+        children: [
+          if (count != null && count > 0)
+            Text(t.count(n: count), style: AppText.bodyBold),
+          switch (wall) {
+            AsyncData(:final value) => BackersWallList(wall: value, limit: 12),
+            _ => Text(t.empty, style: AppText.bodyDim),
+          },
+          Align(
+            alignment: .centerLeft,
+            child: GhostButton(
+              onPressed: () => const BackersWallRoute().go(context),
+              child: Text(t.seeAll),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -39,6 +39,8 @@ class ProfileHeader extends StatelessWidget {
     this.avatarUrl,
     this.challengePolicy = ChallengePolicy.everyone,
     this.winnerBadges,
+    this.backerBadgeLabel,
+    this.backerBadgeIcon,
   });
 
   final ProfileUser user;
@@ -57,6 +59,10 @@ class ProfileHeader extends StatelessWidget {
   /// The sponsors' winner badges, straight off the [User] like [avatarUrl] —
   /// null or empty draws none (EG-763).
   final List<UserWinnerBadge>? winnerBadges;
+
+  /// The Kickstarter backer badge (EG-877), beside the title.
+  final String? backerBadgeLabel;
+  final String? backerBadgeIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +83,8 @@ class ProfileHeader extends StatelessWidget {
                 user: user,
                 onReputationTap: onReputationTap,
                 winnerBadges: winnerBadges ?? const [],
+                backerBadgeLabel: backerBadgeLabel,
+                backerBadgeIcon: backerBadgeIcon,
               );
 
               final Widget actions = isOwn
@@ -170,11 +178,15 @@ class _Identity extends StatelessWidget {
     required this.user,
     required this.onReputationTap,
     required this.winnerBadges,
+    required this.backerBadgeLabel,
+    required this.backerBadgeIcon,
   });
 
   final ProfileUser user;
   final VoidCallback onReputationTap;
   final List<UserWinnerBadge> winnerBadges;
+  final String? backerBadgeLabel;
+  final String? backerBadgeIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +204,12 @@ class _Identity extends StatelessWidget {
               style: AppText.display.copyWith(fontSize: 38, height: 1),
             ),
             if (user.title.isNotEmpty) TitleBadge(title: user.title),
+            if (backerBadgeLabel != null)
+              BackerBadge(
+                label: backerBadgeLabel!,
+                icon: backerBadgeIcon,
+                isLabelled: true,
+              ),
             // Both, or neither: the chip is a number in a band-coloured pill,
             // and one without the other is half a fact.
             if (user.reputation != null && user.reputationBand != null)

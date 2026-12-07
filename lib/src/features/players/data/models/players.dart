@@ -43,6 +43,8 @@ abstract class PlayerModel with _$PlayerModel {
     int? rating,
     @Default(0) int trend,
     String? title,
+    String? backerBadgeLabel,
+    String? backerBadgeIcon,
     int? joinedAt,
     required int games,
     required int wins,

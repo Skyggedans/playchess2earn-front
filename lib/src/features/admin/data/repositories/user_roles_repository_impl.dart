@@ -14,11 +14,15 @@ class UserRolesRepositoryImpl implements UserRolesRepository {
   final UserRolesApi _api;
 
   @override
-  Future<List<AccountRoles>> find(String nickname) => _guard(() async {
-    final models = await _api.find(nickname);
+  Future<List<AccountRoles>> find(String nickname, {bool isBacker = false}) =>
+      _guard(() async {
+        final models = await _api.find(
+          nickname,
+          backer: isBacker ? true : null,
+        );
 
-    return models.map(accountRolesToEntity).toList();
-  });
+        return models.map(accountRolesToEntity).toList();
+      });
 
   @override
   Future<AccountRoles> grant(int userId, AccountRole role) => _guard(

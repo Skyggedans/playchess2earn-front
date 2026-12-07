@@ -7,3 +7,5 @@ export 'package:playchess2earn/src/features/kickstarter/presentation/pages/creat
     show CreatorsProgramPage;
 export 'package:playchess2earn/src/features/kickstarter/presentation/pages/kickstarter_landing_page.dart'
     show KickstarterLandingPage;
+export 'package:playchess2earn/src/features/kickstarter/presentation/pages/backers_wall_page.dart'
+    show BackersWallPage;
