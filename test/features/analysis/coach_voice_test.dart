@@ -213,6 +213,12 @@ Future<void> _tapAndPump(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
+/// The answer's Read aloud — not the recap's — showing [tooltip].
+Finder _answerVoice(String tooltip) => find.descendant(
+  of: find.byKey(E2eKeys.coachReadAloud),
+  matching: find.byTooltip(tooltip),
+);
+
 String _field(WidgetTester tester) =>
     tester.widget<TextField>(find.byKey(E2eKeys.coachInput)).controller!.text;
 
@@ -251,12 +257,12 @@ void main() {
 
       expect(speech.spoken.single.text, '2... Ke7 walked the king out.');
       expect(speech.spoken.single.lang, 'en');
-      expect(find.byTooltip(_l10n.voice.stopReading), findsOneWidget);
+      expect(_answerVoice(_l10n.voice.stopReading), findsOneWidget);
 
       speech.doneReading();
       await tester.pump();
 
-      expect(find.byTooltip(_l10n.voice.readAloud), findsOneWidget);
+      expect(_answerVoice(_l10n.voice.readAloud), findsOneWidget);
     });
 
     testWidgets('a tap while listening stops it, and nothing said sends '
@@ -317,7 +323,7 @@ void main() {
       await _tapAndPump(tester, find.byKey(E2eKeys.coachReadAloud));
 
       expect(speech.stops, greaterThan(0));
-      expect(find.byTooltip(_l10n.voice.readAloud), findsOneWidget);
+      expect(_answerVoice(_l10n.voice.readAloud), findsOneWidget);
     });
 
     testWidgets('the recap of the game has a Read aloud of its own that '

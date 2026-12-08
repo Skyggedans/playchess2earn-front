@@ -267,7 +267,7 @@ class _Bubble extends StatelessWidget {
                     style: AppText.label.copyWith(fontSize: 10),
                   ),
                   if (!_isUser && !_isWriting && _text.isNotEmpty)
-                    _ReadAloudButton(answer: _text),
+                    CoachReadAloudButton(answer: _text),
                 ],
               ),
               if (_isUser)
@@ -593,12 +593,17 @@ class _MicButton extends StatelessWidget {
   }
 }
 
-/// Reads one coach answer aloud, or stops it while it is read — where the
-/// platform can speak (EG-897).
-class _ReadAloudButton extends ConsumerWidget {
-  const _ReadAloudButton({required this._answer});
+/// Reads one coach text — an answer, or the recap — aloud, or stops it while
+/// it is read; nothing where the platform cannot speak (EG-897).
+class CoachReadAloudButton extends ConsumerWidget {
+  const CoachReadAloudButton({
+    super.key,
+    required this._answer,
+    this._buttonKey = E2eKeys.coachReadAloud,
+  });
 
   final String _answer;
+  final Key _buttonKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -615,7 +620,7 @@ class _ReadAloudButton extends ConsumerWidget {
       width: 22,
       height: 22,
       child: IconButton(
-        key: E2eKeys.coachReadAloud,
+        key: _buttonKey,
         padding: EdgeInsets.zero,
         iconSize: 15,
         visualDensity: .compact,

@@ -53,6 +53,9 @@ class ReviewSummary extends HookConsumerWidget {
 
     void retry() => ref.invalidate(provider);
 
+    final recap = narrative.value;
+    final recapText = recap?.status == .ready ? recap?.text : null;
+
     final body = switch (narrative) {
       AsyncData(:final value) when value.status == .pending => CoachStatusLine(
         text: l10n.recapPending,
@@ -103,6 +106,11 @@ class ReviewSummary extends HookConsumerWidget {
               Expanded(
                 child: Text(l10n.summaryTitle, style: AppText.captionStrong),
               ),
+              if (recapText != null && recapText.isNotEmpty)
+                CoachReadAloudButton(
+                  answer: recapText,
+                  buttonKey: E2eKeys.coachRecapReadAloud,
+                ),
               IconButton(
                 key: const ValueKey('coach-recap-toggle'),
                 icon: Icon(
