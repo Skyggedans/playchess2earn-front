@@ -250,6 +250,13 @@ abstract final class E2eKeys {
   /// Sends the question typed into [coachInput].
   static const coachSend = ValueKey<String>('e2e-coach-send');
 
+  /// Asks the open thread's question by voice, and stops listening while it
+  /// listens — shown only where the browser can hear speech (EG-897).
+  static const coachMic = ValueKey<String>('e2e-coach-mic');
+
+  /// Reads a coach answer aloud, and stops it while it is read (EG-897).
+  static const coachReadAloud = ValueKey<String>('e2e-coach-read-aloud');
+
   /// The AI analysis unlock panel of a finished round (EG-807).
   static const analysisUnlock = ValueKey<String>('e2e-analysis-unlock');
 

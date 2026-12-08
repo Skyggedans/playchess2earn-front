@@ -50,7 +50,8 @@
     "prompts": {
       "whereLost": "Where did I lose?",
       "bestPlay": "What should I have played?",
-      "biggestBlunder": "Explain my biggest blunder"
+      "biggestBlunder": "Explain my biggest blunder",
+      "walkMistakes": "Walk me through my mistakes"
     },
     "movePrompts": {
       "whyMistake": "Why is this a mistake?",
@@ -78,7 +79,16 @@
     "failed": "The coach couldn't answer. The question wasn't counted — try again.",
     "signedOut": "Sign in to ask the coach about this game.",
     "signIn": "Sign in",
-    "showMove": "Show {move} on the board"
+    "showMove": "Show {move} on the board",
+    "voice": {
+      "listen": "Ask by voice",
+      "stopListening": "Stop listening",
+      "listening": "Listening… speak your question",
+      "readAloud": "Read aloud",
+      "stopReading": "Stop reading",
+      "micDenied": "The microphone is blocked. Allow it for this site in the browser to ask by voice.",
+      "notHeard": "Didn't catch that. Tap the microphone and try again."
+    }
   },
   "quality": {
     "inaccuracy": "Inaccuracy",

@@ -137,6 +137,7 @@ class ReviewSummary extends HookConsumerWidget {
                 moves: _moves,
                 onSeek: _onSeek,
                 prompts: [
+                  l10n.prompts.walkMistakes,
                   l10n.prompts.whereLost,
                   l10n.prompts.bestPlay,
                   l10n.prompts.biggestBlunder,

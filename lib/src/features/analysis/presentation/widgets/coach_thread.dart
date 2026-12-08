@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -5,9 +7,12 @@ import 'package:pc2e_ui_kit/pc2e_ui_kit.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
 import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/i18n/providers.dart';
+import 'package:playchess2earn/src/core/speech/providers/speech.dart';
+import 'package:playchess2earn/src/core/speech/speech.dart';
 import 'package:playchess2earn/src/core/theme/tokens.dart';
 import 'package:playchess2earn/src/features/analysis/application/analysis_unlock.dart';
 import 'package:playchess2earn/src/features/analysis/application/coach_chat.dart';
+import 'package:playchess2earn/src/features/analysis/application/coach_voice.dart';
 import 'package:playchess2earn/src/features/analysis/domain/entities/game_analysis.dart';
 import 'package:playchess2earn/src/features/analysis/domain/usecases/ask_coach_use_case.dart';
 import 'package:playchess2earn/src/features/analysis/presentation/widgets/coach_allowance_line.dart';
@@ -253,9 +258,17 @@ class _Bubble extends StatelessWidget {
             mainAxisSize: .min,
             spacing: 4,
             children: [
-              Text(
-                _isUser ? l10n.you : l10n.coachName,
-                style: AppText.label.copyWith(fontSize: 10),
+              Row(
+                mainAxisSize: .min,
+                spacing: 6,
+                children: [
+                  Text(
+                    _isUser ? l10n.you : l10n.coachName,
+                    style: AppText.label.copyWith(fontSize: 10),
+                  ),
+                  if (!_isUser && !_isWriting && _text.isNotEmpty)
+                    _ReadAloudButton(answer: _text),
+                ],
               ),
               if (_isUser)
                 Text(
@@ -313,25 +326,87 @@ class _Ask extends HookConsumerWidget {
     // the bare code the back accepts (`zh`, `pt`), even before that
     // language's translation lands (EG-804).
     final lang = ref.watch(appLanguageProvider).code;
+    final speech = ref.watch(speechBridgeProvider);
+    final isListening = useState(false);
+    final voiceNotice = useState<String?>(null);
+
+    // Watched so the voice lives as long as the thread that may speak.
+    ref.watch(coachVoiceProvider);
 
     if (!isSignedIn || chat.issue == .signedOut) {
       return _SignInPrompt(onSignIn: _onSignIn);
     }
 
-    Future<void> ask(String question) async {
+    // [isSpoken]: asked by voice, so the answer is read aloud by itself and
+    // the review goes on as a conversation (EG-897).
+    Future<void> ask(String question, {bool isSpoken = false}) async {
       if (question.trim().isEmpty) return;
 
       controller.clear();
+      voiceNotice.value = null;
 
       final isAnswered = await ref
           .read(provider.notifier)
           .ask(question, lang: lang);
 
+      if (!context.mounted) return;
+
+      final reply = ref.read(provider).turns.lastOrNull;
+
+      if (isAnswered && isSpoken && reply?.role == .assistant) {
+        unawaited(
+          ref.read(coachVoiceProvider.notifier).speak(reply!.text, lang: lang),
+        );
+      }
+
       // Unanswered, the question is handed back to ask again — unless the
       // player has started typing another meanwhile.
-      if (!isAnswered && context.mounted && controller.text.isEmpty) {
+      if (!isAnswered && controller.text.isEmpty) {
         controller.text = question.trim();
       }
+    }
+
+    // One question by voice: the words fill the field as they are heard and
+    // are sent once the player stops; a tap while listening stops it.
+    Future<void> listen() async {
+      if (isListening.value) {
+        speech.stopListening();
+
+        return;
+      }
+
+      ref.read(coachVoiceProvider.notifier).stop();
+      voiceNotice.value = null;
+      isListening.value = true;
+      controller.clear();
+
+      String? heard;
+
+      try {
+        heard = await speech.listen(
+          lang: lang,
+          onHeard: (words) => controller.text = words,
+        );
+      } on SpeechDeniedException {
+        heard = null;
+
+        if (context.mounted) voiceNotice.value = l10n.voice.micDenied;
+      }
+
+      if (!context.mounted) return;
+
+      isListening.value = false;
+
+      final question = heard?.trim() ?? '';
+
+      if (question.isEmpty) {
+        controller.clear();
+        voiceNotice.value ??= l10n.voice.notHeard;
+
+        return;
+      }
+
+      await ask(question, isSpoken: true);
     }
 
     // A credit spent on the round, or the packs when there is none (EG-807):
@@ -372,6 +447,19 @@ class _Ask extends HookConsumerWidget {
             text: notice,
             color: issue == .refused ? Palette.inkDim : Palette.caution,
           ),
+        if (isListening.value)
+          CoachStatusLine(
+            key: const ValueKey('coach-listening'),
+            text: l10n.voice.listening,
+            isBusy: true,
+            color: Palette.yellow,
+          )
+        else if (voiceNotice.value case final text?)
+          CoachStatusLine(
+            key: const ValueKey('coach-voice-notice'),
+            text: text,
+            color: Palette.caution,
+          ),
         if (!isLocked) ...[
           if (!chat.isAsking)
             Wrap(
@@ -408,6 +496,11 @@ class _Ask extends HookConsumerWidget {
                   onSubmitted: ask,
                 ),
               ),
+              if (speech.canListen)
+                _MicButton(
+                  isListening: isListening.value,
+                  onPressed: chat.isAsking ? null : listen,
+                ),
               _SendButton(
                 isBusy: chat.isAsking,
                 onPressed: chat.isAsking ? null : () => ask(controller.text),
@@ -460,6 +553,80 @@ class _SendButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Asks by voice, or stops listening while it listens (EG-897).
+class _MicButton extends StatelessWidget {
+  const _MicButton({required this._isListening, required this._onPressed});
+
+  final bool _isListening;
+  final VoidCallback? _onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.t.analysis.coach.voice;
+
+    return Material(
+      color: _isListening ? Palette.yellowFill20 : Palette.navy2,
+      borderRadius: AppRadii.brSm,
+      child: InkWell(
+        key: E2eKeys.coachMic,
+        onTap: _onPressed,
+        borderRadius: AppRadii.brSm,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Tooltip(
+            message: _isListening ? l10n.stopListening : l10n.listen,
+            child: Icon(
+              _isListening ? Icons.stop_rounded : Icons.mic_none_rounded,
+              size: 20,
+              color: _onPressed == null ? Palette.inkDim : Palette.yellow,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Reads one coach answer aloud, or stops it while it is read — where the
+/// platform can speak (EG-897).
+class _ReadAloudButton extends ConsumerWidget {
+  const _ReadAloudButton({required this._answer});
+
+  final String _answer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.t.analysis.coach.voice;
+
+    if (!ref.watch(speechBridgeProvider).canSpeak) {
+      return const SizedBox.shrink();
+    }
+
+    final isReading = ref.watch(coachVoiceProvider) == _answer;
+    final lang = ref.watch(appLanguageProvider).code;
+
+    return SizedBox(
+      width: 22,
+      height: 22,
+      child: IconButton(
+        key: E2eKeys.coachReadAloud,
+        padding: EdgeInsets.zero,
+        iconSize: 15,
+        visualDensity: .compact,
+        color: isReading ? Palette.yellow : Palette.inkDim,
+        tooltip: isReading ? l10n.stopReading : l10n.readAloud,
+        icon: Icon(
+          isReading ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+        ),
+        onPressed: () => isReading
+            ? ref.read(coachVoiceProvider.notifier).stop()
+            : ref.read(coachVoiceProvider.notifier).speak(_answer, lang: lang),
       ),
     );
   }
