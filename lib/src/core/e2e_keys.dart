@@ -536,6 +536,17 @@ abstract final class E2eKeys {
     'e2e-fair-play-refund-archive',
   );
 
+  /// The explainer video's poster on `/fair-play` (EG-887): a tap plays it in
+  /// place on the web and opens the watch page elsewhere.
+  static const fairPlayVideoPoster = ValueKey<String>(
+    'e2e-fair-play-video-poster',
+  );
+
+  /// The player the poster turns into on the web once tapped.
+  static const fairPlayVideoPlayer = ValueKey<String>(
+    'e2e-fair-play-video-player',
+  );
+
   /// "Review case" on one open Tribunal case, by its id: the control that
   /// opens the vote box (EG-670).
   static ValueKey<String> tribunalReview(int caseId) =>

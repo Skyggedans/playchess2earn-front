@@ -912,6 +912,10 @@
   "fairPlayPage": {
     "title": "Fair play",
     "lede": "When money is on the line, one player with an engine takes it from everyone else. Here is exactly what we check, what we collect, how we use it and what you agree to.",
+    "video": {
+      "play": "Play video · {duration}",
+      "caption": "A four-minute explainer on YouTube: how your money is held, how we fight cheating and where that protection ends."
+    },
     "why": {
       "title": "Why it matters",
       "body": "A paid puzzle pays out of the other players' stakes. Paid modes are built so that cheating doesn't pay: every check below protects the players who play by the rules."

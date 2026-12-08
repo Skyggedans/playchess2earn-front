@@ -6,6 +6,7 @@ import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/pf_card.dart';
 import 'package:playchess2earn/src/features/home/integration/widgets.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/fair_play_video_poster.dart';
 
 /// What fair play actually is here: why paid play is checked, what the server
 /// does on every puzzle session, what a paid move carries and how it is used,
@@ -54,6 +55,10 @@ class FairPlayPage extends StatelessWidget {
                 crossAxisAlignment: .stretch,
                 children: [
                   _Masthead(title: t.title, lede: t.lede),
+                  const SizedBox(height: 24),
+                  // The explainer first: four minutes that say what the cards
+                  // below spell out (EG-887).
+                  const FairPlayVideoPoster(),
                   const SizedBox(height: 24),
                   _ProseCard(title: t.why.title, paragraphs: [t.why.body]),
                   const SizedBox(height: 18),
