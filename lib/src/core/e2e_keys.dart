@@ -257,6 +257,11 @@ abstract final class E2eKeys {
   /// Reads a coach answer aloud, and stops it while it is read (EG-897).
   static const coachReadAloud = ValueKey<String>('e2e-coach-read-aloud');
 
+  /// Reads the AI recap of the round aloud (EG-897).
+  static const coachRecapReadAloud = ValueKey<String>(
+    'e2e-coach-recap-read-aloud',
+  );
+
   /// The AI analysis unlock panel of a finished round (EG-807).
   static const analysisUnlock = ValueKey<String>('e2e-analysis-unlock');
 

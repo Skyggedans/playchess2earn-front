@@ -320,6 +320,22 @@ void main() {
       expect(find.byTooltip(_l10n.voice.readAloud), findsOneWidget);
     });
 
+    testWidgets('the recap of the game has a Read aloud of its own that '
+        'reads the summary', (tester) async {
+      final (coach: _, :speech) = await _pump(tester);
+
+      await _tapAndPump(tester, find.byKey(E2eKeys.coachRecapReadAloud));
+
+      expect(speech.spoken.single.text, 'Black walked out.');
+      expect(
+        find.descendant(
+          of: find.byKey(E2eKeys.coachRecapReadAloud),
+          matching: find.byIcon(Icons.stop_circle_outlined),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a browser that cannot speak shows no Read aloud', (
       tester,
     ) async {
