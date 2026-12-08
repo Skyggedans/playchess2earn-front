@@ -4,11 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:playchess2earn/i18n/translations.g.dart';
+import 'package:playchess2earn/src/core/e2e_keys.dart';
 import 'package:playchess2earn/src/core/theme/dark_theme.dart';
-import 'package:playchess2earn/src/core/widgets/page_content.dart';
 import 'package:playchess2earn/src/core/widgets/global_ui_scale.dart';
+import 'package:playchess2earn/src/core/widgets/page_content.dart';
+import 'package:playchess2earn/src/core/widgets/pf_card.dart';
+import 'package:playchess2earn/src/features/user/domain/fair_play_video.dart';
 import 'package:playchess2earn/src/features/user/presentation/pages/fair_play_page.dart';
 import 'package:playchess2earn/src/features/user/presentation/profile/widgets/due_process_card.dart';
+import 'package:playchess2earn/src/features/user/presentation/widgets/fair_play_video_frame.dart';
 
 /// A real router, because the page's one link is a route: `/fair-play` shows
 /// the page, and the profile tab it leads to is a marker.
@@ -164,6 +168,41 @@ void main() {
 
     expect(_inPage(find.text(t.title)), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('the explainer video (EG-887)', () {
+    for (final width in [375.0, 1440.0]) {
+      testWidgets('sits under the intro and above the first card, as wide as '
+          'the cards, at $width', (tester) async {
+        await _pump(tester, width: width);
+
+        final poster = find.byKey(E2eKeys.fairPlayVideoPoster);
+        final firstCard = find.ancestor(
+          of: find.text(t.why.title),
+          matching: find.byType(PfCard),
+        );
+
+        expect(poster, findsOneWidget);
+        expect(find.text(FairPlayVideo.title), findsOneWidget);
+        expect(find.byType(FairPlayVideoFrame), findsNothing);
+        expect(find.byType(HtmlElementView), findsNothing);
+        expect(find.byType(PlatformViewLink), findsNothing);
+        expect(
+          tester.getTopLeft(poster).dy,
+          greaterThan(tester.getBottomLeft(find.text(t.lede)).dy),
+        );
+        expect(
+          tester.getBottomLeft(find.text(FairPlayVideo.title)).dy,
+          lessThan(tester.getTopLeft(firstCard).dy),
+        );
+
+        final posterSize = tester.getSize(poster);
+
+        expect(posterSize.width, tester.getSize(firstCard).width);
+        expect(posterSize.height, closeTo(posterSize.width * 9 / 16, 0.5));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('the paid-mode checks (EG-825)', () {
